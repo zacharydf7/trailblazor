@@ -1,15 +1,15 @@
 @page "/scheduler-menu"
 
-@* A context menu around a scheduler whose events can't move, so they have only the app's own items. *@
-<TbContextMenu AriaLabel="Calendar actions">
+@* A context menu around a scheduler whose events can't move, so they have only the app's own items. With a view in
+   Slots, the slots have a menu instead, and the events none. *@
+<TbContextMenu AriaLabel="Hall actions">
     <ChildContent>
-        <TbScheduler TEvent="Booking" AriaLabel="Hall bookings" Items="_bookings" Date="Monday"
-                     View="@(Agenda ? SchedulerView.Agenda : SchedulerView.Day)" TimeZone="TimeZoneInfo.Utc" ItemStart="booking => booking.Start"
-                     ItemEnd="booking => booking.End" ItemText="booking => booking.Title">
-            <ItemMenuTemplate Context="booking">
-                <TbMenuItem OnClick="() => _bookings.Remove(booking)">Delete @booking.Title</TbMenuItem>
-            </ItemMenuTemplate>
-        </TbScheduler>
+        <TbScheduler TEvent="Booking" AriaLabel="Hall bookings" Items="_bookings" Date="Monday" View="View"
+                     TimeZone="TimeZoneInfo.Utc" ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+                     ItemText="booking => booking.Title" ItemAllDay="booking => booking.AllDay"
+                     Resources="@(View == SchedulerView.Timeline ? Halls : null)" ItemResource="booking => booking.Hall"
+                     ItemMenuTemplate="@(Slots is null ? EventItems : null)"
+                     SlotMenuTemplate="@(Slots is null ? null : SlotItems)" />
     </ChildContent>
     <Items>
         <TbMenuItem>Print</TbMenuItem>
@@ -18,14 +18,35 @@
 
 @code {
     private static readonly DateOnly Monday = new(2026, 6, 15);
+    private static readonly IReadOnlyList<SchedulerResource> Halls = [new(1, "Main hall"), new(2, "Annex")];
 
     [SupplyParameterFromQuery]
     private bool Agenda { get; set; }
 
+    [SupplyParameterFromQuery]
+    private string? Slots { get; set; }
+
+    private SchedulerView View => Slots is not null ? Enum.Parse<SchedulerView>(Slots)
+        : Agenda ? SchedulerView.Agenda : SchedulerView.Day;
+
     private readonly List<Booking> _bookings =
     [
-        new("Choir", new(2026, 6, 15, 9, 0, 0, TimeSpan.Zero), new(2026, 6, 15, 10, 0, 0, TimeSpan.Zero)),
+        new("Choir", new(2026, 6, 15, 9, 0, 0, TimeSpan.Zero), new(2026, 6, 15, 10, 0, 0, TimeSpan.Zero), Hall: 1),
     ];
 
-    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End);
+    private RenderFragment EventItems(Booking booking) =>
+        @<TbMenuItem OnClick="() => _bookings.Remove(booking)">Delete @booking.Title</TbMenuItem>;
+
+    private RenderFragment SlotItems(SchedulerSlot slot) =>
+        @<TbMenuItem OnClick="() => Add(slot)">@Text(slot)</TbMenuItem>;
+
+    private void Add(SchedulerSlot slot) => _bookings.Add(new("Band", slot.Start, slot.End, slot.AllDay,
+        slot.ResourceKey));
+
+    private static string Text(SchedulerSlot slot) => $"Book {slot.Start:MMM d}"
+        + (slot.AllDay ? "" : $" {slot.Start:HH:mm} to {slot.End:HH:mm}")
+        + (slot.ResourceKey is null ? "" : $" in {Halls.Single(hall => Equals(hall.Key, slot.ResourceKey)).Name}");
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false,
+        object? Hall = null);
 }

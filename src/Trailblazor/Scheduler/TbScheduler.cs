@@ -144,6 +144,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public RenderFragment<TEvent>? ItemMenuTemplate { get; set; }
 
+    /// <summary>The items of a menu for the slots, such as a <see cref="TbMenuItem"/> for "New booking" and one for
+    /// "Block this time". The menu opens on a right-click, a long press, Shift+F10 or the context menu key, on an empty
+    /// part of a slot, all-day cell or month day. The template gets the slot as <see cref="OnSlotSelect"/> would, or
+    /// the whole selection when the slot is part of one. An event never opens its slot's menu; give it one with
+    /// <see cref="ItemMenuTemplate"/>. Draw at least one item for every slot.</summary>
+    [Parameter]
+    public RenderFragment<SchedulerSlot>? SlotMenuTemplate { get; set; }
+
     /// <summary>The zone the events show in, such as the user's. Without it, a zone cascaded around the scheduler, then
     /// the app's from <c>TrailblazorOptions.Times.TimeZone</c>, then the local zone of the app's
     /// <see cref="TimeProvider"/>.</summary>
@@ -539,9 +547,41 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private string MenuHintId => $"{HintId}-menu";
 
-    // The key the event menu opens for, on every piece of an event that has a menu: one that can move, or any event when
-    // the app adds items. Null also drops a data-context-key from ItemAttributes, which would open an empty menu.
-    private string? MenuKey(TEvent item) => IsMovable(item) || ItemMenuTemplate is not null ? IdOf(item) : null;
+    private string SlotMenuHintId => $"{HintId}-slot-menu";
+
+    // One menu serves the events and the slots, so its name doesn't change with what it opened on.
+    private string MenuLabel => SlotMenuTemplate is null
+        ? Labels.EventActions ?? Localizer[TbStrings.SchedulerEventActions]
+        : Labels.CalendarActions ?? Localizer[TbStrings.SchedulerCalendarActions];
+
+    private bool HasMenu(TEvent item) => IsMovable(item) || ItemMenuTemplate is not null;
+
+    // The key the menu opens for, on every piece of an event that has a menu: one that can move, or any event when the
+    // app adds items. Null also drops a data-context-key from ItemAttributes, which would open an empty menu. With
+    // SlotMenuTemplate, an event with no menu gets an empty key, so its slot's menu doesn't open on it.
+    private string? MenuKey(TEvent item) => HasMenu(item) ? IdOf(item) : SlotMenuTemplate is null ? null : "";
+
+    // The key the menu opens for on a slot: the date, the first and last slot, and the resource's place. The script
+    // widens it to the slots selected. A day's all-day cell and a month's day are slot -1.
+    private string? SlotKey(string date, string slot, string? resource) =>
+        SlotMenuTemplate is null ? null : $"slot:{date}:{slot}:{slot}:{resource}";
+
+    private string? ColumnSlotKey(int column, int slot) => SlotMenuTemplate is null ? null
+        : SlotKey(CalendarDates.Iso(_days[DayOf(column)]), slot.ToString(CultureInfo.InvariantCulture),
+            HasResourceColumns ? ResourceAt(column).ToString(CultureInfo.InvariantCulture) : null);
+
+    private SchedulerSlot? SlotOf(string? key)
+    {
+        var invariant = CultureInfo.InvariantCulture;
+        if (SlotMenuTemplate is null || key?.Split(':') is not ["slot", var day, var from, var to, var resource]
+            || !DateOnly.TryParseExact(day, "yyyy-MM-dd", invariant, DateTimeStyles.None, out var date)
+            || !int.TryParse(from, invariant, out var first) || !int.TryParse(to, invariant, out var last))
+        {
+            return null;
+        }
+
+        return SlotOf(date, first, last, int.TryParse(resource, invariant, out var place) ? place : -1);
+    }
 
     private string EventClass(TEvent item) => ClassNames.Join(
         ItemTone?.Invoke(item) is { } tone ? ClassNames.Modifier("tb-scheduler__event", tone) : null,
@@ -552,7 +592,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private IReadOnlyDictionary<string, object>? EventAttributes(TEvent item, bool moves)
     {
         var own = ItemAttributes?.Invoke(item);
-        if (MenuKey(item) is null)
+        if (!HasMenu(item))
         {
             return own;
         }
@@ -927,6 +967,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private async Task SelectAsync(DateOnly date, int first, int last, int resource)
     {
+        Telemetry.Used(TelemetryName, "select");
+        await OnSlotSelect.InvokeAsync(SlotOf(date, first, last, resource));
+        _handled++;
+        StateHasChanged();
+    }
+
+    private SchedulerSlot SlotOf(DateOnly date, int first, int last, int resource)
+    {
         var midnight = date.ToDateTime(TimeOnly.MinValue);
         SchedulerSlot slot;
         if (first < 0 || last < 0)
@@ -941,11 +989,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
                 WallTime.ToInstant(midnight + (to + 1) * SlotDuration, Zone), false);
         }
 
-        Telemetry.Used(TelemetryName, "select");
-        await OnSlotSelect.InvokeAsync(resource >= 0 && resource < ResourceList.Count
-            ? slot with { ResourceKey = ResourceList[resource].Key } : slot);
-        _handled++;
-        StateHasChanged();
+        return resource >= 0 && resource < ResourceList.Count
+            ? slot with { ResourceKey = ResourceList[resource].Key } : slot;
     }
 
     private async Task OpenAsync(TEvent item)

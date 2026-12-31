@@ -2768,11 +2768,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>予定の操作</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>カレンダーの操作</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Space キーでつかんで移動、Shift+F10 でメニューを開きます。</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Shift+F10 でメニューを開きます。</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>日付または時間の上で Shift+F10 を押すとメニューが開きます。</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>予定をその時間に移動できません。</value>

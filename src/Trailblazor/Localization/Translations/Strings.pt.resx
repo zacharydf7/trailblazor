@@ -2978,11 +2978,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>Ações do evento</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>Ações do calendário</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Espaço pega o evento para movê-lo e Shift+F10 abre o menu.</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Shift+F10 abre o menu.</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>Em um dia ou horário, Shift+F10 abre o menu.</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>O evento não pode ser movido para esse horário.</value>

@@ -2984,11 +2984,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>Akcje wydarzenia</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>Akcje kalendarza</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Spacja podnosi wydarzenie, aby je przenieść, a Shift+F10 otwiera jego menu.</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Shift+F10 otwiera jego menu.</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>W komórce dnia lub godziny Shift+F10 otwiera jej menu.</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>Nie można przenieść wydarzenia na ten czas.</value>

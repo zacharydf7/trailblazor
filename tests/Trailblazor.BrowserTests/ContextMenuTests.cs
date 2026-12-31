@@ -238,6 +238,15 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Menu(page, "Inner")).ToBeHiddenAsync();
     }
 
+    [Fact]
+    public async Task RightClick_ShouldGiveTheOuterMenuItsOwnKey_WhenTheInnerMenusKeyIsEmpty()
+    {
+        var page = await OpenReadyAsync("chromium");
+
+        Assert.Equal(["Book slot"], await page.Tb().ContextMenu().On(page.GetByText("Open slot")).ItemsAsync());
+        Assert.Equal(["Print hall"], await page.Tb().ContextMenu().On(page.GetByText("Booked slot")).ItemsAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RightClick_ShouldKeepTheMenuInsideTheWindow_WhenNearItsBottomRightCorner(string browser)
     {

@@ -150,6 +150,10 @@ public sealed record SchedulerLabels
     /// <see cref="TbStrings.SchedulerEventActions"/>.</summary>
     public string? EventActions { get; init; }
 
+    /// <summary>Names the menu in place of <see cref="EventActions"/> when <c>SlotMenuTemplate</c> gives the slots one
+    /// too, for <see cref="TbStrings.SchedulerCalendarActions"/>.</summary>
+    public string? CalendarActions { get; init; }
+
     /// <summary>Describes the keys of an event that can be moved, for
     /// <see cref="TbStrings.SchedulerMoveHint"/>.</summary>
     public string? MoveHint { get; init; }
@@ -157,6 +161,10 @@ public sealed record SchedulerLabels
     /// <summary>Describes the keys of an event that has a menu but can't be picked up, for
     /// <see cref="TbStrings.SchedulerMenuHint"/>.</summary>
     public string? MenuHint { get; init; }
+
+    /// <summary>Describes the keys of a grid whose slots have a menu, for
+    /// <see cref="TbStrings.SchedulerSlotMenuHint"/>.</summary>
+    public string? SlotMenuHint { get; init; }
 
     /// <summary>The change time dialog's error when the app's <c>CanMove</c> refuses the time without a reason, for
     /// <see cref="TbStrings.SchedulerCantMove"/>.</summary>

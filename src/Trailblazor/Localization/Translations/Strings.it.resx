@@ -2879,11 +2879,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>Azioni evento</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>Azioni calendario</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Spazio lo prende per spostarlo e Maiusc+F10 apre il suo menu.</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Maiusc+F10 apre il suo menu.</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>Su un giorno o un orario, Maiusc+F10 apre il suo menu.</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>L'evento non può essere spostato a quell'orario.</value>

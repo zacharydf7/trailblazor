@@ -10678,9 +10678,24 @@ public static class ExampleCatalog
                     + "paid, so its rental can't move, and its menu has only the app's two items.\n\n"
                     + "- Nothing on screen shows that the menu is there, so offer its actions elsewhere too, such as "
                     + "in what `OnItemClick` opens.\n"
-                    + "- For a menu on the rest of the calendar, put a [context menu](components/context-menu) around "
-                    + "the scheduler. It opens everywhere but on an event that has a menu of its own.",
+                    + "- For a menu on the empty times, use `SlotMenuTemplate`, as in [A menu for empty times]"
+                    + "(components/scheduler#slot-menu). For one on the rest of the calendar, put a "
+                    + "[context menu](components/context-menu) around the scheduler. It opens everywhere but on an "
+                    + "event or a slot that has a menu of its own.",
                     typeof(SchedulerMenuExample)),
+                new("slot-menu", "A menu for empty times", "`SlotMenuTemplate` gives the slots a menu, such as to add "
+                    + "an event there. The menu opens on a right-click, a long press, Shift+F10 or the context menu "
+                    + "key, on a slot, an all-day cell or a day in the month view, and the template gets the "
+                    + "`SchedulerSlot` that `OnSlotSelect` would. Here it books the dock or closes it for "
+                    + "repairs.\n\n"
+                    + "- To act on several slots at once, drag over them, or widen the selection with Shift and the "
+                    + "arrow keys, then open the menu on one of them. A drag raises `OnSlotSelect` first; Shift with "
+                    + "the arrow keys doesn't.\n"
+                    + "- An event never opens its slot's menu. It opens its own, here with Remove, or without one, "
+                    + "the menu of a context menu around the scheduler, or else the browser's.\n"
+                    + "- Nothing on screen shows that the menu is there, so offer its actions elsewhere too, such as "
+                    + "in what `OnSlotSelect` opens.",
+                    typeof(SchedulerSlotMenuExample)),
                 new("recurring", "Recurring events", "`ItemRecurrence` gives the `RecurrenceSeries` an event repeats "
                     + "by: its rule, first start, length and zone, with its removed and moved occurrences. In place of "
                     + "the event, the scheduler shows each of its occurrences in the period, which `ItemOccurrence` "
@@ -10780,6 +10795,7 @@ public static class ExampleCatalog
                 <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
                     <ItemTemplate>…</ItemTemplate>
                     <ItemMenuTemplate>…</ItemMenuTemplate>
+                    <SlotMenuTemplate>…</SlotMenuTemplate>
                 </TbScheduler>
                 """,
             Keyboard =
@@ -10830,6 +10846,10 @@ public static class ExampleCatalog
                     { When = "On a slot with resource columns" },
                 new(["Enter"], "Moves to the day's first event, or its \"+N more\" button. On a day with neither, "
                     + "selects as Space does.") { When = "On a day in the month view" },
+                new(["Shift+F10", "Menu"], "With `SlotMenuTemplate`, opens the menu of the slot, or of all the "
+                    + "selected slots when it's one of them.") { When = "On a slot" },
+                new(["Shift+F10", "Menu"], "With `SlotMenuTemplate`, opens the day's menu.")
+                    { When = "On a day in the month view" },
                 new(["Up", "Down"], "Moves to the event before or after that starts in the same slot, or in the "
                     + "same day in the month view, where \"+N more\" comes last.") { When = "On an event" },
                 new(["Enter"], "Opens the event, raising `OnItemClick`; from a \"+N more\" list, also closes the "
@@ -10870,6 +10890,8 @@ public static class ExampleCatalog
                     { When = "On \"+N more\"" },
                 new(["Up"], "Moves to the day's last event.") { When = "On \"+N more\"" },
                 new(["Escape"], "Goes back to the day.") { When = "On \"+N more\"" },
+                new(["Shift+F10", "Menu"], "With `SlotMenuTemplate`, opens the menu of its day, or of its slot in the "
+                    + "timeline.") { When = "On \"+N more\"" },
                 new(["Up", "Down"], "Moves to the event before or after in the list.")
                     { When = "In the \"+N more\" list" },
                 new(["Escape"], "Closes the list and goes back to \"+N more\".") { When = "In the \"+N more\" list" },
@@ -10919,9 +10941,11 @@ public static class ExampleCatalog
                 "An event that can move in the grid is described by \"Space picks it up to move it, and Shift+F10 "
                     + "opens its menu.\" One that has a menu but can't be picked up, such as one in the agenda, is "
                     + "described by \"Shift+F10 opens its menu.\"",
-                "An event's menu is named \"Event actions\". The \"Change time…\" dialog is titled with the event's "
-                    + "text, such as \"Change the time of Youth team\", with labeled start and end fields, or first "
-                    + "and last day fields for an all-day event.",
+                "With `SlotMenuTemplate`, the grid is described by \"On a day or time, Shift+F10 opens its menu.\"",
+                "An event's menu is named \"Event actions\", or \"Calendar actions\" when `SlotMenuTemplate` gives "
+                    + "the slots one too. The \"Change time…\" dialog is titled with the event's text, such as \"Change "
+                    + "the time of Youth team\", with labeled start and end fields, or first and last day fields for "
+                    + "an all-day event.",
                 "A recurring event's name ends with \"repeats\", such as \"Morning yoga, 7:00 AM to 8:00 AM, "
                     + "repeats\", and its repeat mark is hidden from screen readers, since the name says it.",
                 "The question of which events a move changes is a dialog titled with the event's text, such as "
@@ -11002,8 +11026,9 @@ public static class ExampleCatalog
                 "Keep the agenda among `Views` for screen reader users and narrow screens, and set "
                     + "`AgendaHeadingLevel` so the day headings fit the page's outline.",
                 "With `ItemTone` or `ItemClass`, say what the color means in the event's text or with an icon too.",
-                "With `ItemMenuTemplate`, give every event at least one item, and offer the same actions elsewhere, "
-                    + "such as in what `OnItemClick` opens, since nothing on screen shows the menu.",
+                "With `ItemMenuTemplate`, give every event at least one item, and with `SlotMenuTemplate` every "
+                    + "slot. Offer the same actions elsewhere, such as in what `OnItemClick` and `OnSlotSelect` open, "
+                    + "since nothing on screen shows the menus.",
                 "Open your own form, such as a [dialog](components/dialog), from `OnSlotSelect` and `OnItemClick`, "
                     + "and keep links, buttons and fields out of `ItemTemplate`, since each event is a button.",
                 "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
@@ -11057,9 +11082,10 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("While a `DataProvider` loads, or after it fails, the grid shows no events for the new period. In "
                     + "the timeline, the same goes for rows a scroll brings into view."),
-                new("On a touch screen a drag scrolls the grid, and a tap selects one slot. A finger held on an event "
-                    + "that can move picks it up to drag it, and held longer opens its menu. The strip that drags an "
-                    + "event's end is twice as tall for a finger, or twice as wide in the timeline."),
+                new("On a touch screen a drag scrolls the grid, and a tap selects one slot. With `SlotMenuTemplate`, "
+                    + "a finger held on a slot opens its menu. A finger held on an event that can move picks it up to "
+                    + "drag it, and held longer opens its menu. The strip that drags an event's end is twice as tall "
+                    + "for a finger, or twice as wide in the timeline."),
                 new("\"Change time…\" steps its times by `SlotDuration`. An end not after the start shows \"The end "
                     + "must come after the start.\", and a time `CanMove` refuses shows its reason, or \"The event "
                     + "can't move to that time.\", under the end; either way the dialog stays open."),
@@ -11086,7 +11112,7 @@ public static class ExampleCatalog
                     + "them as the page prerenders. It loads them again once the page is interactive, and the grid "
                     + "is empty meanwhile, unless a `PrerenderKey` [keeps the prerendered events]"
                     + "(components/scheduler#prerendered-events). The buttons, the keys, selecting a time, opening "
-                    + "or moving an event, its menu and the scroll to the working day start working once the page "
+                    + "or moving an event, the menus and the scroll to the working day start working once the page "
                     + "is interactive; in the month view, a \"+N more\" button opens its list before then. It "
                     + "posts nothing in a static form.",
                 "A load that fails before then shows its message without Retry. A button in your `FailedContent` "
@@ -11116,7 +11142,9 @@ public static class ExampleCatalog
                     + "narrow for its days and `Views` includes the agenda; it switches to the agenda."),
                 new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`; in the month view "
                     + "as tall as its weeks. It sits in a [context menu](components/context-menu)'s `target`, whose "
-                    + "`menu`, named \"Event actions\", holds `change-time` and your `ItemMenuTemplate`'s items."),
+                    + "`menu`, named \"Event actions\", holds `change-time` and your `ItemMenuTemplate`'s items. With "
+                    + "`SlotMenuTemplate`, it's named \"Calendar actions\", and on a slot it holds that template's "
+                    + "items."),
                 new("grid", "The grid of times, or in the month view of days, with `data-month`, and with "
                     + "`data-ready` once its script has attached, and in the timeline once the rows and slots in view "
                     + "are drawn too. In the timeline it has `data-timeline`, and `data-row-window` and "
@@ -11127,22 +11155,26 @@ public static class ExampleCatalog
                 new("resource", "A resource's name: in the timeline, the `rowheader` that starts its row, and with "
                     + "resource columns, a column header under its date. Each has `data-resource`, the resource's "
                     + "place among `Resources` from 0, as its row, cells and columns do."),
-                new("all-day", "A day's cell in the row of all-day events, with `data-date`, and `data-resource` in "
-                    + "a resource's column."),
+                new("all-day", "A day's cell in the row of all-day events, with `data-date`, a `data-slot` of `-1`, "
+                    + "and `data-resource` in a resource's column. With `SlotMenuTemplate`, it also has "
+                    + "`data-context-key`."),
                 new("slot", "One slot of one day, with `data-date` and `data-slot`, its place in the day counted from "
                     + "0 at midnight, even when `DayStart` leaves out the first hours. In the timeline or a "
-                    + "resource's column it also has `data-resource`."),
-                new("day", "A day's cell in the month view, with `data-date`."),
+                    + "resource's column it also has `data-resource`, and with `SlotMenuTemplate`, "
+                    + "`data-context-key`."),
+                new("day", "A day's cell in the month view, with `data-date`, a `data-slot` of `-1` and, with "
+                    + "`SlotMenuTemplate`, `data-context-key`."),
                 new("more", "The \"+N more\" button in a month day's cell, or in a timeline slot. Its popover's "
                     + "`panel` lists events as `event` buttons: in the month, titled with the date, the day's events, "
                     + "and in the timeline, titled with the resource and the slot's date and times, that resource's "
                     + "events over the slot. Each is marked `data-copy` except a hidden event's entry on its first "
                     + "day, or first drawn slot, so each event has one button without it."),
                 new("event", "An event's button, with `data-text` for its `ItemText`, and `data-context-key` when it "
-                    + "has a menu. One that can move in the grid has `data-movable` and `data-key`, and "
-                    + "`data-resizable` when its end can be dragged; while it moves it has `data-picked` (picked up "
-                    + "from the keyboard), `data-moving`, `data-resizing` while its end is dragged, `data-drop-time` "
-                    + "and, on a refused place, `data-drop-refused`. A recurring event has `data-recurring`."),
+                    + "has a menu, or an empty one when only the slots do. One that can move in the grid has "
+                    + "`data-movable` and `data-key`, and `data-resizable` when its end can be dragged; while it moves "
+                    + "it has `data-picked` (picked up from the keyboard), `data-moving`, `data-resizing` while its "
+                    + "end is dragged, `data-drop-time` and, on a refused place, `data-drop-refused`. A recurring "
+                    + "event has `data-recurring`."),
                 new("repeat", "The repeat mark in a recurring event's corner."),
                 new("scope", "In the dialog that asks which events a move changes, the radio group of choices."),
                 new("scope-confirm", "That dialog's OK button."),
@@ -11217,6 +11249,15 @@ public static class ExampleCatalog
                     + "choice without awaiting it, since it waits for the dialog's answer.",
                 "Choose an `ItemMenuTemplate`'s item by the event's key too, as in `ContextMenu(\"Event actions\")"
                     + ".On(key).ChooseAsync(\"Delete\")`.",
+                "Choose a `SlotMenuTemplate`'s item with `ContextMenu(\"Calendar actions\").On(key)`, where the key is "
+                    + "the `data-context-key` of the slot's cell. An event's menu has that name then too, not \"Event "
+                    + "actions\".",
+                "Find a slot's cell by its date and its place in the day, such as "
+                    + "`[data-date=\"2026-06-16\"][data-slot=\"18\"]` for 9:00 in half-hour slots, or `-1` for the "
+                    + "whole day. In Playwright, `On` also takes the cell itself.",
+                "To choose for several slots, call `SelectAsync(start, end)` first, then open the menu on one of them. "
+                    + "In bUnit, the menu always gets one slot, since the grid's script, which gives it the selection, "
+                    + "doesn't run there.",
                 "`ResourcesAsync()`, or `Resources` in bUnit, reads the names of the resources drawn. In the timeline, "
                     + "`DaysAsync()` returns all its days, drawn or not.",
                 "In the timeline, `EventsAsync()` and `Events` list only the events drawn, near the view. Without "
@@ -19378,7 +19419,8 @@ public static class ExampleCatalog
                     + "items of a [virtual list](components/virtual-list#context-menu) with a `KeySelector`.\n\nWith "
                     + "`KeyedOnly`, the menu opens only on the keyed elements, and the rest of the area is left to a "
                     + "context menu around this one, or else to the browser's own menu, as a "
-                    + "[scheduler](components/scheduler#event-menu)'s empty slots are.",
+                    + "[scheduler](components/scheduler#event-menu)'s empty slots are unless they have "
+                    + "[a menu of their own](components/scheduler#slot-menu).",
                     typeof(ContextMenuKeysExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the menu's items and those of its submenus: `Small`, "
                     + "`Medium` by default, or `Large`, as on a [menu](components/menu#sizes).",

@@ -196,6 +196,7 @@ from both.
 
 #### 2027-01-02
 
+- `TbScheduler` takes `SlotMenuTemplate`, a menu for its empty slots, all-day cells and month days, such as to add an event there or block the time. It opens as an event's menu does and gets the `SchedulerSlot`, or the whole selection when opened on a selected slot. The events' menu is then named "Calendar actions" instead of "Event actions", so a test that finds it by name needs the new one. `Labels.CalendarActions` words the name, and `Labels.SlotMenuHint` the grid's new description. With or without the template, a right-click on a selected slot no longer drops the selection, and Playwright's `SelectAsync` no longer widens a selection it starts in (#1239).
 - The filter of a nullable date column in `TbDataGrid` has a Not blank checkbox under Blank, for the rows with any date, such as the orders that have shipped. It reaches `Filters` as `IsNotEmpty`, and `Labels.FilterNotBlank` words it. A Playwright test that finds Blank with `GetByRole` or `GetByLabel` now needs `Exact = true`, or it matches Not blank too (#1238).
 - A data annotation of the app's own can ask the app's services when `TbPropertyGrid` or an editable `TbDataGrid` checks a value, as it already could in a `TbForm`. In the two grids, `ValidationContext.GetService` used to return `null` (#1238).
 - When the app removes the current step of a `TbStepper` without an `ActiveKey`, the next step that isn't disabled becomes current, or else the one before. The stepper used to be left with no current step, so no content showed (#1238).

@@ -126,6 +126,8 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 3:00 PM to 3:30 PM");
         await bookings.SelectAsync(new DateTime(2026, 6, 16, 13, 0, 0), new DateTime(2026, 6, 16, 14, 0, 0));
         await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 1:00 PM to 2:00 PM");
+        await bookings.SelectAsync(new DateTime(2026, 6, 16, 13, 30, 0), new DateTime(2026, 6, 16, 14, 30, 0));
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 1:30 PM to 2:30 PM");
 
         await bookings.SelectAllDayAsync(new DateOnly(2026, 6, 16));
 

@@ -11,8 +11,14 @@ Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.set -> void
 Trailblazor.PropertyGridLabels.CheckFailed.get -> string?
 Trailblazor.PropertyGridLabels.CheckFailed.init -> void
+Trailblazor.SchedulerLabels.CalendarActions.get -> string?
+Trailblazor.SchedulerLabels.CalendarActions.init -> void
+Trailblazor.SchedulerLabels.SlotMenuHint.get -> string?
+Trailblazor.SchedulerLabels.SlotMenuHint.init -> void
 Trailblazor.TbRibbonTab.DisabledReason.get -> string?
 Trailblazor.TbRibbonTab.DisabledReason.set -> void
+Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerSlot!>?
+Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.set -> void
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.get -> bool?
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
@@ -23,6 +29,8 @@ const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
 const Trailblazor.TbStrings.RichTextEditorCodeBlock = "RichTextEditor.CodeBlock" -> string!
+const Trailblazor.TbStrings.SchedulerCalendarActions = "Scheduler.CalendarActions" -> string!
+const Trailblazor.TbStrings.SchedulerSlotMenuHint = "Scheduler.SlotMenuHint" -> string!
 override Trailblazor.DatePreset<TDate>.Equals(object? obj) -> bool
 override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
 override Trailblazor.DatePreset<TDate>.ToString() -> string!

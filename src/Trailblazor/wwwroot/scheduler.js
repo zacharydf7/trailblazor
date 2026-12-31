@@ -39,6 +39,9 @@ export function attachScheduler(grid, events) {
     /** @type {{ date: string, resource: string | undefined, slot: number, dragged: boolean } | null} */
     let drag = null;
     let skipClick = false;
+    // Set by a press that may open a slot's menu and is about to focus the slot, so a selected one keeps the selection
+    // the menu is for.
+    let forMenu = false;
 
     /** @returns {HTMLElement | null} */
     const cellAt = (date, slot, resource = undefined) => grid.querySelector(`[role="gridcell"][data-date="${date}"]`
@@ -84,27 +87,36 @@ export function attachScheduler(grid, events) {
         cell.focus();
     };
 
+    // The selection's first and last slot, whichever end it started from.
+    const ends = () => [Math.min(selection.from, selection.to), Math.max(selection.from, selection.to)];
+    const isSelected = cell => selection !== null && sameColumn(cell, selection.date, selection.resource)
+        && slotOf(cell) >= ends()[0] && slotOf(cell) <= ends()[1];
+    // With SlotMenuTemplate, a cell's key names its own slot, or every selected slot when it's one of them.
+    const setMenuKey = (cell, first, last) => {
+        if (cell.dataset.contextKey) {
+            cell.dataset.contextKey = `slot:${cell.dataset.date}:${first}:${last}:${cell.dataset.resource ?? ''}`;
+        }
+    };
     const mark = () => {
-        grid.querySelectorAll('[role="gridcell"][aria-selected]')
-            .forEach(cell => cell.removeAttribute('aria-selected'));
+        grid.querySelectorAll('[role="gridcell"][aria-selected]').forEach(cell => {
+            cell.removeAttribute('aria-selected');
+            setMenuKey(cell, slotOf(cell), slotOf(cell));
+        });
         if (!selection) {
             return;
         }
 
-        const low = Math.min(selection.from, selection.to);
-        const high = Math.max(selection.from, selection.to);
         grid.querySelectorAll(`[role="gridcell"][data-date="${selection.date}"]`).forEach(cell => {
-            const slot = slotOf(cell);
-            if (slot >= low && slot <= high && cell.dataset.resource === selection.resource) {
+            if (isSelected(cell)) {
                 cell.setAttribute('aria-selected', 'true');
+                setMenuKey(cell, ...ends());
             }
         });
     };
     const select = (date, from, to, resource) => {
         selection = { date, resource, from, to };
         mark();
-        callDotNet(events, 'OnSelect', date, Math.min(from, to), Math.max(from, to),
-            resource === undefined ? -1 : Number(resource));
+        callDotNet(events, 'OnSelect', date, ...ends(), resource === undefined ? -1 : Number(resource));
     };
     const drop = () => {
         selection = null;
@@ -370,6 +382,9 @@ export function attachScheduler(grid, events) {
     const onPointerDown = event => {
         skipClick = false;
         const cell = cellOf(event.target);
+        // On a Mac, a press with Ctrl is a right-press, and a pen opens the menu by resting.
+        forMenu = cell !== null && cell !== page.activeElement
+            && (event.button === 2 || event.ctrlKey || event.pointerType === 'pen');
         if (event.button !== 0 || event.pointerType === 'touch' || !cell || controlOf(event.target)) {
             return;
         }
@@ -390,15 +405,18 @@ export function attachScheduler(grid, events) {
             mark();
         }
     };
-    const onPointerUp = () => {
+    const endDrag = () => {
         page.removeEventListener('pointermove', onPointerMove);
         page.removeEventListener('pointerup', onPointerUp);
-        if (drag?.dragged && selection) {
+        drag = null;
+    };
+    const onPointerUp = () => {
+        const dragged = drag?.dragged;
+        endDrag();
+        if (dragged && selection) {
             skipClick = true;
             select(selection.date, selection.from, selection.to, selection.resource);
         }
-
-        drag = null;
     };
     const onClick = event => {
         const cell = cellOf(event.target);
@@ -413,6 +431,9 @@ export function attachScheduler(grid, events) {
     };
 
     const onFocusIn = event => {
+        // A menu gives focus back as it closes, straight from its item.
+        const kept = forMenu || Boolean(elementOf(event.relatedTarget)?.closest('[role="menu"]'));
+        forMenu = false;
         const cell = cellOf(event.target);
         if (!cell) {
             return;
@@ -422,8 +443,7 @@ export function attachScheduler(grid, events) {
         current = cell;
         inGrid = true;
         setStop(cell);
-        if (cell === event.target && selection
-            && (!sameColumn(cell, selection.date, selection.resource) || slotOf(cell) !== selection.to)) {
+        if (cell === event.target && selection && !(isSelected(cell) && (kept || slotOf(cell) === selection.to))) {
             drop();
         }
     };
@@ -431,6 +451,10 @@ export function attachScheduler(grid, events) {
     const onFocusOut = event => {
         if (event.relatedTarget && !grid.contains(event.relatedTarget)) {
             inGrid = false;
+            // The press of a resting pen opens the menu, so it no longer drags.
+            if (event.relatedTarget.closest('[role="menu"]')) {
+                endDrag();
+            }
         }
     };
     // A press outside the grid moves the user on, so a render that follows leaves focus alone.
@@ -525,8 +549,7 @@ export function attachScheduler(grid, events) {
             grid.removeEventListener('focusin', onFocusIn);
             grid.removeEventListener('focusout', onFocusOut);
             page.removeEventListener('pointerdown', onPagePointerDown);
-            page.removeEventListener('pointermove', onPointerMove);
-            page.removeEventListener('pointerup', onPointerUp);
+            endDrag();
         },
     });
 }

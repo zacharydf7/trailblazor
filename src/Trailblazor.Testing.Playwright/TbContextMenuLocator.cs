@@ -42,9 +42,11 @@ public sealed class TbContextMenuLocator
     private const string Area = "*[contains(concat(' ', normalize-space(@class), ' '), ' tb-context-menu ')]";
 
     // The areas whose menus could open on an element, outermost first: those that open anywhere, and the nearest one
-    // around each keyed element it's in. The outermost of all is there too, so an area that can't open can say why.
+    // around the keyed element it's in, unless that key is empty, as on a scheduler's event with no menu of its own.
+    // The outermost of all is there too, so an area that can't open can say why.
     private const string AreasAround = $"ancestor-or-self::{Area}[not(@data-keyed-only)]"
-        + $" | ancestor-or-self::*[@data-context-key]/ancestor::{Area}[1] | ancestor-or-self::{Area}[last()]";
+        + $" | ancestor-or-self::*[@data-context-key][1][@data-context-key != '']/ancestor::{Area}[1]"
+        + $" | ancestor-or-self::{Area}[last()]";
 
     /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
     /// a submenu, as in <c>ItemsAsync("Move to")</c>, to read its items instead. Right-clicks the element
@@ -123,7 +125,7 @@ public sealed class TbContextMenuLocator
         }
 
         if (await _target.GetAttributeAsync("data-keyed-only") is not null
-            && await _at.EvaluateAsync<bool>("at => at.closest('[data-context-key]') === null"))
+            && await _at.EvaluateAsync<bool>(HasNoKey, await _target.ElementHandleAsync()))
         {
             throw new InvalidOperationException(KeyedOnly);
         }
@@ -140,12 +142,45 @@ public sealed class TbContextMenuLocator
         await _at.ScrollIntoViewIfNeededAsync();
         await Commit.ToggledAsync(menu, async () =>
         {
-            await _at.ClickAsync(new() { Button = MouseButton.Right });
+            if (!await _at.EvaluateAsync<bool>(RightClickCoveredSlot))
+            {
+                await _at.ClickAsync(new() { Button = MouseButton.Right });
+            }
+
             return true;
         });
         await Assertions.Expect(menu).ToHaveAttributeAsync("data-open", "");
         return menu;
     }
+
+    // Whether the nearest key of this context menu around the element is missing or empty. A key inside a context menu
+    // nested in this one is that menu's.
+    private const string HasNoKey = """
+        (at, area) => {
+            let keyed = at.closest('[data-context-key]');
+            while (keyed && ![area, keyed].includes(keyed.closest('.tb-context-menu'))) {
+                keyed = keyed.parentElement.closest('[data-context-key]');
+            }
+
+            return !keyed?.dataset.contextKey;
+        }
+        """;
+
+    // An event can cover the middle of a scheduler's slot, where a click would open the event's menu. Then the slot
+    // gets the right-click itself.
+    private const string RightClickCoveredSlot = """
+        at => {
+            const box = at.getBoundingClientRect();
+            const point = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
+            const covered = at.matches('.tb-scheduler [role=gridcell]') && document
+                .elementFromPoint(point.clientX, point.clientY)?.closest('[data-part=event], [data-part=more]');
+            if (covered) {
+                at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...point }));
+            }
+
+            return Boolean(covered);
+        }
+        """;
 
     private static string Css(string text) => text.Replace("\\", "\\\\").Replace("\"", "\\\"");
 }

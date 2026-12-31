@@ -35,6 +35,20 @@
         </ChildContent>
         <Items><TbMenuItem OnClick="@(() => _chosen = "Outer")">Outer item</TbMenuItem></Items>
     </TbContextMenu>
+    @* An empty key keeps the inner menu closed, as on a scheduler's event with no menu of its own. *@
+    <TbContextMenu AriaLabel="Hall" KeyedOnly>
+        <ChildContent>
+            <div data-context-key="hall">
+                <TbContextMenu AriaLabel="Slot" KeyedOnly>
+                    <ChildContent>
+                        <div data-context-key="slot"><p>Open slot</p><p data-context-key="">Booked slot</p></div>
+                    </ChildContent>
+                    <Items><TbMenuItem>Book @context.Key</TbMenuItem></Items>
+                </TbContextMenu>
+            </div>
+        </ChildContent>
+        <Items><TbMenuItem>Print @context.Key</TbMenuItem></Items>
+    </TbContextMenu>
     <div dir="rtl">
         <TbContextMenu AriaLabel="Right to left">
             <ChildContent><p>Right-to-left area</p></ChildContent>

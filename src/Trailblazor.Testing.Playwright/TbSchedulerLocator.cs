@@ -683,6 +683,12 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
 
         await cell.FocusAsync();
+        // On a slot that's still selected, the keys would widen that selection instead of starting a new one.
+        if (await cell.GetAttributeAsync("aria-selected") == "true")
+        {
+            await Grid.Page.Keyboard.PressAsync("Escape");
+        }
+
         var key = !timeline ? "Shift+ArrowDown"
             : await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'") ? "Shift+ArrowLeft"
             : "Shift+ArrowRight";

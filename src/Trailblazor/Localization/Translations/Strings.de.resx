@@ -2774,11 +2774,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>Terminaktionen</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>Kalenderaktionen</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Die Leertaste nimmt den Termin zum Verschieben auf, Umschalt+F10 öffnet sein Menü.</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Umschalt+F10 öffnet sein Menü.</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>Bei einem Tag oder einer Uhrzeit öffnet Umschalt+F10 das zugehörige Menü.</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>Der Termin kann nicht auf diese Zeit verschoben werden.</value>

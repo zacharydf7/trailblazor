@@ -1,0 +1,43 @@
+<TbStack Gap="3">
+    <TbScheduler TEvent="Booking" AriaLabel="Dock bookings" Items="_bookings" Date="Week" TimeZone="LakeTime"
+                 ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+                 ItemText="booking => booking.Title" ItemAllDay="booking => booking.AllDay">
+        <SlotMenuTemplate Context="slot">
+            <TbMenuItem OnClick="@(() => Add("Ranger boat", slot))">Book for the ranger boat</TbMenuItem>
+            <TbMenuItem OnClick="@(() => Add("Closed for repairs", slot))">Close for repairs</TbMenuItem>
+        </SlotMenuTemplate>
+        <ItemMenuTemplate Context="booking">
+            <TbMenuItem Tone="Tone.Danger" OnClick="() => Remove(booking)">Remove</TbMenuItem>
+        </ItemMenuTemplate>
+    </TbScheduler>
+    <output aria-label="Last dock change">@_last</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo LakeTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+    private string _last = "";
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Water sampling", new(2026, 6, 16, 9, 0, 0, TimeSpan.FromHours(-6)),
+            new(2026, 6, 16, 11, 0, 0, TimeSpan.FromHours(-6))),
+    ];
+
+    private void Add(string title, SchedulerSlot slot)
+    {
+        _bookings.Add(new(title, slot.Start, slot.End, slot.AllDay));
+        _last = $"{title}, {When(slot)}.";
+    }
+
+    private void Remove(Booking booking)
+    {
+        _bookings.Remove(booking);
+        _last = $"Removed {booking.Title}.";
+    }
+
+    private static string When(SchedulerSlot slot) => slot.AllDay ? $"{slot.Start:dddd, MMMM d}"
+        : $"{slot.Start:dddd, MMMM d, h:mm tt} to {slot.End:h:mm tt}";
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+}

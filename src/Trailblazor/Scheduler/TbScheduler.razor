@@ -66,12 +66,12 @@
             }
         </div>
     }
-    <TbContextMenu KeyedOnly AriaLabel="@(Labels.EventActions ?? Localizer[TbStrings.SchedulerEventActions])"
-                   class="tb-scheduler__body" Items="EventMenu">
+    <TbContextMenu KeyedOnly AriaLabel="@MenuLabel" class="tb-scheduler__body" Items="MenuItems">
         <div class="tb-scheduler__scroll" data-part="scroll">
             @* The script attaches to this element once, so the agenda view keeps it, without a role, around its list. *@
             <div @ref="_grid" role="@(IsAgenda ? null : "grid")" data-part="grid"
                  aria-multiselectable="@(IsAgenda ? null : "true")" aria-label="@(IsAgenda ? null : PeriodText)"
+                 aria-describedby="@(IsAgenda || SlotMenuTemplate is null ? null : SlotMenuHintId)"
                  aria-busy="@(_busy ? "true" : null)"
                  aria-rowcount="@(IsAgenda ? null : IsMonth ? _days.Count / 7 + 1 : IsTimeline ? ResourceList.Count + 2
                                  : _shownSlots.Last - _shownSlots.First + 2 + HeadRows)"
@@ -150,6 +150,7 @@
                             <div role="gridcell" data-part="all-day"
                                  data-date="@CalendarDates.Iso(_days[DayOf(column)])"
                                  data-resource="@(HasResourceColumns ? ResourceAt(column) : null)"
+                                 data-context-key="@ColumnSlotKey(column, -1)"
                                  data-slot="-1" tabindex="-1" class="tb-scheduler__all-day">
                                 <span class="tb-visually-hidden">@SlotName(column, -1)</span>
                                 @foreach (var bar in _bars[column])
@@ -199,6 +200,7 @@
                                 <div role="gridcell" data-part="slot"
                                      data-date="@CalendarDates.Iso(_days[DayOf(column)])" data-slot="@row"
                                      data-resource="@(HasResourceColumns ? ResourceAt(column) : null)"
+                                     data-context-key="@ColumnSlotKey(column, row)"
                                      data-home="@(IsHome(column, row) ? "" : null)"
                                      tabindex="@(IsHome(column, row) ? 0 : -1)" class="@SlotClass(DayOf(column), row)">
                                     <span class="tb-visually-hidden">@SlotName(column, row)</span>
@@ -258,6 +260,10 @@
     @if (OnMove.HasDelegate || ItemMenuTemplate is not null)
     {
         <span id="@MenuHintId" hidden>@(Labels.MenuHint ?? Localizer[TbStrings.SchedulerMenuHint])</span>
+    }
+    @if (SlotMenuTemplate is not null)
+    {
+        <span id="@SlotMenuHintId" hidden>@(Labels.SlotMenuHint ?? Localizer[TbStrings.SchedulerSlotMenuHint])</span>
     }
 </div>
 
@@ -335,6 +341,7 @@
                     var date = _days[day];
                     var hidden = _month.Days[day].Count(entry => entry.Hidden);
                     <div role="gridcell" data-part="day" data-date="@CalendarDates.Iso(date)" data-slot="-1"
+                         data-context-key="@SlotKey(CalendarDates.Iso(date), "-1", null)"
                          aria-current="@(date == Today ? "date" : null)" data-home="@(IsHome(day, -1) ? "" : null)"
                          tabindex="@(IsHome(day, -1) ? 0 : -1)"
                          class="@ClassNames.Join("tb-scheduler__cell",
@@ -456,6 +463,7 @@
                        holds the text it shows (WCAG 2.5.3). *@
                     <div @key="shared.Key" role="gridcell" aria-colindex="@shared.Index" data-part="slot"
                          data-date="@shared.Date" data-slot="@shared.Slot" data-resource="@resource"
+                         data-context-key="@SlotKey(shared.Date, shared.Slot, resource)"
                          aria-label="@(shows ? null : label)" data-home="@(home ? "" : null)"
                          tabindex="@(home ? "0" : "-1")" style="@shared.Style" class="@shared.Class">
                         @if (shows)
@@ -532,8 +540,12 @@
         }
     </text>;
 
-    private RenderFragment EventMenu(ContextMenuContext menu) => @<text>
-        @if (menu.Key is { } key && TryFind(key, out var item))
+    private RenderFragment MenuItems(ContextMenuContext menu) => @<text>
+        @if (SlotOf(menu.Key) is { } slot)
+        {
+            @SlotMenuTemplate!(slot)
+        }
+        else if (menu.Key is { } key && TryFind(key, out var item))
         {
             @if (IsMovable(item))
             {

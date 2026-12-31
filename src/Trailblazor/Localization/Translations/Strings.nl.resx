@@ -2774,11 +2774,17 @@
   <data name="Scheduler.EventActions" xml:space="preserve">
     <value>Acties voor afspraak</value>
   </data>
+  <data name="Scheduler.CalendarActions" xml:space="preserve">
+    <value>Acties voor agenda</value>
+  </data>
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Spatie pakt het op om het te verplaatsen en Shift+F10 opent het menu.</value>
   </data>
   <data name="Scheduler.MenuHint" xml:space="preserve">
     <value>Shift+F10 opent het menu.</value>
+  </data>
+  <data name="Scheduler.SlotMenuHint" xml:space="preserve">
+    <value>Op een dag of tijdstip opent Shift+F10 het menu.</value>
   </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>De afspraak kan niet naar die tijd worden verplaatst.</value>

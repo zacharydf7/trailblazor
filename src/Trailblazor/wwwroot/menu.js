@@ -133,7 +133,12 @@ export function createContextMenu(target, menu, events) {
     });
 
     const keyOf = (element, area = target) => {
-        const keyed = element.closest('[data-context-key]');
+        let keyed = element.closest('[data-context-key]');
+        // A key inside a context menu nested in the area is that menu's.
+        while (keyed && ![area, keyed].includes(keyed.closest('.tb-context-menu'))) {
+            keyed = keyed.parentElement.closest('[data-context-key]');
+        }
+
         return keyed && area.contains(keyed) ? keyed.dataset.contextKey : '';
     };
     // Placed at once, as the list's own placement waits a frame, which would show it at the window's corner first.
