@@ -81,6 +81,7 @@ public class SortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Handle(page, "Check weather")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowRight");
         await Expect(page.GetByTestId("done")).ToHaveTextAsync("Check weather, Book campsite");
+        await Expect(Handle(page, "Check weather")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowRight");
         await page.Keyboard.PressAsync("ArrowLeft");
 
