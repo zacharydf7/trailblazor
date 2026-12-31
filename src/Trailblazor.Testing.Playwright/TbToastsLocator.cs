@@ -39,16 +39,15 @@ public sealed class TbToastsLocator(ILocator scope)
     }
 
     /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, clicks its action
-    /// button, such as <c>Undo</c>, and waits until the app has run the action, or until a dialog opens, since an
-    /// action that awaits the dialog's answer finishes only once the test answers it. Throws when the toast's action
-    /// has another name, or it has none.</summary>
+    /// button with this name, such as <c>Undo</c>, and waits until the app has run the action, or until a dialog opens,
+    /// since an action that awaits the dialog's answer finishes only once the test answers it. Throws when the toast
+    /// has no action with that name.</summary>
     public async Task ChooseAsync(string text, string action)
     {
         var toast = await MarkAsync(await WaitForAsync(text));
-        // A toast turns inert as it starts to fade, which hides its button from role queries, so the click and the
+        // A toast turns inert as it starts to fade, which hides its buttons from role queries, so the click and the
         // wait find the button by its part.
-        var button = toast.Locator("[data-part=action]");
-        if (await button.And(toast.GetByRole(AriaRole.Button, new() { Name = action, Exact = true })).CountAsync() == 0)
+        if (await Lookup.NamedAsync(toast.Locator("[data-part=action]"), action) is not [var button, ..])
         {
             throw new InvalidOperationException($"The toast showing \"{text}\" has no action named \"{action}\".");
         }

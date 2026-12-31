@@ -2096,6 +2096,9 @@
   <data name="Toast.ActionAvailable" xml:space="preserve">
     <value>{0}を使用できます。F8キーを押してください。</value>
   </data>
+  <data name="Toast.ActionsAvailable" xml:space="preserve">
+    <value>{0}と{1}を使用できます。F8キーを押してください。</value>
+  </data>
   <data name="Toast.Dismiss" xml:space="preserve">
     <value>閉じる</value>
   </data>

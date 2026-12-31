@@ -104,18 +104,22 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
         }
 
         builder.CloseElement();
-        builder.CloseElement();
-        if (Toast.Options.Action is { } action)
+        // Two buttons beside the message would leave it little room, so they go under it.
+        var actions = Toast.Options.Actions;
+        if (actions is [var first, var second])
         {
-            builder.OpenComponent<TbButton>(25);
-            builder.AddComponentParameter(26, nameof(TbButton.Variant), Variant.Text);
-            builder.AddComponentParameter(27, nameof(TbButton.Size), Size.Small);
-            builder.AddComponentParameter(28, nameof(TbButton.OnClick),
-                EventCallback.Factory.Create<MouseEventArgs>(this, () => RunAsync(action)));
-            builder.AddComponentParameter(29, nameof(TbButton.ChildContent),
-                (RenderFragment)(text => text.AddContent(0, action.Text)));
-            builder.AddAttribute(30, "data-part", "action");
-            builder.CloseComponent();
+            builder.OpenElement(25, "div");
+            builder.AddAttribute(26, "class", "tb-toast__actions");
+            builder.AddEventStopPropagationAttribute(27, "onclick", true);
+            builder.AddContent(28, Button(first));
+            builder.AddContent(29, Button(second));
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+        if (actions is [var only])
+        {
+            builder.AddContent(30, Button(only));
         }
 
         builder.OpenComponent<TbIconButton>(31);
@@ -128,6 +132,19 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
         builder.CloseComponent();
         builder.CloseElement();
     }
+
+    private RenderFragment Button(ToastAction action) => builder =>
+    {
+        builder.OpenComponent<TbButton>(0);
+        builder.AddComponentParameter(1, nameof(TbButton.Variant), Variant.Text);
+        builder.AddComponentParameter(2, nameof(TbButton.Size), Size.Small);
+        builder.AddComponentParameter(3, nameof(TbButton.OnClick),
+            EventCallback.Factory.Create<MouseEventArgs>(this, () => RunAsync(action)));
+        builder.AddComponentParameter(4, nameof(TbButton.ChildContent),
+            (RenderFragment)(text => text.AddContent(0, action.Text)));
+        builder.AddAttribute(5, "data-part", "action");
+        builder.CloseComponent();
+    };
 
     // The action a click on the message runs, when the toast asks for that and has one.
     private ToastAction? ClickedAction => Toast.Options.ClickRunsAction ? Toast.Options.Action : null;

@@ -2099,6 +2099,9 @@
   <data name="Toast.ActionAvailable" xml:space="preserve">
     <value>{0} beschikbaar, druk op F8.</value>
   </data>
+  <data name="Toast.ActionsAvailable" xml:space="preserve">
+    <value>{0} en {1} beschikbaar, druk op F8.</value>
+  </data>
   <data name="Toast.Dismiss" xml:space="preserve">
     <value>Sluiten</value>
   </data>

@@ -59,6 +59,31 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toast_ShouldPutItsTwoActionsUnderTheMessage_WhenItHasASecondaryAction(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/toast");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Move photo" }).ClickAsync();
+        var toast = Toast(page, "Photo moved");
+        var undo = toast.GetByRole(AriaRole.Button, new() { Name = "Undo" });
+        var open = toast.GetByRole(AriaRole.Button, new() { Name = "Open album" });
+        await Expect(undo).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("F8");
+        await Expect(undo).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(open).ToBeFocusedAsync();
+        await Expect(toast).ToHaveCSSAsync("translate", "none");
+        var message = (await toast.Locator("[data-part=message]").BoundingBoxAsync())!;
+        var (first, second) = ((await undo.BoundingBoxAsync())!, (await open.BoundingBoxAsync())!);
+        await page.Tb().Toasts.ChooseAsync("Photo moved", "Open album");
+
+        Assert.True(first.Y >= message.Y + message.Height);
+        Assert.Equal(first.Y, second.Y);
+        Assert.True(second.X > first.X);
+        await Expect(page.GetByText("Album opened")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toast_ShouldFadeOutOfReachBeforeItGoes_WhenClosed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/toast");

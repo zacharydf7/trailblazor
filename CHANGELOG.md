@@ -200,6 +200,7 @@ they run by version. The docs site's Upgrading page is built from both.
 - A `TbTableOfContents` in an element that scrolls, such as a tall list beside a page, scrolls it to keep the link to the section in view showing, except while the mouse is over it
 - When a `TbTableOfContents` is in an element that scrolls, such as a tall list beside a page, that element now scrolls to keep the marked link in view, except while the mouse is over it.
 - When a `TbTableOfContents` is in an element that scrolls, such as a tall list beside a page, that element now scrolls to keep the marked link in view, except while the mouse is over it or focus is in it. Contents that were hidden, such as in a closed `<details>`, open at that link.
+- `ToastOptions.SecondaryAction` adds a second button to a toast, such as "View" after "Undo". In the testing kits, `Toasts.ChooseAsync` clicks either one by its name.
 
 #### 2027-01-03
 

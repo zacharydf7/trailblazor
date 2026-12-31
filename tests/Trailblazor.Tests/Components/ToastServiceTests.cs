@@ -418,6 +418,45 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task SecondaryAction_ShouldAddASecondButtonAndRunOnItsOwn_WhenClicked()
+    {
+        var host = Render<ToastHost>();
+        var announcer = Render<AnnouncerHost>();
+        List<string> ran = [];
+
+        var toast = Toasts.Show("Photo moved", options: new()
+        {
+            Action = new("Undo", EventCallback.Factory.Create(this, () => ran.Add("undo"))),
+            SecondaryAction = new("View", EventCallback.Factory.Create(this, () => ran.Add("view"))),
+            ClickRunsAction = true,
+        });
+        announcer.WaitForAssertion(() => Assert.Equal("Photo moved. Undo and View available, press F8.",
+            announcer.Find("[role=status] p").TextContent));
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(["Undo", "View"], host.FindAll("[data-part=action]").Select(button => button.TextContent.Trim()));
+        await host.Tb().Toasts.ChooseAsync("Photo moved", "View");
+
+        Assert.Equal(["view"], ran);
+        Assert.Equal(ToastCloseReason.Action, await toast.Closed);
+    }
+
+    [Fact]
+    public void SecondaryAction_ShouldActAsTheOnlyAction_WhenThereIsNoOther()
+    {
+        var host = Render<ToastHost>();
+        var announcer = Render<AnnouncerHost>();
+
+        var toast = Toasts.Show("Photo moved",
+            options: new() { SecondaryAction = new("View", EventCallback.Empty) });
+        announcer.WaitForAssertion(() => Assert.Equal("Photo moved. View available, press F8.",
+            announcer.Find("[role=status] p").TextContent));
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.True(toast.IsOpen);
+        Assert.Single(host.FindAll("[data-part=action]"));
+    }
+
+    [Fact]
     public void Toast_ShouldCloseOnTime_WhenGivenAnActionAndADuration()
     {
         Render<ToastHost>();

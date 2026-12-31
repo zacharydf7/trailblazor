@@ -9599,6 +9599,8 @@ public static class ExampleCatalog
                 "For an action unrelated to a tag or filter, use a [button](components/button).",
                 "For a count or a dot on something else, use a [badge](components/badge).",
                 "To pick from a fixed set in a form, use a [checkbox group](components/checkbox-group).",
+                "To bind a row of filters to one value or a list of values, use a "
+                    + "[toggle group](components/toggle-group).",
             ],
             Related = ["badge", "button", "checkbox-group", "toggle-group"],
             Sections =
@@ -26100,9 +26102,11 @@ public static class ExampleCatalog
                     typeof(ToastExample)),
                 new("title", "Title", "`Title` adds a heading above a toast's message, read out before the message.",
                     typeof(ToastTitleExample)),
-                new("action", "Action", "`Action` adds a button, such as Undo, to a toast. It's read out after the "
-                    + "message, as in \"Undo available, press F8.\" Offer the same action somewhere else in the app "
-                    + "too, since a toast can be dismissed before it is used.", typeof(ToastActionExample)),
+                new("action", "Action", "`Action` adds a button, such as Undo, to a toast, and `SecondaryAction` a "
+                    + "second one after it. With both, they sit under the message.\n\n"
+                    + "The buttons are read out after the message, as in \"Undo available, press F8.\" Offer the same "
+                    + "actions somewhere else in the app too, since a toast can be dismissed before they are used. "
+                    + "For more than two choices, use a [dialog](components/dialog).", typeof(ToastActionExample)),
                 new("click", "Clicking the message", "`ClickRunsAction` makes a click on a toast's title or message "
                     + "run its `Action` too, as a \"New message\" toast often opens the message. The action's button "
                     + "is still how keyboard and screen reader users get there, so a toast without an `Action` "
@@ -26115,7 +26119,7 @@ public static class ExampleCatalog
                     + "closes it as its Dismiss button does; otherwise it slides back.",
                     typeof(ToastContentExample)),
                 new("duration", "Duration", "`Duration` sets how long a toast stays, and `StayOpen` keeps it "
-                    + "until it's dismissed. Danger toasts and toasts with an `Action` stay until they are dismissed "
+                    + "until it's dismissed. Danger toasts and toasts with an action stay until they are dismissed "
                     + "unless given a `Duration`, so the action can't time out unseen. Every toast's timer pauses while "
                     + "the pointer or focus is on any toast, or the page is hidden.", typeof(ToastDurationExample)),
                 new("key", "Updating a toast", "`Key` identifies a toast's message. Showing a toast with the key of "
@@ -26152,7 +26156,7 @@ public static class ExampleCatalog
                 "A toast's title and message are read as one message, such as \"Upload failed. The file is too "
                     + "large.\"",
                 "A toast with an action then names it and the key that reaches it, such as \"Undo available, press "
-                    + "F8.\"",
+                    + "F8.\" With two actions, it names both, as in \"Undo and Open album available, press F8.\"",
                 "`Danger` and `Warning` toasts are read assertively, interrupting what the screen reader is saying; "
                     + "the others are read politely, after it.",
                 "Updating an open toast, through its `Key` or `Update`, reads its new message.",
@@ -26216,7 +26220,7 @@ public static class ExampleCatalog
                 new("icon", "The icon that shows the toast's tone."),
                 new("title", "The toast's title."),
                 new("message", "The toast's text."),
-                new("action", "The toast's action button, such as Undo."),
+                new("action", "Each of the toast's action buttons, such as Undo."),
                 new("close", "The button that dismisses the toast."),
             ],
             Scenario = new("action", "it archives a report, presses Undo on the toast that says so, and checks what "
@@ -26234,8 +26238,8 @@ public static class ExampleCatalog
                 "`root.Tb().Toasts.WaitForAsync` does the same in bUnit, called on the markup of the `TbRoot` that "
                     + "shows the toasts.",
                 "In both packages, `DismissAsync(\"Report archived\")` closes the newest toast with the text, and "
-                    + "`ChooseAsync(\"Report archived\", \"Undo\")` clicks its action. `ToneAsync(\"Report archived\")` reads "
-                    + "its tone, such as `Tone.Success`.",
+                    + "`ChooseAsync(\"Report archived\", \"Undo\")` clicks its action with that name. "
+                    + "`ToneAsync(\"Report archived\")` reads its tone, such as `Tone.Success`.",
                 "In Playwright, `ChooseAsync` waits until the app has run the action.",
                 "In bUnit, awaiting `Closed` on the `ToastReference` that `Show` returns says why the toast closed.",
                 "The helpers don't swipe: `DismissAsync` closes a toast with the same `CloseButton` reason a swipe "
@@ -26245,8 +26249,9 @@ public static class ExampleCatalog
             [
                 "With `ToastOptions.TelemetryName`, such as `\"trail-saved\"`, it counts `trailblazor.control.shown` "
                     + "each time it appears, and `trailblazor.toast.closed` with `trailblazor.outcome`: "
-                    + "`action_taken`, `closed_by_button`, `timed_out` or `closed_by_app`. A swipe counts as "
-                    + "`closed_by_button`. The toast's message is never recorded.",
+                    + "`action_taken`, `closed_by_button`, `timed_out` or `closed_by_app`. Either action's button "
+                    + "counts as `action_taken`, and a swipe as `closed_by_button`. The toast's message is never "
+                    + "recorded.",
             ],
         },
     ];

@@ -49,15 +49,13 @@ public sealed class TbToastsDriver
     }
 
     /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, and clicks its action
-    /// button, such as <c>Undo</c>, which closes the toast and runs the action. Throws when the toast's action has
-    /// another name, or it has none.</summary>
+    /// button with this name, such as <c>Undo</c>, which closes the toast and runs the action. Throws when the toast
+    /// has no action with that name.</summary>
     public async Task ChooseAsync(string text, string action)
     {
-        var button = (await WaitForAsync(text)).QuerySelector("[data-part=action]");
-        if (button is null || Choices.NameOf(button) != action)
-        {
-            throw new InvalidOperationException($"The toast showing \"{text}\" has no action named \"{action}\".");
-        }
+        var button = (await WaitForAsync(text)).QuerySelectorAll("[data-part=action]")
+            .FirstOrDefault(button => Choices.NameOf(button) == action)
+            ?? throw new InvalidOperationException($"The toast showing \"{text}\" has no action named \"{action}\".");
 
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }

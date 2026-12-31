@@ -2201,6 +2201,9 @@
   <data name="Toast.ActionAvailable" xml:space="preserve">
     <value>{0} disponibile, premi F8.</value>
   </data>
+  <data name="Toast.ActionsAvailable" xml:space="preserve">
+    <value>{0} e {1} disponibili, premi F8.</value>
+  </data>
   <data name="Toast.Dismiss" xml:space="preserve">
     <value>Ignora</value>
   </data>

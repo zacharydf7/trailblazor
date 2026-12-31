@@ -6,7 +6,7 @@ namespace Trailblazor;
 public sealed record ToastOptions
 {
     /// <summary>How long the toast stays. Defaults to the app-wide duration, or until dismissed for an error or a
-    /// toast with an <see cref="Action"/>.</summary>
+    /// toast with an action button.</summary>
     public TimeSpan? Duration { get; init; }
 
     /// <summary>Keeps the toast until it's dismissed or updated, for messages such as "Uploading…".</summary>
@@ -19,6 +19,13 @@ public sealed record ToastOptions
     /// <summary>A button on the toast, such as "Undo". The toast then stays until dismissed unless given a
     /// <see cref="Duration"/>, and screen readers hear that F8 reaches the button.</summary>
     public ToastAction? Action { get; init; }
+
+    /// <summary>A second button after the <see cref="Action"/>, such as "View" after "Undo". With both, the buttons sit
+    /// under the message. <see cref="ClickRunsAction"/> never runs this one.</summary>
+    public ToastAction? SecondaryAction { get; init; }
+
+    // The buttons the toast has, in order.
+    internal ToastAction[] Actions => [.. new[] { Action, SecondaryAction }.OfType<ToastAction>()];
 
     /// <summary>A click on the toast's title or message runs its <see cref="Action"/> too, as a "New message" toast
     /// often opens the message. The action's button is still how keyboard and screen reader users get there, so

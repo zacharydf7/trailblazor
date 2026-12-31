@@ -145,21 +145,24 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
         { StayOpen: true } => null,
         { Duration: { } duration } => duration,
         // An action mustn't time out before the user reaches it (WCAG 2.2.1).
-        { Action: not null } => null,
+        { Actions.Length: > 0 } => null,
         _ when tone is Tone.Danger => null,
         _ => Settings.Duration,
     };
 
-    // The title comes first, as it shows, so "Upload failed. The file is too large." reads as one message. An action
-    // is named after it, with the key that reaches it.
+    // The title comes first, as it shows, so "Upload failed. The file is too large." reads as one message. The names
+    // of the actions follow, with the key that reaches them.
     private void Announce(string message, Tone tone, ToastOptions options)
     {
         var text = Sentences(options.Title?.Trim(), message);
-        if (options.Action is { } action)
+        text = options.Actions switch
         {
-            text = Sentences(text, string.Format(CultureInfo.CurrentCulture, localizer[TbStrings.ToastActionAvailable],
-                action.Text));
-        }
+            [var first, var second] => Sentences(text, string.Format(CultureInfo.CurrentCulture,
+                localizer[TbStrings.ToastActionsAvailable], first.Text, second.Text)),
+            [var only] => Sentences(text, string.Format(CultureInfo.CurrentCulture,
+                localizer[TbStrings.ToastActionAvailable], only.Text)),
+            _ => text,
+        };
 
         if (tone is Tone.Danger or Tone.Warning)
         {

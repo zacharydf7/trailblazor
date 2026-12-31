@@ -2099,6 +2099,9 @@
   <data name="Toast.ActionAvailable" xml:space="preserve">
     <value>{0} verfügbar, drücken Sie F8.</value>
   </data>
+  <data name="Toast.ActionsAvailable" xml:space="preserve">
+    <value>{0} und {1} verfügbar, drücken Sie F8.</value>
+  </data>
   <data name="Toast.Dismiss" xml:space="preserve">
     <value>Ausblenden</value>
   </data>

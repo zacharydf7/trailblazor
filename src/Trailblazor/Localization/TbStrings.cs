@@ -2644,6 +2644,10 @@ public static class TbStrings
     /// action's text.</summary>
     public const string ToastActionAvailable = "Toast.ActionAvailable";
 
+    /// <summary>"{0} and {1} available, press F8.": read out after a toast's message when it has two actions; {0} and
+    /// {1} are their texts.</summary>
+    public const string ToastActionsAvailable = "Toast.ActionsAvailable";
+
     /// <summary>"Dismiss": names a toast's close button.</summary>
     public const string ToastDismiss = "Toast.Dismiss";
 
@@ -4114,6 +4118,7 @@ public static class TbStrings
         [ThemeComfortable] = "Comfortable",
         [ThemeCompact] = "Compact",
         [ToastActionAvailable] = "{0} available, press F8.",
+        [ToastActionsAvailable] = "{0} and {1} available, press F8.",
         [ToastDismiss] = "Dismiss",
         [ToastRegion] = "Notifications",
         [ToolbarMore] = "More",

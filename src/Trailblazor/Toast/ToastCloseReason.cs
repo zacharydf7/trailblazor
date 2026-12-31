@@ -9,7 +9,8 @@ public enum ToastCloseReason
     /// <summary>The user pressed its close button or swiped it away.</summary>
     CloseButton,
 
-    /// <summary>The user pressed its action, such as "Undo".</summary>
+    /// <summary>The user pressed one of its action buttons, such as "Undo". With two, the pressed one's own callback
+    /// runs, which says which it was.</summary>
     Action,
 
     /// <summary>The app closed it, with <see cref="ToastReference.Dismiss"/> or <see cref="IToastService.DismissAll"/>.

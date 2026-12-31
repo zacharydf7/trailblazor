@@ -2096,6 +2096,9 @@
   <data name="Toast.ActionAvailable" xml:space="preserve">
     <value>{0}可用，请按 F8。</value>
   </data>
+  <data name="Toast.ActionsAvailable" xml:space="preserve">
+    <value>{0}和{1}可用，请按 F8。</value>
+  </data>
   <data name="Toast.Dismiss" xml:space="preserve">
     <value>关闭</value>
   </data>
