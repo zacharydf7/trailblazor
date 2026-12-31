@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { movedClicks } from './moved-press.js';
 import { swallowedClicks } from './pointer-drag.js';
 
 // Times each click on a control marked data-tb-telemetry, or the key a script clicks it for, from the click or key to
@@ -112,7 +113,8 @@ function clicked(event) {
     waiting = waiting.filter(click => !swallowedClicks.has(click.event) && event.timeStamp - click.start <= longest);
     // A script's click is timed only from the key it stands for, as when a list box clicks the option an arrow key
     // reaches. A click in a panel's own window reaches this page only as a copy, so it isn't timed.
-    const key = !event.isTrusted && pressed?.eventPhase ? pressed : null;
+    const users = event.isTrusted || movedClicks.has(event);
+    const key = !users && pressed?.eventPhase ? pressed : null;
     const earlier = counter && waiting.find(click => click.counter === counter);
     // A held key's repeats click option after option, which would time the first click for as long as the hold, so
     // the click waiting on the same counter is dropped and a repeat isn't timed.
@@ -129,7 +131,7 @@ function clicked(event) {
     }
 
     const control = event.target.closest?.('[data-tb-telemetry]');
-    if (!(event.isTrusted || key) || !control || !counter?.contains(control) || waiting.length >= mostWaiting) {
+    if (!(users || key) || !control || !counter?.contains(control) || waiting.length >= mostWaiting) {
         return;
     }
 

@@ -163,6 +163,33 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SummaryLink_ShouldFocusItsFieldOrTheGroupsFirstChoice_WhenThePageIsStatic(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-form-submit");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(page.GetByLabel("Ranger")).ToBeFocusedAsync();
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Season is required." }).ClickAsync();
+        await Expect(page.GetByLabel("Summer")).ToBeFocusedAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ranger is required." }).ClickAsync();
+        await Expect(page.GetByLabel("Ranger")).ToBeFocusedAsync();
+
+        Assert.EndsWith("/static-form-submit", page.Url, StringComparison.Ordinal);
+    }
+
+    // With JavaScript turned off, only the link's own address leads to the field.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SummaryLink_ShouldStayOnThePage_WhenItHasNoScript(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-form-submit", new() { JavaScriptEnabled = false });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ranger is required." }).ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex("/static-form-submit#tb-field-"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Form_ShouldFocusTheFirstErrorAfterAStaticPost_WhenOnSubmitAsksForIt(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-form-on-submit");

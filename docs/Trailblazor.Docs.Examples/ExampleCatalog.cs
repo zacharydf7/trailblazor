@@ -11901,9 +11901,9 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "On a static page it lists the messages the page renders with, such as a server's; each link points "
-                    + "at its field, so following it scrolls to the field, and moves focus there once the page is "
-                    + "interactive.",
+                "It lists the messages the page renders with, such as a server's, and following a link moves focus to "
+                    + "its field, which the library's script does. With JavaScript turned off, the link still leads "
+                    + "to the field.",
             ],
             Notes =
             [

@@ -84,6 +84,11 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     public override ValueTask FocusAsync(bool preventScroll = false) =>
         _available?.FocusAsync(preventScroll) ?? ValueTask.CompletedTask;
 
+    // The group has no one control, so a link to it points at the group, which keeps an id it was given.
+    private string GroupId => GivenId ?? FieldId;
+
+    private protected override string ControlId => GroupId;
+
     private bool Editable => !Disabled && !ReadOnly;
 
     private string AvailableTitle => Labels.Available ?? Localizer[TbStrings.TransferListAvailable];

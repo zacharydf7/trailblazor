@@ -1,19 +1,23 @@
-@page "/press-hold"
+@page "/moved-press"
 
-@* A required field above the form's button, so clearing its message would move the button up. *@
+@* A required field above the form's button, so clearing its message moves the button up. *@
 <TbForm aria-label="Trip" OnValidSubmit="() => _saves++">
     <TbTextField TValue="string" Label="Name" Required @bind-Value="_name" />
     <TbButton Type="ButtonType.Submit">Save</TbButton>
 </TbForm>
 <output aria-label="Saves">@_saves</output>
 
-@* An upload that can show its required message and a rejected file's message at once. *@
-<TbForm aria-label="Map">
-    <TbFileUpload Label="Trail map" Required Accept=".png" DropZone="false" />
-    <TbButton Type="ButtonType.Submit">Upload</TbButton>
+@* A press on this form's button blurs the field, whose message then shows along with the summary above it, which moves
+   the button down. *@
+<TbForm aria-label="Contact" OnInvalidSubmit="() => _sends++">
+    <TbValidationSummary />
+    <TbTextField TValue="string" Label="Email" @bind-Value="_email"
+                 Validation="@(email => email?.Contains('@') == true ? [] : ["Enter an email address."])" />
+    <TbButton Type="ButtonType.Submit">Send</TbButton>
 </TbForm>
+<output aria-label="Sends">@_sends</output>
 
-@* A grid whose row is taller while it's edited, so ending the edit would move the button below the grid up. *@
+@* A grid whose row is taller while it's edited, so ending the edit moves the button below the grid up. *@
 <TbDataGrid TItem="Hike" AriaLabel="Hikes" Items="Hikes" KeySelector="hike => hike.Name" EditMode="GridEditMode.Row">
     <TbColumn Field="hike => hike.Name" Editable />
 </TbDataGrid>
@@ -24,8 +28,10 @@
     private static readonly Hike[] Hikes = [new() { Name = "Pine" }];
 
     private int _counted;
+    private string? _email;
     private string? _name;
     private int _saves;
+    private int _sends;
 
     private sealed class Hike
     {

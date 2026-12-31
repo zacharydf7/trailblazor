@@ -175,9 +175,8 @@ const dropClick = (/** @type {MouseEvent} */ event) => {
     if (dropping && performance.now() < dropping.until && dropping.button.contains(event.target)) {
         event.stopPropagation();
         event.preventDefault();
+        dropping = null;
     }
-
-    dropping = null;
 };
 onEachPage(page => page.defaultView.addEventListener('click', dropClick, { capture: true }));
 // A long press on a touch screen would open a menu, on some systems only once it lifts.

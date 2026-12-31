@@ -9,12 +9,8 @@ const errorsOf = field => (field.getAttribute('aria-describedby') ?? '').split(/
 const describedByError = field => errorsOf(field).length > 0;
 const errorText = field => errorsOf(field).map(error => error.innerText).join(' ').replace(/\s+/g, ' ').trim();
 
-// A radio or checkbox group marks its fieldset invalid, which can't take focus, so the input its FocusAsync picks does.
-// Returns the field's message when focus was already in it, since a screen reader then has nothing new to read.
-export function focusFirstError(id) {
-    const field = /** @type {HTMLElement[]} */ ([...(findById(id)?.querySelectorAll('[aria-invalid="true"]') ?? [])])
-        .find(describedByError);
-    const message = field?.matches(':focus-within') ? errorText(field) : null;
+// A radio or checkbox group's fieldset can't take focus, so the input its FocusAsync picks does.
+export function focusField(field) {
     if (!field?.matches('fieldset')) {
         field?.focus();
     } else if (field.querySelector('input[type=radio]')) {
@@ -22,5 +18,13 @@ export function focusFirstError(id) {
     } else {
         focusCheckbox(field, false);
     }
+}
+
+// Returns the field's message when focus was already in it, since a screen reader then has nothing new to read.
+export function focusFirstError(id) {
+    const field = /** @type {HTMLElement[]} */ ([...(findById(id)?.querySelectorAll('[aria-invalid="true"]') ?? [])])
+        .find(describedByError);
+    const message = field?.matches(':focus-within') ? errorText(field) : null;
+    focusField(field);
     return message;
 }

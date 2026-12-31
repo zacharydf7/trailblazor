@@ -16,12 +16,12 @@ document.addEventListener('pointerdown', event => {
     presses.forEach(press => press.start(target));
 }, true);
 
-const end = () => {
+const end = event => {
     clearTimeout(timer);
     const ended = target;
     target = null;
     if (ended) {
-        presses.forEach(press => press.end(ended));
+        presses.forEach(press => press.end(ended, event));
     }
 };
 
@@ -35,5 +35,6 @@ document.addEventListener('pointercancel', end, true);
 // What the press under way started on, or null.
 export const pressed = () => target;
 
-// Calls start as each press starts and end as it ends, with what the press started on.
+// Calls start as each press starts and end as it ends, with what the press started on. The end also gets the event that
+// ended it, or nothing when the timer did.
 export const onPress = (start, end) => presses.push({ start, end });

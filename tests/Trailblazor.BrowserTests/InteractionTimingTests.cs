@@ -59,6 +59,24 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         Assert.All(await times.AllTextContentsAsync(), time => Assert.InRange(Seconds(time), 0.001, 5));
     }
 
+    // The library sends the click on to the button, as when the press makes a field's message show above it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Button_ShouldTimeTheClick_WhenThePressMovesTheButton(string browser)
+    {
+        await using var context = await Fixture.NewContextAsync(browser);
+        var page = await OpenTimedAsync(context);
+
+        await page.Tb().Button("Save").Element.HoverAsync();
+        await page.Mouse.DownAsync();
+        await page.EvaluateAsync("() => { document.body.style.paddingTop = '200px'; }");
+        await page.Mouse.UpAsync();
+        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await FlushAsync(page);
+
+        await Expect(page.GetByLabel("Click times").GetByRole(AriaRole.Listitem))
+            .ToHaveTextAsync([new Regex("^save-draft TbButton click pointer server ")]);
+    }
+
     // The menu closes in the browser at once, and a busy button shows its spinner, before the app answers.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Button_ShouldTimeTheClickUntilTheAppAnswers_WhenItsHandlerTakesAWhile(string browser)

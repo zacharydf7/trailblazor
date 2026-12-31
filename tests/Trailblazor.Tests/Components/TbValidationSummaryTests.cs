@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Docs.Examples;
 using Trailblazor.Testing;
 
@@ -13,6 +14,8 @@ public class TbValidationSummaryTests : BunitContext
     [Fact]
     public async Task TbValidationSummary_ShouldListEachFieldsMessageAsALinkToIt_WhenTheFormFailsToSubmit()
     {
+        // A bare #id would be read against the page's base address, and lead away from this one.
+        Services.GetRequiredService<NavigationManager>().NavigateTo("sign-up?plan=family#terms");
         var cut = Render<ValidationSummaryExample>();
         Assert.Empty(cut.FindAll(".tb-validation-summary"));
 
@@ -23,7 +26,7 @@ public class TbValidationSummaryTests : BunitContext
         var summary = cut.Find(".tb-validation-summary");
         Assert.Equal("Fix these to continue", summary.QuerySelector("[data-part=title]")!.TextContent);
         Assert.Equal(summary.QuerySelector("[data-part=title]")!.Id, summary.GetAttribute("aria-labelledby"));
-        Assert.Equal(cut.FindAll("input").Select(input => $"#{input.Id}"),
+        Assert.Equal(cut.FindAll("input").Select(input => $"http://localhost/sign-up?plan=family#{input.Id}"),
             summary.QuerySelectorAll("[data-part=link]").Select(link => link.GetAttribute("href")));
     }
 
@@ -118,8 +121,43 @@ public class TbValidationSummaryTests : BunitContext
 
         await cut.Find("form").SubmitAsync();
 
-        var target = cut.Find("[data-part=link]").GetAttribute("href")![1..];
+        var target = cut.Find("[data-part=link]").GetAttribute("href")!.Split('#')[1];
         Assert.Equal("fieldset", cut.Find($"[id='{target}']").LocalName);
+    }
+
+    public static MatrixTheoryData<Type, bool> Fields => new(
+    [
+        typeof(TbTextField<string>), typeof(TbNumberField<int>), typeof(TbDatePicker<DateOnly>),
+        typeof(TbDateRangePicker<DateOnly>), typeof(TbDateTimePicker<DateTime>), typeof(TbTimePicker<TimeOnly>),
+        typeof(TbDurationField<TimeSpan?>), typeof(TbCodeField), typeof(TbColorPicker), typeof(TbCheckbox<bool>),
+        typeof(TbCheckboxGroup<string>), typeof(TbRadioGroup<string>), typeof(TbRating), typeof(TbSelect<string>),
+        typeof(TbMultiSelect<string>), typeof(TbListBox<string>), typeof(TbSlider<int>), typeof(TbTagInput),
+        typeof(TbMentionInput), typeof(TbMarkdownEditor), typeof(TbRichTextEditor), typeof(TbSignaturePad),
+        typeof(TbFileUpload), typeof(TbCalendar<DateOnly>), typeof(TbTransferList<string>),
+    ], [false, true]);
+
+    [Theory, MemberData(nameof(Fields))]
+    public async Task Link_ShouldPointAtAnElementOfTheField_WhenGivenEachField(Type field, bool interactive)
+    {
+        if (!interactive)
+        {
+            SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        }
+
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbValidationSummary>(0);
+            builder.CloseComponent();
+            builder.OpenComponent(1, field);
+            builder.AddComponentParameter(2, "Label", "Trail");
+            builder.AddComponentParameter(3, "Error", "Fix the trail.");
+            builder.CloseComponent();
+        })));
+
+        await cut.Find("form").SubmitAsync();
+
+        var target = cut.Find("[data-part=link]").GetAttribute("href")!.Split('#')[1];
+        Assert.Contains(target, cut.FindAll("[id]").Select(element => element.Id));
     }
 
     [Fact]

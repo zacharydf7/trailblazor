@@ -9,10 +9,8 @@ namespace Trailblazor.Tests.Docs;
 // Nothing inside an example takes the reader to another docs page; cross-references go in the page's prose.
 public partial class ExampleLinkTests : DocsTest
 {
-    // A validation summary's link names its field by a bare fragment, which this site's base would send home, but it
-    // moves focus to the field instead of being followed. A sample document opened in a new tab leaves the page open.
-    private const string Links =
-        "a[href]:not(.tb-validation-summary__link):not([target='_blank'][href^='_content/'])";
+    // A sample document opened in a new tab leaves the page open.
+    private const string Links = "a[href]:not([target='_blank'][href^='_content/'])";
 
     public static TheoryData<string> Pages => new(ExampleCatalog.All.Select(example => $"components/{example.Name}")
         .Concat(GuideCatalog.All.Select(guide => guide.Path)));

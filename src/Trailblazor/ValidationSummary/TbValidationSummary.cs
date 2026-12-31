@@ -20,6 +20,9 @@ public partial class TbValidationSummary
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
 
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
     /// <summary>The heading above the list. Leave it null for the app's text for
     /// <see cref="TbStrings.ValidationSummaryTitle"/>, "Fix these to continue" in English.</summary>
     [Parameter]
@@ -29,6 +32,9 @@ public partial class TbValidationSummary
     /// under the page's main heading.</summary>
     [Parameter]
     public int HeadingLevel { get; set; } = 2;
+
+    // The page's own address with the field's id, since a bare #id is read against the page's base address.
+    private string Href(IFormField member) => $"{Navigation.Uri.Split('#')[0]}#{member.ControlId}";
 
     private string TitleText => Title ?? Localizer[TbStrings.ValidationSummaryTitle];
 

@@ -10,7 +10,7 @@ Nothing of its own: its links are native links in the tab order, and Enter on on
 
 ## Pointer
 
-- [x] Pressing a field's message moves focus to the field, and a group's link points at the group. `ValidationSummaryScenarioTests.SignUp_ShouldListWhatToFixAndLinkToIt_WhenSubmittedEmpty`, `TbValidationSummaryTests.Link_ShouldPointAtTheGroup_WhenTheFieldIsARadioGroup`
+- [x] Pressing a field's message moves focus to the field, or into a radio or checkbox group, on a static page too. With JavaScript turned off, the link still leads to the field. `FormTests.SummaryLink_ShouldFocusItsFieldOrTheGroupsFirstChoice_WhenThePageIsStatic`, `FormTests.SummaryLink_ShouldStayOnThePage_WhenItHasNoScript`, `ValidationSummaryScenarioTests.SignUp_ShouldListWhatToFixAndLinkToIt_WhenSubmittedEmpty`, `TbValidationSummaryTests.Link_ShouldPointAtTheGroup_WhenTheFieldIsARadioGroup`
 
 ## Touch
 

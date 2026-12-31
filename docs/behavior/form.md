@@ -15,7 +15,7 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 ## Pointer
 
 - [x] Clicking submit on a form with problems shows every field's message. `FormTests.Form_ShouldShowEveryErrorAndFocusTheFirst_WhenASubmitFails`
-- [x] Pressing a button below a field whose message clears as the press blurs it still clicks the button: the field keeps its height until the press ends, then gives the space back, even with two messages showing. `PressHoldTests.Press_ShouldSubmitTheFormAndThenGiveTheSpaceBack_WhenTheBlurItCausesClearsAMessage`, `PressHoldTests.Press_ShouldGiveBackTheSpaceOfAFieldWithTwoMessages_WhenThePressEnds`
+- [x] A button still gets its click when the press moves it, by blurring a field so that a message or a validation summary shows or clears. A press dragged off the button doesn't click it. `MovedPressTests.Press_ShouldSubmitTheForm_WhenTheBlurItCausesShowsAMessageAndASummary`, `MovedPressTests.Press_ShouldSubmitTheForm_WhenTheBlurItCausesClearsAMessage`, `MovedPressTests.Press_ShouldNotSubmitTheForm_WhenThePointerIsDraggedOffTheButton`
 - [x] The submit button stays on while the form is invalid, so a click can show what to fix. `FormExampleTests.FormExample_ShouldLeaveSignUpOnAndCountWhatToFix_WhenSubmittedEmpty`
 - [x] A form nobody has touched shows no messages. `TbFormTests.Render_ShouldReportInvalidWithoutShowingMessages_WhenAFieldWouldFail`
 - [x] A field fixed after a failed submit lets the next submit through. `TbTextFieldTests.Submit_ShouldGoThrough_WhenTheFieldIsFixedAfterAFailedSubmit`
@@ -76,7 +76,7 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 
 ## Touch
 
-- [x] Tapping a button below a field whose message clears as the tap blurs it still clicks the button. `PressHoldTests.Tap_ShouldSubmitTheForm_WhenTheBlurItCausesClearsAMessageInWebAssembly`
+- [x] Tapping a button below a field whose message shows or clears as the tap blurs it still clicks the button. `MovedPressTests.Tap_ShouldSubmitTheForm_WhenTheBlurItCausesClearsOrShowsAMessageInWebAssembly`
 
 ## Focus
 

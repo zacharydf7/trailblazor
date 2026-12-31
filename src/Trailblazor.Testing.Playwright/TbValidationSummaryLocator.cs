@@ -19,7 +19,7 @@ public sealed class TbValidationSummaryLocator(ILocator scope)
     {
         var link = Element.Locator("[data-part=link]")
             .And(Element.GetByRole(AriaRole.Link, new() { Name = message, Exact = true })).First;
-        var target = (await link.GetAttributeAsync("href"))![1..];
+        var target = (await link.GetAttributeAsync("href"))!.Split('#')[1];
         await link.ClickAsync();
         // Focus lands on the field's control, which for a group sits inside the element the link points at.
         await scope.Page.WaitForFunctionAsync("""

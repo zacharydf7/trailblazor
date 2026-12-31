@@ -1,4 +1,4 @@
-import { focusFirstError } from './form.js';
+import { focusField, focusFirstError } from './form.js';
 
 // On a static page there's no circuit to set the submit button's Loading, so a post marks it busy here, and a second
 // submit is dropped while the first is on its way. An enhanced post's answer updates the page in place to what the
@@ -103,6 +103,19 @@ document.addEventListener('submit', event => {
         }
     });
 }, { capture: true });
+
+// Following a validation summary's link focuses the field, as on an interactive page. Blazor would only scroll to it,
+// which it still does for a field that can't take focus.
+document.addEventListener('click', event => {
+    const link = /** @type {Element} */ (event.target).closest?.('.tb-validation-summary__link');
+    if (link?.closest('form.tb-form[data-tb-static]')) {
+        const field = document.getElementById(link.getAttribute('href').split('#')[1]);
+        focusField(field);
+        if (field?.matches(':focus-within')) {
+            event.preventDefault();
+        }
+    }
+}, true);
 
 // A page the browser brings back from its cache keeps the marks of the post that left it.
 window.addEventListener('pageshow', event => {

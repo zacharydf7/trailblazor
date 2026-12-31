@@ -762,10 +762,13 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByLabel("Seat changes")).ToHaveTextAsync("0");
     }
 
+    public static TheoryData<string, bool> HeldButtons => new(
+        from browser in AllBrowsers.Names from moved in new[] { false, true } select (browser, moved));
+
     // A listener on the button itself, which an app's script may add, doesn't hear the click either, in a window of its
-    // own too.
-    [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task StepButton_ShouldHoldBackTheClickThatEndsAHold_WhenLetGo(string browser)
+    // own too. A message that shows as the press starts can move the button, which would otherwise still get the click.
+    [Theory, MemberData(nameof(HeldButtons))]
+    public async Task StepButton_ShouldHoldBackTheClickThatEndsAHold_WhenLetGo(string browser, bool moved)
     {
         var page = await OpenAsync(browser, "/number-step");
         var seats = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Seats" });
@@ -776,6 +779,11 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await increase.HoverAsync();
         await page.Mouse.DownAsync();
+        if (moved)
+        {
+            await page.EvaluateAsync("() => { document.body.style.paddingTop = '200px'; }");
+        }
+
         await Expect(seats).ToHaveValueAsync(new Regex("^([7-9]|[1-9][0-9]+)$"));
         await page.Mouse.UpAsync();
 

@@ -119,6 +119,11 @@ public partial class TbSignaturePad
         }
     }
 
+    // The group has no one control, so a link to it points at the group, which keeps an id it was given.
+    private string GroupId => GivenId ?? FieldId;
+
+    private protected override string ControlId => GroupId;
+
     // Nothing drawn or typed counts as missing when a signature is required.
     private protected override bool IsMissing(Signature? value) => value is null || value.IsEmpty;
 
