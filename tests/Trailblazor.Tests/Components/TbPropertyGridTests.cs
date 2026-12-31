@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Testing;
 
@@ -1186,6 +1187,18 @@ public class TbPropertyGridTests : BunitContext
         var cut = RenderGrid();
 
         Assert.Empty(cut.FindAll("[data-part=search]"));
+    }
+
+    [Fact]
+    public void Grid_ShouldKeepTheAppsOwnFocusHandler_WhenGivenOne()
+    {
+        var left = 0;
+        var cut = RenderGrid(grid => grid.AddUnmatched("onfocusout",
+            EventCallback.Factory.Create<FocusEventArgs>(this, () => left++)));
+
+        cut.Find("[data-part=property] input").FocusOut();
+
+        Assert.Equal(1, left);
     }
 
     private IRenderedComponent<TbPropertyGrid<Hike>> RenderHike(Hike hike, bool searchable = false) =>

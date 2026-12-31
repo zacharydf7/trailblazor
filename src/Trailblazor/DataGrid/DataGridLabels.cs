@@ -311,6 +311,11 @@ public sealed record DataGridLabels
     /// </summary>
     public string? EditRequired { get; init; }
 
+    /// <summary>Shown when an <c>AsyncValidationAttribute</c> throws while checking an edited value, as when its server
+    /// can't be reached; <c>{0}</c> is the column: "Couldn't check {0}. Try again." in English. Leave it null for the
+    /// app's text for <see cref="TbStrings.FieldCheckFailed"/>.</summary>
+    public string? EditCheckFailed { get; init; }
+
     /// <summary>Read out when a column sorts its rows smallest first; <c>{0}</c> is the column: "Sorted by {0},
     /// ascending." in English. Leave it null for the app's text for <see
     /// cref="TbStrings.DataGridSortedAscending"/>.</summary>

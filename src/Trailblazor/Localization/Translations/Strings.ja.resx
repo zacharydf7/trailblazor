@@ -782,6 +782,9 @@
   <data name="Field.Checking" xml:space="preserve">
     <value>確認中…</value>
   </data>
+  <data name="Field.CheckFailed" xml:space="preserve">
+    <value>{0}を確認できませんでした。もう一度お試しください。</value>
+  </data>
   <data name="FileUpload.Zone" xml:space="preserve">
     <value>ファイルをここにドロップするか、クリックして選択してください。</value>
   </data>

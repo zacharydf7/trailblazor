@@ -79,12 +79,14 @@ internal static class ModelProperties
             Max = Limit(range?.Maximum),
             Required = property.GetCustomAttribute<RequiredAttribute>() is { AllowEmptyStrings: false },
             Property = property,
+            HasAsyncAnnotation = AsyncAnnotations.HasAsyncAnnotation(property),
             Owner = owner,
         };
     }
 
     // The first message of the property's validation attributes about a value, if one of them refuses it. An emptied text
     // counts as no value, which attributes such as [EmailAddress] accept, so an optional property can be emptied.
+    // .NET 11's async annotations are left to ErrorOfAsync.
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from a property that is "
         + "read already; Getting Started tells a trimmed app to keep any other properties an attribute reads, such as "
         + "[Compare]'s.")]
@@ -92,6 +94,7 @@ internal static class ModelProperties
     {
         var context = new ValidationContext(owner) { MemberName = property.Name, DisplayName = label };
         foreach (var attribute in property.GetCustomAttributes<ValidationAttribute>(inherit: true)
+            .Where(attribute => !AsyncAnnotations.Waits(attribute))
             .OrderBy(attribute => attribute is RequiredAttribute ? 0 : 1))
         {
             if (attribute.GetValidationResult(value, context) is { } refused && (value is not ""
@@ -125,6 +128,30 @@ internal static class ModelProperties
     private static bool CanBeNull(PropertyInfo property) =>
         (!AppContext.TryGetSwitch("System.Reflection.NullabilityInfoContext.IsSupported", out var kept) || kept)
         && new NullabilityInfoContext().Create(property).WriteState != NullabilityState.NotNull;
+
+    // The first message of the property's async annotations about a value the others accept.
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from a property that is "
+        + "read already, as in ErrorOf.")]
+    internal static async Task<string?> ErrorOfAsync(object owner, PropertyInfo property, object? value, string label,
+        IServiceProvider services, CancellationToken token)
+    {
+        var context = new ValidationContext(owner, services, items: null)
+        {
+            MemberName = property.Name,
+            DisplayName = label,
+        };
+        foreach (var annotation in property.GetCustomAttributes<ValidationAttribute>(inherit: true)
+            .Where(AsyncAnnotations.Waits))
+        {
+            if (await AsyncAnnotations.ResultOf(annotation, value, context, token) is { } refused && (value is not ""
+                || await AsyncAnnotations.ResultOf(annotation, null, context, token) is not null))
+            {
+                return refused.ErrorMessage;
+            }
+        }
+
+        return null;
+    }
 
     // The property's own message from one of its attributes; the default ones give way to the app's texts.
     internal static string? MessageOf<TAttribute>(PropertyInfo? property, string label)

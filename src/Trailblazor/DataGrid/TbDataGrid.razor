@@ -9,8 +9,8 @@
      data-commits="@(RendererInfo.IsInteractive ? _answered : null)"
      data-edits="@(RendererInfo.IsInteractive ? _editsEnded : null)" data-saving="@(_saving > 0 ? "" : null)"
      class="@ClassNames.Join("tb-data-grid", ClassNames.Modifier("tb-data-grid", Size),
-                Striped ? "tb-data-grid--striped" : null, IsLoading ? "tb-data-grid--loading" : null,
-                IsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,
+                Striped ? "tb-data-grid--striped" : null, ShowsLoading ? "tb-data-grid--loading" : null,
+                ShowsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,
                 Scrolls ? "tb-data-grid--scrolls" : null, Fill ? "tb-data-grid--fill" : null,
                 Virtualize ? "tb-data-grid--virtual" : null,
                 GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines),
@@ -170,7 +170,7 @@
                @ontbcolumnkeyresize="OnColumnKeyResizeAsync" @ontbcolumnkeyresize:stopPropagation
                @ontbcolumnorder="OnColumnOrderAsync" @ontbcolumnorder:stopPropagation
                data-reorder-columns="@(ReorderableColumns ? "" : null)"
-               aria-busy="@(IsLoading ? "true" : null)"
+               aria-busy="@(ShowsLoading ? "true" : null)"
                aria-rowcount="@(!NumbersRows ? null : CountUnknown ? -1
                                   : RowsAboveFooter + (PinnedBottomItems?.Count ?? 0) + (HasTotals ? 1 : 0))"
                class="@ClassNames.Join("tb-data-grid__table",
@@ -798,82 +798,84 @@
                                   !EditsRows ? LeftHandler(edit) : null))">
             <CascadingValue TValue="EditContext" Value="null">
                 <CascadingValue TValue="TbForm" Value="null">
-                    @switch (cell.Column.Editor)
-                    {
-                        case ColumnEditor.Custom when EditMode == GridEditMode.Form:
-                            @* A template's field brings its own name, so in a form it sits in a group named for its
-                               column. *@
-                            <div role="group" aria-labelledby="@FormLabelId(cell)" class="tb-data-grid__form-group">
-                                <span id="@FormLabelId(cell)" class="tb-data-grid__form-label">
-                                    @cell.Column.Heading
-                                </span>
+                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade" Value="edit.Checking && cell.Column.Waits">
+                        @switch (cell.Column.Editor)
+                        {
+                            case ColumnEditor.Custom when EditMode == GridEditMode.Form:
+                                @* A template's field brings its own name, so in a form it sits in a group named for its
+                                   column. *@
+                                <div role="group" aria-labelledby="@FormLabelId(cell)" class="tb-data-grid__form-group">
+                                    <span id="@FormLabelId(cell)" class="tb-data-grid__form-label">
+                                        @cell.Column.Heading
+                                    </span>
+                                    @EditTemplateOf(edit, cell)
+                                </div>
+                                break;
+                            case ColumnEditor.Custom:
                                 @EditTemplateOf(edit, cell)
-                            </div>
-                            break;
-                        case ColumnEditor.Custom:
-                            @EditTemplateOf(edit, cell)
-                            break;
-                        case ColumnEditor.Number:
-                            <TbNumberField TValue="decimal?"
-                                           Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
-                                           HideStepButtons AutoFocus="cell.Column == edit.Start"
-                                           Value="NumberOf(cell.Value)" ValueChanged="number => cell.Value = number"
-                                           Error="@cell.Error" />
-                            break;
-                        case ColumnEditor.Choice:
-                            <TbSelect TValue="string"
-                                      Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
-                                      AutoFocus="cell.Column == edit.Start" Value="@cell.Value?.ToString()"
-                                      ValueChanged="choice => ChooseAsync(cell, choice)" Error="@cell.Error">
-                                @foreach (var (value, label) in cell.Column.Choices)
-                                {
-                                    <TbOption Value="value.ToString()">@label</TbOption>
-                                }
-                            </TbSelect>
-                            break;
-                        case ColumnEditor.Date:
-                            @* A standard format, such as "d", leaves the box in the culture's short date. *@
-                            <TbDatePicker @ref="cell.Field" TDate="DateOnly"
-                                          Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
-                                          Size="Size.Small" Format="@(cell.Column.Format is { Length: > 1 } format
-                                                                        ? format : null)"
-                                          AutoFocus="cell.Column == edit.Start" Value="cell.Value as DateOnly?"
-                                          ValueChanged="date => cell.Value = date" Error="@cell.Error" />
-                            break;
-                        case ColumnEditor.Time:
-                            <TbTimePicker @ref="cell.Field" TTime="TimeOnly"
-                                          Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
-                                          Size="Size.Small"
-                                          AutoFocus="cell.Column == edit.Start" Value="cell.Value as TimeOnly?"
-                                          ValueChanged="time => cell.Value = time" Error="@cell.Error" />
-                            break;
-                        case ColumnEditor.DateAndTime:
-                            <TbDateTimePicker @ref="cell.Field" TDateTime="DateTime"
+                                break;
+                            case ColumnEditor.Number:
+                                <TbNumberField TValue="decimal?"
+                                               Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
+                                               HideStepButtons AutoFocus="cell.Column == edit.Start"
+                                               Value="NumberOf(cell.Value)" ValueChanged="number => cell.Value = number"
+                                               Error="@cell.Error" />
+                                break;
+                            case ColumnEditor.Choice:
+                                <TbSelect TValue="string"
+                                          Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
+                                          AutoFocus="cell.Column == edit.Start" Value="@cell.Value?.ToString()"
+                                          ValueChanged="choice => ChooseAsync(cell, choice)" Error="@cell.Error">
+                                    @foreach (var (value, label) in cell.Column.Choices)
+                                    {
+                                        <TbOption Value="value.ToString()">@label</TbOption>
+                                    }
+                                </TbSelect>
+                                break;
+                            case ColumnEditor.Date:
+                                @* A standard format, such as "d", leaves the box in the culture's short date. *@
+                                <TbDatePicker @ref="cell.Field" TDate="DateOnly"
                                               Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
-                                              Size="Size.Small" AutoFocus="cell.Column == edit.Start"
-                                              Value="cell.Value as DateTime?" ValueChanged="when => cell.Value = when"
-                                              Error="@cell.Error" />
-                            break;
-                        case ColumnEditor.DateAndTimeWithOffset:
-                            <TbDateTimePicker @ref="cell.Field" TDateTime="DateTimeOffset"
+                                              Size="Size.Small" Format="@(cell.Column.Format is { Length: > 1 } format
+                                                                            ? format : null)"
+                                              AutoFocus="cell.Column == edit.Start" Value="cell.Value as DateOnly?"
+                                              ValueChanged="date => cell.Value = date" Error="@cell.Error" />
+                                break;
+                            case ColumnEditor.Time:
+                                <TbTimePicker @ref="cell.Field" TTime="TimeOnly"
                                               Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
-                                              Size="Size.Small" AutoFocus="cell.Column == edit.Start"
-                                              Value="cell.Value as DateTimeOffset?"
-                                              ValueChanged="moment => cell.Value = moment" Error="@cell.Error" />
-                            break;
-                        case ColumnEditor.YesNo:
-                            <TbCheckbox TValue="bool" Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
-                                        AutoFocus="cell.Column == edit.Start" Value="cell.Value is true"
-                                        ValueChanged="yes => cell.Value = yes" Error="@cell.Error" />
-                            break;
-                        default:
-                            <TbTextField TValue="string"
-                                         Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
-                                         AutoFocus="cell.Column == edit.Start" UpdateOnInput
-                                         ConvertEmptyStringToNull="false" Value="@(cell.Value as string)"
-                                         ValueChanged="text => cell.Value = text" Error="@cell.Error" />
-                            break;
-                    }
+                                              Size="Size.Small"
+                                              AutoFocus="cell.Column == edit.Start" Value="cell.Value as TimeOnly?"
+                                              ValueChanged="time => cell.Value = time" Error="@cell.Error" />
+                                break;
+                            case ColumnEditor.DateAndTime:
+                                <TbDateTimePicker @ref="cell.Field" TDateTime="DateTime"
+                                                  Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
+                                                  Size="Size.Small" AutoFocus="cell.Column == edit.Start"
+                                                  Value="cell.Value as DateTime?"
+                                                  ValueChanged="when => cell.Value = when" Error="@cell.Error" />
+                                break;
+                            case ColumnEditor.DateAndTimeWithOffset:
+                                <TbDateTimePicker @ref="cell.Field" TDateTime="DateTimeOffset"
+                                                  Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
+                                                  Size="Size.Small" AutoFocus="cell.Column == edit.Start"
+                                                  Value="cell.Value as DateTimeOffset?"
+                                                  ValueChanged="moment => cell.Value = moment" Error="@cell.Error" />
+                                break;
+                            case ColumnEditor.YesNo:
+                                <TbCheckbox TValue="bool" Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)"
+                                            AutoFocus="cell.Column == edit.Start" Value="cell.Value is true"
+                                            ValueChanged="yes => cell.Value = yes" Error="@cell.Error" />
+                                break;
+                            default:
+                                <TbTextField TValue="string"
+                                             Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
+                                             AutoFocus="cell.Column == edit.Start" UpdateOnInput
+                                             ConvertEmptyStringToNull="false" Value="@(cell.Value as string)"
+                                             ValueChanged="text => cell.Value = text" Error="@cell.Error" />
+                                break;
+                        }
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
         </div>;

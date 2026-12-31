@@ -862,6 +862,10 @@ public static class TbStrings
     /// </summary>
     public const string FieldChecking = "Field.Checking";
 
+    /// <summary>"Couldn't check {0}. Try again.": shown under a property grid's or data grid's editor when an async
+    /// annotation of .NET 11 throws; <c>{0}</c> is the editor's label.</summary>
+    public const string FieldCheckFailed = "Field.CheckFailed";
+
     /// <summary>"Drop files here, or click to choose them.": the file upload's drop zone.</summary>
     public const string FileUploadZone = "FileUpload.Zone";
 
@@ -3570,6 +3574,7 @@ public static class TbStrings
         [FieldRequired] = "{0} is required.",
         [FieldRequiredMark] = "required",
         [FieldChecking] = "Checking…",
+        [FieldCheckFailed] = "Couldn't check {0}. Try again.",
         [FieldUnnamed] = "The field",
         [FileUploadZone] = "Drop files here, or click to choose them.",
         [FileUploadChoose] = "Choose files",

@@ -26,4 +26,9 @@ public sealed record PropertyGridLabels
     /// <summary>What a collection shows in place of its items, with <c>{0}</c> for how many it holds. Leave it null
     /// for the app's text for <see cref="TbStrings.PropertyGridItemCount"/>.</summary>
     public string? ItemCount { get; init; }
+
+    /// <summary>Shown when an <c>AsyncValidationAttribute</c> throws while checking a new value, as when its server
+    /// can't be reached, with <c>{0}</c> for the property's label. Leave it null for the app's text for
+    /// <see cref="TbStrings.FieldCheckFailed"/>.</summary>
+    public string? CheckFailed { get; init; }
 }

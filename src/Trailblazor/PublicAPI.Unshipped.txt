@@ -1,14 +1,19 @@
 #nullable enable
 Trailblazor.CascaderItem<TValue>.Keywords.get -> System.Collections.Generic.IEnumerable<string!>!
 Trailblazor.CascaderItem<TValue>.Keywords.init -> void
+Trailblazor.DataGridLabels.EditCheckFailed.get -> string?
+Trailblazor.DataGridLabels.EditCheckFailed.init -> void
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.set -> void
+Trailblazor.PropertyGridLabels.CheckFailed.get -> string?
+Trailblazor.PropertyGridLabels.CheckFailed.init -> void
 Trailblazor.TbRibbonTab.DisabledReason.get -> string?
 Trailblazor.TbRibbonTab.DisabledReason.set -> void
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.get -> bool?
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
+const Trailblazor.TbStrings.FieldCheckFailed = "Field.CheckFailed" -> string!
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
@@ -161,6 +166,7 @@ Trailblazor.TbPopconfirm.DisabledReason.get -> string?
 Trailblazor.TbPopconfirm.DisabledReason.set -> void
 Trailblazor.TbPopover.DisabledReason.get -> string?
 Trailblazor.TbPopover.DisabledReason.set -> void
+Trailblazor.TbPropertyGrid<TModel>.Dispose() -> void
 Trailblazor.TbRichTextEditor.MentionDebounceDelay.get -> System.TimeSpan
 Trailblazor.TbRichTextEditor.MentionDebounceDelay.set -> void
 Trailblazor.TbRowAction<TItem>.DisabledReason.get -> System.Func<TItem, string?>?

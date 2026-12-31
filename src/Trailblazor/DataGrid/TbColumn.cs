@@ -24,7 +24,8 @@ public sealed class TbColumn<TItem, TValue> : TbColumnBase<TItem>
     /// <c>DateOnly</c>, <c>TimeOnly</c>, <c>DateTime</c> or <c>DateTimeOffset</c> <see cref="Field"/> gets a field to
     /// edit it with (a date, time or date-time picker for the last four); any other type needs an
     /// <see cref="EditTemplate"/>. Each value is checked by the field's data annotations, such as <c>[Range]</c>, and
-    /// by <see cref="Validate"/>, and a failed check keeps the edit open with its error. A saved value goes to the
+    /// by <see cref="Validate"/>, and a failed check keeps the edit open with its error. On .NET 11, a save also waits
+    /// for the field's annotations built on <c>AsyncValidationAttribute</c>. A saved value goes to the
     /// grid's <see cref="TbDataGrid{TItem}.OnCellEdit"/>, or, without one, is set on the item when the field is a
     /// property or field the grid can set. An editable column makes the grid an ARIA grid with cell navigation, as
     /// <see cref="TbDataGrid{TItem}.CellNavigation"/> does. The second click of the double-click that opens an edit,

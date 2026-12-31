@@ -867,10 +867,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <see cref="OnRowClick"/> is raised, and <c>refuse</c> each time
     /// <see cref="CanMove"/>, <see cref="CanTreeMove"/>, or the <c>CanMove</c> of another list of the
     /// <see cref="MoveGroup"/> that a row goes to refuses a row move. A <see cref="DataProvider"/> that fails
-    /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
-    /// <c>export</c>, and each call for the rows shown runs in a span from the <c>Trailblazor</c> source and is timed in
-    /// <c>trailblazor.load.duration</c>. Which column,
-    /// filter value, page, group, rows or value is never recorded. It names the grid, never the user.</summary>
+    /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, a failed export as
+    /// <c>export</c>, and, on .NET 11, an <c>AsyncValidationAttribute</c> that throws while checking an edited
+    /// value as <c>validate</c>. Each call for the rows shown runs in a span from the <c>Trailblazor</c> source and is
+    /// timed in <c>trailblazor.load.duration</c>. Which column, filter value, page, group, rows or value is never
+    /// recorded. It names the grid, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -1076,6 +1077,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         () => Telemetry.Used(TelemetryName, "refuse"));
 
     private bool IsLoading => Loading || _loading;
+
+    // No field shows that .NET 11's async annotations are checking pasted or filled cells, so the grid shows it's busy.
+    private bool ShowsLoading => IsLoading || _cellsCheck.CurrentCount == 0;
 
     private string LoadFailedLabel => Labels.LoadFailed ?? Localizer[TbStrings.DataGridLoadFailed];
 
@@ -1438,10 +1442,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (_edit is { } edit && Equals(edit.Key, key))
         {
             edit.Item = item;
-            foreach (var cell in edit.Cells.Where(cell => cell.Untouched))
-            {
-                cell.Start(ValueToEdit(key, item, cell.Column));
-            }
+            RestartUntouchedCells(edit);
         }
 
         StateHasChanged();
@@ -3890,8 +3891,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             // An edit of the row would otherwise be saved later for an item that's gone.
             if (_edit is { } open && Equals(open.Key, key))
             {
-                _edit = null;
-                _editVersion++;
+                EndEdit();
             }
 
             Telemetry.Used(TelemetryName, "delete");
@@ -4101,7 +4101,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _attached.TrySetResult();
         _nextRender?.TrySetResult();
         _drawing.ForEach(drawn => drawn.TrySetResult());
-        _edit = null;
+        EndEdit();
+        _changeChecks.Cancel();
         if (_handle is not null)
         {
             await _handle.DisposeHandleAsync();

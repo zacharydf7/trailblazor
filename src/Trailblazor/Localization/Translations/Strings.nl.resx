@@ -782,6 +782,9 @@
   <data name="Field.Checking" xml:space="preserve">
     <value>Controleren…</value>
   </data>
+  <data name="Field.CheckFailed" xml:space="preserve">
+    <value>Kan {0} niet controleren. Probeer het opnieuw.</value>
+  </data>
   <data name="FileUpload.Zone" xml:space="preserve">
     <value>Zet bestanden hier neer of klik om ze te kiezen.</value>
   </data>

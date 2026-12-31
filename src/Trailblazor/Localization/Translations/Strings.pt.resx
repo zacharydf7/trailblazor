@@ -866,6 +866,9 @@
   <data name="Field.Checking" xml:space="preserve">
     <value>Verificando…</value>
   </data>
+  <data name="Field.CheckFailed" xml:space="preserve">
+    <value>Não foi possível verificar {0}. Tente novamente.</value>
+  </data>
   <data name="FileUpload.Zone" xml:space="preserve">
     <value>Solte os arquivos aqui ou clique para escolhê-los.</value>
   </data>

@@ -13,8 +13,9 @@ public sealed class PropertyEditorContext
     /// <summary>The property's <see cref="PropertyGridField.Name"/>.</summary>
     public string Name { get; }
 
-    /// <summary>The property's value, as <see cref="PropertyGridField.Get"/> read it for this render, or the value the
-    /// grid refused while there is an <see cref="Error"/>.</summary>
+    /// <summary>The property's value, as <see cref="PropertyGridField.Get"/> read it for this render; the value the
+    /// grid refused while there is an <see cref="Error"/>; or, on .NET 11, the new value while an
+    /// <c>AsyncValidationAttribute</c> checks it.</summary>
     public object? Value { get; }
 
     /// <summary>The editor's label: the field's <see cref="PropertyGridField.Label"/>, or its name split into

@@ -27,11 +27,12 @@ public partial class TbDataGrid<TItem>
 
     private Task OnRedoAsync() => AnsweredAsync(() => StepAsync(undo: false));
 
-    // An edit still open, or a save on its way, holds cells the step could change, so until it's done the keys do
-    // nothing. A value the step puts back that equals the item's own drops the change, as editing it back does.
+    // An edit still open, a paste being checked or a save on its way holds cells the step could change, so until it's
+    // done the keys do nothing. A value the step puts back that equals the item's own drops the change, as editing it
+    // back does.
     private Task StepAsync(bool undo)
     {
-        if (_edit is not null || _batchSave is { IsCompleted: false }
+        if (_edit is not null || _batchSave is { IsCompleted: false } || _cellsCheck.CurrentCount == 0
             || (undo ? _history.Undo() : _history.Redo()) is not { } step)
         {
             return Task.CompletedTask;

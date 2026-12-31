@@ -54,8 +54,9 @@ public static class TelemetryCatalog
             "A data grid's DataProvider throws for its rows, a tree view's or tree select's LoadChildren throws, "
             + "or a virtual list's ItemsProvider or PageProvider or a scheduler's DataProvider throws, with the action load. A data grid's export "
             + "fails, in its DataProvider or while the file is built, such as when a column's field throws, with the "
-            + "action export. An autocomplete's, a multi-select's, a tag input's, a mention input's or a command "
-            + "palette's Search, or a rich text editor's MentionSearch, "
+            + "action export. A .NET 11 async annotation throws while a property grid or data grid checks a value with "
+            + "it, with the action validate. An autocomplete's, a multi-select's, a tag input's, a mention input's "
+            + "or a command palette's Search, or a rich text editor's MentionSearch, "
             + "throws, with the action search. An async content region's Load throws, with the action load. A PDF viewer's document can't open, with the "
             + "action load. A file "
             + "upload's Upload or a rich text editor's UploadImage throws, with the action upload. An AI prompt's "
@@ -266,6 +267,8 @@ public static class TelemetryCatalog
         new("undo", "Undo the last change, such as a data grid's edit."),
         new("undo_delete", "Restore a data grid's deleted row."),
         new("upload", "Upload a file, such as with a file upload: timed, traced, and counted when it fails."),
+        new("validate", "Ask a .NET 11 async annotation about a value edited in a property grid or data grid: counted "
+            + "when it throws."),
         new("zoom", "Zoom something, such as a chart or a PDF viewer's pages."),
     ];
 
@@ -305,7 +308,8 @@ public static class TelemetryCatalog
     public static IReadOnlyList<TelemetryLogEvent> LogEvents { get; } =
     [
         new(47000, "CallFailed", "Warning", "A control's call to the app's code threw: a load, search, export, "
-            + "upload, generated response, extraction or in-place save, with the exception."),
+            + "upload, generated response, extraction, in-place save or a grid's .NET 11 async annotation, with the "
+            + "exception."),
         new(47100, "GridItemsChangedInPlace", "Warning", "A data grid got the same Items collection back with "
             + "another count, so it still shows the rows it had."),
         new(47101, "GridRowsNotKept", "Warning", "A prerendered data grid couldn't keep its rows under its "

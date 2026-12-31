@@ -25,6 +25,14 @@ public partial class TbDataGrid<TItem>
     // Counts each finished try at saving an edit, whether it was taken or refused, once the app's handler has run, and
     // each cancel, so a test can wait.
     private int _editsEnded;
+    // Canceled when the changes are discarded, so .NET 11's async annotations stop checking pasted, filled and added
+    // cells.
+    private CancellationTokenSource _changeChecks = new();
+    // Held while those annotations check a paste or a fill, so the next one and a save of the changes wait their turn.
+    private readonly SemaphoreSlim _cellsCheck = new(1, 1);
+
+    // For each paste or fill still waiting, the cells edited since.
+    private readonly List<HashSet<(object Key, string Column)>> _editedMeanwhile = [];
     // The saves still running, which the grid shows as data-saving, so a test's helpers leave the rows to it until then.
     private int _saving;
 
@@ -144,13 +152,14 @@ public partial class TbDataGrid<TItem>
     // A field removed as the next edit opens reports focus leaving too, and that mustn't save the new edit.
     private Func<FieldFocusEventArgs, Task> LeftHandler(GridEdit edit) => args => OnEditLeftAsync(edit, args);
 
-    // A new row left untouched is dropped, so a click elsewhere doesn't add a row the user never filled in.
+    // A new row left untouched is dropped, so a click elsewhere doesn't add a row the user never filled in. One the
+    // user has already pressed Save on is saved.
     private async Task OnEditLeftAsync(GridEdit edit, FieldFocusEventArgs args)
     {
-        if (args.CrossesEdit && _edit == edit && IsNew(edit.Key) && edit.Untouched)
+        if (args.CrossesEdit && _edit == edit && IsNew(edit.Key) && edit.Untouched
+            && edit.Saving is not { IsCompleted: false })
         {
-            _edit = null;
-            _editVersion++;
+            EndEdit();
         }
         else if (args.CrossesEdit && _edit == edit)
         {
@@ -167,6 +176,11 @@ public partial class TbDataGrid<TItem>
         if (_edit is not { } edit)
         {
             return Task.FromResult(true);
+        }
+
+        foreach (var cell in edit.Cells)
+        {
+            cell.Submitted = cell.Value;
         }
 
         if (edit.Saving is { IsCompleted: false } saving)
@@ -196,16 +210,14 @@ public partial class TbDataGrid<TItem>
     private async Task<bool> SaveAsync(GridEdit edit, bool refocus)
     {
         edit.Error = null;
-        Dictionary<CellEdit, object?> values = [];
-        foreach (var cell in edit.Cells)
+        if (await CheckAsync(edit) is not { } values)
         {
-            cell.Error = CheckEdit(edit.Item, cell, out var value);
-            values[cell] = value;
+            return false;
         }
 
-        if (edit.Cells.Any(cell => cell.Error is not null))
+        if (edit.HasErrors)
         {
-            ShowEditErrors();
+            RenderEdit();
             return false;
         }
 
@@ -233,7 +245,7 @@ public partial class TbDataGrid<TItem>
                 edit.StartCell.Error = rejected;
             }
 
-            ShowEditErrors();
+            RenderEdit();
             return false;
         }
 
@@ -246,8 +258,7 @@ public partial class TbDataGrid<TItem>
             }
         }
 
-        _edit = null;
-        _editVersion++;
+        EndEdit();
         Telemetry.Used(TelemetryName, adding ? "add" : "edit");
         await RefreshAsync();
         if (adding)
@@ -271,13 +282,17 @@ public partial class TbDataGrid<TItem>
         return true;
     }
 
-    // A batch grid keeps each checked value as a change.
+    // A batch grid keeps each checked value as a change, over a paste or fill still waiting.
     private void KeepChanges(GridEdit edit, Dictionary<CellEdit, object?> values)
     {
+        foreach (var edited in _editedMeanwhile)
+        {
+            edited.UnionWith(edit.Cells.Where(cell => !cell.Untouched).Select(cell => (edit.Key, cell.Column.Key)));
+        }
+
         var item = _rows.FirstOrDefault(row => Equals(KeyOf(row), edit.Key)) ?? edit.Item;
         KeepStep(values.Select(pair => (edit.Key, item, pair.Key.Column, pair.Value)));
-        _edit = null;
-        _editVersion++;
+        EndEdit();
         _rowVersion++;
     }
 
@@ -310,58 +325,42 @@ public partial class TbDataGrid<TItem>
 
     private async Task SaveBatchCoreAsync()
     {
-        if (!await SaveEditAsync(refocus: false) || !HasChanges)
+        if (!await SaveEditAsync(refocus: false))
         {
             return;
         }
 
-        // An added row's cells the user never opened are checked too, as a row edit checks its new row.
-        foreach (var (key, item) in _added)
+        await _cellsCheck.WaitAsync();
+        _cellsCheck.Release();
+        if (!HasChanges)
         {
-            foreach (var column in _shownColumns.Where(column => CanEdit(column) && ChangeOf(key, column) is null))
-            {
-                if (CheckEdit(item, new CellEdit(column, column.ValueOf(item)), out _) is { } invalid)
-                {
-                    _batchError = invalid;
-                    Announcer.Assertive(invalid);
-                    return;
-                }
-            }
+            return;
         }
 
         var sent = _changes.Where(pair => !IsDeleted(pair.Key.Key)).ToList();
         var deleted = _deleted.ToList();
         var added = _added.ToList();
-        // As with a row edit's new row, each value typed into an added row is set on its item where the grid can.
-        foreach (var (key, change) in sent.Where(pair => IsAdded(pair.Key.Key)))
-        {
-            if (_columns.FirstOrDefault(column => column.Key == key.Column) is { CanSet: true } column)
-            {
-                column.SetValue(change.Item, change.Value);
-            }
-        }
-
         var batch = new GridBatchEdit<TItem>([.. sent.Select(pair => pair.Value)])
         {
             Deleted = [.. deleted.Select(pair => pair.Value)],
             Added = [.. added.Select(pair => pair.Value)],
         };
-        _batchError = null;
         _sending = [.. sent.Select(pair => pair.Key)];
         _sendingAdded = [.. added.Select(pair => pair.Key)];
         var savedSteps = _history.DoneCount;
         try
         {
-            if (OnBatchSave.HasDelegate)
+            var stop = _changeChecks.Token;
+            batch.Error = await AddedErrorAsync(added, stop);
+            if (stop.IsCancellationRequested)
             {
-                await OnBatchSave.InvokeAsync(batch);
+                return;
             }
-            else
+
+            _batchError = null;
+            if (batch.Error is null)
             {
-                foreach (var change in batch.Changes)
-                {
-                    _columns.First(column => column.Key == change.Column).SetValue(change.Item, change.Value);
-                }
+                await SendAsync(batch, sent);
             }
         }
         finally
@@ -372,7 +371,7 @@ public partial class TbDataGrid<TItem>
 
         if (batch.Error is { } error)
         {
-            // The refused changes stay, so swap in any items reloaded while the save handler had them.
+            // The refused changes stay, so swap in any items reloaded while they were on their way.
             TakeReloadedItems(_rows);
             _batchError = error;
             Announcer.Assertive(error);
@@ -415,13 +414,58 @@ public partial class TbDataGrid<TItem>
         await RefreshAsync();
     }
 
+    // As with a row edit's new row, each value typed into an added row is set on its item where the grid can.
+    private async Task SendAsync(GridBatchEdit<TItem> batch,
+        List<KeyValuePair<(object Key, string Column), GridCellEdit<TItem>>> sent)
+    {
+        foreach (var (key, change) in sent.Where(pair => IsAdded(pair.Key.Key)))
+        {
+            if (_columns.FirstOrDefault(column => column.Key == key.Column) is { CanSet: true } column)
+            {
+                column.SetValue(change.Item, change.Value);
+            }
+        }
+
+        if (OnBatchSave.HasDelegate)
+        {
+            await OnBatchSave.InvokeAsync(batch);
+            return;
+        }
+
+        foreach (var change in batch.Changes)
+        {
+            _columns.First(column => column.Key == change.Column).SetValue(change.Item, change.Value);
+        }
+    }
+
+    // An added row's cells the user never opened are checked too, as a row edit checks its new row.
+    private async Task<string?> AddedErrorAsync(List<KeyValuePair<object, TItem>> added, CancellationToken stop)
+    {
+        List<(TItem Item, TbColumnBase<TItem> Column, object? Value)> cells = [];
+        foreach (var (key, item) in added)
+        {
+            foreach (var column in _shownColumns.Where(column => CanEdit(column) && ChangeOf(key, column) is null))
+            {
+                if (CheckEdit(item, new CellEdit(column, column.ValueOf(item)), out var value) is { } invalid)
+                {
+                    return invalid;
+                }
+
+                cells.Add((item, column, value));
+            }
+        }
+
+        return await AnnotationErrorOfAsync(cells, stop);
+    }
+
     /// <summary>Drops the changes of a grid whose <see cref="EditMode"/> is <see cref="GridEditMode.Batch"/>, and any
     /// edit still open, as its Discard changes button does, so every cell shows its item's value again and every row
     /// marked deleted is restored.</summary>
     public Task DiscardChangesAsync()
     {
-        _edit = null;
-        _editVersion++;
+        EndEdit();
+        _changeChecks.Cancel();
+        _changeChecks = new();
         _changes.Clear();
         _deleted.Clear();
         _added.Clear();
@@ -443,10 +487,128 @@ public partial class TbDataGrid<TItem>
         return DiscardChangesAsync();
     }
 
-    private void ShowEditErrors()
+    private void RenderEdit()
     {
         _editVersion++;
         StateHasChanged();
+    }
+
+    // The cells the user hasn't changed show their row's values again, which have changed under the edit.
+    private void RestartUntouchedCells(GridEdit edit)
+    {
+        foreach (var cell in edit.Cells.Where(cell => cell.Untouched))
+        {
+            cell.Start(ValueToEdit(edit.Key, edit.Item, cell.Column));
+        }
+    }
+
+    private void EndEdit()
+    {
+        _edit?.Ended.Cancel();
+        _edit = null;
+        _editVersion++;
+    }
+
+    // Each cell's value in its field's type, with the reason on the cell for any that was refused. While .NET 11's
+    // async annotations are asked, the user can end the edit, or type on and leave it open for the next Enter; both
+    // return null. A value submitted meanwhile is asked about in its turn.
+    private async Task<Dictionary<CellEdit, object?>?> CheckAsync(GridEdit edit)
+    {
+        var values = CheckCells(edit);
+        while (edit.Cells.Any(cell => cell.Column.Waits) && !edit.HasErrors)
+        {
+            var asked = edit.Submitted;
+            if (await AnswersAsync(edit, values) is not { } answers
+                || !edit.Cells.Select(cell => cell.Value).SequenceEqual(edit.Submitted))
+            {
+                return null;
+            }
+
+            values = CheckCells(edit);
+            if (edit.Submitted.SequenceEqual(asked))
+            {
+                foreach (var (cell, error) in answers)
+                {
+                    cell.Error ??= error;
+                }
+
+                break;
+            }
+        }
+
+        return values;
+    }
+
+    // What the async annotations say about each value, or null when the edit ends first.
+    private async Task<Dictionary<CellEdit, string?>?> AnswersAsync(GridEdit edit,
+        Dictionary<CellEdit, object?> values)
+    {
+        Dictionary<CellEdit, string?> answers = [];
+        edit.Checking = true;
+        RenderEdit();
+        foreach (var cell in edit.Cells.Where(cell => cell.Column.Waits))
+        {
+            answers[cell] = await AnnotationErrorOfAsync(cell.Column, edit.Item, values[cell], edit.Ended.Token);
+            if (edit.Ended.IsCancellationRequested)
+            {
+                return null;
+            }
+        }
+
+        edit.Checking = false;
+        RenderEdit();
+        return answers;
+    }
+
+    private Dictionary<CellEdit, object?> CheckCells(GridEdit edit)
+    {
+        Dictionary<CellEdit, object?> values = [];
+        foreach (var cell in edit.Cells)
+        {
+            cell.Error = CheckEdit(edit.Item, cell, out var value);
+            values[cell] = value;
+        }
+
+        return values;
+    }
+
+    // An annotation that throws, such as when its server can't be reached, leaves the value unchecked, so it's refused.
+    // Once canceled, there's no message, even if the answer came just before.
+    private async Task<string?> AnnotationErrorOfAsync(TbColumnBase<TItem> column, TItem item, object? value,
+        CancellationToken token)
+    {
+        string? error;
+        try
+        {
+            error = await column.AnnotationErrorOfAsync(item, value, Services, token);
+        }
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (Exception exception)
+        {
+            Telemetry.Failed(TelemetryName, AriaLabel, "validate", exception);
+            error = Format(Labels.EditCheckFailed, TbStrings.FieldCheckFailed, column.Heading);
+        }
+
+        return token.IsCancellationRequested ? null : error;
+    }
+
+    // The first message about several cells' values, or null when they all pass or the changes are discarded.
+    private async Task<string?> AnnotationErrorOfAsync(
+        IEnumerable<(TItem Item, TbColumnBase<TItem> Column, object? Value)> cells, CancellationToken token)
+    {
+        foreach (var (item, column, value) in cells.Where(cell => cell.Column.Waits)
+            .TakeWhile(_ => !token.IsCancellationRequested))
+        {
+            if (await AnnotationErrorOfAsync(column, item, value, token) is { } error)
+            {
+                return error;
+            }
+        }
+
+        return null;
     }
 
     // The app's handler takes the edit, or turns it down with an error.
@@ -490,8 +652,7 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        _edit = null;
-        _editVersion++;
+        EndEdit();
         _editsEnded++;
         if (!IsNew(edit.Key))
         {
@@ -642,11 +803,20 @@ public partial class TbDataGrid<TItem>
 
         public Task<bool>? Saving { get; set; }
 
+        public List<object?> Submitted => [.. Cells.Select(cell => cell.Submitted)];
+
+        // Whether .NET 11's async annotations are checking its cells. Ending the edit stops them.
+        public bool Checking { get; set; }
+
+        public CancellationTokenSource Ended { get; } = new();
+
         public string? Error { get; set; }
 
         public CellEdit? CellOf(TbColumnBase<TItem> column) => Cells.FirstOrDefault(cell => cell.Column == column);
 
         public bool Untouched => Cells.All(cell => cell.Untouched);
+
+        public bool HasErrors => Cells.Any(cell => cell.Error is not null);
     }
 
     // A cell being edited, and the value its field holds so far.
@@ -660,12 +830,16 @@ public partial class TbDataGrid<TItem>
 
         public bool Untouched => Equals(Value, Initial);
 
+        // The value the last Enter, Save or focus leaving asked to save.
+        public object? Submitted { get; set; }
+
         public string? Error { get; set; }
 
         // The field a date or time cell edits in, which says whether it holds text it couldn't read.
         public IFormField? Field { get; set; }
 
-        public void Start(object? value) => Value = Initial = value;
+        // Also gives a save already on its way the value.
+        public void Start(object? value) => Value = Initial = Submitted = value;
     }
 
     // A deleted row's own changes aren't saved, and an added row counts once, however many of its cells changed.
@@ -701,8 +875,7 @@ public partial class TbDataGrid<TItem>
         _history.Forget(key);
         if (_edit is { } open && Equals(open.Key, key))
         {
-            _edit = null;
-            _editVersion++;
+            EndEdit();
         }
 
         _rowVersion++;
@@ -739,8 +912,7 @@ public partial class TbDataGrid<TItem>
         {
             if (_edit is { } open && Equals(open.Key, key))
             {
-                _edit = null;
-                _editVersion++;
+                EndEdit();
             }
 
             _deleted[key] = item;

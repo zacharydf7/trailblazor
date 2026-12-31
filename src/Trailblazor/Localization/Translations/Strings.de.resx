@@ -782,6 +782,9 @@
   <data name="Field.Checking" xml:space="preserve">
     <value>Wird geprüft…</value>
   </data>
+  <data name="Field.CheckFailed" xml:space="preserve">
+    <value>{0} konnte nicht geprüft werden. Versuchen Sie es erneut.</value>
+  </data>
   <data name="FileUpload.Zone" xml:space="preserve">
     <value>Legen Sie Dateien hier ab oder klicken Sie, um sie auszuwählen.</value>
   </data>

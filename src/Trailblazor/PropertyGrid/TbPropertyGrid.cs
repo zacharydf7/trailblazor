@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
@@ -9,7 +10,7 @@ namespace Trailblazor;
 /// reflection over <see cref="Model"/>, or from <see cref="Fields"/> for anything else.</summary>
 /// <typeparam name="TModel">The type of the object whose properties are edited.</typeparam>
 public sealed partial class TbPropertyGrid<
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TModel> : TbComponentBase
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TModel> : TbComponentBase, IDisposable
     where TModel : class
 {
     private ControlTelemetry? _telemetry;
@@ -17,7 +18,8 @@ public sealed partial class TbPropertyGrid<
     private readonly HashSet<string> _open = [];
     private readonly Dictionary<string, string> _objectIds = [];
     private readonly Dictionary<string, bool> _openWhileSearching = [];
-    // Values that failed their check, each shown in its editor with the reason until the user or the app changes it.
+    // Values that failed their check, each shown in its editor with the reason until the user or the app changes it,
+    // and those .NET 11's async annotations are still asked about.
     private readonly Dictionary<string, RefusedValue> _refused = [];
     // The field each property's editor draws, by the property's name.
     private readonly Dictionary<string, IFormField> _editors = [];
@@ -40,7 +42,8 @@ public sealed partial class TbPropertyGrid<
 
     /// <summary>Raised after the user changes a property, with the field that changed. The new value is already set.
     /// A value that fails the field's check isn't set and doesn't raise it, until a change to another property makes it
-    /// allowed: it is set then, and raises it.</summary>
+    /// allowed: it is set then, and raises it. On .NET 11, a value whose property has an
+    /// <c>AsyncValidationAttribute</c> is set only once the attribute accepts it.</summary>
     [Parameter]
     public EventCallback<PropertyGridField> OnChange { get; set; }
 
@@ -58,15 +61,17 @@ public sealed partial class TbPropertyGrid<
     public bool Searchable { get; set; }
 
     /// <summary>The words the grid shows and says to screen readers: the search box's name, what shows when nothing
-    /// matches, the number of matches read out, the choices for a <c>bool?</c>, and a collection's count. Each one left
-    /// null uses the app's text.</summary>
+    /// matches, the number of matches read out, the choices for a <c>bool?</c>, a collection's count, and the message for
+    /// a value that couldn't be checked. Each one left null uses the app's text.</summary>
     [Parameter]
     public PropertyGridLabels Labels { get; set; } = new();
 
     /// <summary>A label the grid's use is counted under, such as <c>"trail-settings"</c>, through the
     /// <c>Trailblazor</c> meter: shown when it first renders, and used with the action <c>change</c> each time the
     /// user changes a property, and <c>search</c> each time the grid searches for new text (spaces around it don't
-    /// count). Which property, its value and the search's text are never recorded.</summary>
+    /// count). On .NET 11, an <c>AsyncValidationAttribute</c> that throws is counted in
+    /// <c>trailblazor.control.failed</c> as <c>validate</c>. Which property, its value and the search's text are never
+    /// recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -112,6 +117,18 @@ public sealed partial class TbPropertyGrid<
             ? throw new InvalidOperationException($"{nameof(TbPropertyGrid<TModel>)} needs a {nameof(Model)} or "
                 + $"{nameof(Fields)}.")
             : PropertyGridField.For(Model));
+        // Stops checking a value whose field is gone or has changed, since the grid may not be showing that field.
+        foreach (var name in _refused.Where(refused => refused.Value.Checking).Select(refused => refused.Key).ToList())
+        {
+            if (WithNested(_fields).FirstOrDefault(field => field.Name == name) is { } field)
+            {
+                RefusedFor(field, IsReadOnly(field));
+            }
+            else
+            {
+                Forget(name);
+            }
+        }
     }
 
     /// <inheritdoc />
@@ -119,20 +136,74 @@ public sealed partial class TbPropertyGrid<
 
     private async Task ChangeAsync(PropertyGridField field, string label, object? value)
     {
+        var earlier = Forget(field.Name);
+        var given = new RefusedValue(value, label, field.Get(), field.Owner?.Invoke());
         if (ErrorOf(field, label, value) is { } message)
         {
-            _refused[field.Name] = new(value, message, label, field.Get(), field.Owner?.Invoke());
+            given.Message = message;
+            _refused[field.Name] = given;
             return;
         }
 
         // Going back to the value the property kept changes nothing.
-        if (_refused.Remove(field.Name, out var refused) && Equals(refused.Kept, value))
+        if (earlier is not null && Equals(earlier.Kept, value))
         {
             return;
         }
 
-        await SetAsync(field, value);
-        await CheckRefusedAsync();
+        if (await PassesAsync(field, given))
+        {
+            await SetAsync(field, value);
+            await CheckRefusedAsync();
+        }
+    }
+
+    // Asks .NET 11's async annotations about a value the other checks accept, which its editor shows meanwhile. A newer
+    // value, from the user or the app, or the grid's removal ends the wait.
+    private async Task<bool> PassesAsync(PropertyGridField field, RefusedValue given)
+    {
+        if (!field.Waits)
+        {
+            return true;
+        }
+
+        var stop = given.Stop = new CancellationTokenSource();
+        (given.Message, given.Checking, given.CheckFailed) = (null, true, false);
+        _refused[field.Name] = given;
+        StateHasChanged();
+        string? message;
+        try
+        {
+            message = await field.ErrorOfAsync(given.Value, given.Label, Services, stop.Token);
+        }
+        catch (Exception exception)
+        {
+            if (stop.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            Telemetry.Failed(TelemetryName, Label, "validate", exception);
+            given.CheckFailed = true;
+            message = string.Format(CultureInfo.CurrentCulture,
+                Labels.CheckFailed ?? Localizer[TbStrings.FieldCheckFailed], given.Label);
+        }
+
+        if (stop.IsCancellationRequested || RefusedFor(field, IsReadOnly(field)) != given)
+        {
+            return false;
+        }
+
+        // Another property's change can have made the value wrong for the other checks.
+        given.Checking = false;
+        given.Message = message ?? ErrorOf(field, given.Label, given.Value);
+        if (given.Message is not null)
+        {
+            return false;
+        }
+
+        _refused.Remove(field.Name);
+        return true;
     }
 
     private Task SetAsync(PropertyGridField field, object? value)
@@ -142,13 +213,19 @@ public sealed partial class TbPropertyGrid<
         return OnChange.InvokeAsync(field);
     }
 
+    // Entering the same value again raises no change, so a value whose check threw is checked again when focus leaves
+    // an editor.
+    private EventCallback<FocusEventArgs> CheckAgain => _refused.Values.Any(refused => refused.CheckFailed)
+        ? EventCallback.Factory.Create<FocusEventArgs>(this, () => CheckRefusedAsync(failedOnly: true)) : default;
+
     // A change can settle what was wrong with another value, such as an end that came before the start.
-    private async Task CheckRefusedAsync()
+    private async Task CheckRefusedAsync(bool failedOnly = false)
     {
         foreach (var field in WithNested(_fields).Where(field => _refused.ContainsKey(field.Name)).ToList())
         {
             // The user has since replaced a value whose editor holds text it couldn't read.
-            if (RefusedFor(field, readOnly: false) is not { } refused
+            if (RefusedFor(field, readOnly: false) is not { Checking: false } refused
+                || (failedOnly && !refused.CheckFailed)
                 || _editors.GetValueOrDefault(field.Name)?.HasParseError == true)
             {
                 continue;
@@ -156,9 +233,9 @@ public sealed partial class TbPropertyGrid<
 
             if (ErrorOf(field, refused.Label, refused.Value) is { } message)
             {
-                _refused[field.Name] = refused with { Message = message };
+                (refused.Message, refused.CheckFailed) = (message, false);
             }
-            else
+            else if (await PassesAsync(field, refused))
             {
                 _refused.Remove(field.Name);
                 await SetAsync(field, refused.Value);
@@ -182,15 +259,57 @@ public sealed partial class TbPropertyGrid<
         if (_refused.TryGetValue(field.Name, out var refused) && (readOnly || !Equals(refused.Kept, field.Get())
             || !ReferenceEquals(refused.Owner, field.Owner?.Invoke())))
         {
-            _refused.Remove(field.Name);
+            Forget(field.Name);
             return null;
         }
 
         return refused;
     }
 
-    // A value the user set that failed its check, the one the property kept, and the object it belongs to.
-    private sealed record RefusedValue(object? Value, string Message, string Label, object? Kept, object? Owner);
+    private RefusedValue? Forget(string name)
+    {
+        _refused.Remove(name, out var refused);
+        refused?.Stop?.Cancel();
+        return refused;
+    }
+
+    private bool IsReadOnly(PropertyGridField field) => ReadOnly || field.Set is null;
+
+    private bool IsChecking(PropertyGridField field) => RefusedFor(field, IsReadOnly(field)) is { Checking: true };
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        foreach (var refused in _refused.Values)
+        {
+            refused.Stop?.Cancel();
+        }
+
+        // Leaves nothing for a change still on its way to check next.
+        _refused.Clear();
+    }
+
+    // A value the user set that failed its check, or that an annotation is asked about; the one the property kept; and
+    // the object it belongs to.
+    private sealed class RefusedValue(object? value, string label, object? kept, object? owner)
+    {
+        public object? Value { get; } = value;
+
+        public string Label { get; } = label;
+
+        public object? Kept { get; } = kept;
+
+        public object? Owner { get; } = owner;
+
+        public string? Message { get; set; }
+
+        public bool Checking { get; set; }
+
+        // Whether an annotation threw, so Message says nothing about the value itself.
+        public bool CheckFailed { get; set; }
+
+        public CancellationTokenSource? Stop { get; set; }
+    }
 
     // A null object has no properties to show, so it shows as an empty value.
     private static bool IsObject(PropertyGridField field) =>
@@ -257,7 +376,7 @@ public sealed partial class TbPropertyGrid<
     private void AddEditor(RenderTreeBuilder builder, PropertyGridField field, bool nested)
     {
         var label = field.LabelText(nested);
-        var readOnly = ReadOnly || field.Set is null;
+        var readOnly = IsReadOnly(field);
         var refused = RefusedFor(field, readOnly);
         Func<object?> get = refused is null ? field.Get : () => refused.Value;
         if (field.EditorTemplate is { } template)

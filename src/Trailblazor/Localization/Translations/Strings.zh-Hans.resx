@@ -782,6 +782,9 @@
   <data name="Field.Checking" xml:space="preserve">
     <value>正在检查…</value>
   </data>
+  <data name="Field.CheckFailed" xml:space="preserve">
+    <value>无法检查{0}。请重试。</value>
+  </data>
   <data name="FileUpload.Zone" xml:space="preserve">
     <value>将文件拖放到此处，或单击以选择文件。</value>
   </data>

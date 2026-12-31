@@ -340,7 +340,7 @@ public class TbFormAsyncAnnotationsTests : BunitContext
     [Theory, InlineData(true), InlineData(false)]
     public void Edit_ShouldShowAPassOnlyFromAnAnnotationThatWasAsked_WhenItAnswersAtOnce(bool dataAnnotations)
     {
-        _checks.IsFreeAtOnce = true;
+        _checks.AnswerAtOnce = () => true;
         var cut = RenderForm(form => form.Add(self => self.DataAnnotations, dataAnnotations));
 
         cut.Find("input").Change("Robin");
@@ -521,7 +521,7 @@ public sealed class NameChecks
     public int Asked => _asked.Count;
 
     // Answers without waiting, as a cached result does.
-    public bool IsFreeAtOnce { get; set; }
+    public Func<bool>? AnswerAtOnce { get; set; }
 
     // Goes on after the form cancels a check, as a call made without the token does.
     public bool IgnoresCancellation { get; set; }
@@ -531,9 +531,9 @@ public sealed class NameChecks
 
     public async Task<bool> IsFreeAsync(string? name, CancellationToken token)
     {
-        if (IsFreeAtOnce)
+        if (AnswerAtOnce is not null)
         {
-            return true;
+            return AnswerAtOnce();
         }
 
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

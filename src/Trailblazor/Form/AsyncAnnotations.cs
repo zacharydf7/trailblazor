@@ -35,8 +35,12 @@ internal static class AsyncAnnotations
         .GetMethod("RegisterAsyncFieldValidator", [.. OneField, typeof(Func<CancellationToken, Task>)])
         ?.CreateDelegate<FieldCheck>();
 
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
     private static readonly Type? AttributeType = Type.GetType(
         "System.ComponentModel.DataAnnotations.AsyncValidationAttribute, System.ComponentModel.Annotations");
+
+    private static readonly MethodInfo? GetResult = AttributeType?.GetMethod("GetValidationResultAsync",
+        [typeof(object), typeof(ValidationContext), typeof(CancellationToken)]);
 
     public static bool Supported => Validate is not null;
 
@@ -73,6 +77,12 @@ internal static class AsyncAnnotations
     }
 
     public static bool Waits(ValidationAttribute annotation) => AttributeType?.IsInstanceOfType(annotation) ?? false;
+
+    // Asks an async annotation. Once canceled, it isn't waited for, even if it ignores the token and keeps running.
+    public static Task<ValidationResult?> ResultOf(ValidationAttribute annotation, object? value,
+        ValidationContext context, CancellationToken token) =>
+        GetResult!.CreateDelegate<Func<object?, ValidationContext, CancellationToken, Task<ValidationResult?>>>(
+            annotation)(value, context, token).WaitAsync(token);
 
     public static bool HasAsyncAnnotation(MemberInfo member) =>
         Supported && member.GetCustomAttributes<ValidationAttribute>(inherit: true).Any(Waits);

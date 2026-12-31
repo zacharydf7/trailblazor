@@ -19,6 +19,7 @@ internal sealed record PropertyEditor(PropertyGridField Field, string Label, str
 
     internal const string ReportsForCascade = "Trailblazor.PropertyEditor.ReportsFor";
     internal const string ErrorsAreAboutValuesCascade = "Trailblazor.PropertyGrid.ErrorsAreAboutValues";
+    internal const string IsCheckingCascade = "Trailblazor.PropertyEditor.IsChecking";
 
     // The model whose property the field's validation messages belong to. A field whose value isn't the property's own
     // type, such as a date picker's nullable date for a DateOnly, can't bind its ValueExpression to the property, so

@@ -234,7 +234,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <see cref="ValidationAsync"/>, or on .NET 11 its property's <c>AsyncValidationAttribute</c>, runs, valid once
     /// that check has passed the field's current value, and none otherwise.</summary>
     public FieldValidationStatus ValidationStatus => ShowsInvalid ? FieldValidationStatus.Invalid
-        : IsChecking || AnnotationsChecking ? FieldValidationStatus.Checking
+        : IsChecking || AnnotationsChecking || GridIsChecking ? FieldValidationStatus.Checking
         : ChecksPass ? FieldValidationStatus.Valid : FieldValidationStatus.None;
 
     /// <summary>Attributes for the input element itself, such as <c>name</c> or <c>data-*</c> ones. On a field with
@@ -305,6 +305,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // Whether Error is about the value it was given with, as in a property grid, and so not about text that isn't one.
     [CascadingParameter(Name = PropertyEditor.ErrorsAreAboutValuesCascade)]
     private bool ErrorIsAboutValue { get; set; }
+
+    // Whether the grid around the field is waiting for .NET 11's async annotations on the value. The app can't turn on
+    // the status of a field the grid draws, so it shows either way.
+    [CascadingParameter(Name = PropertyEditor.IsCheckingCascade)]
+    private bool GridIsChecking { get; set; }
 
     [Inject]
     private protected IAnnouncer Announcer { get; set; } = default!;
@@ -438,8 +443,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // several controls marks one itself: a group its root, a range its first part.
     /// <summary>The attributes for the field's input: <see cref="InputAttributes"/>; any attributes only an input
     /// takes, such as <c>autocomplete</c>, that are written on the field; the mark <see cref="AutoFocus"/> needs;
-    /// and <c>aria-busy</c> while a check runs with <see cref="ShowValidationStatus"/>. Spread them on the input
-    /// before its own attributes.</summary>
+    /// and <c>aria-busy</c> while a check runs with <see cref="ShowValidationStatus"/>, or while a grid around the
+    /// field waits for a .NET 11 async annotation. Spread them on the input before its own attributes.</summary>
     protected IReadOnlyDictionary<string, object>? ControlAttributes
     {
         get
@@ -481,7 +486,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private bool ValidatesOnBlur => (Form?.ValidateOn ?? FieldSettings.ValidateOn) == ValidateOn.Blur;
 
     // The status shown under the field: checking or valid, while the field shows its status.
-    private protected FieldValidationStatus? ShownStatus => ShowsStatus
+    private protected FieldValidationStatus? ShownStatus => (ShowsStatus || GridIsChecking)
         && ValidationStatus is FieldValidationStatus.Checking or FieldValidationStatus.Valid ? ValidationStatus : null;
 
     // No checking icon means the built-in spinner.

@@ -55,10 +55,17 @@
             var isObject = IsObject(field);
             <div @key="field.Name" data-part="property" data-name="@field.Name"
                  class="@ClassNames.Join("tb-property-grid__property",
-                     isObject ? "tb-property-grid__property--object" : null)">
+                     isObject ? "tb-property-grid__property--object" : null)"
+                 @onfocusout="CheckAgain">
                 @if (isObject)
                 {
                     @Object(field, nested, filtering)
+                }
+                else if (field.Waits)
+                {
+                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade" Value="IsChecking(field)">
+                        @((RenderFragment)(builder => AddEditor(builder, field, nested)))
+                    </CascadingValue>
                 }
                 else
                 {

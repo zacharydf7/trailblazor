@@ -394,8 +394,9 @@ public static class ExampleCatalog
         new("end", "Content after the input, such as a unit or a button, and the field's own buttons, such as clear."),
         new("helper", "The help text under the field."),
         new("error", "The validation messages, shown while the value is invalid."),
-        new("validation-status", "With `ShowValidationStatus`, the check's status: \"Checking…\" while it runs, "
-            + "then a check mark and `ValidMessage` once it passes."),
+        new("validation-status", "With `ShowValidationStatus`, or while a property grid or data grid waits for a "
+            + ".NET 11 async annotation, the check's status: \"Checking…\" while it runs, then a check mark and "
+            + "`ValidMessage` once it passes."),
         new("message", "One validation message, inside the error part."),
     ];
 
@@ -18153,6 +18154,12 @@ public static class ExampleCatalog
                     + "- For fields you write yourself, `PropertyGridField.Validate` returns the message for a value "
                     + "that isn't allowed. `Required` does what `[Required]` does, and `Min` and `Max` limit the "
                     + "grid's own number field.\n"
+                    + "- On .NET 11, annotations built on `AsyncValidationAttribute`, such as "
+                    + "[one that asks a server](guides/forms#model-and-data-annotations), are asked once the other "
+                    + "checks pass. The editor shows \"Checking…\" meanwhile, and the property is set only if they "
+                    + "pass. A form around the grid doesn't wait for the answer.\n"
+                    + "- If such an annotation throws, the value is refused with \"Couldn't check Hut name. Try "
+                    + "again.\", and it's asked again the next time focus leaves an editor.\n"
                     + "- A refused value that a change to another property makes allowed, such as an end time once the "
                     + "start is earlier, is set then.\n"
                     + "- Only `[Required]` refuses emptied text. Any other attribute takes it as no value, so an "
@@ -18206,7 +18213,9 @@ public static class ExampleCatalog
                     + "the grid's own editor would have had. Pass those on so the editor is labeled and locked like "
                     + "the rest.\n"
                     + "- Call `SetAsync` with each new value to set the property and raise `OnChange`.\n"
-                    + "- When the value fails the property's check, `Error` holds the message to show.",
+                    + "- When the value fails the property's check, `Error` holds the message to show.\n"
+                    + "- On .NET 11, a Trailblazor field in the template shows \"Checking…\" itself while an async "
+                    + "annotation checks its value.",
                     typeof(PropertyGridTemplateExample)),
             ],
             Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext),
@@ -18242,6 +18251,8 @@ public static class ExampleCatalog
                 "Each editor is announced as it would be on its own, with its description as its help text.",
                 "The message of a value that fails its check is read out once and linked to its editor, as in any "
                     + "field.",
+                "On .NET 11, \"Checking…\" isn't read out as it appears. The field is `aria-busy` and described by "
+                    + "it until the async annotation answers, and a message is read out if the value is refused.",
                 "After a search, the number of matching properties is read out politely, as \"Results: 2\", or "
                     + "\"No matches\" when none match. Clearing the box reads out nothing.",
             ],
@@ -18333,6 +18344,8 @@ public static class ExampleCatalog
                     + "first renders and `trailblazor.control.used` with the action `change` each time the user "
                     + "changes a property, and `search` each time the grid searches for new text (spaces around it "
                     + "don't count). Which property, its value and the search's text are never recorded.",
+                "On .NET 11, an async annotation that throws is counted in `trailblazor.control.failed` with the "
+                    + "action `validate`, and logged as a warning whether or not the grid has a `TelemetryName`.",
             ],
         },
         new("model-fields", "Form from a model", ExampleCategory.Inputs,
@@ -22950,7 +22963,15 @@ public static class ExampleCatalog
                     + "- Tab moves through the field's controls and then saves and opens the next editable cell.\n"
                     + "- Each value is checked by its field's data annotations and the column's `Validate`, and "
                     + "`OnCellEdit` gets each saved edit. Of the annotations, only `[Required]` refuses emptied "
-                    + "text.\n\n"
+                    + "text.\n"
+                    + "- On .NET 11, annotations built on `AsyncValidationAttribute`, such as "
+                    + "[one that asks a server](guides/forms#model-and-data-annotations), are asked once the other "
+                    + "checks pass. The field shows \"Checking…\" meanwhile, and the value is saved only if they "
+                    + "pass. If the user types on meanwhile, the edit stays open until the next Enter. If one "
+                    + "throws, the message is \"Couldn't check Name. Try again.\" and Enter asks again.\n"
+                    + "- A [paste](components/data-grid#paste), a [fill down](components/data-grid#undo) and a batch's "
+                    + "[added rows](components/data-grid#add-rows) wait for these annotations too, and go through "
+                    + "only if every value passes.\n\n"
                     + "The field suits the value's type:\n"
                     + "| Type | Field |\n"
                     + "| `string` | A text field |\n"
@@ -23522,6 +23543,8 @@ public static class ExampleCatalog
                     + "app turns it down, the reason is read out, such as \"There is already a trail called Pine "
                     + "Hollow.\"",
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
+                "On .NET 11, \"Checking…\" isn't read out as it appears. The field is `aria-busy` and described by "
+                    + "it until the async annotation answers, and a message is read out if the value is refused.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
                     + "pasted: Length (km) can't hold that value.\" In a grid that edits a cell at a time, text that "
                     + "holds more than one cell reads \"Nothing was pasted: Paste one cell at a time.\" "
@@ -23610,7 +23633,8 @@ public static class ExampleCatalog
                     + "doesn't count its rows makes the count -1. A paged grid with a `DetailTemplate`, or with "
                     + "child rows, leaves both out.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
-                    + "its heading row is.",
+                    + "its heading row is. On .NET 11, the table is also `aria-busy` while an async annotation checks "
+                    + "pasted or filled cells.",
                 "In a virtualized grid whose `DataProvider` groups the rows, each heading counts as a row: "
                     + "`aria-rowcount` counts the headings and the open groups' rows, and each drawn heading and row "
                     + "has its place among them as its `aria-rowindex`, so opening a group renumbers the rows below.",
@@ -24106,7 +24130,8 @@ public static class ExampleCatalog
                 "A yes-or-no cell reads \"Yes\" or \"No\", or the words of the grid's `Labels.FilterYes` and "
                     + "`FilterNo`, so expect those in `Rows` and in a cell's text, not \"True\" and \"False\".",
                 "`IsBusy` reads whether rows are loading, from a `DataProvider` or while `Loading` is set, and "
-                    + "`WaitForRowsAsync()` waits until they've loaded.",
+                    + "`WaitForRowsAsync()` waits until they've loaded. On .NET 11, `IsBusy` is also true while an "
+                    + "async annotation checks pasted or filled cells.",
                 "With the bUnit grid driver as `grid`, `cut.Tb().Within(() => grid.Row(\"Cedar Flats\"))` finds the "
                     + "fields in one row.",
                 "`Total(\"Length (km)\")` reads the totals row's cell under a column, such as \"Sum 49.9\", or null "
@@ -24176,7 +24201,9 @@ public static class ExampleCatalog
                     + "pasted, is never recorded.",
                 "A `DataProvider` that fails to load the rows is counted in `trailblazor.control.failed` with the "
                     + "action `load`, and an export that fails, in its provider or while the file is built, with the "
-                    + "action `export`. Each is logged as a warning whether or not the grid has a `TelemetryName`.",
+                    + "action `export`. On .NET 11, an async annotation that throws while checking an edited value is "
+                    + "counted with the action `validate`. Each is logged as a warning whether or not the grid has a "
+                    + "`TelemetryName`.",
                 "With a `TelemetryName`, each `DataProvider` call for the rows shown runs in a `TbDataGrid load` "
                     + "span from the `Trailblazor` source, with the number of rows that came back, or for a "
                     + "provider's groups, the number of groups and rows (see [tracing](guides/telemetry#tracing)). "

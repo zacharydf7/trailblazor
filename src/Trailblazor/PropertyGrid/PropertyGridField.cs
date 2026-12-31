@@ -94,8 +94,9 @@ public sealed record PropertyGridField
     /// name, describe and group them; <see cref="ReadOnlyAttribute"/>, <see cref="EditableAttribute"/> and a missing
     /// public setter or an <c>init</c> one make them read-only; and <see cref="BrowsableAttribute"/> or
     /// <see cref="DisplayAttribute.AutoGenerateField"/> set to false hides them. Validation attributes, such as
-    /// <see cref="RequiredAttribute"/> and <see cref="StringLengthAttribute"/>, check each new value, and
-    /// <see cref="DataTypeAttribute"/> picks a text editor's kind. A class-typed property whose type,
+    /// <see cref="RequiredAttribute"/> and <see cref="StringLengthAttribute"/>, check each new value. On .NET 11, that
+    /// includes those built on <c>AsyncValidationAttribute</c>. <see cref="DataTypeAttribute"/> picks a text editor's
+    /// kind. A class-typed property whose type,
     /// or the property itself, is marked <c>[TypeConverter(typeof(ExpandableObjectConverter))]</c> gets
     /// <see cref="Fields"/> for its object's properties, named by their path, unless it is nested inside another
     /// object of its type; marking it read-only makes them read-only too. A trimmed app has to keep that type's public
@@ -137,6 +138,9 @@ public sealed record PropertyGridField
     // The property For read, whose attributes check its new values.
     internal PropertyInfo? Property { get; init; }
 
+    // Whether that property has one of .NET 11's async annotations.
+    internal bool HasAsyncAnnotation { get; init; }
+
     // The object that property belongs to, so a value refused for one object doesn't show on another.
     internal Func<object?>? Owner { get; init; }
 
@@ -147,9 +151,18 @@ public sealed record PropertyGridField
     internal string? RangeMessageFor(string label) => ModelProperties.MessageOf<RangeAttribute>(Property, label);
 
     // The attributes take only values of the property's own type, which an app can change here with its Get and Set.
+    private bool TakesAttributes => Property?.PropertyType == Type;
+
     internal string? ErrorOf(object? value, string label) =>
-        (Property?.PropertyType == Type ? ModelProperties.ErrorOf(Owner!()!, Property, value, label) : null)
+        (TakesAttributes ? ModelProperties.ErrorOf(Owner!()!, Property!, value, label) : null)
         ?? Validate?.Invoke(value);
+
+    // Whether a value ErrorOf accepts has to wait for ErrorOfAsync too.
+    internal bool Waits => HasAsyncAnnotation && TakesAttributes;
+
+    internal Task<string?> ErrorOfAsync(object? value, string label, IServiceProvider services,
+        CancellationToken token) =>
+        ModelProperties.ErrorOfAsync(Owner!()!, Property!, value, label, services, token);
 
     // Under an object, a name is its path, so the label comes from its last part.
     internal string LabelText(bool nested) =>
