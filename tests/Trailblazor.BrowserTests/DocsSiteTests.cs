@@ -659,8 +659,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             "Flat data", "Data that loads again", "Type-ahead", "Children that load when opened",
             "Open rows on a prerendered page", "Empty", "Move and insert", "Moving without dragging",
             "Your own move buttons", "No drops into a row", "Drop onto a row", "Different drops on different rows",
-            "Moving rows to and from other lists", "Rename in place", "Row context menu", "Many rows",
-            "Content instead of rows", "Open state kept on your items", "Built-in text", "Accessibility",
+            "Moving rows to and from other lists", "Rename in place", "Row context menu", "Sizes",
+            "Many rows", "Content instead of rows", "Open state kept on your items", "Built-in text", "Accessibility",
             "Notes and limitations", "Telemetry", "Design tokens", "Testing", "Related"]);
         await contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" }).ClickAsync();
 

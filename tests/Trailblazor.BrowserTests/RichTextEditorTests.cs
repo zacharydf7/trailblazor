@@ -248,8 +248,9 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.PressAsync("Enter");
 
-        await Expect(page.Tb().Announcements.Polite).ToHaveTextAsync(
-            ["Quote", "Paragraph", "Bulleted list", "Paragraph"]);
+        // A panel in a window of its own has already said that it opened.
+        await Expect(page.Tb().Announcements.Polite.Filter(new() { HasNotText = "opened in a new window" }))
+            .ToHaveTextAsync(["Quote", "Paragraph", "Bulleted list", "Paragraph"]);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

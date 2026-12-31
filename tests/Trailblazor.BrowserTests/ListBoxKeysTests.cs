@@ -379,7 +379,7 @@ public class ListBoxKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Active(page)).ToHaveCountAsync(1);
 
         // The option keeps its id, as one with an id from ItemAttributes does.
-        await Active(page).EvaluateAsync("option => document.querySelector('main').append(option)");
+        await Active(page).EvaluateAsync("option => document.body.append(option)");
 
         await Expect(ListBox(page, "Single")).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex("."));
     }
