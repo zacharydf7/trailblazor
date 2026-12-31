@@ -191,8 +191,8 @@
         </div>
         <TbText>
             Components format numbers and dates in <code>CultureInfo.CurrentCulture</code>, as the rest of .NET does,
-            so set it for each request with ASP.NET Core's request localization. Two take a <code>Culture</code> of
-            their own, as above:
+            so set it for each request with ASP.NET Core's request localization. Some fields take a <code>Culture</code>
+            of their own, as these two do:
         </TbText>
         <ul>
             <li>
@@ -204,6 +204,14 @@
                 day names and the first day of the week from its culture.
             </li>
         </ul>
+        <TbText>
+            Once a page is interactive, a number, date, time or duration can be typed or pasted in any script's digits,
+            such as ٣ or ３ for 3, and the field shows it in 0 to 9, as .NET writes it. In Arabic, Persian, Hebrew and
+            Urdu, it can also be typed without the invisible direction marks .NET writes, with a plain minus sign, and
+            with a point where the culture writes ٫. A text field keeps the digits as typed, unless it has a
+            <a href="components/text-field#mask">mask</a>, which turns them into 0 to 9. On a static page, a number
+            field still takes any script's digits, but text and duration fields post them as typed.
+        </TbText>
 
         <DocsHeading Id="static-forms" Text="Static forms" Class="docs-section" />
         <TbText>

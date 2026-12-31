@@ -385,8 +385,12 @@
         ? number.ToString(Format, NumberCulture)
         : BindConverter.FormatValue(value, CultureInfo.InvariantCulture)?.ToString();
 
+    // What numbers are read in. A number box gives them in the invariant culture.
+    private CultureInfo TypedCulture => TypedText.Plain(Formatted ? NumberCulture : CultureInfo.InvariantCulture);
+
     private protected override bool TryParse(string? text, out TValue? value, out string? error)
     {
+        text = text is null ? null : TypedText.PlainNumber(text, TypedCulture);
         if (!(Formatted ? TryConvertFormatted(text, out value) : TryConvert(text, out value))
             && !(ClampToRange && TryClampBeyondType(text, out value)))
         {
@@ -524,9 +528,10 @@
             return Nullable.GetUnderlyingType(typeof(TValue)) is not null;
         }
 
-        var digits = text.Replace(NumberCulture.NumberFormat.PercentSymbol, "", StringComparison.Ordinal);
-        if (!decimal.TryParse(digits, NumberStyles.Currency | NumberStyles.AllowExponent, NumberCulture, out var number)
-            || LostAFraction(number, digits, NumberCulture.NumberFormat))
+        var culture = TypedCulture;
+        var digits = text.Replace(culture.NumberFormat.PercentSymbol, "", StringComparison.Ordinal);
+        if (!decimal.TryParse(digits, NumberStyles.Currency | NumberStyles.AllowExponent, culture, out var number)
+            || LostAFraction(number, digits, culture.NumberFormat))
         {
             return false;
         }
@@ -543,7 +548,7 @@
     private bool TryClampBeyondType(string? text, out TValue? value)
     {
         value = default;
-        var culture = Formatted ? NumberCulture : CultureInfo.InvariantCulture;
+        var culture = TypedCulture;
         var digits = Formatted ? text?.Replace(culture.NumberFormat.PercentSymbol, "", StringComparison.Ordinal) : text;
         var styles = Formatted ? NumberStyles.Currency | NumberStyles.AllowExponent : NumberStyles.Float;
         if (string.IsNullOrWhiteSpace(digits))

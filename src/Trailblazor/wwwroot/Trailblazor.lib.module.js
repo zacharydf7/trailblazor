@@ -38,6 +38,7 @@ import './blocking-region.js';
 // Every module that another one imports loads here too, so a component's module finds its imports already loaded.
 import './anchored-position.js';
 import './composing.js';
+import './digits.js';
 import './dotnet-call.js';
 import './focus-scope.js';
 import { letGoOfOldHandles } from './handles.js';

@@ -70,5 +70,16 @@
     "tokens": { "3": ["3", "None"], "X": ["[47]", "None"] }, "text": "3412 3456 7890 123",
     "shown": "3412 345678 90123", "slotted": "341234567890123", "complete": true },
   { "name": "a local phone that the full mask listed first doesn't fill", "masks": ["(000) 000-0000", "000-0000"],
-    "text": "5551234", "shown": "555-1234", "slotted": "5551234", "complete": true }
+    "text": "5551234", "shown": "555-1234", "slotted": "5551234", "complete": true },
+  { "name": "Arabic digits in a phone mask", "masks": ["(000) 000-0000"], "text": "٥٥٥٠١٢٣٤٥٦",
+    "shown": "(555) 012-3456", "slotted": "5550123456", "complete": true },
+  { "name": "Arabic digits that start with the mask's own", "masks": ["+1 (000) 000-0000"], "text": "+١ ٥٥٥ ٠١٢ ٣٤٥٦",
+    "shown": "+1 (555) 012-3456", "slotted": "5550123456", "complete": true },
+  { "name": "an Arabic digit an optional slot leaves to a literal", "masks": ["aa?7-a"], "text": "b٧c",
+    "shown": "b7-c", "slotted": "bc", "complete": true },
+  { "name": "Persian and full-width digits in a date mask", "masks": ["00/00/0000"], "text": "۰۶/۰۳/２０２６",
+    "shown": "06/03/2026", "slotted": "06032026", "complete": true },
+  { "name": "an Arabic digit that a token takes as it is", "masks": ["dd"],
+    "tokens": { "d": ["[٠-٩]", "None"] }, "text": "٣5",
+    "shown": "٣", "slotted": "٣", "complete": false }
 ]

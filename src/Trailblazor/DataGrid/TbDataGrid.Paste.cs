@@ -257,8 +257,8 @@ public partial class TbDataGrid<TItem>
         var format = column.Format is { Length: > 1 } custom ? custom : null;
         switch (column.Editor)
         {
-            case ColumnEditor.Number when decimal.TryParse(text, NumberStyles.Number | NumberStyles.AllowCurrencySymbol,
-                culture, out var number):
+            case ColumnEditor.Number when decimal.TryParse(TypedText.PlainNumber(text, culture),
+                NumberStyles.Number | NumberStyles.AllowCurrencySymbol, TypedText.Plain(culture), out var number):
                 value = number;
                 return true;
             case ColumnEditor.Choice when column.Choices.FirstOrDefault(choice =>
@@ -279,20 +279,16 @@ public partial class TbDataGrid<TItem>
             case ColumnEditor.Time when TimeList.TryRead(text, culture, out var time):
                 value = time;
                 return true;
-            case ColumnEditor.DateAndTime when TryReadMoment(text, format, culture, out var moment):
+            case ColumnEditor.DateAndTime
+                when CalendarDates.TryReadMoment(text, column.Format, culture, out DateTime moment):
                 value = moment;
                 return true;
-            case ColumnEditor.DateAndTimeWithOffset when TryReadMoment(text, format, culture, out var moment):
-                value = moment.Kind == DateTimeKind.Unspecified
-                    ? WallTime.ToInstant(moment, ShownTimeZone)
-                    : DateTimeOffset.Parse(text, culture);
+            case ColumnEditor.DateAndTimeWithOffset
+                when CalendarDates.TryReadMoment(text, column.Format, culture, ShownTimeZone, out var moment):
+                value = moment;
                 return true;
             default:
                 return false;
         }
     }
-
-    private static bool TryReadMoment(string text, string? format, CultureInfo culture, out DateTime moment) =>
-        format is not null && DateTime.TryParseExact(text, format, culture, DateTimeStyles.None, out moment)
-        || DateTime.TryParse(text, culture, DateTimeStyles.None, out moment);
 }

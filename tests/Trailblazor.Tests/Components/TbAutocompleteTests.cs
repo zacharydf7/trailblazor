@@ -643,16 +643,18 @@ public class TbAutocompleteTests : BunitContext
         Assert.Null(chosen);
     }
 
-    [Fact]
-    public void Change_ShouldReadTheTypedTextAsTheValue_WhenFreeText()
+    [Theory]
+    [InlineData("8.25")]
+    [InlineData("٨٫٢٥")]
+    public void Change_ShouldReadTheTypedTextAsTheValue_WhenFreeText(string text)
     {
         double? weight = null;
         var cut = Render<TbAutocomplete<double?>>(parameters => parameters.Add(field => field.FreeText, true)
             .Add(field => field.Items, [5, 10])
             .Add(field => field.ValueChanged, (double? value) => weight = value));
 
-        cut.Find("input").Input("8.25");
-        cut.Find("input").Change("8.25");
+        cut.Find("input").Input(text);
+        cut.Find("input").Change(text);
 
         Assert.Equal(8.25, weight);
     }

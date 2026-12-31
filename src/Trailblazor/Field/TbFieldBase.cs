@@ -879,7 +879,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <summary>Turns the input's text into a value, or explains why it can't.</summary>
     private protected virtual bool TryParse(string? text, out TValue? value, out string? error)
     {
-        if (BindConverter.TryConvertTo(text, CultureFor(typeof(TValue)), out value))
+        if (TryConvert(text, CultureFor(typeof(TValue)), out value))
         {
             error = null;
             return true;
@@ -887,6 +887,46 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
         error = Message(TbStrings.FieldInvalid);
         return false;
+    }
+
+    // A number, date or time is read in any script's digits.
+    private protected static bool TryConvert(string? text, CultureInfo culture, out TValue? value)
+    {
+        var type = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+        if (string.IsNullOrEmpty(text))
+        {
+            return BindConverter.TryConvertTo(text, culture, out value);
+        }
+
+        if (type == typeof(TimeOnly))
+        {
+            return Took(TimeList.TryRead(text, culture, out var time), time, out value);
+        }
+
+        if (type == typeof(DateTime))
+        {
+            return Took(CalendarDates.TryReadMoment(text, null, culture, out DateTime moment), moment, out value);
+        }
+
+        if (type == typeof(DateTimeOffset))
+        {
+            return Took(CalendarDates.TryReadMoment(text, null, culture, TimeZoneInfo.Local, out var instant), instant,
+                out value);
+        }
+
+        if (type == typeof(DateOnly) || NumberTypes.IsNumber(type))
+        {
+            text = type == typeof(DateOnly) ? TypedText.Plain(text) : TypedText.PlainNumber(text, culture);
+            culture = TypedText.Plain(culture);
+        }
+
+        return BindConverter.TryConvertTo(text, culture, out value);
+    }
+
+    private protected static bool Took(bool read, object date, out TValue? value)
+    {
+        value = read ? (TValue)date : default;
+        return read;
     }
 
     // A message about the field: the key's text with the field's label, or a stand-in, first and then the args.

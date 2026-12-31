@@ -1,4 +1,5 @@
 import { isComposing } from './composing.js';
+import { asciiNumber } from './digits.js';
 import { onEachPage, watchSizes } from './pages.js';
 import { keepHandle } from './handles.js';
 // A formatted number field is a text box acting as a spin button, so Up and Down step it rather than move the caret.
@@ -27,6 +28,51 @@ document.addEventListener('wheel', event => {
         setTimeout(() => input.readOnly = false);
     }
 }, { capture: true, passive: true });
+
+// Chromium and Safari drop the digits of other scripts, such as ٣, from a number box, so they go in as ASCII ones.
+// Safari only says which key was pressed, not what it would put in, so a typed digit is taken from its key.
+let inserting = false;
+const insertAscii = (/** @type {Event} */ event, /** @type {string} */ text) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const ascii = asciiNumber(text);
+    if (inserting || ascii === text || !event.cancelable
+        || !input.matches?.('input[type=number][data-part]:not([readonly])')) {
+        return;
+    }
+
+    event.preventDefault();
+    if (!ascii) {
+        return;
+    }
+
+    // A number box has no selection API, so only this puts text at its caret.
+    const edit = (/** @type {string} */ command, value = '') =>
+        input.ownerDocument.execCommand(command, false, value);
+    const unreadable = input.validity.badInput;
+    // Safari raises beforeinput for these edits too.
+    inserting = true;
+    edit('insertText', ascii);
+    // Chromium in Persian or Arabic shows a value in that script's digits and can't read ASCII ones beside them, so
+    // there the digits go in as typed. A decimal sign doesn't: it could be dropped, and 4.5 would become 45.
+    if (!unreadable && input.validity.badInput && /^\p{Nd}+$/u.test(text)) {
+        [...ascii].forEach(() => edit('delete'));
+        const kept = input.value;
+        edit('insertText', text);
+        // It drops the digits of a third script, so the ASCII ones go back in for the field to show its error.
+        if (input.value === kept) {
+            edit('insertText', ascii);
+        }
+    }
+
+    inserting = false;
+};
+document.addEventListener('keydown', event => {
+    if (event.key?.length === 1 && !event.ctrlKey && !event.metaKey && !isComposing(event)) {
+        insertAscii(event, event.key);
+    }
+}, { capture: true });
+document.addEventListener('beforeinput', event =>
+    insertAscii(event, event.data ?? event.dataTransfer?.getData('text') ?? ''), { capture: true });
 
 let lastPointer = 'mouse';
 document.addEventListener('pointerdown', event => lastPointer = event.pointerType, { capture: true });

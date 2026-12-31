@@ -1,4 +1,5 @@
 import { isComposing } from './composing.js';
+import { asciiDigits } from './digits.js';
 import { keepHandle } from './handles.js';
 
 // Fits a field's text to its masks as it is typed, the way TextMask.cs fits it on the server: 0 takes a digit, a a
@@ -31,16 +32,20 @@ const parse = (pattern, tokens) => {
 };
 
 // The case changes before the pattern checks the character. .NET changes one character into one, so a change into
-// more, such as ß into SS, keeps the character, as TextMask.cs does.
+// more, such as ß into SS, keeps the character, as TextMask.cs does. A digit of another script that the pattern doesn't
+// take goes in as its ASCII digit.
 const take = (token, character) => {
     const changed = token.change === 'Upper' ? character.toUpperCase()
         : token.change === 'Lower' ? character.toLowerCase() : character;
     const taken = changed.length === 1 ? changed : character;
-    return token.pattern.test(taken) ? taken : undefined;
+    return [taken, asciiDigits(taken)].find(candidate => token.pattern.test(candidate));
 };
 
+// A digit in the pattern can be typed in any script.
+const isLiteral = (literal, character) => literal === character || literal === asciiDigits(character);
+
 const takenLater = (parts, index, character, hasLiterals) => parts.slice(index + 1).some(part =>
-    (part.token ? take(part.token, character) !== undefined : hasLiterals && part.literal === character));
+    (part.token ? take(part.token, character) !== undefined : hasLiterals && isLiteral(part.literal, character)));
 
 // Each slot takes the next character that fits it, and literals show once a slot after them is filled, or the
 // pattern's end is reached. Text passes over as much of a run of literals as it starts with, so "+447700" skips the
@@ -68,7 +73,8 @@ const fit = (masks, parts, text, hasLiterals) => {
 
             index--;
             pending += run;
-            for (let matched = 0; hasLiterals && matched < run.length && text[at] === run[matched]; matched++) {
+            for (let matched = 0; hasLiterals && matched < run.length && at < text.length
+                && isLiteral(run[matched], text[at]); matched++) {
                 at++;
             }
 

@@ -142,13 +142,18 @@ public class TbDurationFieldTests : BunitContext
     }
 
     [Theory]
-    [InlineData("1,5 h", 90)]
-    [InlineData("1,25", 75)]
-    public void Change_ShouldReadNumbersInTheFieldsCulture_WhenGivenOne(string text, int minutes)
+    [InlineData("de-DE", "1,5 h", 90)]
+    [InlineData("de-DE", "1,25", 75)]
+    [InlineData("de-DE", "١٫٥ h", 90)]
+    [InlineData("fa-IR", "۱٫۵", 90)]
+    [InlineData("fa-IR", "1.5", 90)]
+    [InlineData("fa-IR", "۲:۳۰", 150)]
+    [InlineData("fa-IR", "1.02:30", 1590)]
+    public void Change_ShouldReadNumbersInTheFieldsCulture_WhenGivenOne(string culture, string text, int minutes)
     {
         TimeSpan? changed = null;
         var cut = Render<TbDurationField<TimeSpan>>(parameters => parameters.Add(field => field.Label, "Time worked")
-            .Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE"))
+            .Add(field => field.Culture, CultureInfo.GetCultureInfo(culture))
             .Add(field => field.ValueChanged, (TimeSpan value) => changed = value));
 
         cut.Find("input").Change(text);

@@ -160,6 +160,22 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Typing_ShouldStartTheEditWithTheAsciiDigit_WhenANumberCellGetsAnotherScripts(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var cell = Cell(page, 1, "LengthKm");
+        await cell.ClickAsync();
+
+        // Playwright presses only the keys of a US keyboard. Both are pressed before the server draws the editor.
+        await cell.EvaluateAsync("""
+            cell => ['٫', '٥'].forEach(key =>
+                cell.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
+            """);
+
+        await Expect(cell.GetByRole(AriaRole.Spinbutton)).ToHaveValueAsync(new Regex(@"^0?\.5$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Typing_ShouldJustOpenTheEdit_WhenTheCellsFieldTakesNoText(string browser)
     {
         var page = await OpenReadyAsync(browser);

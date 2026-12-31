@@ -462,10 +462,11 @@
         var culture = Culture ?? CultureInfo.CurrentCulture;
         if (Format is null || !IsDate)
         {
-            return BindConverter.TryConvertTo(text, culture, out value);
+            return TryConvert(text, culture, out value);
         }
 
-        var formats = CalendarDates.LooseFormats(Format, culture);
+        (text, culture) = (TypedText.Plain(text), TypedText.Plain(culture));
+        var formats = CalendarDates.LooseFormats(TypedText.Plain(Format), culture);
         const DateTimeStyles none = DateTimeStyles.None;
         if (ValueType == typeof(DateTime))
         {
@@ -483,12 +484,6 @@
         }
 
         return Took(TimeOnly.TryParseExact(text, formats, culture, none, out var time), time, out value);
-    }
-
-    private static bool Took(bool read, object date, out TValue? value)
-    {
-        value = read ? (TValue)date : default;
-        return read;
     }
 
     private static bool IsDate => ValueType == typeof(DateTime) || ValueType == typeof(DateTimeOffset)

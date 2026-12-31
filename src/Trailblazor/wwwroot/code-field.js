@@ -1,18 +1,6 @@
 import { isComposing } from './composing.js';
+import { asciiDigits } from './digits.js';
 import { keepHandle } from './handles.js';
-
-// Any decimal digit becomes its ASCII digit, as TbCodeField does. Each run of digits in Unicode counts 0 to 9 in order,
-// so a digit's value is its distance from the start of its run, modulo 10.
-const isDigit = character => /\p{Nd}/u.test(character);
-const asciiDigits = text => text.replace(/\p{Nd}/gu, digit => {
-    const point = digit.codePointAt(0);
-    let start = point;
-    while (isDigit(String.fromCodePoint(start - 1))) {
-        start--;
-    }
-
-    return String((point - start) % 10);
-});
 
 // Drop characters the code doesn't take, such as the dash in "123-456", before maxlength cuts the code short.
 const keep = (input, text) => (asciiDigits(text).match(input.dataset.characters === 'digits' ? /[0-9]/g : /[0-9a-z]/gi)

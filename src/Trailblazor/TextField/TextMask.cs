@@ -129,7 +129,7 @@ internal sealed class TextMask
                 pending.Append(run);
                 index += run.Length - 1;
                 for (var matched = 0; hasLiterals && matched < run.Length && at < text.Length
-                    && text[at] == run[matched]; matched++)
+                    && IsLiteral(run[matched], text[at]); matched++)
                 {
                     at++;
                 }
@@ -181,7 +181,11 @@ internal sealed class TextMask
 
     private static bool TakenLater(List<Part> parts, int index, char character, bool hasLiterals) =>
         parts.Skip(index + 1).Any(part =>
-            part.Slot is { } slot ? slot.Takes(character, out _) : hasLiterals && part.Literal == character);
+            part.Slot is { } slot ? slot.Takes(character, out _) : hasLiterals && IsLiteral(part.Literal, character));
+
+    // A digit in the pattern can be typed in any script.
+    private static bool IsLiteral(char literal, char character) => literal == character
+        || char.IsDigit(character) && literal == TypedText.AsciiDigits(character.ToString())[0];
 
     // Letter slots count up from A and digit slots from 1, as in "(123) 456-7890" and "AB-1-CD"; a slot that takes
     // neither shows the first letter or digit it does take.
@@ -234,7 +238,8 @@ internal sealed class TextMask
 
         public MaskToken Token => token;
 
-        // The case changes before the pattern checks the character, as in text-mask.js.
+        // The case changes before the pattern checks the character, and a digit of another script that the pattern
+        // doesn't take goes in as its ASCII digit, as in text-mask.js.
         public bool Takes(char character, out char taken)
         {
             taken = token.Case switch
@@ -243,6 +248,11 @@ internal sealed class TextMask
                 MaskCase.Lower => char.ToLowerInvariant(character),
                 _ => character,
             };
+            if (!_pattern.IsMatch(taken.ToString()) && char.IsDigit(taken))
+            {
+                taken = TypedText.AsciiDigits(taken.ToString())[0];
+            }
+
             return _pattern.IsMatch(taken.ToString());
         }
     }

@@ -142,6 +142,84 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByText("Quantity value: 1", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    // Playwright presses only the keys of a US keyboard.
+    private static async Task TypeKeysAsync(ILocator input, string text)
+    {
+        await input.FocusAsync();
+        foreach (var key in text)
+        {
+            await input.DispatchEventAsync("keydown", new { key = key.ToString(), bubbles = true, cancelable = true });
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NumberBox_ShouldTakeAnotherScriptsDigits_WhenTyped(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-number");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var price = page.GetByLabel("Price");
+        await price.FillAsync("");
+
+        await TypeKeysAsync(price, "٤٫٥");
+        // Safari's own typing gives a script only the key, so the rest is for the other two.
+        if (browser != "webkit")
+        {
+            await page.Keyboard.InsertTextAsync("۷");
+        }
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync(browser == "webkit" ? "4.5" : "4.57");
+    }
+
+    [Fact]
+    public async Task NumberBox_ShouldAddTheDigitOrLeaveTheValueUnreadable_WhenChromiumIsInPersian()
+    {
+        var page = await OpenStaticAsync(BrowserFixture.ChromiumInPersian, "/static-number");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var price = page.GetByLabel("Price");
+        async Task<bool> UnreadableAfterAsync(Func<Task> type)
+        {
+            await price.EvaluateAsync("input => input.value = '4.5'");
+            await price.FocusAsync();
+            await page.Keyboard.PressAsync("End");
+            await type();
+            return await price.EvaluateAsync<bool>("input => input.validity.badInput");
+        }
+
+        // It shows ۴٫۵, so its own 6 can't be read beside them.
+        Assert.True(await UnreadableAfterAsync(() => page.Keyboard.PressAsync("6")));
+
+        Assert.False(await UnreadableAfterAsync(() => TypeKeysAsync(price, "۶")));
+        await Expect(price).ToHaveValueAsync("4.56");
+        // It drops an Arabic 6, and 4.5 alone would pass for what was typed.
+        Assert.True(await UnreadableAfterAsync(() => TypeKeysAsync(price, "٦")));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NumberBox_ShouldTakeAnotherScriptsDigitsUnlessItIsReadOnly_WhenPasted(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-number");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var price = page.GetByLabel("Price");
+        await page.EvaluateAsync("""
+            () => {
+                const copied = document.body.appendChild(document.createElement('input'));
+                copied.value = '١٬٢٣٤';
+                copied.select();
+            }
+            """);
+        await page.Keyboard.PressAsync("ControlOrMeta+C");
+
+        await price.SelectTextAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+V");
+        await Expect(price).ToHaveValueAsync("1234");
+        await price.EvaluateAsync("input => { input.value = '5'; input.readOnly = true; }");
+        await price.SelectTextAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+V");
+
+        await Expect(price).ToHaveValueAsync("5");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task NumberField_ShouldKeepEveryArrowStep_WhenEachUpdateIsSlowToComeBack(string browser)
     {

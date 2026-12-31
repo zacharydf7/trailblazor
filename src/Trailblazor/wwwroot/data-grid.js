@@ -1,5 +1,6 @@
 import { createPointerDrag } from './pointer-drag.js';
 import { isComposing } from './composing.js';
+import { asciiNumber } from './digits.js';
 import { firstTabbable } from './focus-scope.js';
 import { frames, viewOf, watchSizes } from './pages.js';
 import { markScrollEdges } from './scroll-edges.js';
@@ -1477,7 +1478,8 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
     const startEdit = cell => cell.dispatchEvent(new CustomEvent('tb-edit-start', { bubbles: true }));
 
     // What's typed on a cell replaces its field's value once the server has drawn it. It goes in as typing does, since a
-    // number box drops a lone minus sign set through its value. A select or a checkbox just opens.
+    // number box drops a lone minus sign set through its value. A number box gets ASCII digits, the only ones it takes.
+    // A select or a checkbox just opens.
     let typed = null;
     const takeTyped = field => {
         const { cell, text } = typed;
@@ -1485,7 +1487,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         if (field.closest('td, th') === cell && field.closest('[data-part=editor]')
             && field.matches('input, textarea') && !field.readOnly) {
             field.select();
-            field.ownerDocument.execCommand('insertText', false, text);
+            field.ownerDocument.execCommand('insertText', false, field.type === 'number' ? asciiNumber(text) : text);
         }
     };
 

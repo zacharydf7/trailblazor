@@ -85,6 +85,19 @@ public sealed class TbDataGridPasteReadTests : BunitContext
             ? change.Value is null ? "null" : Convert.ToString(change.Value, CultureInfo.InvariantCulture) : null;
     }
 
+    [Theory]
+    [InlineData("2026-11-23 21 h 45", "11/23/2026 21:45:00 -07:00")]
+    [InlineData("2026-11-23 21 h 45 -05:00", "11/23/2026 21:45:00 -05:00")]
+    public async Task PasteAsync_ShouldKeepTheMinutesAndTheOffset_WhenPastedAsCanadianFrenchWritesThem(string text,
+        string expected)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-CA");
+
+        var value = await PastedAsync("Booked", text);
+
+        Assert.Equal(expected, value);
+    }
+
     // New York's clocks went back from 2:00 to 1:00 on November 1, 2026, and forward from 2:00 to 3:00 on March 8.
     [Theory]
     [InlineData("2026-11-01 01:30", "11/01/2026 01:30:00 -04:00")]
@@ -110,6 +123,10 @@ public sealed class TbDataGridPasteReadTests : BunitContext
     [InlineData("Booked", "2026-03-04 09:00", "03/04/2026 09:00:00 -07:00")]
     [InlineData("Guests", "\n", "null")]
     [InlineData("Guests", "4", "4")]
+    [InlineData("Guests", "٤", "4")]
+    [InlineData("Day", "٠٥/١٢/٢٠٢٦", "12/05/2026")]
+    [InlineData("Starts", "١٤:٣٠", "14:30")]
+    [InlineData("Booked", "٢٠٢٦-٠٣-٠٤ ٠٩:٠٠", "03/04/2026 09:00:00 -07:00")]
     public async Task PasteAsync_ShouldReadTheCellAsItsColumnsEditorDoes_WhenGivenItsText(string column, string text,
         string? expected)
     {

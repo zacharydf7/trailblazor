@@ -121,6 +121,8 @@ public class TbTimePickerTests : BunitContext
     [InlineData("9:15 PM")]
     [InlineData("9:15 pm")]
     [InlineData("21:15")]
+    [InlineData("٢١:١٥")]
+    [InlineData("٩:١٥ PM")]
     public async Task Change_ShouldReadTheTime_WhenTypedInTheCulturesFormOrIn24HourForm(string text)
     {
         var cut = RenderPicker(null);
@@ -128,6 +130,20 @@ public class TbTimePickerTests : BunitContext
         await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
 
         Assert.Equal([new TimeOnly(21, 15)], _changes);
+    }
+
+    [Theory]
+    [InlineData("21 h 45", 21)]
+    [InlineData("9 h 45", 9)]
+    [InlineData("21 h 45 min 00 s", 21)]
+    public async Task Change_ShouldKeepTheMinutes_WhenTypedAsCanadianFrenchWritesThem(string text, int hour)
+    {
+        var cut = RenderPicker(null, parameters => parameters
+            .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("fr-CA")));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
+
+        Assert.Equal([new TimeOnly(hour, 45)], _changes);
     }
 
     [Fact]

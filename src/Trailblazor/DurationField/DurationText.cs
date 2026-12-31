@@ -49,7 +49,7 @@ internal sealed partial class DurationText(ITbLocalizer localizer, CultureInfo c
     public bool TryRead(string text, out TimeSpan duration)
     {
         duration = default;
-        var rest = text.Trim();
+        var rest = TypedText.Plain(text).Trim();
         var sign = new[] { culture.NumberFormat.NegativeSign, "-", "−" }
             .FirstOrDefault(sign => rest.StartsWith(sign, StringComparison.Ordinal));
         rest = sign is null ? rest : rest[sign.Length..].TrimStart();
@@ -76,8 +76,8 @@ internal sealed partial class DurationText(ITbLocalizer localizer, CultureInfo c
     // A bare number is hours, as a timesheet reads it.
     private bool TryReadHours(string text, out decimal ticks)
     {
-        var read = decimal.TryParse(text, NumberStyles.AllowDecimalPoint, culture, out var hours)
-            && hours <= long.MaxValue / TimeSpan.TicksPerHour;
+        var read = decimal.TryParse(TypedText.PlainNumber(text, culture), NumberStyles.AllowDecimalPoint, culture,
+            out var hours) && hours <= long.MaxValue / TimeSpan.TicksPerHour;
         ticks = read ? hours * TimeSpan.TicksPerHour : 0;
         return read;
     }
@@ -90,8 +90,8 @@ internal sealed partial class DurationText(ITbLocalizer localizer, CultureInfo c
         for (var piece = Piece().Match(text); piece.Success; piece = piece.NextMatch())
         {
             if (piece.Index != at || !words.TryGetValue(piece.Groups["unit"].Value, out var unit)
-                || !decimal.TryParse(piece.Groups["count"].Value, NumberStyles.AllowDecimalPoint, culture,
-                    out var count) || count > long.MaxValue / unit)
+                || !decimal.TryParse(TypedText.PlainNumber(piece.Groups["count"].Value, culture),
+                    NumberStyles.AllowDecimalPoint, culture, out var count) || count > long.MaxValue / unit)
             {
                 return false;
             }
@@ -143,7 +143,7 @@ internal sealed partial class DurationText(ITbLocalizer localizer, CultureInfo c
     private static partial Regex Clock();
 
     // A number and a unit word, such as "2 h", "1.5 hours" or "30min"; the word may end in a period, as "Std." does.
-    [GeneratedRegex(@"\s*(?<count>\d+(?:[.,]\d+)?)\s*(?<unit>[\p{L}\p{M}]+)\.?\s*")]
+    [GeneratedRegex(@"\s*(?<count>\d+(?:[.,٫]\d+)?)\s*(?<unit>[\p{L}\p{M}]+)\.?\s*")]
     private static partial Regex Piece();
 
     private sealed record Unit(long Ticks, string Short, string Spoken, string Words);

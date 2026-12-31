@@ -71,6 +71,21 @@ public class TbDatePickerTests : BunitContext
         Assert.Equal([new DateOnly(year, 5, 1)], _changes);
     }
 
+    [Theory]
+    [InlineData("ar-EG", "20/3/2026")]
+    [InlineData("ar-EG", "٢٠/٣/٢٠٢٦")]
+    [InlineData("en-US", "３/２０/２０２６")]
+    public async Task Change_ShouldReadTheDate_WhenTypedInTheCulturesOrderWithAnyDigits(string culture, string text)
+    {
+        var cut = Render<TbDatePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Label, "Start date")
+            .Add(picker => picker.Value, June3).Add(picker => picker.Culture, CultureInfo.GetCultureInfo(culture))
+            .Add(picker => picker.ValueChanged, (DateOnly? date) => _changes.Add(date)));
+
+        await cut.Find("input[data-part=input]").ChangeAsync(new ChangeEventArgs { Value = text });
+
+        Assert.Equal([new DateOnly(2026, 3, 20)], _changes);
+    }
+
     [Fact]
     public async Task Change_ShouldSetTheDate_WhenTheTextIsInTheFormat()
     {

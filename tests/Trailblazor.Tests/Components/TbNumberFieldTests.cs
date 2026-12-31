@@ -680,6 +680,16 @@ public class TbNumberFieldTests : BunitContext
     [InlineData("P0", "en-US", "15", 0.15)]
     [InlineData("E2", "en-US", "1.25E+003", 1250)]
     [InlineData("N1", "de-DE", "1.234,5", 1234.5)]
+    [InlineData("N2", "en-US", "٢٬٥٠٠٫٧٥", 2500.75)]
+    [InlineData("N1", "fa-IR", "۱٬۲۳۴٫۵", 1234.5)]
+    [InlineData("N1", "fa-IR", "1234.5", 1234.5)]
+    [InlineData("N0", "he-IL", "-5", -5)]
+    [InlineData("N0", "ar-EG", "-٥", -5)]
+    [InlineData("P0", "ar-EG", "١٥٪", 0.15)]
+    [InlineData("P0", "ar-EG", "15%", 0.15)]
+    [InlineData("P0", "en-US", "١٥٪", 0.15)]
+    [InlineData("N0", "ar-EG", "+5", 5)]
+    [InlineData("E2", "he-IL", "1.25E\u200E+003", 1250)]
     public void Change_ShouldReadTheTextInTheFieldsCulture_WhenGivenAFormat(string format, string culture, string text,
         double expected)
     {

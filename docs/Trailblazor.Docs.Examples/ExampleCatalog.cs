@@ -12064,9 +12064,11 @@ public static class ExampleCatalog
                     typeof(TextFieldAdornmentExample)),
                 new("mask", "Mask", "`Mask` fits typing to a pattern such as `(000) 000-0000`, where `0` is a digit, "
                     + "`a` a letter and `*` either, and adds the parentheses and dashes as you type, keeping the caret "
-                    + "in place. The value holds only what was typed into the slots, or the whole text, parentheses "
-                    + "and dashes included, with `IncludeMaskLiterals`. While no error message shows, the field is "
-                    + "described by its format in words, such as \"Enter it as (123) 456-7890.\" (`Labels.MaskFormat`), "
+                    + "in place. A slot takes another script's digit, such as `٣`, as 0 to 9, unless its token's "
+                    + "pattern takes it as it is. The value holds only what was typed into the slots, or the whole "
+                    + "text, parentheses and dashes included, with `IncludeMaskLiterals`.\n\n"
+                    + "While no error message shows, the field is described by its format in words, such as "
+                    + "\"Enter it as (123) 456-7890.\" (`Labels.MaskFormat`), "
                     + "since the placeholder of underscores goes as soon as typing starts. A partly filled field says "
                     + "it isn't complete and how to enter it, or the message in `Labels.MaskIncomplete`.",
                 typeof(TextFieldMaskExample)),
@@ -13487,6 +13489,8 @@ public static class ExampleCatalog
                     + "the field to be fixed, and the bound value doesn't change.\n"
                     + "- A number can be typed with an exponent, such as `1e3`, in a field of any number type, as "
                     + "long as it comes to a value the type holds.\n"
+                    + "- A number can be typed in [any script's digits](guides/right-to-left#numbers-and-dates), such "
+                    + "as `٣`.\n"
                     + "- `Step` sets how far the arrow keys and buttons move the value, and `LargeStep` how far Page "
                     + "Up and Page Down do, as on Weight.\n"
                     + "- Holding a step button repeats it, faster the longer it's held, and moving the pointer off the "
@@ -16625,7 +16629,8 @@ public static class ExampleCatalog
                 },
                 new("value", "Value", "`@bind-Value` holds the date. It can be typed in the box or picked in the "
                     + "calendar, which opens on the chosen date. A typed date follows the field's format but may leave "
-                    + "out leading zeros or give the year in two digits. `TDate` can be `DateOnly` or "
+                    + "out leading zeros, give the year in two digits, or be in "
+                    + "[any script's digits](guides/right-to-left#numbers-and-dates). `TDate` can be `DateOnly` or "
                     + "`DateTime`; time zones are never converted, a date left alone keeps its time, and a newly typed "
                     + "or picked date is midnight. `ShowWeekNumbers` numbers the calendar's weeks, as on the "
                     + "[calendar](components/calendar#week-numbers), and `FirstDayOfWeek` starts them on a day other "
@@ -16796,7 +16801,8 @@ public static class ExampleCatalog
                     + "under five minutes, the list is every half hour, and a step that isn't a whole number of "
                     + "minutes adds seconds to the box.", typeof(TimePickerLimitsExample)),
                 new("culture", "Culture", "`Culture` sets the form the box shows and reads times in, here German's "
-                    + "24-hour form. Without it, the picker follows the current culture.",
+                    + "24-hour form. Without it, the picker follows the current culture. A time can be typed in "
+                    + "[any script's digits](guides/right-to-left#numbers-and-dates).",
                     typeof(TimePickerCultureExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the time from changing. "
                     + "`Disabled` takes the field out of the tab order and the post.", typeof(TimePickerStatesExample)),
@@ -16938,7 +16944,8 @@ public static class ExampleCatalog
                     typeof(DurationFieldCheckedExample)),
                 new("days-and-seconds", "Days and seconds", "`ShowDays` writes 24 hours or more with days, such as "
                     + "`2 d 4 h`, and `ShowSeconds` writes and keeps seconds, such as `4 min 35 s`. Days can be typed "
-                    + "either way. Without `ShowSeconds`, a typed duration rounds to the nearest minute.",
+                    + "either way. Without `ShowSeconds`, a typed duration rounds to the nearest minute. A duration "
+                    + "can be typed in [any script's digits](guides/right-to-left#numbers-and-dates).",
                     typeof(DurationFieldUnitsExample)),
                 new("empty-and-required", "Empty and required", "A `TimeSpan?` lets the field stay empty, which binds "
                     + "as `null`. `Required` marks the field and, once it is edited or its form validates, shows a "
@@ -17268,6 +17275,7 @@ public static class ExampleCatalog
                     + "format but may leave out leading zeros or give the year in two digits.\n"
                     + "- The time is typed in the `Culture`'s form, such as 2:30 PM, or in 24-hour form, or picked "
                     + "from the time box's list. The clock button, or Down in the box, opens the list.\n"
+                    + "- Both can be typed in [any script's digits](guides/right-to-left#numbers-and-dates).\n"
                     + "- A date chosen with no time is midnight, or that day's first listed time when midnight can't "
                     + "be chosen.\n"
                     + "- A time set first waits for a date.\n"
@@ -17492,7 +17500,8 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.ReadOnly))),
                 },
                 new("range-and-value", "Range and value", "`@bind-Value` holds a `DateRange`, with a `Start` and an "
-                    + "`End`. Dates can be typed in the boxes or picked in the calendar.\n\n"
+                    + "`End`. Dates can be typed in the boxes, in "
+                    + "[any script's digits](guides/right-to-left#numbers-and-dates), or picked in the calendar.\n\n"
                     + "To reach a date far away, press a month's title to choose from its year's months, and press the "
                     + "year there to choose from the decade's years. The month picked takes the place of the one whose "
                     + "title was pressed.",

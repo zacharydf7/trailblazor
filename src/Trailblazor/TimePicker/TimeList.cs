@@ -1,9 +1,10 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Trailblazor;
 
 // The list of times that the time picker and the date-time picker's time box share.
-internal static class TimeList
+internal static partial class TimeList
 {
     // A step under five minutes would make the list too long to scroll, so the list goes by half hours then.
     public static List<TimeOnly> From(TimeOnly first, TimeSpan? step, Func<TimeOnly, bool> takes)
@@ -35,9 +36,22 @@ internal static class TimeList
         return times[after < 0 ? 0 : after];
     }
 
-    // A 24-hour time, which the browser's own box and the testing helpers give, reads in every culture.
-    public static bool TryRead(string text, CultureInfo culture, out TimeOnly time) =>
-        TimeOnly.TryParseExact(text.Trim(), ["H:mm", "HH:mm:ss", "HH:mm:ss.FFF"], CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out time)
-        || TimeOnly.TryParse(text, culture, DateTimeStyles.AllowWhiteSpaces, out time);
+    // A 24-hour time, which the browser's own box and the testing helpers give, reads in every culture. The culture's
+    // own patterns come before TryParse, which can't read every culture's times.
+    public static bool TryRead(string text, CultureInfo culture, out TimeOnly time)
+    {
+        var (typed, own) = (TypedText.Plain(text), culture.DateTimeFormat);
+        return TimeOnly.TryParseExact(typed.Trim(), ["H:mm", "HH:mm:ss", "HH:mm:ss.FFF"], CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out time)
+            || TimeOnly.TryParseExact(typed, [.. CalendarDates.LooseFormats(own.ShortTimePattern, culture),
+                .. CalendarDates.LooseFormats(own.LongTimePattern, culture)], culture,
+                DateTimeStyles.AllowWhiteSpaces, out time)
+            || TimeOnly.TryParse(WithColon(typed), culture, DateTimeStyles.AllowWhiteSpaces, out time);
+    }
+
+    // In Canadian French, TryParse drops the minutes of "21 h 45" unless "min" follows them, so it gets 21:45.
+    public static string WithColon(string text) => HourMark().Replace(text, ":");
+
+    [GeneratedRegex(@"(?<=\d)\s*h\s*(?=\d{1,2}(?!\d|\s*min))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HourMark();
 }

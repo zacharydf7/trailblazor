@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -35,6 +36,8 @@ public sealed class BrowserFixture : IAsyncLifetime
 
     // Playwright starts Chromium with --hide-scrollbars, and a test of the page's width needs them drawn.
     public const string ChromiumWithScrollbars = "chromium with scrollbars";
+    // It shows a number box's value in Persian digits.
+    public const string ChromiumInPersian = "chromium in persian";
 
     public Uri BaseAddress { get; private set; } = null!;
 
@@ -70,6 +73,12 @@ public sealed class BrowserFixture : IAsyncLifetime
 
         _browsers[ChromiumWithScrollbars] = new Lazy<Task<IBrowser>>(() =>
             _playwright.Chromium.LaunchAsync(new() { IgnoreDefaultArgs = ["--hide-scrollbars"] }));
+        // Chromium takes its language from the argument on Windows and from the variable on Linux.
+        var environment = Environment.GetEnvironmentVariables().Cast<DictionaryEntry>()
+            .Select(entry => KeyValuePair.Create((string)entry.Key, (string)entry.Value!))
+            .Where(entry => entry.Key != "LANGUAGE").Append(new("LANGUAGE", "fa"));
+        _browsers[ChromiumInPersian] = new Lazy<Task<IBrowser>>(() =>
+            _playwright.Chromium.LaunchAsync(new() { Args = ["--lang=fa"], Env = environment }));
     }
 
     // Serves a WebAssembly site the build published, answering any other path with the app, as GitHub Pages does.
@@ -115,7 +124,7 @@ public sealed class BrowserFixture : IAsyncLifetime
     // A case for a browser TRAILBLAZOR_BROWSERS leaves out is skipped; an unknown browser name still fails.
     private void SkipWhenLeftOut(string browser)
     {
-        var engine = browser == ChromiumWithScrollbars ? "chromium" : browser;
+        var engine = browser is ChromiumWithScrollbars or ChromiumInPersian ? "chromium" : browser;
         Assert.SkipWhen(AllBrowsers.Supported.Contains(engine) && !_browsers.ContainsKey(engine),
             $"TRAILBLAZOR_BROWSERS leaves out {engine}.");
     }

@@ -787,6 +787,54 @@ public class TbTextFieldTests : BunitContext
     }
 
     [Fact]
+    public void Change_ShouldReadAnyDigitsButKeepThemInText_WhenTypedInAnotherScript()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var changed = new List<object?>();
+        var numbers = Render<TbTextField<decimal>>(parameters => parameters.Add(field => field.Label, "Price")
+            .Add(field => field.ValueChanged, (decimal price) => changed.Add(price)));
+        var days = Render<TbTextField<DateOnly>>(parameters => parameters.Add(field => field.Label, "Day")
+            .Add(field => field.Format, "d").Add(field => field.Culture, CultureInfo.GetCultureInfo("ar-EG"))
+            .Add(field => field.ValueChanged, (DateOnly day) => changed.Add(day)));
+        var texts = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Name")
+            .Add(field => field.ValueChanged, (string name) => changed.Add(name)));
+
+        numbers.Find("input").Change("٤٫٥");
+        days.Find("input").Change("٢٠/٣/٢٠٢٦");
+        days.Find("input").Change("21/3/2026");
+        texts.Find("input").Change("شقة ٤");
+
+        Assert.Equal([4.5m, new DateOnly(2026, 3, 20), new DateOnly(2026, 3, 21), "شقة ٤"], changed);
+    }
+
+    [Fact]
+    public void Change_ShouldKeepTheMinutes_WhenATimeIsTypedAsCanadianFrenchWritesIt()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var french = CultureInfo.GetCultureInfo("fr-CA");
+        var changed = new List<object>();
+        var times = Render<TbTextField<TimeOnly>>(parameters => parameters.Add(field => field.Label, "Time")
+            .Add(field => field.Culture, french)
+            .Add(field => field.ValueChanged, (TimeOnly time) => changed.Add(time)));
+        var moments = Render<TbTextField<DateTime>>(parameters => parameters.Add(field => field.Label, "Sent")
+            .Add(field => field.Culture, french)
+            .Add(field => field.ValueChanged, (DateTime sent) => changed.Add(sent)));
+        var instants = Render<TbTextField<DateTimeOffset>>(parameters => parameters.Add(field => field.Label, "Booked")
+            .Add(field => field.Culture, french)
+            .Add(field => field.ValueChanged, (DateTimeOffset booked) => changed.Add(booked)));
+
+        times.Find("input").Change("21 h 45");
+        moments.Find("input").Change("2026-11-23 21 h 45");
+        moments.Find("input").Change("2026-11-24 21h45");
+        instants.Find("input").Change("2026-11-23 21 h 45 -05:00");
+        instants.Find("input").Change("2026-11-24 21 h 45");
+
+        var (first, second) = (new DateTime(2026, 11, 23, 21, 45, 0), new DateTime(2026, 11, 24, 21, 45, 0));
+        Assert.Equal([new TimeOnly(21, 45), first, second, new DateTimeOffset(first, TimeSpan.FromHours(-5)),
+            new DateTimeOffset(second)], changed);
+    }
+
+    [Fact]
     public void Format_ShouldShowAndReadEachDateType_WhenGivenATimeOrDateFormat()
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));

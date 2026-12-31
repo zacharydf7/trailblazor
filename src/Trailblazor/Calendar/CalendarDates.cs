@@ -191,12 +191,61 @@ internal static partial class CalendarDates
             _ => TbStrings.DateHintYear,
         }], match.Value[0] == 'y' ? match.Length : 2)));
 
-    // Typed text may leave out a day's or month's leading zero, or give the year in two digits.
+    // Typed text may leave out a day's or month's leading zero, give the year in two digits, or use another script's
+    // digits.
     public static bool TryReadDate(string text, string format, CultureInfo culture, out DateOnly date)
     {
-        var loose = PaddedMonth().Replace(PaddedDay().Replace(format, "d"), "M");
-        return DateOnly.TryParseExact(text.Trim(), [loose, FullYear().Replace(loose, "yy")], culture,
-            DateTimeStyles.None, out date);
+        var loose = PaddedMonth().Replace(PaddedDay().Replace(TypedText.Plain(format), "d"), "M");
+        return DateOnly.TryParseExact(TypedText.Plain(text).Trim(), [loose, FullYear().Replace(loose, "yy")],
+            TypedText.Plain(culture), DateTimeStyles.None, out date);
+    }
+
+    public static bool TryReadMoment(string text, string? format, CultureInfo culture, out DateTime moment) =>
+        TryReadMoment(text, format, culture, DateTimeStyles.None, out moment);
+
+    // The app's format comes first. The culture's own patterns come before TryParse, for the reason TimeList.TryRead
+    // gives.
+    private static bool TryReadMoment(string text, string? format, CultureInfo culture, DateTimeStyles styles,
+        out DateTime moment)
+    {
+        (text, culture) = (TypedText.Plain(text), TypedText.Plain(culture));
+        return DateTime.TryParseExact(text, MomentFormats(format, culture), culture,
+                styles | DateTimeStyles.AllowWhiteSpaces, out moment)
+            || DateTime.TryParse(TimeList.WithColon(text), culture, styles, out moment);
+    }
+
+    // Text without an offset is a time in the zone. Text with one is first read in UTC, since the local time of a moment
+    // on the first or last day can be out of range.
+    public static bool TryReadMoment(string text, string? format, CultureInfo culture, TimeZoneInfo zone,
+        out DateTimeOffset moment)
+    {
+        moment = default;
+        if (!TryReadMoment(text, format, culture, DateTimeStyles.AdjustToUniversal, out var read))
+        {
+            return false;
+        }
+
+        if (read.Kind == DateTimeKind.Unspecified)
+        {
+            var fits = WallTime.IsInRange(read, zone);
+            moment = fits ? WallTime.ToInstant(read, zone) : default;
+            return fits;
+        }
+
+        (text, culture) = (TypedText.Plain(text), TypedText.Plain(culture));
+        return DateTimeOffset.TryParseExact(text, MomentFormats(format, culture), culture,
+                DateTimeStyles.AllowWhiteSpaces, out moment)
+            || DateTimeOffset.TryParse(TimeList.WithColon(text), culture, DateTimeStyles.None, out moment);
+    }
+
+    private static string[] MomentFormats(string? format, CultureInfo culture)
+    {
+        var own = culture.DateTimeFormat;
+        string[] shown = [$"{own.ShortDatePattern} {own.ShortTimePattern}",
+            $"{own.ShortDatePattern} {own.LongTimePattern}"];
+        string[] patterns = [.. shown, .. shown.Select(pattern => $"{pattern} zzz")];
+        return [.. format is null ? [] : LooseFormats(TypedText.Plain(format), culture),
+            .. patterns.SelectMany(pattern => LooseFormats(pattern, culture))];
     }
 
     // The formats a date in this format is read in: the format itself, so a fixed one such as "o" reads what it
