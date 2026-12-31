@@ -46,8 +46,9 @@ public class TbSortableGroupTests : BunitContext
         var announcer = Render<AnnouncerHost>();
         var cut = RenderBoard();
 
-        await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
+        var landed = await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
 
+        Assert.Equal("Pack food", landed);
         Assert.Equal([new("Pack food", 0, 0) { FromList = "todo", ToList = "done" }], _moves);
         Assert.Equal(["Pack food", "Book campsite"], _done);
         announcer.WaitForAssertion(() => Assert.Equal("Pack food moved to Done, position 1 of 2.",
@@ -125,9 +126,10 @@ public class TbSortableGroupTests : BunitContext
 
         var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null,
             TreeMovePosition.After));
-        await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
+        var landed = await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
 
         Assert.False(check.Allowed);
+        Assert.Null(landed);
         Assert.Empty(_moves);
     }
 

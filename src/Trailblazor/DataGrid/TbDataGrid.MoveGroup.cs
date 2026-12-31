@@ -56,7 +56,10 @@ public partial class TbDataGrid<TItem> : IFlatMoveList<TItem>
     int? IFlatMoveList<TItem>.SlotOf(string? targetId, bool before) => targetId is null ? AllItems.Count
         : AllIndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
-    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow) => ShowMovedRowAsync(item, at, follow);
+    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow, bool focus) =>
+        ShowMovedRowAsync(item, at, follow, focus);
+
+    string IFlatMoveList<TItem>.IdAt(int at, TItem item) => IdOf(item);
 
     // The handle's menu offers each other list of the group, and choosing one moves the row to the end of that list.
     private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(MovePeers,

@@ -2363,9 +2363,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await ShowMovedRowAsync(AllItems[to], to, follow: input == "keyboard");
     }
 
-    // Goes to the page of the row that moved to index to and draws the rows again; with follow, keeps focus on the
-    // row's handle.
-    private async Task ShowMovedRowAsync(TItem moved, int to, bool follow)
+    // Goes to the page of the row that moved to index to and draws the rows again; with follow, scrolls to the row and
+    // keeps focus on its handle, unless focus is false.
+    private async Task ShowMovedRowAsync(TItem moved, int to, bool follow, bool focus = true)
     {
         var page = _pageSize is { } size ? to / size + 1 : 1;
         if (page != _page)
@@ -2387,7 +2387,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             await _handle.InvokeVoidAsync("scrollToRow", IdOf(moved), to);
         }
 
-        if (follow && _reorder is not null)
+        if (follow && focus && _reorder is not null)
         {
             await _reorder.InvokeVoidAsync("focusHandle", IdOf(moved));
         }

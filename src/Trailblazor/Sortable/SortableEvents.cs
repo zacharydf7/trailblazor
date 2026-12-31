@@ -13,7 +13,8 @@ internal sealed class SortableEvents(Func<Exception, Task> onException,
     Func<string, string, Task> onKey,
     Func<string, string, string?, TreeMovePosition, Task<MoveCheck>>? onDragOverList = null,
     Func<string, string, string?, TreeMovePosition, Task>? onDropList = null,
-    Func<string, string, Task>? onListKey = null, Action<int, int>? onView = null, Action<string>? onHold = null,
+    Func<string, string, Task<string?>>? onListKey = null, Action<int, int>? onView = null,
+    Action<string>? onHold = null,
     Func<string, string, TreeMovePosition, Task<MoveCheck>>? onTreeDragOver = null,
     Func<string, string, TreeMovePosition, Task>? onTreeDrop = null)
     : ScriptListener(onException)
@@ -42,8 +43,10 @@ internal sealed class SortableEvents(Func<Exception, Task> onException,
     public Task OnDropList(string id, string listId, string? targetId, TreeMovePosition position) =>
         Run(() => onDropList?.Invoke(id, listId, targetId, position) ?? Task.CompletedTask);
 
+    // Gives the id the item has in the other list, or null when it didn't move.
     [JSInvokable]
-    public Task OnListKey(string id, string listId) => Run(() => onListKey?.Invoke(id, listId) ?? Task.CompletedTask);
+    public Task<string?> OnListKey(string id, string listId) =>
+        Run(() => onListKey?.Invoke(id, listId) ?? Task.FromResult<string?>(null), null);
 
     [JSInvokable]
     public Task<MoveCheck> OnTreeDragOver(string id, string targetId, TreeMovePosition position) =>

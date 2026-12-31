@@ -22,7 +22,19 @@
         new("done", "Done", ["Book campsite"]),
     ];
 
-    private void Move(SortableMove<string> move) => move.ApplyBetween(Tasks(move.FromList), Tasks(move.ToList));
+    [SupplyParameterFromQuery]
+    public bool Saving { get; set; }
+
+    // With Saving, each move shows at once and then takes a while to save.
+    private async Task Move(SortableMove<string> move)
+    {
+        move.ApplyBetween(Tasks(move.FromList), Tasks(move.ToList));
+        if (Saving)
+        {
+            StateHasChanged();
+            await Task.Delay(300);
+        }
+    }
 
     private List<string> Tasks(string? id) => _columns.Single(column => column.Id == id).Tasks;
 

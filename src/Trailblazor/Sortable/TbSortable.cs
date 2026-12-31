@@ -349,16 +349,19 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
         targetId is null ? Items.Count : IndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
     // An item that came by a key or a menu keeps focus, so it's held, and drawn even when it's out of view.
-    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow)
+    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow, bool focus)
     {
         if (follow)
         {
             _held = KeyAt(at, KeyOf(item));
-            FocusHeldAfterRender();
+            _focusHeld = focus;
+            StateHasChanged();
         }
 
         return Task.CompletedTask;
     }
+
+    string IFlatMoveList<TItem>.IdAt(int at, TItem item) => Ids.IdOf(KeyAt(at, KeyOf(item)));
 
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
     private IReadOnlyList<MoveChoice> MoveTargets(string id) => MoveHandle.ListChoices(Peers, Labels.MoveToList,
@@ -404,23 +407,30 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     // Left and Right, or Up and Down in a row, keep the item at its place in the previous or next list, or put it at
     // the end of a shorter one. The script sends them only toward another sortable list or a grid.
-    private Task OnListKeyAsync(string id, string listId) =>
-        IndexOf(id) is >= 0 and var index && Peer(listId) is IFlatMoveList<TItem> peer
-            ? UserTransferAsync(index, peer, MoveSpot.AtSlot(Math.Min(index, peer.MoveItems.Count)), "keyboard",
-                follow: true)
-            : Task.CompletedTask;
+    private async Task<string?> OnListKeyAsync(string id, string listId)
+    {
+        if (IndexOf(id) is not (>= 0 and var index) || Peer(listId) is not IFlatMoveList<TItem> peer)
+        {
+            return null;
+        }
 
-    private async Task UserTransferAsync(int from, IMoveList<TItem> peer, MoveSpot spot, string input, bool follow)
+        var (item, to) = (Items[index], Math.Min(index, peer.MoveItems.Count));
+        return await UserTransferAsync(index, peer, MoveSpot.AtSlot(to), "keyboard", follow: true, focus: false)
+            ? peer.IdAt(to, item) : null;
+    }
+
+    private async Task<bool> UserTransferAsync(int from, IMoveList<TItem> peer, MoveSpot spot, string input,
+        bool follow, bool focus = true)
     {
         try
         {
             _refused = false;
             IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(MoveListId!, peer.ListId) : [];
             if (!CanUserMove(from) || !await Mover.TransferAsync(() => Items, from, MoveListId, peer, spot,
-                Keeps(peer), follow, TextOf, Labels.MovedToList, input))
+                Keeps(peer), follow, TextOf, Labels.MovedToList, input, focus))
             {
                 CountRefusal();
-                return;
+                return false;
             }
 
             foreach (var message in broken)
@@ -429,6 +439,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             }
 
             Count("move", input);
+            return true;
         }
         finally
         {

@@ -1,5 +1,6 @@
 import { createPointerDrag } from './pointer-drag.js';
 import { callDotNet } from './dotnet-call.js';
+import { stopKeepingFocusNear } from './focus-scope.js';
 import { frames, rowsNearView, watchSizes } from './pages.js';
 import { beforeMiddle, createGroupDrop, createReasons, groupListAt, inRow, nearest, onBothAxes, rightToLeft }
     from './move-group.js';
@@ -10,6 +11,94 @@ const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 // A tree grid's handle moves its row past its neighbors, into the row above or out of its parent, as Alt+Shift with
 // an arrow does on a tree view's row.
 const treeKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
+
+// How long the move keys pressed during a move wait for the app to answer it.
+const answerWithin = 5000;
+
+// A key's move to another list draws the item anew there, so until the app answers, a move key pressed next would go to
+// the item's old handle, or to nothing once that's gone. Such keys wait here and then go to the item's handle where it
+// is by then, one at a time, since a list makes one move at a time.
+let following = null;
+
+// Follows the item of the handle whose key was sent; `moved` gives the handle it has once the app has answered, which
+// gets focus unless the user has gone on to something else.
+async function follow(handle, moved) {
+    const own = following ??= holdKeys(handle.ownerDocument);
+    const { page, keys } = own;
+    own.sent(handle);
+    stopKeepingFocusNear(handle);
+    const next = await moved;
+    // The user is moving another item by now, and only that one's answer places focus.
+    if (following && own !== following) {
+        return;
+    }
+
+    if (page.activeElement === handle || page.activeElement === page.body) {
+        next?.focus();
+    }
+
+    // The keys no longer wait, as after a press of the pointer.
+    if (!following) {
+        return;
+    }
+
+    // A key that makes a move follows it in turn, and the rest wait for that one.
+    own.waiting = false;
+    while (keys.length > 0 && !own.waiting && page.activeElement === next) {
+        next.dispatchEvent(new KeyboardEvent('keydown', { key: keys.shift(), bubbles: true, cancelable: true }));
+    }
+
+    if (!own.waiting) {
+        own.stop();
+    }
+}
+
+function holdKeys(page) {
+    let handle = null;
+    let limit = 0;
+    const onKeyDown = event => {
+        // The keys passed on aren't trusted.
+        if (!event.isTrusted) {
+            return;
+        }
+
+        if (event.target !== handle && event.target !== page.body) {
+            own.stop();
+        } else if ([...moveKeys, 'ArrowLeft', 'ArrowRight'].includes(event.key) && !event.altKey && !event.ctrlKey
+            && !event.metaKey && !event.shiftKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) {
+                own.keys.push(event.key);
+            }
+        }
+    };
+    const own = {
+        page,
+        keys: [],
+        waiting: false,
+        sent(from) {
+            handle = from;
+            own.waiting = true;
+            clearTimeout(limit);
+            limit = setTimeout(own.stop, answerWithin);
+        },
+        stop() {
+            clearTimeout(limit);
+            page.removeEventListener('keydown', onKeyDown, { capture: true });
+            page.removeEventListener('pointerdown', own.stop, { capture: true });
+            following = null;
+        },
+    };
+    page.addEventListener('keydown', onKeyDown, { capture: true });
+    // A press means the user has moved on.
+    page.addEventListener('pointerdown', own.stop, { capture: true });
+    return own;
+}
+
+// An item that can't move has no handle, though a list inside it may have handles of its own.
+const triggerIn = (list, item) => [...item?.querySelectorAll('[data-part="handle"] [data-part="trigger"]') ?? []]
+    .find(trigger => trigger.closest('[data-sortable]') === list);
 
 // Moves the items of a list, or the rows of a grid's body, by dragging a handle or with the arrow keys on it. The
 // server makes each move, so this only names the item, by its key, and where it went: before or after another item. A
@@ -33,9 +122,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         return item?.parentElement === list ? item : null;
     };
     const handleOf = element => element?.closest('[data-part="handle"]');
-    // An item that can't move has no handle, though a list inside it may have handles of its own.
-    const triggerOf = item => [...item?.querySelectorAll('[data-part="handle"] [data-part="trigger"]') ?? []]
-        .find(trigger => trigger.closest('[data-sortable]') === list);
+    const triggerOf = item => triggerIn(list, item);
     // A tree grid's body names the places its rows may go relative to another row: before, inside or after it.
     const treePlaces = () => list.dataset.movePositions;
     let source = null;
@@ -155,7 +242,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
 
         event.preventDefault();
         event.stopPropagation();
-        callDotNet(events, 'OnKey', item.dataset.key, key);
+        const moved = callDotNet(events, 'OnKey', item.dataset.key, key);
+        if (following) {
+            const handle = triggerOf(item);
+            follow(handle, moved.then(() => handle));
+        }
     };
     // Left and Right move the item to the list before or after this one in its group, the other way around in
     // right-to-left text, and in a row Up and Down do. They're heard before the menu's own keys too. A grid's rows
@@ -180,7 +271,13 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         }
 
         if (target) {
-            callDotNet(events, 'OnListKey', item.dataset.key, target.dataset.listId);
+            const handle = triggerOf(item);
+            const inTarget = key => {
+                const moved = [...target.children].find(child => child.dataset.key === key);
+                return triggerIn(target, moved) ?? moved;
+            };
+            follow(handle, callDotNet(events, 'OnListKey', item.dataset.key, target.dataset.listId)
+                .then(key => key ? inTarget(key) : handle));
         }
     };
 
@@ -336,6 +433,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         // Blazor may move the item's element, which takes focus off its handle, so the server gives it back here. An
         // item that can't move from its new place has no handle, so it takes focus itself.
         focusHandle(key) {
+            // An item is being moved by keys that wait, and only the answer to them places focus.
+            if (following) {
+                return;
+            }
+
             const item = items().find(item => item.dataset.key === key);
             (triggerOf(item) ?? item)?.focus();
         },

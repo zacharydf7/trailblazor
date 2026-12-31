@@ -362,6 +362,9 @@ export function nearestStop(path) {
     return null;
 }
 
+// Ends the watch of each element that keepFocusNear watches.
+const focusWatches = new WeakMap();
+
 // Focus given back to an element the app may remove next, such as a button in a row that a menu item or a
 // confirmation deletes: if it goes while it still has focus, focus moves to what took its place instead of falling to
 // the page. Watching ends once focus leaves it, after a navigation, which places focus itself, or after a while.
@@ -393,7 +396,11 @@ export function keepFocusNear(element, wait = focusWatchLimit) {
     };
     element.addEventListener('focusout', onFocusOut);
     observer.observe(page.body, { childList: true, subtree: true });
+    focusWatches.set(element, stop);
 }
+
+// For a script that places focus itself once the element is gone.
+export const stopKeepingFocusNear = element => focusWatches.get(element)?.();
 
 // Gives focus back to an element, or, if it has gone since the popup opened, to what took its place, unless a
 // navigation has happened since, which places focus itself; then keeps it near if the app removes the element next.

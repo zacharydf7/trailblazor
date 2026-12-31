@@ -113,7 +113,7 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
     // drop zone counts the move with input. True when the move was made.
     public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
         IMoveList<TItem> to, MoveSpot spot, string? keeps, bool follow, Func<TItem, string> text, string? movedToList,
-        string input)
+        string input, bool focus = true)
     {
         var before = items();
         if (!to.TakesItems || from < 0 || from >= before.Count)
@@ -133,7 +133,7 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
                     return false;
                 }
 
-                await flat.TookAsync(item, at, follow);
+                await flat.TookAsync(item, at, follow, focus);
                 return true;
             case ITreeMoveList<TItem> tree:
                 TreeMove<TItem>? made = null;

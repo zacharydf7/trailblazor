@@ -103,6 +103,27 @@ public class SortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
     }
 
+    // In WebAssembly a render finishes before the move does, so it must not ask for focus itself.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Focus_ShouldStayOnTheItemTheUserWentTo_WhenAnotherOneLandsBesideIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/sortable-board?saving=true&mode=webassembly");
+        await FocusReadyAsync(page, "Check weather");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Check weather");
+        await Expect(Said(page, "Check weather")).ToHaveCountAsync(1);
+        await FocusReadyAsync(page, "Pack food");
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Handle(page, "Check weather").FocusAsync();
+        await Expect(Said(page, "Pack food")).ToHaveCountAsync(1);
+
+        await Expect(Handle(page, "Check weather")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Book campsite, Check weather");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helpers_ShouldMoveThroughTheMenuAndDrag_WhenGivenTheListsLabel(string browser)
     {
@@ -139,7 +160,7 @@ public class SortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // The handle's menu starts its script on first focus and draws its trigger again, so keys wait for it.
-    private static async Task FocusReadyAsync(IPage page, string item)
+    internal static async Task FocusReadyAsync(IPage page, string item)
     {
         await Handle(page, item).FocusAsync();
         await Expect(Handle(page, item)).ToHaveAttributeAsync("data-ready", "");
@@ -152,6 +173,10 @@ public class SortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
         return page;
     }
 
+    // What is read out once a move is made and saved.
+    private static ILocator Said(IPage page, string item) =>
+        page.Locator("[data-part=announcer] [role=status] p", new() { HasText = $"{item} moved to" });
+
     private static ILocator List(IPage page, string name) =>
         page.GetByRole(AriaRole.List, new() { Name = name, Exact = true });
 
@@ -161,6 +186,156 @@ public class SortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static ILocator Item(IPage page, string text) =>
         page.Locator("[data-part=item]").Filter(new() { HasText = text });
 
-    private static ILocator Handle(IPage page, string text) =>
+    internal static ILocator Handle(IPage page, string text) =>
         page.GetByRole(AriaRole.Button, new() { Name = $"Move {text}", Exact = true });
+}
+
+// A move to another list draws the item anew there, so a key pressed before the page hears of it would go to the item's
+// old handle, or to nothing once that's gone.
+public class SlowLinkSortableBoardTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    protected override bool NeedsTheServer => true;
+
+    protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(400));
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldAllMoveTheItem_WhenPressedInARowBeforeTheFirstMoveShows(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Check weather");
+
+        await PressAsync(page, "ArrowRight", "ArrowRight", "ArrowDown");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Book campsite, Check weather");
+        await Expect(SortableBoardTests.Handle(page, "Check weather")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldEachMoveTheItem_WhenPressedAsSoonAsTheLastMoveShows(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Pack food");
+
+        await PressAsync(page, "ArrowDown");
+        await Expect(page.GetByTestId("todo")).ToHaveTextAsync("Check weather, Pack food, Fill water");
+        await PressAsync(page, "ArrowRight");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+        await PressAsync(page, "ArrowRight");
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Pack food, Book campsite");
+        await PressAsync(page, "ArrowLeft");
+
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+        await Expect(SortableBoardTests.Handle(page, "Pack food")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldEachMoveTheItem_WhenTheAppIsStillSavingTheMoveToAnotherList(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board?saving=true", "Book campsite");
+
+        await PressAsync(page, "ArrowLeft", "ArrowLeft", "ArrowDown", "ArrowDown");
+
+        await Expect(page.GetByTestId("todo")).ToHaveTextAsync("Pack food, Check weather, Book campsite, Fill water");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheItemTheyWerePressedOn_WhenAnotherItemIsStillMoving(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Pack food");
+
+        await PressAsync(page, "ArrowRight");
+        await SortableBoardTests.Handle(page, "Check weather").FocusAsync();
+        await PressAsync(page, "ArrowRight", "ArrowRight");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Check weather, Book campsite");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheItemTheyWerePressedOn_WhenTheOneBeforeHasJustLanded(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Pack food");
+
+        await PressAsync(page, "ArrowRight");
+        await SortableBoardTests.Handle(page, "Check weather").FocusAsync();
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+        await PressAsync(page, "ArrowRight", "ArrowRight");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Check weather, Book campsite");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+        await Expect(SortableBoardTests.Handle(page, "Check weather")).ToBeFocusedAsync();
+    }
+
+    // Each list makes its own move, so both items leave at once, and the first one's answer comes with focus on nothing.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheItemTheyWerePressedOn_WhenTwoItemsLandTogether(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board?saving=true", "Pack food");
+
+        await PressAsync(page, "ArrowRight");
+        await SortableBoardTests.Handle(page, "Book campsite").FocusAsync();
+        await PressAsync(page, "ArrowLeft", "ArrowLeft");
+
+        await Expect(page.GetByTestId("todo")).ToContainTextAsync("Book campsite");
+        await Expect(page.GetByTestId("doing")).ToHaveTextAsync("Pack food");
+        await Expect(SortableBoardTests.Handle(page, "Book campsite")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheItemTheyWerePressedOn_WhenTheOneBeforeHasJustMovedInTheList(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Pack food");
+
+        await PressAsync(page, "ArrowDown");
+        await Expect(page.GetByTestId("todo")).ToHaveTextAsync("Check weather, Pack food, Fill water");
+        await SortableBoardTests.Handle(page, "Check weather").FocusAsync();
+        await PressAsync(page, "ArrowRight", "ArrowRight");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Check weather, Book campsite");
+        await Expect(SortableBoardTests.Handle(page, "Check weather")).ToBeFocusedAsync();
+    }
+
+    // A menu gives focus back to its handle, and to a neighbor if the handle goes soon after.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldAllMoveTheItem_WhenItsMenuHasJustClosed(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Pack food");
+        await PressAsync(page, "Enter");
+        await Expect(page.GetByRole(AriaRole.Menu)).ToBeVisibleAsync();
+        await PressAsync(page, "Escape");
+        await Expect(page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
+        await Expect(SortableBoardTests.Handle(page, "Pack food")).ToBeFocusedAsync();
+
+        await PressAsync(page, "ArrowRight", "ArrowRight");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("Pack food, Book campsite");
+        await Expect(SortableBoardTests.Handle(page, "Pack food")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldGoOnToTheNextMove_WhenAListRefusesTheItemInBetween(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/sortable-board", "Fill water");
+
+        // To Doing, on to Done, which refuses it, and back, where it lands first.
+        await PressAsync(page, "ArrowRight", "ArrowRight", "ArrowLeft");
+
+        await Expect(page.Locator("[data-part=announcer] [role=status] p",
+            new() { HasText = "Fill the water first." })).ToHaveCountAsync(1);
+        await Expect(page.GetByTestId("todo")).ToHaveTextAsync("Fill water, Pack food, Check weather");
+    }
+
+    private static async Task PressAsync(IPage page, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            await page.Keyboard.PressAsync(key);
+        }
+    }
+
+    private async Task<IPage> OpenReadyAsync(string browser, string path, string item)
+    {
+        var page = await OpenAsync(browser, path);
+        await Expect(page.Locator(".tb-sortable:not([data-ready])")).ToHaveCountAsync(0);
+        await SortableBoardTests.FocusReadyAsync(page, item);
+        return page;
+    }
 }

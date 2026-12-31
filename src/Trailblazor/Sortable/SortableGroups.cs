@@ -193,8 +193,12 @@ internal interface IFlatMoveList<TItem> : IMoveList<TItem>
     // no such item.
     int? SlotOf(string? targetId, bool before);
 
-    // Draws the item that moved in at index at, and with follow gives its handle focus.
-    Task TookAsync(TItem item, int at, bool follow);
+    // Draws the item that moved in at index at. With follow it's drawn even out of view, and its handle gets focus,
+    // unless focus is false: the script that sent the key gives it that.
+    Task TookAsync(TItem item, int at, bool follow, bool focus);
+
+    // The id under which the list draws an item that moved in at index at.
+    string IdAt(int at, TItem item);
 }
 
 // A tree view, where an item from another list goes before, after or into one of its rows, as a TreeMove says.

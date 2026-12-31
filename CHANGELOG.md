@@ -194,6 +194,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2027-01-04
+
+- Move keys pressed on a `TbSortable` or `TbKanban` item while it goes to another list, as on a slow connection or while the app saves, are no longer lost. They wait for the app's answer and then move the item on from there. Its handle there gets focus a round trip sooner, and no longer takes it from an item the user has gone on to.
+
 #### 2027-01-03
 
 - On a slow connection, a `TbDateRangePicker` whose `Open` is bound no longer opens its calendar again after the user has closed it, and opens when the app sets `Open` right after the user closed it. A Tab pressed as the calendar opens now closes it and leaves focus where the user went, where the calendar could take focus back.
