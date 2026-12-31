@@ -2192,6 +2192,18 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Images_ShouldGiveWayToTheTypedText_WhenAParagraphFollowsTheClickedImage(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var gallery = await SetGalleryAsync(page, $"<p>a</p>{Pine}<p>b</p>", 1);
+
+        await gallery.Locator("img").ClickAsync(new() { Position = new() { X = 10, Y = 10 } });
+        await page.Keyboard.TypeAsync("x");
+
+        await Expect(page.GetByTestId("gallery")).ToHaveTextAsync("<p>a</p><p>x</p><p>b</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Images_ShouldComeOut_WhenBackspaceOrDeleteMeetsThem(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");

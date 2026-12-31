@@ -799,14 +799,14 @@ class Editor {
         const start = type === 'insertText' && event.data === ' ' && collapsed ? this.markdownStart(from) : null;
         if (start) return handle(() => this.startBlock(from, start));
         // The browser types at its own caret, which can sit beside a rule or image until selectionchange moves it.
-        if (type === 'insertText' && (spans || this.browserCaretBesideAtom())) {
+        if (type === 'insertText' && (this.spansBlocks(from, to) || this.browserCaretBesideAtom())) {
             return handle(() => this.edit(() => this.insertText(event.data ?? '')));
         }
         if (type === 'insertText' || type === 'insertReplacementText') return;
         // Drops are handled whole in onDrop.
         if (type === 'deleteByDrag' || type === 'insertFromDrop') return handle(() => {});
         if (type.startsWith('delete')) {
-            if (spans) return handle(() => this.edit(() => this.deleteRange(from, to)));
+            if (spans) return handle(() => this.edit(() => this.deleteRange(from, endOfLastLine(this.doc, from, to))));
             if (collapsed && from.offset === 0 && type.endsWith('Backward')) {
                 return handle(() => this.backspaceAtStart(from.block));
             }
@@ -1033,11 +1033,12 @@ class Editor {
         }
 
         const { from } = dragged;
-        const to = endBeforeBlock(this.doc, from, dragged.to);
+        const end = endOfLastLine(this.doc, from, dragged.to);
+        const to = endBeforeBlock(this.doc, from, end);
         if (compare(target, from) >= 0 && compare(target, to) <= 0) return;
         this.edit(() => {
             const moved = this.paragraphsIn(from, to);
-            this.deleteRange(from, dragged.to);
+            this.deleteRange(from, end);
             if (compare(target, to) > 0) {
                 target = target.block === to.block
                     ? { block: from.block, offset: from.offset + target.offset - to.offset }
@@ -1057,7 +1058,9 @@ class Editor {
         this.selection = this.readSelection() ?? this.selection;
         // A composition over paragraphs would let the browser merge them its own way, so the engine does it first.
         const { from, to } = this.range();
-        if (this.hasRange() && this.spansBlocks(from, to)) this.edit(() => this.deleteRange(from, to));
+        if (!this.spansBlocks(from, to)) return;
+        if (this.hasRange()) this.edit(() => this.deleteForReplacing(from, to));
+        else this.writeSelection();
     }
 
     onSelectionChange() {
@@ -1088,11 +1091,13 @@ class Editor {
         return dom.isCollapsed && this.root.contains(dom.focusNode) && this.besideAtom(dom.focusNode, dom.focusOffset);
     }
 
-    // Whether the browser would replace blocks along with the selected text. Firefox selects all of the text from
-    // outside its only block.
+    // Whether the browser would replace blocks or a line break along with the selected text, or type outside a block.
+    // Firefox's Select all starts outside an only block, even an empty one, and its triple-click selects a line's
+    // nodes, where typing takes the line break before them too.
     spansBlocks(from, to) {
-        const { anchorNode, focusNode } = this.root.ownerDocument.getSelection();
-        return from.block !== to.block || [anchorNode, focusNode].some(node => node && this.blockOf(node) < 0);
+        const { anchorNode, focusNode, isCollapsed } = this.root.ownerDocument.getSelection();
+        return from.block !== to.block || [anchorNode, focusNode].some(node => node
+            && (this.blockOf(node) < 0 || (!isCollapsed && node.nodeType !== Node.TEXT_NODE)));
     }
 
     // Whether a point is on a rule or image, or between paragraphs beside one, where a caret crossing it lands.
@@ -1177,11 +1182,11 @@ class Editor {
     // that line.
     insertBlocks(blocks) {
         const { from, to } = this.range();
-        this.deleteRange(from, to);
+        const apart = this.deleteForReplacing(from, to);
         if (!isCode(this.doc[this.selection.anchor.block])) {
             this.makeRoom(blocks, inserted => holdsText(inserted) && inserted.kind !== 'paragraph');
         }
-        this.insertParagraphs(blocks);
+        this.insertParagraphs(blocks, apart);
     }
 
     // Splits the paragraph at the caret, so a first or last block that stands alone doesn't join its text, and leaves
@@ -1240,14 +1245,25 @@ class Editor {
         // in, or is plain. A range inside one cell keeps the cell.
         const keeps = target => !isAtom(target) && (!isCell(target) || from.block === to.block);
         const [first, last] = [this.doc[from.block], this.doc[to.block]];
-        // Code stays code when all that goes is whole blocks above it.
-        const aboveCode = from.block !== to.block && !from.offset && !to.offset && isCode(last);
-        const kept = keeps(first) && !aboveCode ? first : keeps(last) ? last : paragraph([]);
+        // A block keeps its kind when all that goes is whole blocks above it.
+        const above = from.block !== to.block && !from.offset && !to.offset && !isAllText(this.doc, from, to);
+        const kept = keeps(first) && !above ? first : keeps(last) ? last : paragraph([]);
         const merged = normalize([...spokenIn(slice(first.runs, 0, from.offset), first.lang, kept.lang),
             ...spokenIn(slice(last.runs, to.offset), last.lang, kept.lang)]);
         joinLists(this.doc, kept, to.block);
         this.doc.splice(from.block, to.block - from.block + 1, { ...kept, runs: merged });
         this.selection = { anchor: from, head: from };
+    }
+
+    // Deletes a range to put something in its place, and says whether it left out the block the range ends at the start
+    // of. In Chromium and WebKit a triple-click on a line selects up to that block, as a click on an image does in any
+    // browser, and what goes in would join it. All of the text can end that way too, in an empty paragraph, which goes.
+    deleteForReplacing(from, to) {
+        const above = this.doc[to.block - 1];
+        const apart = from.block < to.block && !to.offset && !isAllText(this.doc, from, to)
+            && startsLine(this.doc[from.block], from.offset) && (holdsText(above) || from.block === to.block - 1);
+        this.deleteRange(from, apart ? { block: to.block - 1, offset: length(above.runs) } : to);
+        return apart;
     }
 
     paragraphsIn(from, to) {
@@ -1263,7 +1279,7 @@ class Editor {
         const { from: start, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(start, to);
         const link = this.linkForReplacing(start, to);
-        this.deleteRange(start, to);
+        this.deleteForReplacing(start, to);
         const from = this.selection.anchor;
         const target = this.doc[from.block];
         this.doc[from.block] = {
@@ -1282,9 +1298,14 @@ class Editor {
     // direction and language, at the end of a heading or of code), and one pasted at the document's start gets one
     // before it. In a block of code, pasted text becomes lines of the code. Code pasted among other text stands apart
     // from it, unless it's a single line, which joins it.
-    insertParagraphs(paragraphs) {
+    // What takes the place of whole blocks needs no empty line after it, so there an empty last paragraph is left out.
+    insertParagraphs(paragraphs, replaced = false) {
         const { from: start, to } = this.range();
-        this.deleteRange(start, to);
+        const apart = this.deleteForReplacing(start, to) || replaced;
+        const final = paragraphs.at(-1);
+        if (apart && paragraphs.length > 1 && holdsText(final) && !final.runs.length) {
+            paragraphs = paragraphs.slice(0, -1);
+        }
         const place = this.doc[this.selection.anchor.block];
         if (isCode(place)) paragraphs = asCode(paragraphs);
         else if (place.runs.length && paragraphs.length === 1 && isCode(paragraphs[0])
@@ -1344,9 +1365,14 @@ class Editor {
                 list: kind === target ? target.list : goesOn && lists[i] === pastedList ? above : lists[i] }];
         });
         const spaced = withRoomBetweenTables(blocks);
+        // After a rule, image or table, the caret can go to the next block when that one holds text.
+        const below = this.doc[from.block + 1];
+        const goesToNext = apart && !holdsText(paragraphs.at(-1)) && below && holdsText(below);
+        if (goesToNext) spaced.pop();
         this.doc.splice(from.block, 1, ...spaced);
         const end = from.block + spaced.length - 1;
-        const caret = { block: end, offset: length(blocks.at(-1).runs) - length(after) };
+        const caret = goesToNext ? { block: end + 1, offset: 0 }
+            : { block: end, offset: length(blocks.at(-1).runs) - length(after) };
         this.selection = { anchor: caret, head: caret };
         this.storedMarks = null;
     }
@@ -1356,7 +1382,7 @@ class Editor {
     splitBlock() {
         const { from: start, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(start, to);
-        this.deleteRange(start, to);
+        this.deleteForReplacing(start, to);
         const from = this.selection.anchor;
         const target = this.doc[from.block];
         // A cell holds no paragraphs, so Enter breaks its line.
@@ -2375,11 +2401,22 @@ const isCode = target => target?.kind === 'codeblock';
 const isTableStart = target => isCell(target) && target.cell.row === 0 && target.cell.column === 0;
 // A heading, quote, list item, block of code or plain paragraph, which a block button can change.
 const holdsText = target => !isAtom(target) && !isCell(target);
+const startsLine = (target, offset) => !offset || textOf(target.runs)[offset - 1] === '\n';
+// Whether a range is all of the text and ends in an empty last paragraph, which goes with the rest.
+const isAllText = (doc, from, to) => from.block === 0 && !from.offset && to.block === doc.length - 1
+    && !doc[to.block].runs.length;
+// A range from below a line break to the start of a block ends before that block, or deleting a triple-clicked last
+// line would join the block to what's left above the line.
+const endOfLastLine = (doc, from, to) => from.offset && startsLine(doc[from.block], from.offset)
+    && to.block > from.block && !to.offset && holdsText(doc[to.block - 1])
+    ? { block: to.block - 1, offset: length(doc[to.block - 1].runs) } : to;
 // A range that ends at the start of a rule, image or table leaves it in place, so a click on an image doesn't take the
-// next one too. A rule or image has no length, so when the block before is one too, the end this gives is also its
-// start: apply it once, to the range as selected.
+// next one too. So does one from a table's last cell to the start of the next block, as WebKit's triple-click there
+// selects, or the table would go. A rule or image has no length, so when the block before is one too, the end this
+// gives is also its start: apply it once, to the range as selected.
 const endBeforeBlock = (doc, from, to) => to.block > from.block && to.offset === 0
-    && (isAtom(doc[to.block]) || isTableStart(doc[to.block]))
+    && (isAtom(doc[to.block]) || isTableStart(doc[to.block])
+        || (isCell(doc[from.block]) && to.block === from.block + 1))
     ? { block: to.block - 1, offset: length(doc[to.block - 1].runs) } : to;
 // Likewise, a range that starts at the end of a table's last cell and goes on past the table leaves the table.
 function startAfterTable(doc, from, to) {
