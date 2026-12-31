@@ -53,7 +53,9 @@
             </li>
             <li>
                 <strong>User settings.</strong> Components keep their outlines and fills in forced colors and stop moving
-                under reduced motion, where an indeterminate progress bar or circle pulses instead.
+                under reduced motion, where an indeterminate progress bar or circle pulses instead. When the device asks
+                for <a href="guides/theming#more-contrast">more contrast</a>, muted text, borders and the focus ring get
+                stronger.
                 <a href="guides/right-to-left">Right-to-left</a> layouts mirror.
             </li>
         </ul>
@@ -165,6 +167,10 @@
                 <strong>Forced colors and reduced motion.</strong> Browser tests turn on each setting and check what
                 changes. The motion tokens that transitions read drop to zero, which is tested once for all components.
             </li>
+            <li>
+                <strong>More contrast.</strong> With the setting on, browser tests measure the contrast of text, borders
+                and the focus ring in every palette, light and dark.
+            </li>
         </ul>
         <TbText>Here is what that doesn't cover:</TbText>
         <ul>
@@ -177,8 +183,8 @@
                 but not that the name makes sense.
             </li>
             <li>
-                <strong>Real settings.</strong> Forced colors are emulated in the browser rather than set in Windows, and
-                WebKit is the engine behind Safari rather than Safari itself.
+                <strong>Real settings.</strong> Forced colors and more contrast are emulated in the browser rather than
+                set on the device, and WebKit is the engine behind Safari rather than Safari itself.
             </li>
             <li>
                 <strong>Other ways of using a page.</strong> Voice control and switch devices have no tests of their

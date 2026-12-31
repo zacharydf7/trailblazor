@@ -9270,6 +9270,8 @@ public static class ExampleCatalog
                     + "bar's row scrolls sideways. Keep it short, raise `DrawerBelow` so the drawer takes over sooner, "
                     + "or keep the navigation beside the page.") { Pitfall = true },
                 new("In a row, a group inside a group opens in place, inside its popup."),
+                new("If you change `--tb-app-bar-z-index`, set it on the root, so a fixed floating button outside the "
+                    + "shell stays above the bars too."),
                 new("Put only links in `BottomNavigation`, three to five of them, each with an icon and a short "
                     + "label. A `TbNavGroup` doesn't fit the bar, and a label longer than two lines is cut short "
                     + "there, though screen readers still hear all of it.") { Pitfall = true },
@@ -9592,7 +9594,8 @@ public static class ExampleCatalog
                     typeof(ChipFilterExample)),
                 new("style", "Tone, variant, size and icon", "`Tone`, `Variant` and `Size` set how the chip looks, and "
                     + "`Icon` adds an icon before its text and `EndIcon` one after it. `IconTone` gives `Icon` a tone "
-                    + "of its own, such as a red bell on a neutral chip.", typeof(ChipStyleExample)),
+                    + "of its own, such as a red bell on a neutral chip. `--tb-chip-height` changes the height of "
+                    + "medium chips only.", typeof(ChipStyleExample)),
                 new("actions", "Links and buttons", "`Href` makes the chip a link and `OnClick` a button, and either "
                     + "can also have `OnRemove`. `NewTab` opens the link in a new tab and tells screen readers so. "
                     + "`NewTabHint` changes what they hear. `ForceLoad` loads a whole new page, as on a "
@@ -14374,7 +14377,9 @@ public static class ExampleCatalog
                     + "form validates, a message shows under the stars, and the outlines turn the error color. "
                     + "`RequiredMessage` replaces the default message.", typeof(RatingRequiredExample)),
                 new("states", "Scale, look and states", "`Max` sets how many stars there are, `Icon` their shape, "
-                    + "`Tone` their color and `Size` how big they are. `StarLabel` names each star for screen readers. "
+                    + "`Tone` their color and `Size` how big they are. `--tb-rating-size` and `--tb-rating-color` "
+                    + "change the defaults, the medium size and the `Warning` tone. `StarLabel` names each star for "
+                    + "screen readers. "
                     + "`ReadOnly` shows a rating people can't change but can still reach with Tab, even with no stars "
                     + "chosen. `Disabled` turns the rating off.",
                     typeof(RatingStatesExample)),
@@ -14993,6 +14998,8 @@ public static class ExampleCatalog
                 new("`TbMultiSelect` binds an `IReadOnlyList<T>`. A model that holds a `List<T>` passes it as `Value` "
                     + "and copies the new list back in `ValueChanged`, such as "
                     + "`ValueChanged=\"chosen => _model.Tags = [.. chosen]\"`."),
+                new("`TbMultiSelect` shows its choices as small chips, so `--tb-chip-radius` changes them and "
+                    + "`--tb-chip-height`, which is for medium chips, doesn't."),
             ],
             Ready = new("[role=combobox]", "the combobox"),
             Target = new("combobox", "Shipping"),
@@ -15775,6 +15782,8 @@ public static class ExampleCatalog
             [
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
+                new("`--tb-option-selected-background`, `--tb-option-selected-color` and `--tb-option-radius` restyle "
+                    + "the choices, as they do a [select](components/select)'s options."),
             ],
             Target = new("combobox", "Trailhead"),
             Blocks = ["tb-field", "tb-cascader"],
@@ -15926,6 +15935,8 @@ public static class ExampleCatalog
             [
                 new("`Start` and `End` hold content before the tags and after the input, such as an icon or a unit, "
                     + "as on a [text field](components/text-field#start-and-end)."),
+                new("Tags are small chips, so `--tb-chip-radius` changes them and `--tb-chip-height`, which is for "
+                    + "medium chips, doesn't."),
             ],
             Target = new("textbox", "Trail features"),
             Blocks = ["tb-tag-input", "tb-chip"],
@@ -17811,7 +17822,8 @@ public static class ExampleCatalog
                     + "`Keywords` on a `TbOption`, adds other words that find an option, here each camp's code: type "
                     + "\"QR\" to find Quarry Rim.", typeof(ListBoxFilterExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the options' height and text "
-                    + "size. Each size follows the page's density, and an option is never shorter than 24 pixels.",
+                    + "size. Each size follows the page's density, and an option is never shorter than 24 pixels. "
+                    + "`--tb-option-radius`, which selects share, sets how round the options are.",
                     typeof(ListBoxSizeExample)),
                 new("comparer", "Values loaded again", "`Comparer` decides whether two values are the same, so a value "
                     + "from another query, equal only by id, still matches its option. With `Virtualize`, a "
@@ -19226,7 +19238,8 @@ public static class ExampleCatalog
                     + "enlarges the icons, checks and chevrons, and descriptions and shortcuts stay a step "
                     + "smaller than the text. `Size` still sizes the trigger alone. To size every menu at once, "
                     + "set `--tb-menu-item-height`, `--tb-menu-item-font-size` and `--tb-menu-item-icon-size` on "
-                    + "`:root` instead; a menu whose `ItemSize` isn't `Medium` keeps its own steps.",
+                    + "`:root` instead. A menu whose `ItemSize` isn't `Medium` keeps its own steps, whose heights "
+                    + "`--tb-item-height-sm` and `--tb-item-height-lg` set.",
                     typeof(MenuSizeExample)),
             ],
             Api =

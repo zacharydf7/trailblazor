@@ -57,11 +57,11 @@
     }
 
     .tb-data-grid--fill.tb-data-grid--small > .tb-data-grid__scroll {
-        --_tb-data-grid-fill-row: max(1.875rem, calc(var(--tb-table-row-height) - 0.75rem));
+        --_tb-data-grid-fill-row: var(--tb-row-height-sm, max(1.875rem, calc(var(--tb-table-row-height) - 0.75rem)));
     }
 
     .tb-data-grid--fill.tb-data-grid--large > .tb-data-grid__scroll {
-        --_tb-data-grid-fill-row: calc(var(--tb-table-row-height) + 0.5rem);
+        --_tb-data-grid-fill-row: var(--tb-row-height-lg, calc(var(--tb-table-row-height) + 0.5rem));
     }
 
     .tb-data-grid__scroll:focus-visible {

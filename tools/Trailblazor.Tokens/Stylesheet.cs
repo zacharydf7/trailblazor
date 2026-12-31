@@ -38,7 +38,8 @@ public sealed partial class Stylesheet
         return new([.. Rule().Matches(text).Select(match => (match.Groups[1].Value.Trim(), match.Groups[2].Value))]);
     }
 
-    // Reduced motion and forced colors change tokens for a user's settings, which a design tool has no use for.
+    // Reduced motion, more contrast and forced colors change tokens for a user's settings, which a design tool has no
+    // use for.
     private static string WithoutMedia(string css)
     {
         for (var start = css.IndexOf("@media", StringComparison.Ordinal); start >= 0;

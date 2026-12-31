@@ -28,7 +28,7 @@
 
     .tb-scheduler__title {
         flex: 1 1 auto;
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     /* A thin bar in the gap above the grid while events load, once its delay has passed. */
@@ -116,7 +116,7 @@
 
     .tb-scheduler__date {
         font-size: var(--tb-font-size-lg);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__day--today .tb-scheduler__date {
@@ -203,7 +203,7 @@
 
     .tb-scheduler__cell[aria-current="date"] .tb-scheduler__cell-date {
         color: var(--tb-color-primary-text);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__more {
@@ -220,7 +220,7 @@
         color: var(--tb-color-text);
         font: inherit;
         font-size: var(--tb-font-size-xs);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
         line-height: 1.375rem;
         cursor: pointer;
     }
@@ -352,7 +352,7 @@
         border-end-start-radius: var(--tb-radius-sm);
         background: var(--tb-color-primary);
         color: var(--tb-color-on-primary);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__event[data-drop-refused] {
@@ -449,7 +449,7 @@
     }
 
     .tb-scheduler__event-text {
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__event-text,
@@ -515,7 +515,7 @@
         border-inline-start: 1px solid var(--tb-border-subtle);
         background: var(--tb-color-surface);
         font-size: var(--tb-font-size-xs);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
         text-align: center;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -577,7 +577,7 @@
 
     .tb-scheduler__timeline-day {
         inline-size: calc(var(--_tb-span) * var(--_tb-slot-width));
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__timeline-day,
@@ -657,7 +657,7 @@
         border-inline-end: 1px solid var(--tb-border-subtle);
         background: var(--tb-color-surface);
         font-size: var(--tb-font-size-sm);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -756,7 +756,7 @@
     .tb-scheduler__agenda-date {
         margin: 0 0 var(--tb-space-1);
         font-size: var(--tb-font-size-sm);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-scheduler__agenda-date[aria-current="date"] {

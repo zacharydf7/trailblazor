@@ -47,6 +47,18 @@
                                 <TbListItem Selected OnClick="() => { }">Ridge loop</TbListItem>
                                 <TbListItem OnClick="() => { }">Creek path</TbListItem>
                             </TbList>
+                            <TbNavMenu Row aria-label="@($"Sections, {palette.Title} {label}")">
+                                <TbNavLink Href="@($"guides/palettes#palette-{palette.Name}")" Current="true">
+                                    Trails
+                                </TbNavLink>
+                                <TbNavLink Href="guides/palettes#ramps" Current="false">Color ramps</TbNavLink>
+                            </TbNavMenu>
+                            <TbTabs AriaLabel="@($"Ridge loop, {palette.Title} {label}")" @bind-ActiveIndex="_tab">
+                                <TbTab Text="Route">8 km, with one climb.</TbTab>
+                                <TbTab Text="Reports">Dry since Monday.</TbTab>
+                            </TbTabs>
+                            <TbPagination AriaLabel="@($"Trail pages, {palette.Title} {label}")" @bind-Page="_page"
+                                          PageCount="3" />
                             <TbStack Row Gap="2" Wrap>
                                 <TbChip Text="Open" Selected SelectedChanged="(bool _) => { }" />
                                 <TbChip Text="Closed" SelectedChanged="(bool _) => { }" />
@@ -109,4 +121,6 @@
     private string? _ownerEmail = "ana@";
     private bool _share = true;
     private bool _notify = true;
+    private int _tab;
+    private int _page = 2;
 }

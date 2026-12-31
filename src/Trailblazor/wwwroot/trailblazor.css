@@ -355,7 +355,7 @@
         --tb-focus-ring-offset: 2px;
 
         --tb-disabled-opacity: 0.55;
-        --tb-color-scrim: oklch(0 0 0 / 0.45);
+        --tb-color-scrim: light-dark(oklch(0 0 0 / 0.45), oklch(0 0 0 / 0.7));
 
         --tb-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         --tb-font-family-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
@@ -1015,6 +1015,35 @@
         --tb-scrollbar-thumb: var(--tb-border-strong);
         --tb-scrollbar-track: transparent;
     }
+
+    /* For someone who asks the system for more contrast: stronger muted text, borders and tints, a thicker focus ring,
+       and a line in place of a shadow. The :not() outranks a seeded palette, which is written later in this layer, and
+       leaves out a region with an empty data-tb-palette, which keeps the colors around it. An app's own CSS, outside
+       the layers, still wins. */
+    @media (prefers-contrast: more) {
+        :root,
+        [data-tb-palette]:not([data-tb-palette=""]) {
+            --tb-color-text-muted: color-mix(in oklab, var(--tb-color-text) 85%, var(--tb-color-background));
+            --tb-color-neutral-text: color-mix(in oklab, var(--tb-color-text) 85%, var(--tb-color-background));
+            --tb-color-text-disabled: color-mix(in oklab, var(--tb-color-text) 60%, var(--tb-color-background));
+            --tb-border-subtle: color-mix(in oklab, var(--tb-color-text) 55%, var(--tb-color-background));
+            --tb-border-strong: color-mix(in oklab, var(--tb-color-text) 70%, var(--tb-color-background));
+        }
+
+        :root,
+        [data-tb-palette] {
+            --tb-color-hover: color-mix(in srgb, var(--tb-color-text) 10%, transparent);
+            --tb-color-pressed: color-mix(in srgb, var(--tb-color-text) 14%, transparent);
+        }
+
+        :root {
+            --tb-focus-ring-width: 3px;
+            --tb-disabled-opacity: 0.7;
+            --tb-shadow-sm: 0 0 0 1px var(--tb-border-strong);
+            --tb-shadow-md: var(--tb-shadow-sm);
+            --tb-shadow-lg: var(--tb-shadow-sm);
+        }
+    }
 }
 
 @layer tb.components {
@@ -1381,7 +1410,7 @@
         align-items: center;
     }
 
-    /* Each avatar after the first overlaps the one before, with a ring of the page's color between them. */
+    /* Each avatar after the first overlaps the one before, with a ring of the surface's color between them. */
     .tb-avatar-group > :not(:first-child) {
         margin-inline-start: calc(var(--_tb-avatar-size, 2rem) * -0.15);
     }
@@ -1772,13 +1801,13 @@
     }
 
     .tb-chip {
-        --_tb-chip-height: calc(var(--tb-control-height) - 0.5rem);
+        --_tb-chip-height: var(--tb-chip-height, calc(var(--tb-control-height) - 0.5rem));
         display: inline-flex;
         align-items: stretch;
         box-sizing: border-box;
         block-size: var(--_tb-chip-height);
         border: 1px solid transparent;
-        border-radius: var(--tb-radius-full);
+        border-radius: var(--tb-chip-radius, var(--tb-radius-full));
         font-family: inherit;
         font-size: var(--tb-font-size-sm);
         line-height: 1;
@@ -2239,8 +2268,9 @@
     }
 
     .tb-surface {
+        --_tb-surface-fill: var(--tb-color-surface);
         border-radius: var(--tb-radius-md);
-        background: var(--tb-color-surface);
+        background: var(--_tb-surface-fill);
         color: var(--tb-color-text);
     }
 
@@ -2261,12 +2291,12 @@
 
     /* Higher elevations take the raised surface, lighter in dark mode. */
     .tb-surface--medium {
-        background: var(--tb-color-surface-raised);
+        --_tb-surface-fill: var(--tb-color-surface-raised);
         box-shadow: var(--tb-shadow-md);
     }
 
     .tb-surface--high {
-        background: var(--tb-color-surface-raised);
+        --_tb-surface-fill: var(--tb-color-surface-raised);
         box-shadow: var(--tb-shadow-lg);
     }
 
@@ -2545,17 +2575,20 @@
     }
 
     .tb-card {
+        --_tb-card-padding: var(--tb-card-padding, var(--tb-space-4));
         position: relative;
         display: flex;
         flex-direction: column;
-        padding-block-end: var(--tb-space-4);
+        padding-block-end: var(--_tb-card-padding);
+        border-radius: var(--tb-card-radius, var(--tb-radius-md));
+        background: var(--tb-card-background, var(--_tb-surface-fill));
     }
 
     .tb-card__header {
         display: flex;
         align-items: center;
         gap: var(--tb-space-3);
-        padding: var(--tb-space-4) var(--tb-space-4) 0;
+        padding: var(--_tb-card-padding) var(--_tb-card-padding) 0;
     }
 
     .tb-card__heading {
@@ -2600,7 +2633,7 @@
     }
 
     .tb-card__content {
-        padding: var(--tb-space-4) var(--tb-space-4) 0;
+        padding: var(--_tb-card-padding) var(--_tb-card-padding) 0;
     }
 
     .tb-card__actions {
@@ -2608,7 +2641,7 @@
         flex-wrap: wrap;
         gap: var(--tb-space-2);
         margin-block-start: auto;
-        padding: var(--tb-space-4) var(--tb-space-4) 0;
+        padding: var(--_tb-card-padding) var(--_tb-card-padding) 0;
     }
 
     /* The footer reaches the card's edges and bottom, so the card's end padding gives way to it. Like the actions, it
@@ -2632,7 +2665,7 @@
     /* Media is drawn first whatever its place in the markup, so the gap goes on what is drawn before the footer. */
     .tb-card > :not(.tb-card__media):has(+ .tb-card__footer),
     .tb-card > :has(+ .tb-card__media + .tb-card__footer) {
-        margin-block-end: var(--tb-space-4);
+        margin-block-end: var(--_tb-card-padding);
     }
 
     .tb-card__actions + .tb-card__footer {
@@ -2840,7 +2873,7 @@
         font-family: inherit;
         font-size: var(--tb-font-size-sm);
         font-weight: var(--tb-font-weight-medium);
-        line-height: 1.25;
+        line-height: var(--tb-line-height-tight);
         text-decoration: none;
         cursor: pointer;
         transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
@@ -3090,7 +3123,7 @@
     .tb-smart-paste__label {
         display: block;
         margin-block-end: var(--tb-space-1);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-smart-paste__text {
@@ -3192,7 +3225,7 @@
         --_tb-fab-side: calc(var(--_tb-fab-edge)
             + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
         position: fixed;
-        z-index: var(--tb-fab-z-index, 10);
+        z-index: var(--tb-fab-z-index, calc(var(--tb-app-bar-z-index, 10) + 1));
     }
 
     :is(.tb-fab--bottomend, .tb-fab--bottomstart, .tb-fab--bottomcenter, .tb-speed-dial--bottomend,
@@ -3894,7 +3927,7 @@
     /* A banner spans the full width of its container, but its content is capped at the widest page width. */
     .tb-banner {
         container-type: inline-size;
-        border-bottom: 1px solid var(--_tb-banner-accent);
+        border-block-end: 1px solid var(--_tb-banner-accent);
         background: var(--_tb-banner-subtle);
         color: var(--tb-color-text);
         font-size: var(--tb-font-size-sm);
@@ -4072,7 +4105,7 @@
     }
 
     .tb-chat__author {
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-chat__body {
@@ -4220,7 +4253,7 @@
     }
 
     .tb-ai-prompt__label {
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-ai-prompt__input {
@@ -4504,15 +4537,15 @@
 
     .tb-carousel__pick:empty::before {
         content: "";
-        width: 0.625rem;
-        height: 0.625rem;
-        border: 1px solid var(--tb-border-strong);
+        width: var(--tb-carousel-dot-size, 0.625rem);
+        height: var(--tb-carousel-dot-size, 0.625rem);
+        border: 1px solid var(--tb-carousel-dot-color, var(--tb-border-strong));
         border-radius: var(--tb-radius-full);
     }
 
     .tb-carousel__pick:empty[aria-current="true"]::before {
-        border-color: var(--tb-color-primary);
-        background: var(--tb-color-primary);
+        border-color: var(--tb-carousel-dot-current-color, var(--tb-color-primary));
+        background: var(--tb-carousel-dot-current-color, var(--tb-color-primary));
     }
 
     .tb-carousel__pick:not(:empty) {
@@ -4836,7 +4869,7 @@
     /* tb-spin starts from the element's own transform, so drop the -90deg start angle while spinning. */
     .tb-progress--circular.tb-progress--indeterminate svg {
         transform: none;
-        animation: tb-spin 1s linear infinite;
+        animation: tb-spin 800ms linear infinite;
     }
 
     .tb-progress--primary {
@@ -6424,13 +6457,13 @@
        a list box's, and follow the density. They are the menu's own variables, which take precedence over the tokens
        an app sets for every menu. */
     .tb-menu__list--small {
-        --_tb-menu-size-height: max(24px, calc(var(--tb-item-height) - 4px));
+        --_tb-menu-size-height: var(--tb-item-height-sm, max(24px, calc(var(--tb-item-height) - 4px)));
         --_tb-menu-size-text: var(--tb-font-size-xs);
         --_tb-menu-size-icon: 1rem;
     }
 
     .tb-menu__list--large {
-        --_tb-menu-size-height: calc(var(--tb-item-height) + 8px);
+        --_tb-menu-size-height: var(--tb-item-height-lg, calc(var(--tb-item-height) + 8px));
         --_tb-menu-size-text: var(--tb-font-size-md);
         --_tb-menu-size-icon: 1.25rem;
     }
@@ -7720,7 +7753,7 @@
     .tb-app-shell__header {
         position: sticky;
         inset-block-start: 0;
-        z-index: 10;
+        z-index: var(--tb-app-bar-z-index, 10);
         grid-area: header;
     }
 
@@ -7763,7 +7796,7 @@
     .tb-app-shell__bottom {
         position: sticky;
         inset-block-end: 0;
-        z-index: 10;
+        z-index: var(--tb-app-bar-z-index, 10);
         display: none;
         grid-area: bottom;
         box-sizing: border-box;
@@ -7797,7 +7830,7 @@
         position: absolute;
         inset-block-start: var(--tb-space-2);
         inset-inline-start: var(--tb-space-2);
-        z-index: 20;
+        z-index: calc(var(--tb-app-bar-z-index, 10) + 10);
         padding: var(--tb-space-2) var(--tb-space-3);
         border-radius: var(--tb-radius-md);
         background: var(--tb-color-surface-raised);
@@ -8024,10 +8057,10 @@
         gap: var(--tb-space-3);
         box-sizing: border-box;
         width: 100%;
-        min-height: var(--tb-control-height);
+        min-height: var(--tb-nav-menu-item-height, var(--tb-control-height));
         padding: var(--tb-control-padding-block) var(--tb-space-3);
         border: 0;
-        border-radius: var(--tb-radius-md);
+        border-radius: var(--tb-nav-menu-item-radius, var(--tb-radius-md));
         background: none;
         color: var(--tb-color-text);
         font: inherit;
@@ -8051,10 +8084,10 @@
 
     /* A closed group holding the current page looks like the current page's link. */
     .tb-nav-menu__link--current,
-    .tb-nav-menu__link--current:hover,
+    .tb-nav-menu__link--current:is(:hover, :active),
     .tb-nav-menu__toggle[data-current] {
-        background: var(--tb-color-primary-subtle);
-        color: var(--tb-color-primary-text);
+        background: var(--tb-nav-menu-current-background, var(--tb-color-primary-subtle));
+        color: var(--tb-nav-menu-current-color, var(--tb-color-primary-text));
         font-weight: var(--tb-font-weight-semibold);
     }
 
@@ -8651,7 +8684,7 @@
     .tb-rating-display {
         --_tb-rating-on: var(--tb-color-primary);
         --_tb-rating-off: var(--tb-border-strong);
-        --_tb-rating-size: 1.5rem;
+        --_tb-rating-size: var(--tb-rating-size, 1.5rem);
     }
 
     .tb-rating {
@@ -8664,7 +8697,7 @@
     /* Gold falls short of 3:1 on a light page, so chosen stars use the darker warning text color there. */
     .tb-rating--warning,
     .tb-rating-display--warning {
-        --_tb-rating-on: var(--_tb-color-warning-mark);
+        --_tb-rating-on: var(--tb-rating-color, var(--_tb-color-warning-mark));
     }
 
     .tb-rating--success,
@@ -9058,7 +9091,7 @@
         margin: 0;
         padding: var(--tb-space-2) var(--tb-space-3);
         border: none;
-        border-bottom: 1px solid var(--tb-border-subtle);
+        border-block-end: 1px solid var(--tb-border-subtle);
         background: transparent;
         color: inherit;
         font: inherit;
@@ -9217,7 +9250,7 @@
         border-block-end: 1px solid var(--tb-border-subtle);
         background: var(--tb-color-surface-raised);
         font-size: var(--tb-font-size-xs);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
         color: var(--tb-color-text-muted);
     }
 
@@ -9232,13 +9265,19 @@
         align-items: center;
         min-height: var(--tb-item-height);
         padding: var(--tb-space-1) var(--tb-space-3);
-        border-radius: var(--tb-radius-sm);
+        border-radius: var(--tb-option-radius, var(--tb-radius-sm));
         font-size: var(--tb-font-size-sm);
         cursor: pointer;
     }
 
     .tb-select__option[aria-selected="true"] {
+        background: var(--tb-option-selected-background, none);
+        color: var(--tb-option-selected-color, inherit);
         font-weight: var(--tb-font-weight-medium);
+    }
+
+    .tb-cascader__list > [data-open][aria-selected="true"] {
+        background: var(--tb-option-selected-background, var(--tb-color-neutral-subtle));
     }
 
     .tb-select__check {
@@ -9258,6 +9297,12 @@
         background: var(--tb-color-hover);
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
+    /* A chosen option that is active keeps its token's background, which the token for its text goes with. */
+    :is(.tb-select__listbox, .tb-cascader__list) .tb-select__option[data-active][aria-selected="true"],
+    .tb-listbox[aria-multiselectable="true"]:focus .tb-select__option[data-active][aria-selected="true"] {
+        background: var(--tb-option-selected-background, var(--tb-color-hover));
     }
 
     /* Forced colors drop a cascader's open option's tint, so it takes the system's highlight colors. After the active
@@ -9363,12 +9408,12 @@
     }
 
     .tb-listbox--small {
-        --_tb-listbox-item-height: max(24px, calc(var(--tb-item-height) - 4px));
+        --_tb-listbox-item-height: var(--tb-item-height-sm, max(24px, calc(var(--tb-item-height) - 4px)));
         font-size: var(--tb-font-size-xs);
     }
 
     .tb-listbox--large {
-        --_tb-listbox-item-height: calc(var(--tb-item-height) + 8px);
+        --_tb-listbox-item-height: var(--tb-item-height-lg, calc(var(--tb-item-height) + 8px));
         font-size: var(--tb-font-size-md);
     }
 
@@ -9389,8 +9434,8 @@
 
     /* A multiple listbox shows its choices in the boxes, so only a single one fills the chosen option. */
     .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"] {
-        background: var(--tb-color-primary-subtle);
-        color: var(--tb-color-primary-text);
+        background: var(--tb-option-selected-background, var(--tb-color-primary-subtle));
+        color: var(--tb-option-selected-color, var(--tb-color-primary-text));
     }
 
     .tb-listbox[aria-disabled="true"] .tb-select__option,
@@ -10658,7 +10703,8 @@
        taller content makes a row grow. */
     .tb-table--small :is(th, td),
     .tb-data-grid--small > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
-        --_tb-small-cell-height: max(1.875rem, calc(var(--tb-table-row-height, var(--tb-row-height)) - 0.75rem));
+        --_tb-small-cell-height: var(--tb-row-height-sm,
+            max(1.875rem, calc(var(--tb-table-row-height, var(--tb-row-height)) - 0.75rem)));
         height: var(--_tb-small-cell-height);
         padding-block: 2px 1px;
     }
@@ -10684,7 +10730,7 @@
 
     .tb-table--large :is(th, td),
     .tb-data-grid--large > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
-        height: calc(var(--tb-table-row-height, var(--tb-row-height)) + 0.5rem);
+        height: var(--tb-row-height-lg, calc(var(--tb-table-row-height, var(--tb-row-height)) + 0.5rem));
     }
 
     /* A stripe is a tint of the text's color, fainter than a hovered row's, so it shows alike on a light and on a dark
@@ -10746,7 +10792,7 @@
     .tb-table--sticky-header tbody :is(a[href], button, input, select, textarea, summary, [contenteditable],
         [tabindex]):not([popover] *, dialog *) {
         scroll-margin-block-start: calc(var(--tb-table-sticky-top)
-            + var(--tb-table-row-height, var(--tb-row-height)) + 0.5rem);
+            + max(var(--tb-row-height-lg, 0px), var(--tb-table-row-height, var(--tb-row-height)) + 0.5rem));
     }
 
     /* StackBelow: while the box around a table, or a data grid, is narrower than a breakpoint, each row is a card of
@@ -10991,12 +11037,12 @@
     /* The steps are a list box's, and follow the density. They win over --tb-tree-item-height, which sets only a
        medium tree's rows. */
     .tb-tree--small {
-        --_tb-tree-size-height: max(24px, calc(var(--tb-item-height) - 4px));
+        --_tb-tree-size-height: var(--tb-item-height-sm, max(24px, calc(var(--tb-item-height) - 4px)));
         font-size: var(--tb-font-size-xs);
     }
 
     .tb-tree--large {
-        --_tb-tree-size-height: calc(var(--tb-item-height) + 8px);
+        --_tb-tree-size-height: var(--tb-item-height-lg, calc(var(--tb-item-height) + 8px));
         font-size: var(--tb-font-size-md);
     }
 
@@ -11955,8 +12001,11 @@
         .tb-calendar__cell:disabled {
             color: GrayText;
         }
+    }
 
-        /* Every cell's border is drawn in the text color, so today is underlined instead. */
+    /* Forced colors draw every cell's border in the text color, and with more contrast a range's outline covers it, so
+       today is underlined instead. */
+    @media (forced-colors: active), (prefers-contrast: more) {
         .tb-calendar__cell--today {
             text-decoration: underline 2px;
             text-underline-offset: 3px;
@@ -12192,8 +12241,10 @@
         .tb-date-range__day[aria-disabled="true"] {
             color: GrayText;
         }
+    }
 
-        /* Every day's border is drawn in the text color, so today is underlined instead. */
+    /* Today is underlined, as in a calendar. */
+    @media (forced-colors: active), (prefers-contrast: more) {
         .tb-date-range__day--today {
             text-decoration: underline 2px;
             text-underline-offset: 3px;
@@ -12515,7 +12566,7 @@
     /* Takes the free space, so every column's count is at the same place at the end. */
     .tb-kanban__title {
         flex: auto;
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     .tb-kanban__count {
@@ -12588,7 +12639,7 @@
     .tb-kanban__lane {
         align-self: start;
         padding: var(--tb-space-2) var(--tb-space-1);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-semibold);
     }
 
     /* A collapsed column is a narrow strip with its title running down it. */
@@ -13536,6 +13587,40 @@
         /* A statistic's change loses its tone and keeps its arrow in the text color. */
         .tb-statistic__change {
             color: CanvasText;
+        }
+    }
+
+    /* When more contrast is asked for, parts marked only by a tint get an outline in their text's color. :where() gives
+       it no specificity, so a focus ring or a drop mark replaces it; a tree's row needs the specificity, since it turns
+       its own outline off. Forced colors mark these themselves. */
+    @media (prefers-contrast: more) and (forced-colors: none) {
+        .tb-tree__item--selected,
+        :where(.tb-alert, .tb-avatar, .tb-highlight__match, .tb-calendar__cell--in-range,
+            .tb-button--soft:not([aria-pressed="true"], [aria-pressed="mixed"]), .tb-chip--soft:not(.tb-chip--selected),
+            .tb-cascader__list > [data-open], .tb-data-grid__row--selected, .tb-list__item--selected,
+            .tb-nav-menu__link--current, .tb-nav-menu__toggle[data-current]),
+        :where(.tb-dock__strip-button[aria-expanded="true"]),
+        :where(.tb-date-range__day--selected:not(.tb-date-range__day--start, .tb-date-range__day--end)),
+        :where(.tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"]),
+        :where(.tb-scheduler__all-day, .tb-scheduler__cell, .tb-scheduler__slot):where([aria-selected="true"]),
+        :where(.tb-tabs--soft > .tb-tabs__list > [aria-selected="true"]) {
+            outline: 1px solid;
+            outline-offset: -1px;
+        }
+
+        /* Dashed, so days a range would take can't be taken for a chosen range. */
+        :where(.tb-calendar__cell, .tb-date-range__day):where([data-preview]) {
+            outline: 1px dashed;
+            outline-offset: -1px;
+        }
+
+        /* A pinned cell lies over its row's outline, so it draws its own part of it. */
+        :where(.tb-data-grid__row--selected > [data-pinned]) {
+            box-shadow: inset 0 1px, inset 0 -1px;
+        }
+
+        :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) [data-mention] {
+            border-color: currentColor;
         }
     }
 }

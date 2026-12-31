@@ -108,6 +108,24 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/tokens");
         await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
         await SetThemeAsync(page, theme);
+
+        Assert.Empty(await FindUnreadableTextAsync(page));
+    }
+
+    [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
+    public async Task TextTokens_ShouldStillMeetContrastMinimum_WhenMoreContrastIsPreferred(string browser,
+        string palette, string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens", new() { Contrast = Contrast.More });
+        await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
+        await SetThemeAsync(page, theme);
+
+        Assert.Empty(await FindUnreadableTextAsync(page));
+    }
+
+    // The pairs of text and fill the components use that fall short of 4.5:1.
+    private static async Task<List<string>> FindUnreadableTextAsync(IPage page)
+    {
         var pairs = new List<(string Foreground, string Background, string? Under)>();
         foreach (var background in new[] { "background", "surface", "surface-raised", "surface-sunken" })
         {
@@ -136,6 +154,32 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
             if (ratio < 4.5)
             {
                 failures.Add($"{foreground} on {background}: {ratio:F2}");
+            }
+        }
+
+        return failures;
+    }
+
+    [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
+    public async Task QuietColors_ShouldReachTheirHigherContrast_WhenMoreContrastIsPreferred(string browser,
+        string palette, string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens", new() { Contrast = Contrast.More });
+        await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
+        await SetThemeAsync(page, theme);
+
+        var failures = new List<string>();
+        foreach (var (foreground, least) in new[] { ("--tb-color-text-muted", 7), ("--tb-color-neutral-text", 7),
+            ("--tb-border-strong", 4.5), ("--tb-border-subtle", 3), ("--tb-focus-ring-color", 3) })
+        {
+            foreach (var background in new[] { "background", "surface", "surface-raised", "surface-sunken" })
+            {
+                var ratio = ContrastRatio(await GetLuminanceAsync(page, foreground),
+                    await GetLuminanceAsync(page, $"--tb-color-{background}"));
+                if (ratio < least)
+                {
+                    failures.Add($"{foreground} on --tb-color-{background}: {ratio:F2}");
+                }
             }
         }
 
@@ -257,6 +301,12 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         // A speed dial's actions keep their own text size whatever is set for a menu's items.
         ("speed dial text", "--tb-menu-item-font-size",
             "<div class='tb-speed-dial'><div class='tb-menu__item'></div></div>", "font-size", "14px"),
+        ("small menu's item height", "--tb-item-height-sm",
+            "<div class='tb-menu__list tb-menu__list--small'><div class='tb-menu__item'></div></div>", "min-height",
+            "37px"),
+        ("large menu's item height", "--tb-item-height-lg",
+            "<div class='tb-menu__list tb-menu__list--large'><div class='tb-menu__item'></div></div>", "min-height",
+            "37px"),
         ("popover radius", "--tb-popover-radius", "<div class='tb-popover__panel'></div>", "border-top-left-radius",
             "37px"),
         ("popover width", "--tb-popover-max-width", "<div class='tb-popover__panel'></div>", "max-inline-size",
@@ -279,10 +329,48 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         ("date range panel radius", "--tb-popover-radius", "<div class='tb-date-range__panel'></div>",
             "border-top-left-radius", "37px"),
         ("tree item height", "--tb-tree-item-height", "<div class='tb-tree__item'></div>", "min-block-size", "37px"),
+        ("small tree's item height", "--tb-item-height-sm",
+            "<ul class='tb-tree tb-tree--small'><li><div class='tb-tree__item'></div></li></ul>", "min-block-size",
+            "37px"),
+        ("large tree's item height", "--tb-item-height-lg",
+            "<ul class='tb-tree tb-tree--large'><li><div class='tb-tree__item'></div></li></ul>", "min-block-size",
+            "37px"),
+        // A list box's option adds its 4px paddings to the height, as it does at the medium size.
+        ("small list box's option height", "--tb-item-height-sm",
+            "<div class='tb-listbox tb-listbox--small'><div class='tb-select__option'></div></div>", "min-height",
+            "45px"),
+        ("large list box's option height", "--tb-item-height-lg",
+            "<div class='tb-listbox tb-listbox--large'><div class='tb-select__option'></div></div>", "min-height",
+            "45px"),
+        ("option radius", "--tb-option-radius", "<div class='tb-select__option'></div>", "border-top-left-radius",
+            "37px"),
+        ("chip height", "--tb-chip-height", "<span class='tb-chip'></span>", "block-size", "37px"),
+        // Small and large chips keep the heights the density gives them.
+        ("small chip's height", "--tb-chip-height", "<span class='tb-chip tb-chip--small'></span>", "block-size",
+            "24px"),
+        ("chip radius", "--tb-chip-radius", "<span class='tb-chip'></span>", "border-top-left-radius", "37px"),
+        ("card radius", "--tb-card-radius", "<div class='tb-card'></div>", "border-top-left-radius", "37px"),
+        ("card padding", "--tb-card-padding", "<div class='tb-card'><div class='tb-card__content'></div></div>",
+            "padding-left", "37px"),
+        ("nav menu item height", "--tb-nav-menu-item-height", "<a class='tb-nav-menu__link'></a>", "min-height",
+            "37px"),
+        ("nav menu item radius", "--tb-nav-menu-item-radius", "<a class='tb-nav-menu__link'></a>",
+            "border-top-left-radius", "37px"),
+        ("rating size", "--tb-rating-size", "<div class='tb-rating'><svg class='tb-rating__icon'></svg></div>",
+            "width", "37px"),
         ("tree item radius", "--tb-tree-item-radius", "<div class='tb-tree__item'></div>", "border-top-left-radius",
             "37px"),
         ("table row height", "--tb-table-row-height", "<table class='tb-table'><tr><td>Row</td></tr></table>",
             "height", "37px"),
+        ("small table's row height", "--tb-row-height-sm",
+            "<table class='tb-table tb-table--small'><tr><td>Row</td></tr></table>", "height", "37px"),
+        ("large table's row height", "--tb-row-height-lg",
+            "<table class='tb-table tb-table--large'><tr><td>Row</td></tr></table>", "height", "37px"),
+        // A filling grid keeps room for its header and three rows.
+        ("small filling grid's rows", "--tb-row-height-sm", "<div class='tb-data-grid tb-data-grid--fill "
+            + "tb-data-grid--small'><div class='tb-data-grid__scroll'></div></div>", "min-block-size", "148px"),
+        ("large filling grid's rows", "--tb-row-height-lg", "<div class='tb-data-grid tb-data-grid--fill "
+            + "tb-data-grid--large'><div class='tb-data-grid__scroll'></div></div>", "min-block-size", "148px"),
         ("grid row height", "--tb-data-grid-row-height", Grid, "height", "37px"),
         ("grid ignores table row height", "--tb-table-row-height", Grid, "height", "44px"),
     ];
@@ -298,6 +386,91 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(["0px", "1px", "rgb(1, 2, 3)", "rgb(4, 5, 6)"], outlined);
         Assert.Equal(["0px", "1px", "rgb(1, 2, 3)", "rgb(4, 5, 6)"], filled);
     }
+
+    // The component tokens that are colors. The last element of each one's markup, or its pseudo-element when one is
+    // named, reads the token into the property.
+    private static readonly (string Token, string Html, string? Pseudo, string Property)[] ColorTokens =
+    [
+        ("--tb-card-background", "<div class='tb-card'></div>", null, "background-color"),
+        ("--tb-card-background", "<div class='tb-card tb-surface--high'></div>", null, "background-color"),
+        ("--tb-nav-menu-current-background", "<a class='tb-nav-menu__link tb-nav-menu__link--current'></a>", null,
+            "background-color"),
+        ("--tb-nav-menu-current-color", "<a class='tb-nav-menu__link tb-nav-menu__link--current'></a>", null,
+            "color"),
+        ("--tb-option-selected-background", "<div class='tb-select__option' aria-selected='true'></div>", null,
+            "background-color"),
+        ("--tb-option-selected-color", "<div class='tb-select__option' aria-selected='true'></div>", null, "color"),
+        ("--tb-option-selected-background", "<div class='tb-listbox'><div class='tb-select__option' "
+            + "aria-selected='true'></div></div>", null, "background-color"),
+        ("--tb-option-selected-color", "<div class='tb-listbox'><div class='tb-select__option' aria-selected='true'>"
+            + "</div></div>", null, "color"),
+        // The option a list opens on is chosen and active at once.
+        ("--tb-option-selected-background", "<div class='tb-select__listbox'><div class='tb-select__option' "
+            + "aria-selected='true' data-active></div></div>", null, "background-color"),
+        ("--tb-option-selected-background", "<div class='tb-cascader__list'><div class='tb-select__option' "
+            + "aria-selected='true' data-open></div></div>", null, "background-color"),
+        // A cascader's open choice keeps its own tint when it's chosen too and no option token is set.
+        ("--tb-color-neutral-subtle", "<div class='tb-cascader__list'><div class='tb-select__option' "
+            + "aria-selected='true' data-open></div></div>", null, "background-color"),
+        ("--tb-carousel-dot-color", "<button class='tb-carousel__pick'></button>", "::before", "border-top-color"),
+        ("--tb-carousel-dot-current-color", "<button class='tb-carousel__pick' aria-current='true'></button>",
+            "::before", "background-color"),
+        ("--tb-rating-color", "<div class='tb-rating tb-rating--warning'><label class='tb-rating__star'>"
+            + "<input class='tb-rating__input' type='radio' checked><svg class='tb-rating__icon'></svg></label></div>",
+            null, "color"),
+    ];
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ColorTokens_ShouldColorTheirPart_WhenSetAroundIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+
+        foreach (var (token, html, pseudo, property) in ColorTokens)
+        {
+            Assert.Equal((token, "rgb(1, 2, 3)"),
+                (token, await ReadPartAsync(page, token, "rgb(1, 2, 3)", html, property, pseudo)));
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CarouselDot_ShouldTakeItsSizeFromItsToken_WhenSetAroundIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+
+        Assert.Equal("37px", await ReadPartAsync(page, "--tb-carousel-dot-size", "37px",
+            "<button class='tb-carousel__pick'></button>", "width", "::before"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BarLayer_ShouldMoveTheBarsAndWhatStaysAboveThem_WhenItsTokenIsSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+        Task<string> LayerAsync(string value, string html) =>
+            ReadPartAsync(page, "--tb-app-bar-z-index", value, html, "z-index");
+        const string Header = "<header class='tb-app-shell__header'></header>";
+        const string Bottom = "<div class='tb-app-shell__bottom'></div>";
+        const string Fab = "<button class='tb-button tb-fab'></button>";
+        const string Skip = "<a class='tb-app-shell__skip'></a>";
+
+        Assert.Equal(["10", "10", "11", "20"], [await LayerAsync("", Header), await LayerAsync("", Bottom),
+            await LayerAsync("", Fab), await LayerAsync("", Skip)]);
+        Assert.Equal(["500", "500", "501", "510"], [await LayerAsync("500", Header), await LayerAsync("500", Bottom),
+            await LayerAsync("500", Fab), await LayerAsync("500", Skip)]);
+    }
+
+    // A property of the last element of some markup, or of its pseudo-element, with a token set around it.
+    private static Task<string> ReadPartAsync(IPage page, string token, string value, string html, string property,
+        string? pseudo = null) => page.EvaluateAsync<string>("""
+            ([token, value, html, property, pseudo]) => {
+                const host = document.querySelector('main').appendChild(document.createElement('div'));
+                host.style.setProperty(token, value);
+                host.innerHTML = html;
+                const part = [...host.querySelectorAll('*')].at(-1);
+                const read = getComputedStyle(part, pseudo).getPropertyValue(property);
+                host.remove();
+                return read;
+            }
+            """, new[] { token, value, html, property, pseudo });
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FieldTokens_ShouldKeepEveryEdge_WhenColorsAreForced(string browser)
@@ -339,28 +512,12 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         var (_, token, html, property, expected) = ComponentTokens.Single(entry => entry.Name == name);
 
         // A data grid links its own stylesheet as it renders; markup written here has to link it itself.
-        var value = await page.EvaluateAsync<string>("""
-            async ([token, html, property]) => {
-                if (html.includes('tb-data-grid')) {
-                    const link = document.head.appendChild(document.createElement('link'));
-                    link.rel = 'stylesheet';
-                    link.href = '/_content/Trailblazor/data-grid.css';
-                    await new Promise((resolve, reject) => {
-                        link.onload = resolve;
-                        link.onerror = () => reject(new Error(`Couldn't load ${link.href}`));
-                    });
-                }
-                const host = document.querySelector('main').appendChild(document.createElement('div'));
-                host.style.setProperty(token, '37px');
-                host.innerHTML = html;
-                const part = [...host.querySelectorAll('*')].at(-1);
-                const value = getComputedStyle(part).getPropertyValue(property);
-                host.remove();
-                return value;
-            }
-            """, new[] { token, html, property });
+        if (html.Contains("tb-data-grid", StringComparison.Ordinal))
+        {
+            await page.AddStyleTagAsync(new() { Url = "/_content/Trailblazor/data-grid.css" });
+        }
 
-        Assert.Equal(expected, value);
+        Assert.Equal(expected, await ReadPartAsync(page, token, "37px", html, property));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

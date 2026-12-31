@@ -20,6 +20,7 @@
         <TbTableOfContentsItem TargetId="scrollbars" Text="Scrollbars" />
         <TbTableOfContentsItem TargetId="motion" Text="Motion" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
+        <TbTableOfContentsItem TargetId="more-contrast" Text="More contrast" />
         <TbTableOfContentsItem TargetId="design-tools" Text="Tokens for design tools" />
         <TbTableOfContentsItem TargetId="token-reference" Text="Token reference" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
@@ -211,6 +212,15 @@
                 </tbody>
             </table>
         </div>
+        <TbText>
+            Small and large menus, list boxes and trees work their heights out from <code>--tb-item-height</code>, and
+            small and large tables and grids from <code>--tb-row-height</code>. To choose one of those heights
+            yourself, set <code>--tb-item-height-sm</code>, <code>--tb-item-height-lg</code>,
+            <code>--tb-row-height-sm</code> or <code>--tb-row-height-lg</code>. In those two sizes they come before a
+            component's own token, such as <code>--tb-table-row-height</code>. A list box's options add 8px of padding
+            to theirs. Density doesn't set these four, so your value holds in both densities unless you set another
+            inside <code>[data-tb-density="compact"]</code>.
+        </TbText>
         <DocsCallout Tone="Tone.Warning" Title="Changing the control height on your own element">
             The small and large heights are worked out from <code>--tb-control-height</code> only where a density is
             set: on the page or on a <code>data-tb-density</code> region. To change <code>--tb-control-height</code> on
@@ -298,6 +308,28 @@
             field.
         </TbText>
         <CodeBlock Label="app.css" Code="@QuietFields" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What shows above what</TbText>
+        <TbText>
+            Popovers, menus, toasts and dialogs open in the browser's top layer, above every
+            <code>z-index</code> on the page. The rest use these values, so you can place an element of your own
+            between them:
+        </TbText>
+        <ul>
+            <li>Parts inside one component, such as a grid's sticky header: 1 to 5.</li>
+            <li>
+                An app shell's app bar and bottom bar: <code>--tb-app-bar-z-index</code>, 10 unless you set it. A fixed
+                floating button is 1 above it, unless you set <code>--tb-fab-z-index</code>, and the skip link is 10
+                above it. Set the token on <code>:root</code> so all of them move together.
+            </li>
+            <li>An overlay over the whole page: 1000.</li>
+            <li>
+                A dialog with <code>TopLayer</code> off: <code>--tb-dialog-z-index</code>, 1100, and one more for each
+                dialog under it.
+            </li>
+            <li>A tour: <code>--tb-tour-z-index</code>, 1300.</li>
+        </ul>
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Scoped CSS</TbText>
         <TbText>
             A component's <code>.razor.css</code> applies only to the elements that component writes itself, so a rule
@@ -656,6 +688,34 @@
             <li>An indeterminate progress bar or circle fills and gently pulses in place instead of moving.</li>
         </ul>
 
+        <DocsHeading Id="more-contrast" Text="More contrast" Class="docs-section" />
+        <TbText>
+            When the device asks for more contrast (<code>prefers-contrast: more</code>), such as with Increase
+            Contrast on a Mac or an iPhone:
+        </TbText>
+        <ul>
+            <li>
+                In every built-in palette, muted text and the text of neutral controls reach 7:1 on every surface, the
+                borders of fields and controls 4.5:1, and dividers and quiet borders 3:1.
+            </li>
+            <li>
+                The focus ring is 3px wide, hovered and pressed rows are tinted more strongly, and disabled controls
+                are less faint.
+            </li>
+            <li>Popups, dialogs and raised surfaces have a line around them in place of a shadow.</li>
+            <li>
+                Parts marked only by a tint, such as an alert, a selected row or a nav menu's current link, get an
+                outline.
+            </li>
+        </ul>
+        <TbText>
+            The other text and background colors stay as the palette sets them. A
+            <a href="guides/theming#seeded-palette">palette from seed colors</a> gets the stronger colors too. A token
+            you set in your own stylesheet, such as in a palette of your own, keeps your value, so set a stronger one
+            for this case:
+        </TbText>
+        <CodeBlock Label="app.css" Code="@MoreContrast" />
+
         <DocsHeading Id="design-tools" Text="Tokens for design tools" Class="docs-section" />
         <TbText>
             The theme tokens also come as JSON in the Design Tokens Community Group format (DTCG 2025.10), for a tool
@@ -739,8 +799,8 @@
                 of what it writes.
             </li>
             <li>
-                What the stylesheet changes for reduced motion and forced colors is left out, and so are the tokens
-                that restyle one component.
+                What the stylesheet changes for reduced motion, more contrast and forced colors is left out, and so are
+                the tokens that restyle one component.
             </li>
         </ul>
 
@@ -862,6 +922,13 @@
             --tb-button-height: 2.75rem;
         }
 
+        /* Roomier cards, and the current page's link filled with the primary color. */
+        :root {
+            --tb-card-padding: var(--tb-space-6);
+            --tb-nav-menu-current-background: var(--tb-color-primary);
+            --tb-nav-menu-current-color: var(--tb-color-on-primary);
+        }
+
         /* A chosen option in bold. */
         [data-part="option"][aria-selected="true"] {
             font-weight: 600;
@@ -948,6 +1015,18 @@
         :root {
             --tb-font-family: "Inter", system-ui, sans-serif;
             --tb-radius-md: 2px;
+        }
+        """;
+
+    private const string MoreContrast = """
+        :root {
+            --tb-border-subtle: light-dark(#e5e5e5, #333);
+        }
+
+        @media (prefers-contrast: more) {
+            :root {
+                --tb-border-subtle: light-dark(#767676, #8c8c8c);
+            }
         }
         """;
 

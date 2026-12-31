@@ -36,8 +36,9 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* Unlayered rules beat every Trailblazor layer, so links drawn as buttons or styled links keep their own colors. */
-a:where(:not(.tb-button, .tb-link)) {
+/* Unlayered rules beat every Trailblazor layer, so links drawn as buttons, styled links and navigation links keep their
+   own colors. */
+a:where(:not(.tb-button, .tb-link, .tb-nav-menu__link)) {
     color: inherit;
 }
 
