@@ -112,7 +112,7 @@
     {
         if (firstRender)
         {
-            // Imported for what they do on load: hold a linked section in place, and close the contents bar.
+            // Imported for the listeners they add: one holds a linked section in place, one closes the contents bar.
             await using var held = await JS.InvokeAsync<IJSObjectReference>("import", "./js/linked-section.js");
             await using var bar = await JS.InvokeAsync<IJSObjectReference>("import", "./js/contents-bar.js");
             _self = DotNetObjectReference.Create(this);

@@ -359,6 +359,9 @@ a:focus-visible {
 }
 
 .docs-example__demo {
+    /* A demo's app shell scrolls under the site's own header. */
+    --tb-app-bar-z-index: 1;
+
     max-width: 100%;
 }
 
@@ -403,7 +406,8 @@ a:focus-visible {
 /* A bar across the page's text, whose contents open over the text, so opening and closing them moves nothing. */
 .docs-article__folded {
     position: relative;
-    z-index: 5;
+    /* Under the header, and over whatever a demo sticks in place. */
+    z-index: 9;
     margin: var(--tb-space-4) calc(-1 * var(--docs-main-gutter)) var(--tb-space-6);
     border-block: 1px solid var(--tb-border-subtle);
     background: var(--tb-color-background);
@@ -428,7 +432,9 @@ a:focus-visible {
     inset-inline: 0;
     max-height: 60vh;
     overflow-y: auto;
-    padding: var(--tb-space-3) var(--docs-main-gutter) var(--tb-space-4);
+    /* More than the gap the scroll padding leaves below the bar, so focus on a link here scrolls only the panel. */
+    padding: var(--tb-space-5) var(--docs-main-gutter);
+    scroll-padding-block: var(--tb-space-5);
     border-block-end: 1px solid var(--tb-border-subtle);
     background: var(--tb-color-background);
     box-shadow: var(--tb-shadow-lg);
@@ -454,8 +460,9 @@ a:focus-visible {
 }
 
 /* The header and the bar sit in the page's scroll padding, so without this a browser scrolls the page when something
-   in them takes focus. */
-:is(.docs-header, .docs-article__folded) * {
+   in them takes focus. The search's list scrolls by itself, where this margin would hide its options. */
+.docs-header :not([popover] *),
+.docs-article__folded > summary {
     scroll-margin-block-start: calc(-1 * (var(--docs-header-height) + var(--docs-contents-height) + var(--tb-space-4)));
 }
 

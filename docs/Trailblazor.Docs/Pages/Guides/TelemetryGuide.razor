@@ -7,22 +7,24 @@
 <DocsArticle Class="docs-article--guide">
     <Contents>
         <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="set-it-up" Text="Set it up" />
+        <TbTableOfContentsItem TargetId="metrics-traces-and-logs" Text="Metrics, traces and logs" />
         <TbTableOfContentsItem TargetId="what-its-for" Text="What it's for" />
         <TbTableOfContentsItem TargetId="use-cases" Text="Use cases" />
-        <TbTableOfContentsItem TargetId="set-it-up" Text="Set it up" />
         <TbTableOfContentsItem TargetId="choosing-names" Text="Choosing names" />
         <TbTableOfContentsItem TargetId="what-each-control-counts" Text="What each control counts" />
         <TbTableOfContentsItem TargetId="whats-recorded" Text="What's recorded" />
         <TbTableOfContentsItem TargetId="actions-and-outcomes" Text="Actions, inputs and outcomes" />
         <TbTableOfContentsItem TargetId="whats-never-recorded" Text="What's never recorded" />
-        <TbTableOfContentsItem TargetId="your-own-tags" Text="Your own tags" />
-        <TbTableOfContentsItem TargetId="leaving-a-user-out" Text="Leaving a user out" />
+        <TbTableOfContentsItem TargetId="your-own-tags" Text="Custom tags" />
+        <TbTableOfContentsItem TargetId="leaving-a-user-out" Text="Exclude a user from telemetry" />
         <TbTableOfContentsItem TargetId="tracing" Text="Tracing" />
         <TbTableOfContentsItem TargetId="find-the-slow-feature" Text="Find the slow feature in your traces" />
         <TbTableOfContentsItem TargetId="interaction-times" Text="Interaction times" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="reading-the-counts" Text="Reading the counts" />
-        <TbTableOfContentsItem TargetId="your-own-components" Text="Your own components" />
+        <TbTableOfContentsItem TargetId="your-own-components" Text="Custom components" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
         <TbTableOfContentsItem TargetId="cost-and-turning-it-off" Text="Cost and turning it off" />
         <TbTableOfContentsItem TargetId="log-events" Text="Log events" />
@@ -33,9 +35,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Telemetry</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Trailblazor's components count what people see and use, so you can tell which features matter and which
-            nobody touches, in the dashboard you already have. Label a control with <code>TelemetryName</code>, listen
-            to the <code>Trailblazor</code> meter, and the counts arrive with the rest of your app's telemetry. Nothing
-            is recorded until you listen, and nothing leaves your app unless you send it.
+            nobody touches, in the dashboard you already have. Nothing is recorded until your app listens, and nothing
+            leaves it unless you send it.
         </TbText>
     </Header>
     <ChildContent>
@@ -56,6 +57,132 @@
         </ul>
         <TelemetryDemo />
 
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <ol>
+            <li>
+                <strong>You label a control.</strong> Give it a <code>TelemetryName</code>, such as
+                <code>"export-csv"</code>. A control without one isn't counted, timed or traced.
+            </li>
+            <li>
+                <strong>Trailblazor records.</strong> The control counts when it's shown and each time it's used. It
+                also times your click handlers, and times and traces its calls to your code, such as a data grid's
+                <code>DataProvider</code>. The counts and times go to a standard .NET meter, and the traces to an
+                activity source, both named <code>Trailblazor</code>.
+            </li>
+            <li>
+                <strong>OpenTelemetry sends it on.</strong> Your app's OpenTelemetry setup listens to the meter and the
+                source, and sends what they record wherever your app already sends its telemetry: the Aspire dashboard,
+                Prometheus and Grafana, Azure Monitor, or any OpenTelemetry backend. There is no Trailblazor service
+                and no account.
+            </li>
+        </ol>
+
+        <DocsHeading Id="set-it-up" Text="Set it up" Class="docs-section" />
+        <TbText>
+            These steps collect the counts and times. <a href="guides/telemetry#tracing">Tracing</a> adds the traces.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Label the controls</TbText>
+        <TbText>
+            Give each control you want counted a <code>TelemetryName</code>.
+            <a href="guides/telemetry#choosing-names">Choosing names</a> says how to write them.
+        </TbText>
+        <CodeBlock Label="Labeled buttons" Code="@Labels" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">2. Listen to the meter</TbText>
+        <TbText>
+            Add the <code>Trailblazor</code> meter to your OpenTelemetry setup, with the exporter for your backend.
+            <code>AddTrailblazor</code> already registers the meter.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@Setup" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">3. Check that it works</TbText>
+        <ol>
+            <li>Run the app, open a page with a labeled control, and click the control.</li>
+            <li>
+                In your dashboard, find the <code>Trailblazor</code> meter and choose
+                <code>trailblazor.control.used</code>.
+            </li>
+            <li>Split it by <code>trailblazor.telemetry_name</code>. The name you gave the control is listed.</li>
+        </ol>
+        <TbText>If the name isn't there, one of these is usually why:</TbText>
+        <ul>
+            <li>
+                <strong>The page is static.</strong> Counts start with the first interactive render, so a statically
+                rendered page counts only its forms' posts.
+            </li>
+            <li>
+                <strong>The page runs on WebAssembly.</strong> Its components count in the browser, so the client needs
+                its own export. <a href="guides/telemetry#render-modes">Render modes</a> has the steps.
+            </li>
+            <li>
+                <strong>Recording is turned off.</strong> <code>TelemetrySettings.Enabled</code> is false, or an
+                <a href="guides/telemetry#leaving-a-user-out"><code>ITelemetryFilter</code></a> leaves this user out.
+            </li>
+        </ul>
+
+        <DocsHeading Id="metrics-traces-and-logs" Text="Metrics, traces and logs" Class="docs-section" />
+        <TbText>
+            A labeled control reports metrics and traces, which your app collects through OpenTelemetry. Trailblazor's
+            messages in the app's own log are separate: they need no label, and they can hold your app's data.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Metrics, traces and logs compared">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Kind</th>
+                        <th scope="col">What it's for</th>
+                        <th scope="col">Collect it with</th>
+                        <th scope="col">What it holds</th>
+                        <th scope="col">Can it hold text a user typed?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Metrics</th>
+                        <td>
+                            How often each control is shown, used or fails, and how long calls, click handlers, dialogs
+                            and forms take
+                        </td>
+                        <td><code>AddMeter("Trailblazor")</code></td>
+                        <td>
+                            Counts and times, tagged with the control's name and component, fixed values such as the
+                            action and outcome, a failure's exception type or code, and your custom tags
+                        </td>
+                        <td>Only if your app puts it in a name, a custom tag or a custom component's report</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Traces</th>
+                        <td>
+                            Where the time went in one call to your code, with your own database or HTTP spans under it
+                        </td>
+                        <td><code>AddSource("Trailblazor")</code></td>
+                        <td>
+                            A span for each call, with the same kinds of tags and the number of items that came back
+                        </td>
+                        <td>
+                            As for metrics. Spans from other sources, such as your database client's, hold what those
+                            libraries record
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Application log</th>
+                        <td>Finding out why a call failed, or what is wrong in the app's setup</td>
+                        <td>The app's <code>ILogger</code> setup</td>
+                        <td>
+                            An event ID and a message, and the app's own exception for a call that failed. A message can
+                            include a control's label, a dialog's title, a tree item's key or a PDF's address without
+                            its query string
+                        </td>
+                        <td>Yes, when an exception your app threw, or a value such as an item's key, holds it</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            An <code>ITelemetryFilter</code> and <code>TelemetrySettings.Enabled</code> stop the metrics and the traces,
+            never the log. <a href="guides/telemetry#whats-recorded">What's recorded</a>,
+            <a href="guides/telemetry#tracing">Tracing</a> and <a href="guides/telemetry#log-events">Log events</a> have
+            the details of each.
+        </TbText>
+
         <DocsHeading Id="what-its-for" Text="What it's for" Class="docs-section" />
         <ul class="docs-notes">
             <li>
@@ -65,14 +192,9 @@
                 all.
             </li>
             <li>
-                <strong>Reports per customer.</strong> Add your own tags, such as the customer or plan a user belongs
-                to, and every count carries them. A team that ships one app to many customers can show each of them
-                what their people use.
-            </li>
-            <li>
-                <strong>In your own pipeline.</strong> The counts go through .NET's standard metrics, so OpenTelemetry
-                sends them wherever your app already sends its telemetry: the Aspire dashboard, Prometheus and Grafana,
-                Azure Monitor, or any OpenTelemetry backend. There is no Trailblazor service and no account.
+                <strong>Reports per customer.</strong> Add <a href="guides/telemetry#your-own-tags">custom tags</a>,
+                such as the customer or plan a user belongs to, and every count carries them. A team that ships one app
+                to many customers can show each of them what their people use.
             </li>
         </ul>
 
@@ -105,17 +227,6 @@
             </table>
         </div>
 
-        <DocsHeading Id="set-it-up" Text="Set it up" Class="docs-section" />
-        <ol>
-            <li>
-                Listen to the meter in your OpenTelemetry setup, with the exporter for your backend.
-                <code>AddTrailblazor</code> already registers the meter.
-            </li>
-            <li>Label the controls you want counted.</li>
-        </ol>
-        <CodeBlock Label="Program.cs" Code="@Setup" />
-        <CodeBlock Label="Labeled buttons" Code="@Labels" />
-
         <DocsHeading Id="choosing-names" Text="Choosing names" Class="docs-section" />
         <ul class="docs-notes">
             <li>
@@ -134,10 +245,16 @@
             </li>
             <li>
                 Write every name the same way, since dashboards group and sort by them: lowercase words joined by
-                hyphens. For a control that belongs to one part of the app, put that part first, such as
+                hyphens.
+            </li>
+            <li>
+                For a control that belongs to one part of the app, put that part first, such as
                 <code>"trail-list-export"</code>. For a feature with several ways in, name only the feature, such as
-                <code>"export-csv"</code>. A control's <code>id</code> is a good start if your ids already follow one
-                style. If they don't, their typos and mixed separators end up in your dashboards too.
+                <code>"export-csv"</code>.
+            </li>
+            <li>
+                A control's <code>id</code> is a good start if your ids already follow one style. If they don't, their
+                typos and mixed separators end up in your dashboards too.
             </li>
         </ul>
         <DocsCallout Tone="Tone.Warning" Title="Keep names stable, short and few">
@@ -147,26 +264,23 @@
         </DocsCallout>
 
         <DocsHeading Id="what-each-control-counts" Text="What each control counts" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Shown and used</TbText>
         <ul class="docs-notes">
             <li>
-                <strong>Shown and used:</strong> a control counts as shown once, as it first renders, and as used each
-                time someone clicks, chooses or opens it. A control that does several things says which in its action.
+                A control counts as shown once, as it first renders, and as used each time someone clicks, chooses or
+                opens it. A control that does several things says which in its action.
+            </li>
+            <li>
                 What your code does, such as opening a tree's rows or setting a field's value, isn't counted, except
                 opening a command palette.
             </li>
             <li>
                 <strong>Menus, context menus and popovers:</strong> each opening is a use, which is how often their
-                contents are seen. A menu's items and a select's options count their uses only, since they render hidden
-                until it opens. A list box's options count their uses only too.
+                contents are seen.
             </li>
             <li>
-                <strong>Click handlers:</strong> a labeled button, icon button, floating action button or menu item
-                records how long its <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the
-                action <code>click</code>, in a toolbar, a ribbon or an overflow menu too. A handler that throws also counts
-                in <code>trailblazor.control.failed</code> with the action <code>click</code>, and both carry
-                <code>error.type</code>, the exception's full type name. The exception still reaches your app as
-                before. A canceled handler, such as one whose HTTP call timed out, is timed with its
-                <code>error.type</code> but not counted as failed.
+                <strong>Menu items and options:</strong> a menu's items and a select's options count their uses only,
+                since they render hidden until it opens. A list box's options count their uses only too.
             </li>
             <li>
                 <strong>Toolbar buttons:</strong> shown as they render, and used each time they're chosen, in the
@@ -175,74 +289,168 @@
                 <code>TbMenuCheckboxItem</code> for a toggle, under the same name.
             </li>
             <li>
-                <strong>Fields:</strong> a field counts <code>change</code> once for each new value people commit, and
-                counts in <code>trailblazor.field.invalid</code> each time its <code>TbForm</code> is submitted while it
-                has an error, so the fields people trip over stand out. A tag input's <code>add</code> and
-                <code>remove</code>, and a transfer list's <code>move</code> and <code>reorder</code>, count in place
-                of <code>change</code>.
-            </li>
-            <li>
-                <strong>When a field's change counts:</strong> text counts once it's committed, not for each key, even
-                with <code>UpdateOnInput</code>: a text field, text area, masked field, number field or the box of a
-                date or time picker when it's left, or for a single-line box when Enter is pressed, and a markdown
-                editor, a mention input or a rich text editor with <code>UpdateOnInput</code> when focus leaves it. A
-                code field counts once the whole code is typed, before <code>OnComplete</code>, and nothing more when
-                it's left. A picker, checkbox, switch,
-                radio group, rating, swatch or file choice counts each change, and a slider, range slider or color
-                slider counts each arrow key, and a drag once, when it's let go. Text typed back to what it was before
-                counts nothing, and so does a value the app's code sets: a <code>Value</code> it changes, a form
-                reset, a smart paste's fill or a file upload's <code>ClearAsync</code>. A field whose validation
-                fails still counts its change, and isn't a failure.
-            </li>
-            <li>
-                <strong>Pointer or keyboard:</strong> a click on a button, link, tab, menu item, chip or another
-                control says in <code>trailblazor.input</code> whether it came from a pointer or the keyboard, and so
-                does a choice in a select or list box.
-            </li>
-            <li>
-                <strong>Uses without an input:</strong> other fields' <code>change</code> doesn't say, since whether a
-                picker was used by pointer or keyboard can't be told reliably across browsers and pickers. Neither do a
-                few other uses, such as opening a menu or popover, a move that a check refuses, a scheduler's change of
-                view, a rich text editor's alignment, or a data grid's selection, pages and pasted cells.
-            </li>
-            <li>
-                <strong>Forms:</strong> a labeled form counts each submit it validates in
-                <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>,
-                a static page's posts included.
-            </li>
-            <li>
-                <strong>Forms people start:</strong> on an interactive page, a labeled form counts in
-                <code>trailblazor.form.started</code> when the user first changes one of its Trailblazor fields, by
-                hand or with a smart paste. The submit that passes records the time since then in
-                <code>trailblazor.form.duration</code>, and a form that leaves the page or gets another
-                <code>Model</code> first counts in <code>trailblazor.form.abandoned</code>. A reset or
-                <code>MarkAsSavedAsync</code> drops that start without counting either, and the next change counts a new
-                one. A form with <code>OnSubmit</code> or inside a stepper's step counts none of these.
-            </li>
-            <li>
-                <strong>Dialogs and toasts:</strong> give <code>DialogOptions</code> or <code>ToastOptions</code> a
-                <code>TelemetryName</code>, or pass a <code>telemetryName</code> to <code>ConfirmAsync</code>,
-                <code>AskAsync</code>, <code>AlertAsync</code> or <code>PromptAsync</code>. Each time one opens counts as shown, and how it closed counts by outcome in
-                <code>trailblazor.dialog.closed</code> or <code>trailblazor.toast.closed</code>. The
-                <a href="components/dialog#telemetry">dialog's</a> and <a href="components/toast#telemetry">toast's</a>
-                pages list the outcomes.
-            </li>
-            <li>
-                <strong>Calls to your app's code:</strong> a load, a search, an upload or another call a control makes
-                to your code records how long it took in <code>trailblazor.load.duration</code>, and one that fails
-                counts in <code>trailblazor.control.failed</code>, both with an action such as <code>load</code>.
-            </li>
-            <li>
                 <strong>Refusals:</strong> a change that a check such as <code>CanMove</code>, <code>CanChange</code> or
                 <code>CanDismiss</code> turns down is a use with the action <code>refuse</code>, never a failure.
             </li>
         </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Pointer or keyboard</TbText>
+        <ul class="docs-notes">
+            <li>
+                A click on a button, link, tab, menu item, chip or another control says in
+                <code>trailblazor.input</code> whether it came from a pointer or the keyboard, and so does a choice in a
+                select or list box.
+            </li>
+            <li>
+                Other fields' <code>change</code> doesn't say, since whether a picker was used by pointer or keyboard
+                can't be told reliably across browsers and pickers.
+            </li>
+            <li>
+                Neither do a few other uses, such as opening a menu or popover, a move that a check refuses, a
+                scheduler's change of view, a rich text editor's alignment, or a data grid's selection, pages and pasted
+                cells.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Click handlers</TbText>
+        <ul class="docs-notes">
+            <li>
+                A labeled button, icon button, floating action button or menu item records how long its
+                <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the action
+                <code>click</code>, in a toolbar, a ribbon or an overflow menu too.
+            </li>
+            <li>
+                A handler that throws also counts in <code>trailblazor.control.failed</code> with the action
+                <code>click</code>, and both carry <code>error.type</code>, the exception's full type name. The
+                exception still reaches your app as before.
+            </li>
+            <li>
+                A canceled handler, such as one whose HTTP call timed out, is timed with its <code>error.type</code> but
+                not counted as failed.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Calls to your app's code</TbText>
         <TbText>
-            This table lists each component's actions, for its uses, its failures and its timed calls. Each name links
-            to the part of its page that says when each action counts and what isn't counted. A tree grid also counts
-            the data grid's actions. A field that isn't listed counts only <code>change</code>, and any other component
-            that isn't listed has no actions.
+            A load, a search, an upload or another call a control makes to your code records how long it took in
+            <code>trailblazor.load.duration</code>, and one that fails counts in
+            <code>trailblazor.control.failed</code>, both with an action such as <code>load</code>.
+            <a href="guides/telemetry#tracing">Tracing</a> lists the calls.
         </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Fields</TbText>
+        <ul class="docs-notes">
+            <li>A field counts <code>change</code> once for each new value people commit.</li>
+            <li>
+                A tag input's <code>add</code> and <code>remove</code>, and a transfer list's <code>move</code> and
+                <code>reorder</code>, count in place of <code>change</code>.
+            </li>
+            <li>
+                A field counts in <code>trailblazor.field.invalid</code> each time its <code>TbForm</code> is submitted
+                while it has an error, so the fields people trip over stand out.
+            </li>
+            <li>A field whose validation fails still counts its change, and isn't a failure.</li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When a field's change counts</TbText>
+        <TbText>
+            Text counts once it's committed, not for each key, even with <code>UpdateOnInput</code>. Other fields count
+            as their value changes:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="When a field's change counts">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">Counts a change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">
+                            Text field, text area, masked field, number field, or the box of a date or time picker
+                        </th>
+                        <td>When it's left, or for a single-line box, when Enter is pressed</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            Markdown editor, mention input, or rich text editor, even with <code>UpdateOnInput</code>
+                        </th>
+                        <td>When focus leaves it</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Code field</th>
+                        <td>
+                            Once the whole code is typed, before <code>OnComplete</code>, and nothing more when it's
+                            left
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Picker, checkbox, switch, radio group, rating, swatch or file choice</th>
+                        <td>Each change</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Slider, range slider or color slider</th>
+                        <td>Each arrow key, and a drag once, when it's let go</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>These count nothing:</TbText>
+        <ul>
+            <li>Text typed back to what it was before.</li>
+            <li>
+                A value the app's code sets: a <code>Value</code> it changes, a form reset, a smart paste's fill or a
+                file upload's <code>ClearAsync</code>.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Forms</TbText>
+        <ul class="docs-notes">
+            <li>
+                <strong>Submitted:</strong> a labeled form counts each submit it validates in
+                <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>,
+                a static page's posts included.
+            </li>
+            <li>
+                <strong>Started:</strong> on an interactive page, a labeled form counts in
+                <code>trailblazor.form.started</code> when the user first changes one of its Trailblazor fields, by
+                hand or with a smart paste.
+            </li>
+            <li>
+                <strong>Finished:</strong> the submit that passes records the time since that first change in
+                <code>trailblazor.form.duration</code>.
+            </li>
+            <li>
+                <strong>Abandoned:</strong> a started form that leaves the page or gets another <code>Model</code>
+                before a submit passes counts in <code>trailblazor.form.abandoned</code>.
+            </li>
+            <li>
+                <strong>Reset or saved:</strong> a reset or <code>MarkAsSavedAsync</code> drops the start without
+                counting the form as finished or abandoned, and the next change counts a new start.
+            </li>
+            <li>
+                A form with <code>OnSubmit</code> or inside a stepper's step counts no starts, times or abandonments.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Dialogs and toasts</TbText>
+        <ul class="docs-notes">
+            <li>
+                To label one, give <code>DialogOptions</code> or <code>ToastOptions</code> a <code>TelemetryName</code>,
+                or pass a <code>telemetryName</code> to <code>ConfirmAsync</code>, <code>AskAsync</code>,
+                <code>AlertAsync</code> or <code>PromptAsync</code>.
+            </li>
+            <li>
+                Each time one opens counts as shown, and how it closed counts by outcome in
+                <code>trailblazor.dialog.closed</code> or <code>trailblazor.toast.closed</code>. The
+                <a href="components/dialog#telemetry">dialog's</a> and <a href="components/toast#telemetry">toast's</a>
+                pages list the outcomes.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Each component's actions</TbText>
+        <TbText>
+            This table lists the actions each component reports, for its uses, its failures and its timed calls. Each
+            name links to the part of its page that says when each action counts and what isn't counted.
+        </TbText>
+        <ul>
+            <li>A tree grid also counts the data grid's actions.</li>
+            <li>A field that isn't listed counts only <code>change</code>.</li>
+            <li>Any other component that isn't listed has no actions.</li>
+        </ul>
         <div class="docs-api" tabindex="0" role="region" aria-label="The actions each component counts">
             <table data-testid="telemetry-actions">
                 <thead>
@@ -273,18 +481,31 @@
         <ul>
             <li><code>trailblazor.telemetry_name</code>: the control's <code>TelemetryName</code>.</li>
             <li><code>trailblazor.component</code>: its type, such as <code>TbButton</code>.</li>
-            <li>Any tags your app adds.</li>
+            <li>Any tags your app adds, except on <code>trailblazor.control.catalog</code>.</li>
         </ul>
-        <TbText>
-            Uses also carry <code>trailblazor.action</code>, what the component did, for components that do more than
-            one thing, and failures, load times, handler times and interaction times carry it to say what failed or
-            was timed. A failure, a load time or a handler time whose call threw adds <code>error.type</code>, the
-            exception's full type name, such as <code>System.TimeoutException</code>, as OpenTelemetry's own duration
-            metrics do, so a dashboard can tell timeouts from authorization errors. A failure without an exception
-            can give a short code there instead, such as <code>network</code> for a PDF that couldn't be fetched. Interaction times also carry
-            <code>trailblazor.render_mode</code>, where the components ran: <code>server</code>,
-            <code>webassembly</code> or <code>webview</code>. The table shows each instrument's tags.
-        </TbText>
+        <TbText>Some also carry these. The table shows each instrument's tags.</TbText>
+        <ul class="docs-notes">
+            <li>
+                <code>trailblazor.action</code>: what the component did, on the uses of a component that does more than
+                one thing. On a failure, a load time, a handler time or an interaction time, it says what failed or was
+                timed.
+            </li>
+            <li>
+                <code>error.type</code>: the full type name of the exception, such as
+                <code>System.TimeoutException</code>, on a failure, a load time or a handler time whose call threw.
+                OpenTelemetry's own duration metrics do the same, so a dashboard can tell timeouts from authorization
+                errors. A failure without an exception can give a short code there instead, such as
+                <code>network</code> for a PDF that couldn't be fetched.
+            </li>
+            <li>
+                <code>trailblazor.render_mode</code>: where the components ran, on an interaction time:
+                <code>server</code>, <code>webassembly</code> or <code>webview</code>.
+            </li>
+            <li>
+                <code>trailblazor.input</code> and <code>trailblazor.outcome</code>:
+                <a href="guides/telemetry#actions-and-outcomes">Actions, inputs and outcomes</a> lists their values.
+            </li>
+        </ul>
         <div class="docs-api" tabindex="0" role="region" aria-label="The Trailblazor meter's instruments">
             <table>
                 <thead>
@@ -321,17 +542,22 @@
                 </tbody>
             </table>
         </div>
-        <TbText>
-            The duration histograms advise their bucket boundaries, which the app's OpenTelemetry SDK uses unless
-            the app sets its own with a view (<code>AddView</code>). Each component's page lists what that component
-            reports, under Telemetry. Counts start with the first interactive render, so a statically rendered page
-            counts only its forms' posts, and a prerendered one counts once, not twice.
-        </TbText>
-        <TbText>
-            The meter and the source carry the package's version, such as <code>1.2.0</code>, which OpenTelemetry
-            sends as the instrumentation scope's version, so a dashboard can tell the counts of one release from the
-            next.
-        </TbText>
+        <TbText>Each component's page lists what that component reports, under Telemetry.</TbText>
+        <ul class="docs-notes">
+            <li>
+                <strong>Static and prerendered pages:</strong> counts start with the first interactive render, so a
+                statically rendered page counts only its forms' posts, and a prerendered one counts once, not twice.
+            </li>
+            <li>
+                <strong>Histogram buckets:</strong> the duration histograms advise their bucket boundaries, which the
+                app's OpenTelemetry SDK uses unless the app sets its own with a view (<code>AddView</code>).
+            </li>
+            <li>
+                <strong>Versions:</strong> the meter and the source carry the package's version, such as
+                <code>1.2.0</code>, which OpenTelemetry sends as the instrumentation scope's version, so a dashboard can
+                tell the counts of one release from the next.
+            </li>
+        </ul>
 
         <DocsHeading Id="actions-and-outcomes" Text="Actions, inputs and outcomes" Class="docs-section" />
         <TbText>
@@ -378,51 +604,61 @@
         }
 
         <DocsHeading Id="whats-never-recorded" Text="What's never recorded" Class="docs-section" />
-        <ul class="docs-notes">
-            <li>
-                Values, text people type, dialog and page titles, labels' text and anything about the user. Only the
-                names you give, the components' types, the number of items on a span and a failed call's exception
-                type (never its message) are recorded; that's by design and can't be configured. This is about the
-                meter and the spans. The warning a failed load, search, export or upload writes to the app's log is
-                separate:
-                it carries the app's own exception, and names a control that has no <code>TelemetryName</code> by
-                its label.
-            </li>
-            <li>
-                Nothing is recorded until something listens to the meter or the source, and nothing leaves the app
-                unless the app exports it. Trailblazor never sends anything anywhere itself.
-            </li>
+        <TbText>Trailblazor's meter and spans never hold:</TbText>
+        <ul>
+            <li>Values, or text people type.</li>
+            <li>Dialog and page titles, or labels' text.</li>
+            <li>An exception's message.</li>
+            <li>Anything about the user.</li>
         </ul>
-        <DocsCallout Tone="Tone.Warning" Title="Keep your own tags clean">
+        <TbText>
+            Besides counts, times, and the actions, inputs, outcomes and render modes above, they record only the names
+            you give, the components' types, the number of items on a span, a failed call's exception type or code, and
+            your custom tags. That's by design and can't be configured.
+        </TbText>
+        <TbText>
+            Nothing is recorded until something listens to the meter or the source, and nothing leaves the app unless
+            the app exports it. Trailblazor never sends anything anywhere itself.
+        </TbText>
+        <TbText>
+            The app's log is separate. The warning a failed load, search, export or upload writes there carries the
+            app's own exception, and names a control that has no <code>TelemetryName</code> by its label.
+            <a href="guides/telemetry#metrics-traces-and-logs">Metrics, traces and logs</a> compares the three.
+        </TbText>
+        <DocsCallout Tone="Tone.Warning" Title="Keep personal data out of custom tags">
             They go on every count, so never put a user's name, email or id in them.
         </DocsCallout>
         <DocsCallout Tone="Tone.Warning" Title="Consent for browser telemetry">
             Sending telemetry from the browser, as a WebAssembly app does, or <code>TimeInteractions</code> on any
-            render mode, can need the user's consent under EU rules
-            even when no personal data is in it. Ask your own privacy advisers; the app decides when to export.
+            render mode, can need the user's consent under EU rules even when no personal data is in it. Ask your own
+            privacy advisers; the app decides when to export.
         </DocsCallout>
 
-        <DocsHeading Id="your-own-tags" Text="Your own tags" Class="docs-section" />
+        <DocsHeading Id="your-own-tags" Text="Custom tags" Class="docs-section" />
         <TbText>
-            Register an <code>ITelemetryTags</code>, scoped when the tags depend on who is signed in, and its tags go on
-            every count. Keep each tag to a small set of values, such as a customer or a plan, since every value is a
-            series in the dashboard.
+            Register an <code>ITelemetryTags</code>, and its tags go on every count, time and span. Make it scoped when
+            the tags depend on who is signed in.
         </TbText>
         <CodeBlock Label="Tags for the user's customer" Code="@Tags" />
-
-        <DocsHeading Id="leaving-a-user-out" Text="Leaving a user out" Class="docs-section" />
         <TbText>
-            <code>TelemetrySettings.Enabled</code> turns telemetry off for the whole app. To stop recording for one
-            user or customer, such as one who turned analytics off, register an <code>ITelemetryFilter</code>, scoped
-            so it can read who is signed in. On Interactive Server, each user's circuit has its own.
+            Keep each tag to a small set of values, such as a customer or a plan, since every value is a series in the
+            dashboard.
         </TbText>
-        <CodeBlock Label="Leaving out users who opted out" Code="@Filter" />
+
+        <DocsHeading Id="leaving-a-user-out" Text="Exclude a user from telemetry" Class="docs-section" />
+        <TbText>
+            To stop recording for one user or customer, such as one who turned analytics off, register an
+            <code>ITelemetryFilter</code>, scoped so it can read who is signed in. On Interactive Server, each user's
+            circuit has its own.
+        </TbText>
+        <CodeBlock Label="Excluding users who opted out" Code="@Filter" />
         <ul class="docs-notes">
             <li>
-                It is asked each time a control reports, with the control's <code>TelemetryName</code> and the
+                The filter is asked each time a control reports, with the control's <code>TelemetryName</code> and the
                 report's <code>trailblazor.action</code>, which is null for a report without one, such as a control
-                shown. A false drops that report's counts, its time and its span.
+                shown.
             </li>
+            <li>A false drops that report's counts, its time and its span.</li>
             <li>
                 It never touches the app's log: a failed load or search is still logged, with its event ID, so opting
                 out of analytics never hides a failure you have to fix.
@@ -439,40 +675,168 @@
                 it to a quick check.
             </li>
         </ul>
+        <TbText>
+            To turn telemetry off for the whole app, set <code>TelemetrySettings.Enabled</code> to false instead, as
+            <a href="guides/telemetry#cost-and-turning-it-off">Cost and turning it off</a> shows.
+        </TbText>
 
         <DocsHeading Id="tracing" Text="Tracing" Class="docs-section" />
         <TbText>
-            A control with a <code>TelemetryName</code> also traces its calls to your data: a data grid's
-            <code>DataProvider</code> for the rows it shows (an export's isn't traced), a data grid's, tree
-            view's or tree select's <code>LoadChildren</code>, an autocomplete's, a multi-select's, a tag
-            input's, a mention input's or a command palette's <code>Search</code>, a rich text editor's <code>MentionSearch</code> and
-            <code>UploadImage</code>, a file upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
-            <code>Extract</code>, an in-place editor's <code>OnSave</code>, a virtual list's
-            <code>ItemsProvider</code> or <code>PageProvider</code>, a scheduler's <code>DataProvider</code>, a speech to text's <code>Recognize</code>, and an
-            async content region's <code>Load</code>. Each call is a span named for the
-            component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP spans nest
-            under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside the meter:
+            A control with a <code>TelemetryName</code> also traces its calls to your code. Each call is a span named
+            for the component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP
+            spans nest under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside
+            the meter:
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Tracing" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Which calls are traced</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="The calls each component traces">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Callback</th>
+                        <th scope="col">Span</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">AI prompt</th>
+                        <td><code>Generate</code>, or <code>Revise</code> for an inline prompt</td>
+                        <td><code>TbAiPrompt generate</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Async content</th>
+                        <td><code>Load</code></td>
+                        <td><code>TbAsyncContent load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Autocomplete</th>
+                        <td><code>Search</code></td>
+                        <td><code>TbAutocomplete search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Command palette</th>
+                        <td><code>Search</code></td>
+                        <td><code>TbCommandPalette search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Data grid</th>
+                        <td>
+                            <code>DataProvider</code>, for the rows or groups it shows, but not for an export;
+                            <code>LoadChildren</code>
+                        </td>
+                        <td><code>TbDataGrid load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">File upload</th>
+                        <td><code>Upload</code></td>
+                        <td><code>TbFileUpload upload</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">In-place editor</th>
+                        <td><code>OnSave</code></td>
+                        <td><code>TbInPlaceEditor save</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Mention input</th>
+                        <td><code>Search</code></td>
+                        <td><code>TbMentionInput search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Multi-select</th>
+                        <td><code>Search</code></td>
+                        <td><code>TbMultiSelect search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">PDF viewer</th>
+                        <td>
+                            None: the span covers a document's load, from opening it until it's ready, and your own
+                            spans don't nest under it
+                        </td>
+                        <td><code>TbPdfViewer load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Rich text editor</th>
+                        <td><code>MentionSearch</code></td>
+                        <td><code>TbRichTextEditor search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Rich text editor</th>
+                        <td><code>UploadImage</code></td>
+                        <td><code>TbRichTextEditor upload</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Scheduler</th>
+                        <td><code>DataProvider</code></td>
+                        <td><code>TbScheduler load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Smart paste</th>
+                        <td><code>Extract</code></td>
+                        <td><code>TbSmartPaste extract</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Speech to text</th>
+                        <td><code>Recognize</code></td>
+                        <td><code>TbSpeechToText recognize</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tag input</th>
+                        <td><code>Search</code></td>
+                        <td><code>TbTagInput search</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tree select</th>
+                        <td><code>LoadChildren</code></td>
+                        <td><code>TbTreeSelect load</code> or <code>TbMultiTreeSelect load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tree view</th>
+                        <td><code>LoadChildren</code></td>
+                        <td><code>TbTreeView load</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Virtual list</th>
+                        <td><code>ItemsProvider</code> or <code>PageProvider</code></td>
+                        <td><code>TbVirtualList load</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            A control without a <code>TelemetryName</code> starts no span, as it counts nothing. A
+            <a href="guides/telemetry#your-own-components">custom component</a> traces its own calls with
+            <code>StartCall</code>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What each span holds</TbText>
         <ul class="docs-notes">
             <li>
-                Each span has the tags <code>trailblazor.telemetry_name</code>, <code>trailblazor.component</code> and
-                <code>trailblazor.action</code>, your own tags, and <code>trailblazor.outcome</code>:
-                <code>succeeded</code>, <code>failed</code> or <code>canceled</code>. Each traced call that isn't
-                canceled also records how long it took in <code>trailblazor.load.duration</code>, with the same
-                outcome, so an app that collects metrics without traces still sees which calls are slow.
+                Every span has the tags <code>trailblazor.telemetry_name</code>, <code>trailblazor.component</code> and
+                <code>trailblazor.action</code>, your custom tags, and <code>trailblazor.outcome</code>:
+                <code>succeeded</code>, <code>failed</code> or <code>canceled</code>.
             </li>
             <li>
-                A grid's, tree view's, virtual list's, scheduler's or search's call that returned has
+                A grid's, tree's, virtual list's, scheduler's or search's call that returned has
                 <code>trailblazor.items</code>: the rows, children or items that came back, or the results kept, at
                 most the field's limit.
             </li>
             <li>
                 A call that failed has the error status and <code>error.type</code>, the exception's full type name
-                or a failure's code, as its time and its count in <code>trailblazor.control.failed</code> do. Its message is left out,
-                since it can hold your data.
+                or a failure's code, as its time and its count in <code>trailblazor.control.failed</code> do. Its
+                message is left out, since it can hold your data.
             </li>
-            <li>A control without a <code>TelemetryName</code> starts no span, as it counts nothing.</li>
+            <li>
+                An in-place editor's <code>OnSave</code> that returns false has the outcome <code>failed</code>, but no
+                error status and no <code>error.type</code>, since nothing was thrown.
+            </li>
+        </ul>
+        <TbText>
+            Each traced call that isn't canceled also records how long it took in
+            <code>trailblazor.load.duration</code>, with the same outcome, so an app that collects metrics without
+            traces still sees which calls are slow.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Blazor's spans, prerendering and WebAssembly</TbText>
+        <ul class="docs-notes">
             <li>
                 Blazor traces each event it hands to a component in a span of its own, named for the handler it
                 calls, such as <code>TbButton.OnClickAsync</code>. When a labeled control counts a use in that span, it
@@ -481,8 +845,10 @@
             </li>
             <li>
                 Unlike the counts, spans don't wait for the page to be interactive. A grid, a scheduler, a tree
-                view's open rows or a static page's async content region that loads on the server is traced there, so a
-                prerendered grid, tree or scheduler gives two spans, one for each load, unless a
+                view's open rows or a static page's async content region that loads on the server is traced there.
+            </li>
+            <li>
+                A prerendered grid, tree or scheduler gives two spans, one for each load, unless a
                 <code>PrerenderKey</code> keeps what it loaded. Load times are recorded in the same places, so each of
                 them also records two.
             </li>
@@ -497,8 +863,10 @@
         <TbText>
             Blazor traces each event it hands to a component, and times it in
             <code>aspnetcore.components.handle_event.duration</code>. Both name the handler Blazor called, which for
-            a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the feature. Listen to
-            Blazor's sources beside Trailblazor's, and a labeled control tags Blazor's span for the event with
+            a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the feature.
+        </TbText>
+        <TbText>
+            Listen to Blazor's sources beside Trailblazor's, and a labeled control tags Blazor's span for the event with
             <code>trailblazor.telemetry_name</code>. On the metrics side, <code>trailblazor.handler.duration</code>
             times your own handler under the same name. Together they answer "which button is slow, or throws?"
         </TbText>
@@ -531,27 +899,42 @@
         <DocsHeading Id="interaction-times" Text="Interaction times" Class="docs-section" />
         <TbText>
             <code>trailblazor.handler.duration</code> times your handler, but not all of what people wait for. On
-            Interactive Server a click also goes to the server and back, and the page has to render and paint. Turn
-            on <code>TimeInteractions</code>, and the browser times each click on a labeled button, icon button,
-            floating action button, menu item, tab or chip, and each choice in a labeled single-selection list box, by
-            a click or a key, from the click or key to the first paint after your handler has finished and Blazor has
-            rendered its answer, much as the browser's own Interaction to Next Paint (INP) does. The
-            times go in <code>trailblazor.interaction.duration</code>, in seconds, and its buckets have boundaries at
-            INP's 200 ms and 500 ms, where a response stops being good and then becomes poor.
+            Interactive Server a click also goes to the server and back, and the page has to render and paint. To time
+            all of it in the browser, turn on <code>TimeInteractions</code>:
         </TbText>
         <CodeBlock Label="Program.cs" Code="@TimeInteractions" />
         <TbText>For WebAssembly or Auto, set it in the client's <code>AddTrailblazor</code> too.</TbText>
         <ul class="docs-notes">
             <li>
-                Each time carries the name, the component, the action <code>click</code>,
-                <code>trailblazor.input</code> (<code>pointer</code>, or <code>keyboard</code> for Enter, Space, an
-                assistive technology's click or a key that a component's script clicks for, such as an arrow key in a
-                list box) and <code>trailblazor.render_mode</code>: <code>server</code>,
-                <code>webassembly</code> or <code>webview</code>, so the round trip to the server shows beside a render
-                in the browser.
+                <strong>What is timed:</strong> each click on a labeled button, icon button, floating action button,
+                menu item, tab or chip, and each choice in a labeled single-selection list box, by a click or a key.
             </li>
             <li>
-                Your <code>ITelemetryFilter</code> is asked with the action <code>click</code>, and your own tags are
+                <strong>From when to when:</strong> from the click or key to the first paint after your handler has
+                finished and Blazor has rendered its answer, much as the browser's own Interaction to Next Paint (INP)
+                does.
+            </li>
+            <li>
+                <strong>Where it's recorded:</strong> in <code>trailblazor.interaction.duration</code>, in seconds. Its
+                buckets have boundaries at INP's 200 ms and 500 ms, where a response stops being good and then becomes
+                poor.
+            </li>
+            <li>
+                <strong>Its tags:</strong> the name, the component, the action <code>click</code>, and these two:
+                <ul>
+                    <li>
+                        <code>trailblazor.input</code>: <code>pointer</code>, or <code>keyboard</code> for Enter, Space,
+                        an assistive technology's click or a key that a component's script clicks for, such as an arrow
+                        key in a list box.
+                    </li>
+                    <li>
+                        <code>trailblazor.render_mode</code>: <code>server</code>, <code>webassembly</code> or
+                        <code>webview</code>, so the round trip to the server shows beside a render in the browser.
+                    </li>
+                </ul>
+            </li>
+            <li>
+                Your <code>ITelemetryFilter</code> is asked with the action <code>click</code>, and your custom tags are
                 added, as for every other count.
             </li>
             <li>
@@ -643,10 +1026,15 @@
                 Only clicks are timed: by pointer, Enter or Space, or by a component's script for a key the user
                 pressed, such as an arrow key in a list box, Space on a menu item with an <code>Href</code> or a
                 ribbon key tip, which is timed from the key. A click a script makes is timed only while that key is
-                still being handled; any other script click isn't timed, and neither is a click in a dock panel that
-                shows in a browser window of its own, or the click that ends a drag, which never reaches the app. Keys
-                that act without a click aren't timed either, such as the arrow keys between tabs or Delete on a chip,
-                and a multiple list box isn't timed, since its ranges reach the app without a click.
+                still being handled; any other script click isn't timed.
+            </li>
+            <li>
+                A click in a dock panel that shows in a browser window of its own isn't timed, and neither is the click
+                that ends a drag, which never reaches the app.
+            </li>
+            <li>
+                Keys that act without a click aren't timed, such as the arrow keys between tabs or Delete on a chip, and
+                a multiple list box isn't timed, since its ranges reach the app without a click.
             </li>
             <li>
                 The last batch is sent as the page is hidden. When the page is closing, it can lose the race with the
@@ -672,11 +1060,14 @@
             </li>
             <li>
                 <strong>Static rendering:</strong> nothing runs after the page is sent, so no control counts as shown
-                or used. A labeled <code>TbForm</code>'s posts are counted, since the server handles each one:
-                <code>trailblazor.form.submitted</code> with <code>valid</code> or <code>invalid</code>, and on an
-                invalid one, <code>trailblazor.field.invalid</code> for each labeled field with an error. Static
-                sign-in and sign-up forms are often where those counts matter most. On .NET 11, a submit
-                <a href="guides/forms#static-form-checks">the browser stops</a> isn't counted.
+                or used.
+            </li>
+            <li>
+                <strong>Static form posts:</strong> a labeled <code>TbForm</code>'s posts are counted, since the server
+                handles each one: <code>trailblazor.form.submitted</code> with <code>valid</code> or
+                <code>invalid</code>, and on an invalid one, <code>trailblazor.field.invalid</code> for each labeled
+                field with an error. Static sign-in and sign-up forms are often where those counts matter most. On .NET
+                11, a submit <a href="guides/forms#static-form-checks">the browser stops</a> isn't counted.
             </li>
         </ul>
 
@@ -721,22 +1112,37 @@
             A control only counts as shown once it renders, so one on a page nobody opens never appears at all.
             <code>trailblazor.control.catalog</code> lists every control the app has, shown or not: when the app
             builds, Trailblazor reads each <code>TelemetryName</code> in its <code>.razor</code> files that is plain
-            text or a constant, such as <code>@@Names.ExportCsv</code>. Add a <code>TelemetryCatalogEntry</code>
-            attribute yourself for any other name: one that code chooses or a variable holds, or a constant from the
-            page's base class, a generic page's code-behind or another page's <code>@@code</code> block.
-        </TbText>
-        <CodeBlock Label="A name set from code" Code="@CatalogEntry" />
-        <TbText>
-            The catalog names a control's component as the markup does, so a wrapper such as <code>AppButton</code>
-            keeps its own name, and it carries none of your own tags. Match it to the other counts by
-            <code>trailblazor_telemetry_name</code> alone. It only starts reporting after a labeled control renders, so
-            the query looks back over the month rather than at this moment. A name in an assembly that a WebAssembly
-            app loads lazily, or in markup written inside an <code>@@code</code> block, needs an attribute in the main
-            app. Controls the app has but nobody saw in the last month:
+            text or a constant, such as <code>@@Names.ExportCsv</code>. Controls the app has but nobody saw in the last
+            month:
         </TbText>
         <CodeBlock Label="Never shown, in PromQL" Code="@NeverShown" Language="CodeLanguage.Plain" />
+        <TbText>
+            The catalog names a control's component as the markup does, so a wrapper such as <code>AppButton</code>
+            keeps its own name, and it carries none of your custom tags. Match it to the other counts by
+            <code>trailblazor_telemetry_name</code> alone.
+        </TbText>
+        <TbText>
+            The catalog only starts reporting after a labeled control renders, so the query looks back over the month
+            rather than at this moment.
+        </TbText>
+        <TbText>
+            Trailblazor can't read these names from the markup, so add a <code>TelemetryCatalogEntry</code> attribute
+            for each one yourself:
+        </TbText>
+        <ul>
+            <li>One that code chooses or a variable holds.</li>
+            <li>
+                A constant from the page's base class, a generic page's code-behind or another page's
+                <code>@@code</code> block.
+            </li>
+            <li>
+                One in markup written inside an <code>@@code</code> block, or in an assembly that a WebAssembly app
+                loads lazily. Put its attribute in the main app.
+            </li>
+        </ul>
+        <CodeBlock Label="A name set from code" Code="@CatalogEntry" />
 
-        <DocsHeading Id="your-own-components" Text="Your own components" Class="docs-section" />
+        <DocsHeading Id="your-own-components" Text="Custom components" Class="docs-section" />
         <TbText>
             A component of your own, or of a package built on Trailblazor, counts through the same meter with
             <code>ControlTelemetry</code>, and your filters, tags and settings apply to it as to Trailblazor's.
@@ -752,20 +1158,22 @@
                 failure.</li>
             <li>Wrap a load in <code>StartCall</code>, and finish it with how it went.</li>
         </ul>
-        <CodeBlock Label="A component of your own" Code="@OwnComponent" />
+        <CodeBlock Label="A custom component" Code="@OwnComponent" />
 
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
         <TbText>
             Check what a page reports in bUnit with <code>this.CollectTelemetry()</code> from
             <code>Trailblazor.Testing</code>. Its reads take a <code>TelemetryName</code> and cover the counts and
             spans most tests check: <code>Shown</code>, <code>Used</code>, <code>Failed</code>, <code>Loads</code>,
-            <code>Handlers</code>, <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It hears only this test's
-            components, even with other tests running alongside under the same names. Dialog durations, toast closes,
-            invalid fields, and a form's starts, durations and abandonments have no read of their own: check them with
-            <code>MetricCollector&lt;T&gt;</code> from <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the
-            test's <code>IMeterFactory</code>.
+            <code>Handlers</code>, <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It
+            hears only this test's components, even with other tests running alongside under the same names.
         </TbText>
         <CodeBlock Label="A bUnit test" Code="@Test" />
+        <TbText>
+            Dialog durations, toast closes, invalid fields, and a form's starts, durations and abandonments have no read
+            of their own: check them with <code>MetricCollector&lt;T&gt;</code> from
+            <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the test's <code>IMeterFactory</code>.
+        </TbText>
         <TbText>
             The <a href="guides/testing#telemetry">testing guide</a> lists what each read returns. Playwright can't
             check telemetry, since the counts and spans stay inside the app's .NET code until the app exports them.
@@ -795,14 +1203,24 @@
         <DocsHeading Id="log-events" Text="Log events" Class="docs-section" />
         <TbText>
             Each message Trailblazor writes to the app's log has an event ID and name, so an app can filter on it or
-            alert on it, as it can on ASP.NET Core's own. The IDs run from @TelemetryCatalog.FirstLogEventId to
-            @TelemetryCatalog.LastLogEventId, which ASP.NET Core and Entity Framework Core don't use, in blocks of a
-            hundred, one to each area, such as 47100 to 47199 for the data grid. Side packages count down from
-            49999, such as 49900 for the PDF viewer. Each ID is unique, never changes once
-            released, and isn't used again once retired. The text of a message can change in a minor release, so match
-            on the ID rather than the words. Each log's category is the class that writes it, such as
-            <code>Trailblazor.TbDataGrid</code>.
+            alert on it, as it can on ASP.NET Core's own.
         </TbText>
+        <ul class="docs-notes">
+            <li>
+                <strong>Match on the ID, not the words.</strong> Each ID is unique, never changes once released, and
+                isn't used again once retired. The text of a message can change in a minor release.
+            </li>
+            <li>
+                <strong>Range:</strong> the IDs run from @TelemetryCatalog.FirstLogEventId to
+                @TelemetryCatalog.LastLogEventId, which ASP.NET Core and Entity Framework Core don't use, in blocks of a
+                hundred, one to each area, such as 47100 to 47199 for the data grid. Side packages count down from
+                49999, such as 49900 for the PDF viewer.
+            </li>
+            <li>
+                <strong>Category:</strong> each log's category is the class that writes it, such as
+                <code>Trailblazor.TbDataGrid</code>.
+            </li>
+        </ul>
         <div class="docs-api" tabindex="0" role="region" aria-label="Log events">
             <table>
                 <thead>
@@ -867,7 +1285,7 @@
             + "nobody uses."),
         new("Product teams", "Did the new feature land?",
             "Every way into the feature, under one name, such as `smart-filters`.",
-            "Used divided by shown, week by week after release; with your own tags, by plan or rollout group."),
+            "Used divided by shown, week by week after release; with custom tags, by plan or rollout group."),
         new("Vendors with many customers", "What does each customer use, and which paid features sit idle?",
             "The features as above, and an `ITelemetryTags` that adds the customer.",
             "`trailblazor.control.used` grouped by your customer tag, for account reviews and renewals."),

@@ -147,6 +147,12 @@ public static class DocsSearch
                 Plain(section.Description), SearchMatch.Heading);
         }
 
+        foreach (var group in example.Groups)
+        {
+            yield return page.Passage(group.Title, $"{path}#{group.Id}", group.Title, Plain(group.Description),
+                SearchMatch.Heading);
+        }
+
         yield return page.Passage("Accessibility", $"{path}#accessibility", "Accessibility", Plain([
             example.Pattern?.Name ?? "", example.NoPattern ?? "",
             .. example.Keyboard.Select(row => $"{string.Join(' ', row.Keys)} {row.Action}"),

@@ -654,13 +654,13 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(contents).ToHaveAttributeAsync("data-ready", "");
 
         await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Try it", "Usage", "Filter, select and open",
-            "Keep what's inside a match", "Multiple selection", "Checkboxes", "Independent checks", "Disabled rows",
+            "Showing the children of a match", "Multiple selection", "Checkboxes", "Independent checks", "Disabled rows",
             "Item template", "Row classes and attributes", "Rows that read page state", "Items that change often",
-            "Flat data", "Data that loads again", "Type-ahead", "Children that load when opened",
+            "Flat data", "Keeping state when data reloads", "Type-ahead", "Children that load when opened",
             "Open rows on a prerendered page", "Empty", "Move and insert", "Moving without dragging",
-            "Your own move buttons", "No drops into a row", "Drop onto a row", "Different drops on different rows",
+            "Custom move buttons", "Preventing drops into a row", "Drop onto a row", "Different drops on different rows",
             "Moving rows to and from other lists", "Rename in place", "Row context menu", "Sizes",
-            "Many rows", "Content instead of rows", "Open state kept on your items", "Built-in text", "Accessibility",
+            "Many rows", "Content instead of rows", "Storing open state on your items", "Built-in text", "Accessibility",
             "Notes and limitations", "Telemetry", "Design tokens", "Testing", "Related"]);
         await contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" }).ClickAsync();
 
@@ -691,7 +691,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             new() { ViewportSize = new() { Width = 390, Height = 844 } }, everyDemo: false);
         var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
         var bar = page.GetByText("On this page");
-        var section = page.Locator("#checkboxes");
+        var section = page.Locator("#many-rows");
         await Expect(contents).ToBeHiddenAsync();
         await section.EvaluateAsync("section => section.scrollIntoView()");
         var top = await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top");
@@ -699,15 +699,39 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         // A click through the locator would scroll the page first, in WebKit, since the bar is in its scroll padding.
         var box = (await bar.BoundingBoxAsync())!;
         await page.Mouse.ClickAsync(box.X + 20, box.Y + box.Height / 2);
-        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Checkboxes" })).ToBeInViewportAsync();
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" })).ToBeInViewportAsync();
         Assert.Equal(top, await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top"), 2.0);
-        await contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" }).ClickAsync();
+        await contents.GetByRole(AriaRole.Link, new() { Name = "Checkboxes" }).ClickAsync();
 
-        var heading = page.GetByRole(AriaRole.Heading, new() { Name = "Many rows" });
+        var heading = page.GetByRole(AriaRole.Heading, new() { Name = "Checkboxes" });
         await Expect(contents).ToBeHiddenAsync();
         await Expect(heading).ToBeFocusedAsync();
         await Expect(heading).ToBeInViewportAsync();
         await Expect(bar).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ContentsBar_ShouldKeepTheFocusedLinkAndThePageInPlace_WhenTabbedBackward(string browser)
+    {
+        Assert.SkipWhen(browser == "webkit", "WebKit, as Safari does by default, leaves links out of Tab.");
+        var page = await OpenDocsAsync(browser, "components/tree-view",
+            new() { ViewportSize = new() { Width = 390, Height = 844 } }, everyDemo: false);
+        var links = page.Locator(".docs-article__panel nav").GetByRole(AriaRole.Link);
+        var section = page.Locator("#many-rows");
+        await section.EvaluateAsync("section => section.scrollIntoView()");
+        await page.Locator(".docs-article__folded > summary").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await links.Last.FocusAsync();
+        var top = await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top");
+
+        for (var index = await links.CountAsync() - 2; index >= 0; index--)
+        {
+            await page.Keyboard.PressAsync("Shift+Tab");
+            await Expect(links.Nth(index)).ToBeFocusedAsync();
+            await Expect(links.Nth(index)).ToBeInViewportAsync(new() { Ratio = 1 });
+        }
+
+        Assert.Equal(top, await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top"), 2.0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -943,6 +967,30 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page).ToHaveURLAsync(new Regex("/search\\?q=focus%20trap$"));
         await Expect(page.Locator(".docs-lead[role=status]")).ToContainTextAsync("match “focus trap”");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SearchBox_ShouldKeepTheActiveSuggestionInView_WhenTheArrowsGoBackUp(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/forms");
+        var suggestions = page.GetByRole(AriaRole.Option);
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).FillAsync("grid");
+        await Expect(suggestions.Last).ToBeAttachedAsync();
+        var count = await suggestions.CountAsync();
+
+        for (var press = 0; press < count; press++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+        }
+
+        await Expect(suggestions.Last).ToHaveAttributeAsync("data-active", "");
+        for (var press = 1; press < count; press++)
+        {
+            await page.Keyboard.PressAsync("ArrowUp");
+        }
+
+        await Expect(suggestions.First).ToHaveAttributeAsync("data-active", "");
+        await Expect(suggestions.First).ToBeInViewportAsync(new() { Ratio = 1 });
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

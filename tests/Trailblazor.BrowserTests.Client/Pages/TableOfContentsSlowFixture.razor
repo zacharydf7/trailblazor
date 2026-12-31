@@ -1,0 +1,36 @@
+@page "/table-of-contents-slow"
+
+@* The handler for the middle section finishes only after the one for the end has. *@
+<TbTableOfContents AriaLabel="Slow guide" ActiveKeyChanged="HandleAsync" Style="block-size: 4rem; overflow-y: auto">
+    <TbTableOfContentsItem TargetId="slow-start" Text="Start" />
+    <TbTableOfContentsItem TargetId="slow-middle" Text="Middle" />
+    <TbTableOfContentsItem TargetId="slow-middle-notes" Text="Notes" />
+    <TbTableOfContentsItem TargetId="slow-end-notes" Text="More notes" />
+    <TbTableOfContentsItem TargetId="slow-end" Text="End" />
+</TbTableOfContents>
+<output aria-label="Handled">@string.Join(' ', _handled)</output>
+<div role="region" aria-label="Slow notes" tabindex="0" style="block-size: 12rem; overflow-y: auto">
+    @foreach (var id in new[] { "slow-start", "slow-middle", "slow-middle-notes", "slow-end-notes", "slow-end" })
+    {
+        <section id="@id" style="block-size: 12rem">@id</section>
+    }
+</div>
+
+@code {
+    private readonly List<string> _handled = [];
+    private readonly TaskCompletionSource _ended = new();
+
+    private async Task HandleAsync(string? id)
+    {
+        if (id == "slow-middle")
+        {
+            await _ended.Task;
+        }
+
+        _handled.Add(id!["slow-".Length..]);
+        if (id == "slow-end")
+        {
+            _ended.SetResult();
+        }
+    }
+}

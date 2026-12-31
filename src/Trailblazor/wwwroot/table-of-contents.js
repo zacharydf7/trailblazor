@@ -79,8 +79,9 @@ export function attachTableOfContents(root, events) {
             }
         }, settleDelay);
     };
-    // Contents that scroll by themselves, as a long list beside the page does, keep the marked link in view, with room
-    // for the link before or after it. They hold still under a mouse, whose user may be about to press a link.
+    // Contents in a scrolling element of their own, such as a long list beside the page, keep the marked link in view,
+    // with room for the link before or after it. They hold still while the mouse is over them, since its user may be
+    // about to press a link.
     const reveal = section => {
         const link = section && links().find(link => link.dataset.target === section.id);
         const list = link ? scrollerOf(link) : null;
@@ -102,8 +103,9 @@ export function attachTableOfContents(root, events) {
         const id = section?.id ?? null;
         if (id !== reported) {
             reported = id;
-            // Marking a link can change the list's layout, so it scrolls once the link is marked.
-            callDotNet(events, 'OnActive', id).then(() => reveal(section));
+            // Marking a link can change the list's layout, so it scrolls once the link is marked. The app's own handler
+            // may still be running when the next section is reported, and only the last one counts.
+            callDotNet(events, 'OnActive', id).then(() => id === reported && reveal(section));
         }
     };
     const frame = frames(root, update);

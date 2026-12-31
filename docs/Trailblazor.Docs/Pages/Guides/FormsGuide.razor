@@ -8,16 +8,17 @@
         <TbTableOfContentsItem TargetId="required-fields" Text="Required fields and messages" />
         <TbTableOfContentsItem TargetId="custom-validation" Text="Custom validation" />
         <TbTableOfContentsItem TargetId="model-and-data-annotations" Text="Model and data annotations" />
+        <TbTableOfContentsItem TargetId="required-message" Text="Which required message shows" />
         <TbTableOfContentsItem TargetId="fluentvalidation" Text="FluentValidation and other validators" />
         <TbTableOfContentsItem TargetId="your-own-edit-context" Text="Your own edit context" />
         <TbTableOfContentsItem TargetId="server-errors" Text="Server errors" />
         <TbTableOfContentsItem TargetId="when-validation-runs" Text="When validation runs" />
         <TbTableOfContentsItem TargetId="refusing-a-change" Text="Refusing or correcting a change" />
         <TbTableOfContentsItem TargetId="error-summary" Text="Error summary" />
-        <TbTableOfContentsItem TargetId="submit-in-progress" Text="A submit in progress" />
+        <TbTableOfContentsItem TargetId="submit-in-progress" Text="While the form is submitting" />
         <TbTableOfContentsItem TargetId="static-form-posts" Text="Static form posts" />
         <TbTableOfContentsItem TargetId="static-form-checks" Text="Checks before a static post" />
-        <TbTableOfContentsItem TargetId="leave-the-submit-button-on" Text="Leave the submit button on" />
+        <TbTableOfContentsItem TargetId="leave-the-submit-button-on" Text="Keep the submit button enabled" />
         <TbTableOfContentsItem TargetId="wording" Text="Wording labels, hints and messages" />
         <TbTableOfContentsItem TargetId="choosing-a-list-field" Text="Choosing a list field" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -111,39 +112,24 @@
         </TbText>
         <CodeBlock Label="Comparing two fields" Code="@CheckTwo" />
         <TbText>
-            <a href="components/form#your-own-checks">Your own checks</a> on the Form page shows this running.
+            <a href="components/form#your-own-checks">Custom validation</a> on the Form page shows this running.
         </TbText>
 
         <DocsHeading Id="model-and-data-annotations" Text="Model and data annotations" Class="docs-section" />
         <TbText>
             Give the form a <code>Model</code> and turn on <code>DataAnnotations</code> to check the class's annotations
             along with the fields' own checks. Use it instead of adding a <code>DataAnnotationsValidator</code> inside
-            the form, since it also counts the annotations in <code>IsValid</code> before any message shows. The
-            annotations are read by reflection, so a WebAssembly app published with full trimming must keep the model's
-            properties, for example with <code>[DynamicDependency]</code> on the component that shows the form.
+            the form, since it also counts the annotations in <code>IsValid</code> before any message shows.
         </TbText>
         <CodeBlock Label="FormModelExample.razor" Code="@ModelCode" />
         <TbText>
-            A field bound to a <code>[Required]</code> text or nullable property, but not a list, is required too:
-            screen readers hear it, the label shows the asterisk, and an empty value shows a message. A class shared
-            with an API can carry the rule, with no separate model for the form. The field shows one required message
-            whether its own <code>Required</code>, the model's <code>[Required]</code> or both apply. That message is
-            the field's <code>RequiredMessage</code>, or else the attribute's own message when it sets one, or else
-            "{label} is required." While that message shows, the field shows no other, so a rule such as
-            <code>[EmailAddress]</code>, which rejects the empty text a cleared field holds, doesn't add a second one.
-            When the validator reports the model's <code>[Required]</code> in different wording from the field's,
-            such as "The Leader field is required.", the field shows its own message instead, for example on a field
-            the user can't change or one your code emptied. The form's <code>Errors</code> follows the field in both
-            cases. The <code>EditContext</code>, which a <code>ValidationSummary</code> reads, holds the required
-            message only once. When the model's <code>[Required]</code> reports the field, that's the validator's
-            message, in the attribute's wording; otherwise it's the field's own. The <code>EditContext</code> still
-            holds the validator's other messages, such as the one <code>[EmailAddress]</code> gives an empty field.
+            The annotations are read by reflection, so a WebAssembly app published with full trimming must keep the
+            model's properties, for example with <code>[DynamicDependency]</code> on the component that shows the form.
         </TbText>
         <TbText>
-            In an app with several languages, an annotation's message or name can be a key to the app's text. The
-            localization guide's <a href="guides/localization#model-annotations">A model's annotations</a> shows how to
-            set that up. A text for <code>RequiredAttribute_Error</code> then takes the place of "{label} is required."
-            on a field whose property is <code>[Required]</code>.
+            <code>[Required]</code> on a property makes its field required, so a class shared with an API can carry the
+            rule, with no separate model for the form. The
+            <a href="guides/forms#required-message">next section</a> says which message the field shows.
         </TbText>
         <TbText>
             An optional property with <code>[EmailAddress]</code>, <code>[Phone]</code> or <code>[Url]</code> accepts
@@ -202,6 +188,57 @@
                 value once it passes.
             </li>
         </ul>
+
+        <DocsHeading Id="required-message" Text="Which required message shows" Class="docs-section" />
+        <TbText>
+            A field is required when it has <code>Required</code>, or when it's bound to a text or nullable property
+            marked <code>[Required]</code>. The label shows the asterisk and screen readers hear it either way. A field
+            bound to a list is the exception: it needs its own <code>Required</code>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Which message appears?</TbText>
+        <TbText>
+            An empty field shows one message, even when both <code>Required</code> and <code>[Required]</code> apply.
+            It's the first of these that is set:
+        </TbText>
+        <ol>
+            <li>The field's <code>RequiredMessage</code>.</li>
+            <li>The message on the property's attribute, such as
+                <code>[Required(ErrorMessage = "Enter a name.")]</code>.</li>
+            <li>The default, "{label} is required."</li>
+        </ol>
+        <TbText>
+            While that message shows, the field shows no other. A rule such as <code>[EmailAddress]</code>, which rejects
+            the empty text a cleared field holds, doesn't add a second one.
+        </TbText>
+        <TbText>
+            In an app with several languages, an annotation's message or name can be a key to the app's text. A text for
+            <code>RequiredAttribute_Error</code> then takes the place of the default on a field whose property is
+            <code>[Required]</code>. The localization guide's
+            <a href="guides/localization#model-annotations">A model's annotations</a> shows how to set that up.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Why does the validation summary differ?</TbText>
+        <TbText>
+            Blazor's own <code>ValidationSummary</code> reads the <code>EditContext</code>, which can word a message
+            differently or hold more of them than the fields show:
+        </TbText>
+        <ul>
+            <li>
+                <strong>The field and the form's <code>Errors</code></strong> show only the message chosen above. When
+                the validator words the model's <code>[Required]</code> differently, such as "The Leader field is
+                required.", the field still shows its own message. That can happen on a field the user can't change, or
+                one your code emptied.
+            </li>
+            <li>
+                <strong>The <code>EditContext</code></strong> holds the required message once: the validator's, in the
+                attribute's wording, when the model's <code>[Required]</code> reports the field, and otherwise the
+                field's own. It also keeps the validator's other messages, such as the one <code>[EmailAddress]</code>
+                gives an empty field.
+            </li>
+        </ul>
+        <TbText>
+            <a href="components/validation-summary"><code>TbValidationSummary</code></a> lists the form's
+            <code>Errors</code>, so its wording matches the fields'.
+        </TbText>
 
         <DocsHeading Id="fluentvalidation" Text="FluentValidation and other validators" Class="docs-section" />
         <TbText>
@@ -346,7 +383,7 @@
             one if the submit button stays off until the form is valid. Set the form's <code>ValidateOn</code> to
             <code>ValidateOn.Blur</code>, and leaving a field that hasn't been checked yet runs every check in the
             table but <code>Error</code> for that field.
-            <a href="components/form#validate-on-blur">Checking a field as someone leaves it</a> shows this running.
+            <a href="components/form#validate-on-blur">Validating when focus leaves</a> shows this running.
         </TbText>
         <TbText>
             Going into the field's own popup, such as a calendar, isn't leaving it, and neither is switching to another
@@ -424,22 +461,33 @@
             doesn't need one: leave it to the form to focus the first error.
         </TbText>
 
-        <DocsHeading Id="submit-in-progress" Text="A submit in progress" Class="docs-section" />
+        <DocsHeading Id="submit-in-progress" Text="While the form is submitting" Class="docs-section" />
         <TbText>
             While the form's handler runs, each submit button in the form shows a spinner, is marked busy for screen
-            readers and ignores more clicks, as a button with <code>Loading</code> does. So does one outside it, such as
-            in a dialog's footer, whose <code>form</code> attribute names the form's <code>id</code>. It stays
-            focusable, so focus isn't lost. Give it a <code>LoadingLabel</code> to show a word such as "Saving" beside
-            the spinner. The form drops a second submit meanwhile, so the handler needs no flag of
-            its own. While a dialog the handler opened is open, no spinner shows behind it.
-            <code>@@bind-IsSubmitting</code> lets the page follow it, such as to turn off a cancel button, and
-            <code>ShowSubmitting="false"</code> leaves the buttons as they are. Any other button, such as a dialog's
-            Save outside a form, is busy by itself while its <code>OnClick</code> awaits the work, so it needs no flag
-            either. When the save finishes, say so: an
-            <code>output</code> element reads out changes to its text, or use the
-            <a href="guides/announcements">announcer</a>.
+            readers and ignores more clicks. The form drops a second submit meanwhile, so the handler needs no flag of
+            its own. When the save finishes, say so: an <code>output</code> element reads out changes to its text, or
+            use the <a href="guides/announcements">announcer</a>.
         </TbText>
         <CodeBlock Label="Saving" Code="@Saving" />
+        <ul>
+            <li>
+                The button stays focusable, so focus isn't lost. Give it a <code>LoadingLabel</code> to show a word such
+                as "Saving" beside the spinner.
+            </li>
+            <li>
+                A submit button outside the form, such as in a dialog's footer, is busy too when its <code>form</code>
+                attribute names the form's <code>id</code>.
+            </li>
+            <li>
+                Any other button, such as a dialog's Save outside a form, is busy by itself while its
+                <code>OnClick</code> awaits the work, so it needs no flag either.
+            </li>
+            <li>While a dialog the handler opened is open, no spinner shows behind it.</li>
+            <li>
+                <code>@@bind-IsSubmitting</code> lets the page follow the submit, such as to turn off a cancel button,
+                and <code>ShowSubmitting="false"</code> leaves the buttons as they are.
+            </li>
+        </ul>
 
         <DocsHeading Id="static-form-posts" Text="Static form posts" Class="docs-section" />
         <TbText>
@@ -539,7 +587,7 @@
             </li>
         </ul>
 
-        <DocsHeading Id="leave-the-submit-button-on" Text="Leave the submit button on" Class="docs-section" />
+        <DocsHeading Id="leave-the-submit-button-on" Text="Keep the submit button enabled" Class="docs-section" />
         <TbText>
             Don't keep a submit button disabled until the form is valid. A disabled button can't say what is missing, can't
             take focus, and is easy to miss on a form that looks finished. Leaving it on means pressing it always does

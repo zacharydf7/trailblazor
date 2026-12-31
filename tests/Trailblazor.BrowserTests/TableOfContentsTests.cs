@@ -81,6 +81,24 @@ public class TableOfContentsTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Link(page, "Camping")).ToBeInViewportAsync(new() { Ratio = 1 });
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldKeepTheLastMarkedLinkInView_WhenAnEarlierHandlerFinishesLater(string browser)
+    {
+        var page = await OpenAsync(browser, "/table-of-contents-slow");
+        var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "Slow guide" });
+        var handled = page.GetByRole(AriaRole.Status, new() { Name = "Handled", Exact = true });
+        await Expect(contents).ToHaveAttributeAsync("data-ready", "");
+        await Expect(handled).ToHaveTextAsync("start");
+
+        await page.Locator("#slow-middle").EvaluateAsync("section => section.scrollIntoView()");
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Middle" }))
+            .ToHaveAttributeAsync("aria-current", "location");
+        await page.Locator("#slow-end").EvaluateAsync("section => section.scrollIntoView()");
+
+        await Expect(handled).ToHaveTextAsync("start end middle");
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "End" })).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
     // Moving the links under a mouse could swap the one its user is about to press.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Contents_ShouldHoldStill_WhenTheMouseIsOverThem(string browser)

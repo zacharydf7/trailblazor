@@ -6,10 +6,13 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="choose-a-setup" Text="Choose a setup" />
         <TbTableOfContentsItem TargetId="template" Text="Start from the template" />
         <TbTableOfContentsItem TargetId="set-up" Text="Set up an app" />
         <TbTableOfContentsItem TargetId="other-setups" Text="Other setups" />
         <TbTableOfContentsItem TargetId="host" Text="Host dialogs and toasts" />
+        <TbTableOfContentsItem TargetId="optional-setup" Text="Optional setup" />
+        <TbTableOfContentsItem TargetId="dotnet-11" Text="Apps on .NET 11" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="options" Text="App-wide options" />
         <TbTableOfContentsItem TargetId="trimming" Text="Trimming and AOT" />
@@ -24,58 +27,72 @@
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="choose-a-setup" Text="Choose a setup" Class="docs-section" />
+        <TbText>Find your app in the table and follow its section, which also says how to check that it works.</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Where to start for each app">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Your app</th>
+                        <th scope="col">What to install</th>
+                        <th scope="col">Section to follow</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">A new app from the template</th>
+                        <td>The .NET 10 SDK, since the template creates a .NET 10 app</td>
+                        <td><a href="guides/getting-started#template">Start from the template</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An app of your own on .NET 10, new or existing</th>
+                        <td>The Trailblazor package</td>
+                        <td><a href="guides/getting-started#set-up">Set up an app</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An app of your own on .NET 11, new or existing</th>
+                        <td>The Trailblazor package, 1.0.0-rc.5 or later</td>
+                        <td>
+                            <a href="guides/getting-started#set-up">Set up an app</a>, and
+                            <a href="guides/getting-started#dotnet-11">Apps on .NET 11</a> for a known problem
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            Both sections use Interactive Server unless you choose otherwise. For pages that run in WebAssembly or Auto,
+            give the template its <code>--interactivity</code> option, or follow
+            <a href="guides/getting-started#other-setups">Other setups</a> along with the steps. A standalone
+            WebAssembly app needs Other setups too.
+        </TbText>
+
         <DocsHeading Id="template" Text="Start from the template" Class="docs-section" />
         <TbText>
             The <code>Trailblazor.Templates</code> package adds a <code>dotnet new</code> template that creates a
             Blazor Web App already set up as the steps under <a href="guides/getting-started#set-up">Set up an app</a>
-            describe. The app targets .NET 10, so install the .NET 10 SDK to build and run it; for an app on
-            .NET 11, follow those steps instead. Install the package once, then create an app and run it:
+            describe. The app targets .NET 10, so install the .NET 10 SDK to build and run it. For an app on .NET 11,
+            follow those steps instead.
         </TbText>
+        <TbText>Install the package once, then create an app and run it:</TbText>
         <CodeBlock Label="Create an app" Code="@Template" Language="CodeLanguage.Shell" />
-        <TbText>Or create one with every option, which the list below explains:</TbText>
-        <CodeBlock Label="With every option" Code="@TemplateOptions" Language="CodeLanguage.Shell" />
-        <TbText>Its options:</TbText>
-        <ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check the new app</TbText>
+        <TbText>Open the address that <code>dotnet run</code> prints. The app opens on its Home page.</TbText>
+        <ol>
+            <li>Press "Check the setup". A dialog asks "Is this dialog showing?"</li>
+            <li>Choose "Yes". The dialog closes, and a toast says "Trailblazor is set up."</li>
             <li>
-                <code>--interactivity Server|WebAssembly|Auto</code>: the render mode every page runs in, named as in
-                <code>dotnet new blazor</code>. <code>Server</code> is the default. <code>WebAssembly</code> and
-                <code>Auto</code> add a <code>.Client</code> project that holds the layout and the interactive pages,
-                as <a href="guides/getting-started#other-setups">Other setups</a> shows.
+                Open the Trips page, enter a trail, choose a difficulty and press "Add trip". The trip shows in the list
+                under the form, and a toast says it was added.
             </li>
-            <li>
-                <code>--tests</code>: adds an xUnit v3 tests project, run by Microsoft.Testing.Platform through a
-                <code>global.json</code> beside the solution, with a bUnit test and a Playwright test of the Trips
-                page, set up as the <a href="guides/testing">Testing</a> guide shows. <code>dotnet test</code> in the
-                app's folder runs them. After the first <code>dotnet build</code>, install the browser with
-                <code>pwsh bin/Debug/net10.0/playwright.ps1 install chromium</code> (add <code>--with-deps</code> on
-                Linux) in the tests project's folder.
-            </li>
-            <li>
-                <code>--telemetry</code>: gives the sample buttons a <code>TelemetryName</code> and exports what the
-                components count and trace through OpenTelemetry, as the <a href="guides/telemetry">Telemetry</a> guide
-                shows.
-                <ul>
-                    <li>
-                        The server sends its metrics and traces to the collector that
-                        <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> names, <code>http://localhost:4317</code> over gRPC
-                        unless it's set.
-                    </li>
-                    <li>
-                        With <code>WebAssembly</code> or <code>Auto</code>, the browser sends only its counts, and its
-                        spans aren't exported. A relay on the server, which runs only in Development, passes the
-                        counts on over OTLP/HTTP to <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>,
-                        <code>http://localhost:4318</code> unless it's set. Set <code>OTEL_EXPORTER_OTLP_PROTOCOL</code>
-                        to <code>http/protobuf</code> so the server's own export goes there too.
-                    </li>
-                    <li>
-                        In production, the browser's counts need an endpoint of your own that checks who is sending,
-                        and sending them can need the user's consent, as
-                        <a href="guides/telemetry#whats-never-recorded">What's never recorded</a> explains.
-                    </li>
-                </ul>
-            </li>
-        </ul>
-        <TbText>What you get:</TbText>
+        </ol>
+        <TbText>
+            If something else happens, <a href="guides/troubleshooting">Troubleshooting</a> finds the cause from what
+            you see.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What the template gives you</TbText>
         <ul>
             <li>
                 <code>AddTrailblazor()</code> in <code>Program.cs</code> (in both projects with <code>WebAssembly</code>
@@ -94,13 +111,74 @@
             <li>The Trailblazor packages at the template's own version, so the app restores the same release.</li>
         </ul>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Template options</TbText>
+        <TbText>Add these to the <code>dotnet new trailblazor-app</code> command:</TbText>
+        <ul>
+            <li>
+                <code>--interactivity Server|WebAssembly|Auto</code>: the render mode every page runs in, named as in
+                <code>dotnet new blazor</code>. <code>Server</code> is the default. <code>WebAssembly</code> and
+                <code>Auto</code> add a <code>.Client</code> project that holds the layout and the interactive pages,
+                as <a href="guides/getting-started#other-setups">Other setups</a> shows.
+            </li>
+            <li>
+                <code>--tests</code>: adds an xUnit v3 tests project, run by Microsoft.Testing.Platform through a
+                <code>global.json</code> beside the solution, with a bUnit test and a Playwright test of the Trips
+                page, set up as the <a href="guides/testing">Testing</a> guide shows.
+            </li>
+            <li>
+                <code>--telemetry</code>: gives the sample buttons a <code>TelemetryName</code> and exports what the
+                components count and trace through OpenTelemetry, as the <a href="guides/telemetry">Telemetry</a> guide
+                shows.
+            </li>
+        </ul>
+        <TbText>This command uses every option:</TbText>
+        <CodeBlock Label="With every option" Code="@TemplateOptions" Language="CodeLanguage.Shell" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Run the template's tests</TbText>
+        <TbText>In an app created with <code>--tests</code>:</TbText>
+        <ol>
+            <li>Run <code>dotnet build</code> in the app's folder.</li>
+            <li>
+                The first time, install the browser: in the tests project's folder, run
+                <code>pwsh bin/Debug/net10.0/playwright.ps1 install chromium</code>, with <code>--with-deps</code> added
+                on Linux.
+            </li>
+            <li>Run <code>dotnet test</code> in the app's folder. Both tests pass.</li>
+        </ol>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Where the template's telemetry goes</TbText>
+        <TbText>In an app created with <code>--telemetry</code>:</TbText>
+        <ul>
+            <li>
+                The server sends its metrics and traces to the collector that <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>
+                names, <code>http://localhost:4317</code> over gRPC unless it's set.
+            </li>
+            <li>
+                With <code>WebAssembly</code> or <code>Auto</code>, the browser sends only its counts, and its spans
+                aren't exported. A relay on the server, which runs only in Development, passes the counts on over
+                OTLP/HTTP to <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, <code>http://localhost:4318</code> unless it's
+                set.
+            </li>
+            <li>
+                To send the server's own export to the same place as the browser's counts, set
+                <code>OTEL_EXPORTER_OTLP_PROTOCOL</code> to <code>http/protobuf</code>.
+            </li>
+            <li>
+                In production, the browser's counts need an endpoint of your own that checks who is sending, and sending
+                them can need the user's consent, as
+                <a href="guides/telemetry#whats-never-recorded">What's never recorded</a> explains.
+            </li>
+        </ul>
+
         <DocsHeading Id="set-up" Text="Set up an app" Class="docs-section" />
         <TbText>
             To add Trailblazor to an app of your own, start from a Blazor app for .NET 10 or .NET 11 with interactive
             server rendering, as <code>dotnet new blazor --interactivity Server</code> creates. Six steps add
-            Trailblazor to it and check that it works. If your app's pages run in WebAssembly or Auto, or it's a
-            standalone WebAssembly app, steps 2, 4 and 5 differ;
-            <a href="guides/getting-started#other-setups">Other setups</a> shows how.
+            Trailblazor to it and check that it works.
+        </TbText>
+        <TbText>
+            If your app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly app, steps 2, 4 and 5
+            differ; <a href="guides/getting-started#other-setups">Other setups</a> shows how.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Add the library</TbText>
@@ -109,26 +187,9 @@
             <code>--prerelease</code>. An app on .NET 11 needs 1.0.0-rc.5 or later:
         </TbText>
         <CodeBlock Label="Add the package" Code="@AddPackage" Language="CodeLanguage.Shell" />
-        <TbText>Add the companion packages your app needs the same way. They ship at the same version:</TbText>
-        <ul>
-            <li>
-                <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code>: an icon set for
-                <code>TbIcon</code>.
-            </li>
-            <li><code>Trailblazor.Testing</code>: bUnit setup and a driver for each component, in a test project.</li>
-            <li>
-                <code>Trailblazor.Testing.Playwright</code>: Playwright helpers that find components by role and label,
-                in a test project.
-            </li>
-            <li>
-                <code>Trailblazor.PdfViewer</code>: <a href="components/pdf-viewer">TbPdfViewer</a>, a PDF viewer that
-                draws pages with pdf.js, in its own package so apps without it don't carry pdf.js.
-            </li>
-        </ul>
         <TbText>
-            On .NET 11.0.1, bugs in Blazor's own <code>Virtualize</code> show in every virtualized component, such as a
-            grid, a list box or a select. Pressing Home or End in a grid's cell jumps to the grid's first or last row
-            instead of moving along the row, and a scroll made by code just after more items load can leave blank space.
+            Icon sets, test helpers and the PDF viewer come in packages of their own, which
+            <a href="guides/getting-started#optional-setup">Optional setup</a> lists.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">2. Register the services</TbText>
@@ -141,67 +202,76 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">3. Import the namespace</TbText>
         <CodeBlock Label="_Imports.razor" Code="@Imports" />
         <TbText>
-            If another namespace imported there also has a <code>Size</code>, <code>Icon</code>, <code>Variant</code>
-            or <code>DialogOptions</code> type, such as another component library's, or <code>System.Drawing</code>
-            in an app that draws, those names become ambiguous (error CS0104).
-            Choose Trailblazor's with an alias in <code>_Imports.razor</code> too. A <code>global using</code> alias in
-            a <code>.cs</code> file doesn't help while the namespaces are imported here, because these imports are
-            searched first. It works only when both namespaces are imported with <code>global using</code> as well.
+            If the build then reports that a name such as <code>Size</code> is ambiguous (error CS0104), another
+            imported namespace has it too. <a href="guides/getting-started#optional-setup">Optional setup</a> shows the
+            alias that fixes it.
         </TbText>
-        <CodeBlock Label="_Imports.razor, with another library" Code="@Aliases" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">4. Set up App.razor</TbText>
         <TbText>
             Put <code>&lt;TbStyles /&gt;</code> and <code>&lt;TbThemeHead /&gt;</code> in the <code>&lt;head&gt;</code>,
-            outside the <code>HeadOutlet</code>. <code>TbStyles</code> renders once with the page, so the styles never
-            drop out when the page becomes interactive. <code>TbThemeHead</code> starts the page in the user's theme
-            before it paints, so a dark page never flashes light. Here is the file for an app that is interactive
-            throughout, without the template's other lines, such as its stylesheets, which stay as they are:
+            outside the <code>HeadOutlet</code>:
+        </TbText>
+        <ul>
+            <li>
+                <code>TbStyles</code> renders once with the page, so the styles never drop out when the page becomes
+                interactive.
+            </li>
+            <li>
+                <code>TbThemeHead</code> starts the page in the user's theme before it paints, so a dark page never
+                flashes light. By default, it follows the device's light or dark setting.
+            </li>
+        </ul>
+        <TbText>
+            Here is the file for an app that is interactive throughout. It leaves out the Blazor template's other lines,
+            such as its stylesheets, which stay as they are:
         </TbText>
         <CodeBlock Label="App.razor" Code="@App" />
         <TbText>
+            The render mode on <code>Routes</code> and <code>HeadOutlet</code> makes every page interactive. In an app
+            that sets it page by page, as the default Blazor template does, leave both without one.
+        </TbText>
+        <TbText>
             Keep the <code>&lt;ImportMap /&gt;</code> that the Blazor Web App template puts in the head. It points each
             of Trailblazor's scripts at an address that changes only when the script does, so the browser keeps them
-            until the package changes instead of checking each one on every visit. Under a Content Security Policy,
-            give it and <code>TbThemeHead</code> the response's nonce, as the
-            <a href="guides/security">Content Security Policy</a> guide shows.
+            until the package changes instead of checking each one on every visit.
+        </TbText>
+        <TbText>
+            Under a Content Security Policy, give <code>ImportMap</code> and <code>TbThemeHead</code> the response's
+            nonce, as the <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
         <TbText>
             If you replace the template's layout or remove its stylesheets, such as <code>app.css</code> and the
-            <code>MainLayout.razor.css</code> where the Blazor Web App template styles its error bar, Trailblazor's
-            stylesheet covers three of their rules. It hides the <code>#blazor-error-ui</code> bar until Blazor shows
-            it, in the theme's colors. It shows no focus ring on a heading that <code>FocusOnNavigate</code> focuses, as
-            the <a href="guides/accessibility#what-your-app-must-do">accessibility guide</a> explains. And it shows a
-            default <code>ErrorBoundary</code>'s caught error (<code>.blazor-error-boundary</code>) in the theme's
-            danger colors, with the text "An error has occurred." in English unless you set
-            <code>--tb-error-boundary-text</code>. For a message in each user's language, with a Retry button, use a
-            <a href="components/error-boundary"><code>TbErrorBoundary</code></a> in place of
-            <code>ErrorBoundary</code>. These rules sit in a cascade layer, so a rule of your own outside a cascade
-            layer wins. The stylesheet doesn't style the validation classes of plain Blazor inputs or, in standalone
-            WebAssembly, the loading indicator, so keep those rules if you use them.
+            <code>MainLayout.razor.css</code> where the Blazor Web App template styles its error bar, their rules for
+            these can go, because Trailblazor's stylesheet covers them:
         </TbText>
+        <ul>
+            <li>
+                <strong>The error bar</strong> (<code>#blazor-error-ui</code>) stays hidden until Blazor shows it, in
+                the theme's colors.
+            </li>
+            <li>
+                <strong>A heading that <code>FocusOnNavigate</code> focuses</strong> shows no focus ring, as the
+                <a href="guides/accessibility#what-your-app-must-do">accessibility guide</a> explains.
+            </li>
+            <li>
+                <strong>A default <code>ErrorBoundary</code>'s caught error</strong>
+                (<code>.blazor-error-boundary</code>) shows in the theme's danger colors, with the text "An error has
+                occurred." in English unless you set <code>--tb-error-boundary-text</code>. For a message in each
+                user's language, with a Retry button, use a
+                <a href="components/error-boundary"><code>TbErrorBoundary</code></a> in place of
+                <code>ErrorBoundary</code>.
+            </li>
+        </ul>
+        <TbText>Trailblazor's stylesheet doesn't style these, so keep their rules if you use them:</TbText>
+        <ul>
+            <li>The validation classes of plain Blazor inputs.</li>
+            <li>The loading indicator, in a standalone WebAssembly app.</li>
+        </ul>
         <TbText>
-            By default, <code>TbThemeHead</code> follows the device's light or dark setting. If your app's own pages
-            aren't designed for dark, set the mode to light instead.
+            To change how the error bar, the focused heading or the caught error looks, write a rule of your own outside
+            a cascade layer. It wins, because Trailblazor's rules for them sit in one.
         </TbText>
-        <CodeBlock Label="Program.cs, light only" Code="@LightOnly" />
-        <TbText>
-            <code>trailblazor.css</code> holds the styles of every component but six. The data grid, charts, dock
-            manager, rich text editor, scheduler and tabs, whose styles are the largest, each link a stylesheet of their
-            own as they render, so a page that shows none of them never loads those styles. On a static or
-            prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive, and
-            the browser fetches each of these stylesheets once, however many of the components a page shows. Until its
-            stylesheet applies, such a component is invisible, though it keeps its space, so it never shows unstyled.
-            In Chrome and Safari, the content after it waits for the stylesheet too.
-        </TbText>
-        <TbText>
-            To load every component's styles in one file instead, set <code>BundleStyles</code>. <code>TbStyles</code>
-            then links <code>trailblazor.bundle.css</code>, which is <code>trailblazor.css</code> followed by those
-            six stylesheets, and the components link none. In an app with a <code>.Client</code> project, set it in
-            both projects. In a standalone WebAssembly app, also link <code>trailblazor.bundle.css</code> in place of
-            <code>trailblazor.css</code> in index.html.
-        </TbText>
-        <CodeBlock Label="Program.cs, one stylesheet" Code="@OneStylesheet" />
         <DocsCallout Tone="Tone.Warning" Title="Another library's CSS">
             Rules outside a cascade layer, such as a reset in another library's stylesheet, win over Trailblazor's and
             can strip the components' spacing or square their buttons. Once the page is interactive, or once
@@ -210,24 +280,36 @@
             <a href="guides/theming#other-stylesheets">Other stylesheets</a> in the theming guide shows how to put them
             in a layer that Trailblazor's styles win over.
         </DocsCallout>
+        <TbText>
+            <a href="guides/getting-started#optional-setup">Optional setup</a> shows how to keep the app light and how
+            to load every component's styles in one file.
+        </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">5. Add TbRoot to the layout</TbText>
         <TbText>
             Put one <code>&lt;TbRoot /&gt;</code> in the main layout. It hosts the dialogs, toasts and announcements
-            that services open from code. <a href="guides/getting-started#host">Host dialogs and toasts</a> explains
-            what it needs from the app's render mode.
+            that services open from code.
         </TbText>
         <CodeBlock Label="MainLayout.razor" Code="@Layout" />
+        <TbText>
+            In an app that sets its render mode page by page, <code>TbRoot</code> needs that mode too, as
+            <a href="guides/getting-started#host">Host dialogs and toasts</a> explains.
+        </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">6. Check your setup</TbText>
         <TbText>
             A plain button works without most of the setup, so check with something that needs more of it: a button that
-            opens a dialog and then a toast. Try it here, then put the code below on a page of your own.
+            opens a dialog and then a toast. Try it here, then put the code below on an interactive page of your own.
         </TbText>
         <div class="docs-example">
             <TbButton OnClick="CheckAsync">Check the setup</TbButton>
         </div>
         <CodeBlock Label="Check your setup" Code="@Check" />
+        <TbText>Run the app and open that page. Trailblazor is set up when both of these work:</TbText>
+        <ol>
+            <li>Press "Check the setup". A dialog asks "Is this dialog showing?"</li>
+            <li>Choose "Yes". The dialog closes, and a toast says "Trailblazor is set up."</li>
+        </ol>
         <TbText>
             If it doesn't work, the symptom says what is missing. <a href="guides/troubleshooting">Troubleshooting</a>
             lists these and more.
@@ -235,8 +317,7 @@
         <ul>
             <li>
                 <strong>Nothing happens when you click.</strong> The page isn't interactive, so give it a render mode,
-                as
-                in step 4.
+                as in step 4.
             </li>
             <li>
                 <strong>A warning is logged, and no dialog shows.</strong> No <code>TbRoot</code> hosts it in this
@@ -269,8 +350,9 @@
         <CodeBlock Label="Program.cs, server project" Code="@ServerServices" />
         <TbText>
             With <code>--interactivity WebAssembly</code>, the template has no
-            <code>AddInteractiveServerComponents()</code> line. The client project's whole file:
+            <code>AddInteractiveServerComponents()</code> line.
         </TbText>
+        <TbText>The client project's whole file:</TbText>
         <CodeBlock Label="Program.cs, client project" Code="@ClientServices" />
         <TbText>
             Import the namespace in both projects' <code>_Imports.razor</code>, as in step 3: the server's
@@ -279,10 +361,13 @@
         </TbText>
         <TbText>
             With <code>--all-interactive</code>, <code>App.razor</code> sets the render mode on <code>Routes</code> and
-            <code>HeadOutlet</code>, and the template puts the routes and the layout in the client project. Add
-            <code>TbStyles</code> and <code>TbThemeHead</code> to the head, as in step 4, and keep the template's other
-            lines. With <code>--interactivity WebAssembly</code>, the template sets both to
-            <code>InteractiveWebAssembly</code> instead of <code>InteractiveAuto</code>.
+            <code>HeadOutlet</code>, and the template puts the routes and the layout in the client project. With
+            <code>--interactivity WebAssembly</code>, the template sets both to <code>InteractiveWebAssembly</code>
+            instead of <code>InteractiveAuto</code>.
+        </TbText>
+        <TbText>
+            Add <code>TbStyles</code> and <code>TbThemeHead</code> to the head, as in step 4, and keep the template's
+            other lines:
         </TbText>
         <CodeBlock Label="App.razor, server project" Code="@ClientApp" />
         <TbText>
@@ -293,11 +378,18 @@
         <TbText>
             Without <code>--all-interactive</code>, the routes and the layout stay in the server project and render
             statically. Keep the template's <code>App.razor</code>, with no render mode on <code>Routes</code> or
-            <code>HeadOutlet</code>, and add <code>TbStyles</code> and <code>TbThemeHead</code> to its head. Give
-            <code>TbRoot</code> the render mode the client's pages use, <code>InteractiveWebAssembly</code> or
+            <code>HeadOutlet</code>, and add <code>TbStyles</code> and <code>TbThemeHead</code> to its head.
+        </TbText>
+        <TbText>
+            Give <code>TbRoot</code> the render mode the client's pages use, <code>InteractiveWebAssembly</code> or
             <code>InteractiveAuto</code>, as <a href="guides/getting-started#host">Host dialogs and toasts</a> explains.
         </TbText>
         <CodeBlock Label="MainLayout.razor, server project, interactivity per page" Code="@ClientPerPageLayout" />
+        <TbText>
+            Then check the setup as in <a href="guides/getting-started#set-up">step 6</a>, with the button on an
+            interactive page in the client project. With Auto, a page's first visit can run on the server while the
+            browser downloads the client project, so reload the page and check again to test the client project too.
+        </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Standalone WebAssembly</TbText>
         <TbText>
@@ -308,15 +400,19 @@
         <TbText>
             Its index.html takes the place of <code>App.razor</code>. Link the stylesheet in the head, and add the theme
             script, which does what <code>TbThemeHead</code> does; <a href="guides/theming#light-and-dark">the
-            theming guide</a> explains its settings. To keep the app light, set the script's <code>data-mode</code> to
-            <code>light</code>.
+            theming guide</a> explains its settings.
         </TbText>
         <CodeBlock Label="index.html, standalone WebAssembly" Code="@IndexHead" />
+        <TbText>To keep the app light, set the script's <code>data-mode</code> to <code>light</code>.</TbText>
         <TbText>
             Put <code>TbRoot</code> in <code>MainLayout.razor</code>. The whole app is interactive, so
             <code>TbRoot</code> needs no render mode.
         </TbText>
         <CodeBlock Label="MainLayout.razor, standalone WebAssembly" Code="@Layout" />
+        <TbText>
+            Then check the setup as in <a href="guides/getting-started#set-up">step 6</a>. Any page of the app can hold
+            the button.
+        </TbText>
 
         <DocsHeading Id="host" Text="Host dialogs and toasts" Class="docs-section" />
         <TbText>
@@ -331,11 +427,13 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When interactivity is set page by page</TbText>
         <TbText>
             Here, as in the default Blazor template, the layout renders statically. Give <code>TbRoot</code> the render
-            mode your interactive pages use, and it hosts dialogs, toasts and announcements in that mode. When the layout
-            itself renders interactively, as under an interactive <code>Routes</code>, the hosts ignore this setting and
-            run in the layout's mode.
+            mode your interactive pages use, and it hosts dialogs, toasts and announcements in that mode.
         </TbText>
         <CodeBlock Label="MainLayout.razor, interactivity per page" Code="@PerPageLayout" />
+        <TbText>
+            When the layout itself renders interactively, as under an interactive <code>Routes</code>, the hosts ignore
+            this setting and run in the layout's mode.
+        </TbText>
         <DocsCallout Tone="Tone.Warning" Title="Every page starts a session">
             With a render mode on <code>TbRoot</code>, every page starts an interactive session for it, even a fully
             static page. Only pages in that same render mode can open its dialogs, toasts and announcements.
@@ -344,11 +442,117 @@
         <ul>
             <li>
                 If a page shows a dialog, toast or announcement and no <code>TbRoot</code> in its session hosts it
-                within a second, Trailblazor logs a warning saying so. With Interactive Server, once the page is
-                connected, the browser's console shows it too, with the page's address, so you can see it while you
-                look at the page. With WebAssembly, the log itself already writes to the browser's console.
+                within a second, Trailblazor logs a warning saying so.
+                <ul>
+                    <li>
+                        With Interactive Server, once the page is connected, the browser's console shows it too, with
+                        the page's address, so you can see it while you look at the page.
+                    </li>
+                    <li>With WebAssembly, the log itself already writes to the browser's console.</li>
+                </ul>
             </li>
             <li>The dialog and toast services can be called from any thread, such as a SignalR hub handler.</li>
+        </ul>
+
+        <DocsHeading Id="optional-setup" Text="Optional setup" Class="docs-section" />
+        <TbText>Each of these is for some apps only. Come back for one when you need it.</TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Companion packages</TbText>
+        <TbText>
+            Add the companion packages your app needs in the same way as the library in step 1. They ship at the same
+            version:
+        </TbText>
+        <ul>
+            <li>
+                <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code>: an icon set for
+                <code>TbIcon</code>.
+            </li>
+            <li><code>Trailblazor.Testing</code>: bUnit setup and a driver for each component, in a test project.</li>
+            <li>
+                <code>Trailblazor.Testing.Playwright</code>: Playwright helpers that find components by role and label,
+                in a test project.
+            </li>
+            <li>
+                <code>Trailblazor.PdfViewer</code>: <a href="components/pdf-viewer">TbPdfViewer</a>, a PDF viewer that
+                draws pages with pdf.js, in its own package so apps without it don't carry pdf.js.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Fix an ambiguous name (error CS0104)</TbText>
+        <TbText>
+            If another namespace imported in <code>_Imports.razor</code> also has a <code>Size</code>,
+            <code>Icon</code>, <code>Variant</code> or <code>DialogOptions</code> type, such as another component
+            library's, or <code>System.Drawing</code> in an app that draws, those names become ambiguous. Choose
+            Trailblazor's with an alias in <code>_Imports.razor</code> too:
+        </TbText>
+        <CodeBlock Label="_Imports.razor, with another library" Code="@Aliases" />
+        <TbText>
+            A <code>global using</code> alias in a <code>.cs</code> file doesn't help while the namespaces are imported
+            in <code>_Imports.razor</code>, because those imports are searched first. It works only when both namespaces
+            are imported with <code>global using</code> as well.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Keep the app light</TbText>
+        <TbText>
+            By default, <code>TbThemeHead</code> follows the device's light or dark setting. If your app's own pages
+            aren't designed for dark, set the mode to light instead.
+        </TbText>
+        <CodeBlock Label="Program.cs, light only" Code="@LightOnly" />
+        <TbText>
+            In a standalone WebAssembly app, also set <code>data-mode</code> on the theme script in index.html, as
+            <a href="guides/getting-started#other-setups">Other setups</a> shows.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Stylesheets that load with their component</TbText>
+        <TbText>
+            <code>trailblazor.css</code> holds the styles of every component but six. The data grid, charts, dock
+            manager, rich text editor, scheduler and tabs, whose styles are the largest, each link a stylesheet of their
+            own as they render, so a page that shows none of them never loads those styles.
+        </TbText>
+        <ul>
+            <li>
+                On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page
+                is interactive.
+            </li>
+            <li>
+                The browser fetches each of these stylesheets once, however many of the components a page shows.
+            </li>
+            <li>
+                Until its stylesheet applies, such a component is invisible, though it keeps its space, so it never
+                shows unstyled. In Chrome and Safari, the content after it waits for the stylesheet too.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Load every component's styles in one file</TbText>
+        <TbText>
+            To link one stylesheet instead, set <code>BundleStyles</code>. <code>TbStyles</code> then links
+            <code>trailblazor.bundle.css</code>, which is <code>trailblazor.css</code> followed by those six
+            stylesheets, and the components link none.
+        </TbText>
+        <CodeBlock Label="Program.cs, one stylesheet" Code="@OneStylesheet" />
+        <ul>
+            <li>In an app with a <code>.Client</code> project, set it in both projects.</li>
+            <li>
+                In a standalone WebAssembly app, also link <code>trailblazor.bundle.css</code> in place of
+                <code>trailblazor.css</code> in index.html.
+            </li>
+        </ul>
+
+        <DocsHeading Id="dotnet-11" Text="Apps on .NET 11" Class="docs-section" />
+        <TbText>
+            An app on .NET 11 follows the steps under <a href="guides/getting-started#set-up">Set up an app</a>, with
+            Trailblazor 1.0.0-rc.5 or later. The template creates only .NET 10 apps.
+        </TbText>
+        <TbText>
+            On .NET 11.0.1, bugs in Blazor's own <code>Virtualize</code> show in every virtualized component, such as a
+            grid, a list box or a select:
+        </TbText>
+        <ul>
+            <li>
+                Pressing Home or End in a grid's cell jumps to the grid's first or last row instead of moving along the
+                row.
+            </li>
+            <li>A scroll made by code just after more items load can leave blank space.</li>
         </ul>
 
         <DocsHeading Id="render-modes" Text="Render modes" Class="docs-section" />
@@ -369,10 +573,15 @@
             anything typed or chosen before then is lost.
         </TbText>
         <TbText>
-            "Works" means everything a person can do with it works, "Partly" that some of it does, "Display only" that
-            it renders but doesn't respond, and "Not shown" that it doesn't appear until the page is interactive. The
-            app's own event handlers, such as <code>OnClick</code>, run only once the page is interactive.
+            The app's own event handlers, such as <code>OnClick</code>, run only once the page is interactive.
         </TbText>
+        <TbText>In the table:</TbText>
+        <ul>
+            <li>"Works" means everything a person can do with the component works.</li>
+            <li>"Partly" means some of it does.</li>
+            <li>"Display only" means it renders but doesn't respond.</li>
+            <li>"Not shown" means it doesn't appear until the page is interactive.</li>
+        </ul>
         <div class="docs-api" tabindex="0" role="region" aria-label="What works before the page is interactive">
             <table>
                 <thead>
@@ -405,6 +614,10 @@
             <li>
                 <code>Theme</code>: the theme and palette a page starts with, and whether the user's choice is
                 remembered. See <a href="guides/theming">Theming</a>.
+            </li>
+            <li>
+                <code>BundleStyles</code>: whether every component's styles load in one file. See
+                <a href="guides/getting-started#optional-setup">Optional setup</a>.
             </li>
             <li>
                 <code>Dialogs</code> and <code>Toasts</code>: defaults for every dialog and toast. See
@@ -476,11 +689,19 @@
             </li>
             <li>
                 A data grid, tree view or scheduler with a <code>PrerenderKey</code> writes what it loaded to JSON and
-                reads it back. Set its <code>PrerenderJson</code> to the metadata your <code>JsonSerializerContext</code>
-                generates for the item type, so the trip needs no reflection: with <code>[JsonSerializable(typeof(Trail))]</code>
-                on <code>partial class AppJson : JsonSerializerContext</code>, write
-                <code>PrerenderJson="AppJson.Default.Trail"</code>. Without it, the analyzer warns
-                (<a href="guides/analyzers#tb019">TB019</a>) where trim warnings show.
+                reads it back. Set its <code>PrerenderJson</code> to the metadata your
+                <code>JsonSerializerContext</code> generates for the item type, so the trip needs no reflection.
+                <ul>
+                    <li>
+                        With <code>[JsonSerializable(typeof(Trail))]</code> on
+                        <code>partial class AppJson : JsonSerializerContext</code>, write
+                        <code>PrerenderJson="AppJson.Default.Trail"</code>.
+                    </li>
+                    <li>
+                        Without it, the analyzer warns (<a href="guides/analyzers#tb019">TB019</a>) where trim warnings
+                        show.
+                    </li>
+                </ul>
             </li>
             <li>
                 <code>GridRequest.ApplyTo</code> and <code>ToResultAsync</code> find column members by reflection and

@@ -130,6 +130,15 @@ public class DocsSearchTests
     }
 
     [Fact]
+    public void Find_ShouldLinkTheGroup_WhenItsTitleMatches()
+    {
+        var results = DocsSearch.Find("height and virtualization");
+
+        Assert.Contains(results, result => result is { Page: "Data grid", Section: "Height and virtualization",
+            Path: "components/data-grid#height-and-virtualization", Match: SearchMatch.Heading });
+    }
+
+    [Fact]
     public void Find_ShouldFindAGuideSection_WhenItsHeadingMatches()
     {
         var results = DocsSearch.Find("set up bunit");
@@ -158,7 +167,7 @@ public class DocsSearchTests
         Assert.InRange(snippet.Length, 60, 142);
         // The catalog writes code in backticks; the snippet keeps the code and drops the backticks.
         Assert.Contains(" UnmatchedText ", Assert.Single(DocsSearch.Find("UnmatchedText"),
-            result => result.Section == "Options that load late").Snippet);
+            result => result.Section == "Options that load after the value").Snippet);
     }
 
     [Fact]

@@ -5,10 +5,10 @@
 <DocsArticle Class="docs-article--guide">
     <Contents>
         <TbTableOfContentsItem TargetId="rules" Text="Rules" />
-        <TbTableOfContentsItem TargetId="what-it-can-see" Text="What it can see" />
+        <TbTableOfContentsItem TargetId="what-it-can-see" Text="What the analyzers can check" />
         <TbTableOfContentsItem TargetId="turning-a-rule-off" Text="Turning a rule off" />
         <TbTableOfContentsItem TargetId="analyzers-off" Text="With analyzers off" />
-        <TbTableOfContentsItem TargetId="your-own-attributes" Text="Your own attributes" />
+        <TbTableOfContentsItem TargetId="your-own-attributes" Text="Allow custom attributes" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
@@ -262,7 +262,7 @@
                         <td>
                             Correct the parameter's name. For an attribute of your own, such as a script library's
                             <code>hx-get</code>, list it in <code>.editorconfig</code>, as
-                            <a href="guides/analyzers#your-own-attributes">Your own attributes</a> shows.
+                            <a href="guides/analyzers#your-own-attributes">Allow custom attributes</a> shows.
                         </td>
                     </tr>
                     <tr id="tb019">
@@ -306,7 +306,7 @@
         <CodeBlock Label="Search.razor" Code="@Mistakes" />
         <CodeBlock Label="The build's warnings" Code="@Warnings" Language="CodeLanguage.Plain" />
 
-        <DocsHeading Id="what-it-can-see" Text="What it can see" Class="docs-section" />
+        <DocsHeading Id="what-it-can-see" Text="What the analyzers can check" Class="docs-section" />
         <TbText>
             The analyzer reads the values written in markup. An accessible name or label held in a variable or worked
             out by an expression isn't known until the page runs, so the analyzer leaves it to the component. Most of
@@ -489,7 +489,7 @@
         </TbText>
         <CodeBlock Label="Program.cs" Code="@WarnInDevelopment" />
 
-        <DocsHeading Id="your-own-attributes" Text="Your own attributes" Class="docs-section" />
+        <DocsHeading Id="your-own-attributes" Text="Allow custom attributes" Class="docs-section" />
         <TbText>
             TB018 passes an attribute your app adds on purpose, such as one a script library reads, when it matches
             <code>trailblazor_known_attributes</code> in an <code>.editorconfig</code> section for your

@@ -5,19 +5,20 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="first-change" Text="Change the primary color or palette" />
+        <TbTableOfContentsItem TargetId="brand" Text="Try a brand color" />
         <TbTableOfContentsItem TargetId="light-and-dark" Text="Light and dark" />
         <TbTableOfContentsItem TargetId="palettes" Text="Palettes" />
+        <TbTableOfContentsItem TargetId="seeded-palette" Text="A palette from seed colors" />
+        <TbTableOfContentsItem TargetId="custom-palette" Text="Custom palettes" />
         <TbTableOfContentsItem TargetId="typography" Text="Typography" />
         <TbTableOfContentsItem TargetId="density" Text="Density" />
         <TbTableOfContentsItem TargetId="tokens" Text="Change tokens" />
         <TbTableOfContentsItem TargetId="restyle" Text="Restyle one component" />
-        <TbTableOfContentsItem TargetId="brand" Text="Try a brand color" />
-        <TbTableOfContentsItem TargetId="other-stylesheets" Text="Other stylesheets" />
-        <TbTableOfContentsItem TargetId="beside-another-library" Text="Running beside another library" />
-        <TbTableOfContentsItem TargetId="seeded-palette" Text="A palette from seed colors" />
-        <TbTableOfContentsItem TargetId="custom-palette" Text="Your own palette" />
         <TbTableOfContentsItem TargetId="chart-colors" Text="Chart colors" />
         <TbTableOfContentsItem TargetId="scrollbars" Text="Scrollbars" />
+        <TbTableOfContentsItem TargetId="other-stylesheets" Text="Other stylesheets" />
+        <TbTableOfContentsItem TargetId="beside-another-library" Text="Running beside another library" />
         <TbTableOfContentsItem TargetId="motion" Text="Motion" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
         <TbTableOfContentsItem TargetId="more-contrast" Text="More contrast" />
@@ -34,6 +35,55 @@
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="first-change" Text="Change the primary color or palette" Class="docs-section" />
+        <TbText>
+            The primary color is near-black in light mode and near-white in dark mode until you change it. To change it
+            across the app, set its token in your own stylesheet:
+        </TbText>
+        <CodeBlock Label="app.css" Code="@FirstToken" />
+        <TbText>
+            Reload the page. Filled buttons, checked checkboxes and the focus ring are now teal, lighter in dark mode.
+            Trailblazor works out the hovered, pressed and selected colors from the primary, so those are teal too.
+        </TbText>
+        <TbText>
+            To change every color at once, choose a ready-made palette. Cobalt has blue primary actions, cool grays and
+            a rose secondary:
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@FirstPalette" />
+        <TbText>
+            The page then starts in Cobalt's colors, as long as <code>TbThemeHead</code> is in
+            <code>&lt;head&gt;</code>, as <a href="guides/theming#light-and-dark">Light and dark</a> shows. If you added
+            the rule above, remove it first: a token in your own stylesheet wins over the palette's.
+        </TbText>
+
+        <DocsHeading Id="brand" Text="Try a brand color" Class="docs-section" />
+        <TbText>
+            Pick a color to see it as the primary, with the hover, pressed, selected and focus colors that follow from
+            it, then copy the CSS.
+        </TbText>
+        <TbColorPicker Label="Brand color" @bind-Value="_brand" class="docs-demo" />
+        <div class="docs-brand-preview docs-demo" style="@($"--tb-color-primary: {BrandPrimary}")">
+            <TbStack Row Gap="2" Wrap Align="Align.Center">
+                <TbButton>Save</TbButton>
+                <TbButton Variant="Variant.Soft">Preview</TbButton>
+                <TbCheckbox Label="Share with team" @bind-Value="_share" />
+                <TbChip Text="Open" Selected SelectedChanged="(bool _) => { }" />
+            </TbStack>
+            <TbList aria-label="Trails with your brand color">
+                <TbListItem Selected OnClick="() => { }">Ridge loop</TbListItem>
+                <TbListItem OnClick="() => { }">Creek path</TbListItem>
+            </TbList>
+        </div>
+        <CodeBlock Label="app.css" Code="@BrandCss" />
+        <TbText>
+            If the color is too light for readable text on it in light mode, or too dark in dark mode, the CSS darkens
+            or lightens it just that far; otherwise it uses the color as picked.
+        </TbText>
+        <TbText>
+            To set the secondary, neutral and status colors too, with corners, font, density and a contrast check, open
+            the <a href="guides/theme-studio">theme studio</a>.
+        </TbText>
+
         <DocsHeading Id="light-and-dark" Text="Light and dark" Class="docs-section" />
         <TbText>
             Put <code>TbThemeHead</code> in <code>&lt;head&gt;</code>, next to <code>TbStyles</code>. It starts the
@@ -68,10 +118,13 @@
         </TbText>
         <TbText>
             Drawing that has to match the page, such as a canvas or a map, reads <code>IThemeService.IsDark</code>
-            after calling <code>LoadAsync</code> once the page is interactive: true in dark mode, false in light, and
-            in System mode whether the device is set to dark. While <code>TbRoot</code> runs interactively (give it
-            <code>HostRenderMode</code> when interactivity is set page by page), <code>Changed</code> is raised when
-            the device switches in System mode, so redraw then.
+            after calling <code>LoadAsync</code> once the page is interactive. It's true in dark mode and false in
+            light, and in System mode it follows the device's setting.
+        </TbText>
+        <TbText>
+            In System mode, <code>Changed</code> is raised when the device switches between light and dark, so redraw
+            then. That needs <code>TbRoot</code> to run interactively: give it <code>HostRenderMode</code> when
+            interactivity is set page by page.
         </TbText>
 
         <DocsHeading Id="palettes" Text="Palettes" Class="docs-section" />
@@ -88,7 +141,8 @@
             </li>
             <li>
                 To let people choose, give the <a href="components/theme-picker#palettes">theme picker</a> the palettes
-                to offer in <code>Palettes</code>. It shows a swatch and a name for each.
+                to offer in <code>Palettes</code>. It shows a swatch and a name for each. For a picker of your own,
+                <code>Palette.BuiltIn</code> lists the built-in palettes.
             </li>
             <li>
                 For one part of a page, set <code>data-tb-palette</code> or <code>data-tb-theme</code> on any element;
@@ -97,57 +151,311 @@
             </li>
         </ul>
         <CodeBlock Label="A palette for part of a page" Code="@Palette" />
+        <TbText>
+            For colors of your own, build <a href="guides/theming#seeded-palette">a palette from seed colors</a>, or set
+            every color yourself in a <a href="guides/theming#custom-palette">custom palette</a>.
+        </TbText>
         <DocsCallout Title="Give the page another background on html">
             <code>TbThemeHead</code> marks the page itself, so the page follows the theme without CSS of its own. To
             give it another background, set it on <code>html</code> or change <code>--tb-color-background</code>; a
             background on <code>body</code> alone leaves the theme's color around it.
         </DocsCallout>
 
-        <DocsHeading Id="typography" Text="Typography" Class="docs-section" />
+        <DocsHeading Id="seeded-palette" Text="A palette from seed colors" Class="docs-section" />
         <TbText>
-            Components take the font of the text around them, except headings, which take
-            <code>--tb-font-family-heading</code>, and code and keys, which take <code>--tb-font-family-mono</code>.
-            <code>--tb-font-family</code> is the system's interface font unless you change it. The page that
-            <code>TbThemeHead</code> marks takes it on both <code>html</code> and <code>body</code>, with
-            <code>--tb-line-height-normal</code>, and its <code>body</code> takes <code>--tb-font-size-md</code>,
-            <code>--tb-font-weight-regular</code> and <code>--tb-letter-spacing-normal</code>, so your text and the
-            components match without any CSS of your own. On a page it doesn't mark, the components
-            take your page's font.
+            Give a palette one or more seed colors and <code>TbThemeHead</code> writes its CSS, so the app needs none of
+            its own. Only <code>Primary</code> is required:
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@SeededPalette" />
+        <TbText>
+            The primary color is now that blue, with a lighter form of it in dark mode. The other seeds are optional,
+            and each color is a hex color or an <code>oklch()</code> color:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Palette seeds">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Seed</th>
+                        <th scope="col">What it colors</th>
+                        <th scope="col">When it's left out</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Primary</code></th>
+                        <td>Main actions, selection and focus, in light mode</td>
+                        <td>Required</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>PrimaryDark</code></th>
+                        <td>The same in dark mode</td>
+                        <td>A lighter form of <code>Primary</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Secondary</code></th>
+                        <td><code>Tone.Secondary</code>, in light mode</td>
+                        <td>Trailblazor's blue</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>SecondaryDark</code></th>
+                        <td>The same in dark mode</td>
+                        <td>A lighter form of <code>Secondary</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Neutral</code></th>
+                        <td>The tint of the backgrounds, text, borders and neutral tone, in both modes</td>
+                        <td>Trailblazor's cool gray</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Success</code></th>
+                        <td><code>Tone.Success</code>, in light mode</td>
+                        <td>Trailblazor's green</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Warning</code></th>
+                        <td><code>Tone.Warning</code>, in light mode</td>
+                        <td>Trailblazor's amber</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Danger</code></th>
+                        <td><code>Tone.Danger</code>, in light mode</td>
+                        <td>Trailblazor's red</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Info</code></th>
+                        <td><code>Tone.Info</code>, in light mode</td>
+                        <td>Trailblazor's sky blue</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <code>SuccessDark</code>, <code>DangerDark</code>, <code>InfoDark</code>
+                        </th>
+                        <td>Those tones in dark mode</td>
+                        <td>A lighter form of <code>Success</code>, <code>Danger</code> or <code>Info</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>WarningDark</code></th>
+                        <td><code>Tone.Warning</code>, in dark mode</td>
+                        <td>The same color as <code>Warning</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Chart</code></th>
+                        <td>A chart's series in light mode, in order: up to eight colors</td>
+                        <td>Trailblazor's eight</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>ChartDark</code></th>
+                        <td>The same series in dark mode, in the same order</td>
+                        <td>A lighter form of <code>Chart</code>'s color in the same place</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li>
+                When a secondary or status color has neither its light nor its dark seed, it keeps Trailblazor's color
+                in both modes.
+            </li>
+            <li>
+                A warning has dark text on it in both modes, so choose a light <code>Warning</code> that takes dark
+                text, as amber does. It then serves dark mode too, without a <code>WarningDark</code>.
+            </li>
+            <li>
+                <code>Neutral</code> changes only the tint. The grays keep the built-in ones' lightness in both modes.
+            </li>
+            <li>
+                A chart's series past the end of <code>Chart</code> keeps Trailblazor's color.
+                <a href="guides/theming#chart-colors">Chart colors</a> says how to choose the list.
+            </li>
+        </ul>
+        <TbText>
+            The focus ring and the hover, pressed, subtle and text colors of the primary, the secondary and each status
+            color follow from the seeds as they do for a built-in palette. Text on a filled button is white or
+            near-black, whichever reads better.
         </TbText>
         <TbText>
-            The type scale runs from <code>--tb-font-size-xs</code>, 12px, to <code>--tb-font-size-5xl</code>, 48px.
-            <code>TbText</code>'s <code>Display</code> style grows with the window, from <code>--tb-font-size-3xl</code>
-            on a phone to <code>--tb-font-size-5xl</code> on a wide screen; the other styles keep one size, and no
-            style uses <code>--tb-font-size-4xl</code>, which is there for your own headings. Display, Headline and
-            Title take <code>--tb-letter-spacing-tight</code> and balance their lines, and Body and BodySmall text
-            try not to leave one word alone on the last line, in browsers that support it. To give headings the same
-            letter spacing as body text, set <code>--tb-letter-spacing-tight</code> to
-            <code>var(--tb-letter-spacing-normal)</code>.
+            Under a Content Security Policy, the palette's <code>&lt;style&gt;</code> takes <code>TbThemeHead</code>'s
+            <code>Nonce</code>, as the <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Your own font, everywhere</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check a palette's contrast</TbText>
         <TbText>
-            Set <code>--tb-font-family</code> to change the page's font, components and headings included. A font you
-            set on <code>body</code> or on one region, such as <code>font-family</code> on a sidebar, reaches the
-            components inside it too, but headings, code and keys keep their own tokens. To set
-            <code>--tb-font-family</code> on a region rather than on <code>:root</code>, put it in the region's
-            <code>style</code> attribute; set by a rule in your stylesheet, it doesn't reach the components.
+            <code>TbThemeHead</code> checks the seeded palettes it writes once per app, in both modes, and logs a
+            warning naming the tokens and the ratio for:
         </TbText>
-        <CodeBlock Label="Your own font, everywhere" Code="@Font" Language="CodeLanguage.Css" />
+        <ul>
+            <li>text under 4.5:1 against its background</li>
+            <li>the strong border, the primary or the focus ring under 3:1 against the page background</li>
+            <li>a chart color under 3:1 against the background or the surface</li>
+        </ul>
+        <TbText>
+            To warn only in Development, set <code>WarnAboutContrast</code> to
+            <code>builder.Environment.IsDevelopment()</code>.
+        </TbText>
+        <TbText>
+            <code>Palette.CheckContrast()</code> gives the pairs <code>TbThemeHead</code> warns about, each a
+            <code>ContrastProblem</code> with the mode, the two tokens, their ratio and the minimum. Check a palette a
+            customer chooses before saving it, and tell them which colors are hard to read.
+        </TbText>
+        <CodeBlock Label="BrandSettings.razor" Code="@CheckContrast" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">More than one palette</TbText>
+        <TbText>
+            List the app's other palettes, such as one for each customer's brand, in <code>Theme.Palettes</code>.
+            <code>TbThemeHead</code> writes the CSS of each one that has seeds and checks its contrast, once per app.
+        </TbText>
+        <CodeBlock Label="Program.cs and a page" Code="@MorePalettes" />
+        <ul>
+            <li>For a region, set <code>data-tb-palette</code> to the palette's name.</li>
+            <li>
+                For the page, call <code>IThemeService.SetPaletteAsync</code>. After a reload,
+                <code>IThemeService.Palette</code> is the listed palette, seeds included.
+            </li>
+            <li>
+                To let people choose among them, pass the same palettes to the theme picker's <code>Palettes</code>.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A palette loaded at run time</TbText>
+        <TbText>
+            For a palette the app doesn't know when it starts, such as the brand color a customer saves in their
+            settings, render <code>TbPaletteStyle</code>, which writes the same CSS <code>TbThemeHead</code> would. Put
+            it anywhere on the page. It colors every element whose <code>data-tb-palette</code> names the palette, so
+            one customer's records can show in their brand beside the app's own colors.
+        </TbText>
+        <CodeBlock Label="CustomerPage.razor" Code="@TenantPalette" />
+        <TbText>
+            Under a Content Security Policy, give it the response's <code>Nonce</code>, as you give
+            <code>TbThemeHead</code>.
+        </TbText>
+        <TbText>
+            To switch the whole page, pass a seeded palette to <code>IThemeService.SetPaletteAsync</code>. It adds the
+            palette's CSS to the page, with the nonce the page loaded with, and remembers the CSS with the choice, so
+            the next visit starts in the palette before the page paints.
+        </TbText>
+        <CodeBlock Label="AccentSetting.razor" Code="@AccentPalette" />
+        <TbText>
+            Keep the color in the app's own settings, as above. After a reload, <code>IThemeService.Palette</code> names
+            the palette without its seeds, unless <code>Theme.Palettes</code> lists it.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">In a standalone WebAssembly app</TbText>
+        <TbText>A standalone app has no <code>TbThemeHead</code>, so do its work yourself:</TbText>
+        <ol>
+            <li>
+                Put a <code>TbPaletteStyle</code> in the layout for the app's palette and each one in
+                <code>Theme.Palettes</code>, as below.
+            </li>
+            <li>
+                Copy the theme script into <code>index.html</code>, as
+                <a href="guides/theming#light-and-dark">Light and dark</a> shows.
+            </li>
+        </ol>
+        <CodeBlock Label="MainLayout.razor" Code="@StandalonePalette" />
+        <TbText>
+            Until the app has loaded, the page shows the default palette's colors. A palette the user chose through
+            <code>SetPaletteAsync</code> is the exception: it comes back from the first paint, since the theme script
+            keeps its CSS.
+        </TbText>
+        <TbText>
+            To color the page from the first paint, put the palette's CSS in a stylesheet of your own instead, as you
+            would for a <a href="guides/theming#custom-palette">custom palette</a>:
+        </TbText>
+        <ol>
+            <li>
+                Save the CSS to a file. <code>Palette.ToCss()</code> returns the same CSS <code>TbPaletteStyle</code>
+                writes, so a small tool or a test can save it, and the <a href="guides/theme-studio">theme studio</a>
+                exports it too.
+            </li>
+            <li>Link the file in <code>index.html</code> after Trailblazor's stylesheet.</li>
+            <li>Remove the palette's <code>TbPaletteStyle</code>.</li>
+            <li>Set the palette by name alone, without seeds: <code>new Palette("brand")</code>.</li>
+            <li>
+                Give the theme script <code>data-palette="brand"</code>, and <code>data-density="compact"</code> for a
+                compact app, since its attributes set the first paint's palette and density.
+            </li>
+        </ol>
+        <CodeBlock Label="SavePaletteCss.cs and index.html" Code="@SavePaletteCss" />
+
+        <DocsHeading Id="custom-palette" Text="Custom palettes" Class="docs-section" />
+        <TbText>
+            To choose every color yourself rather than from seeds, write a rule that sets the color tokens for one value
+            of <code>data-tb-palette</code>. Use <code>light-dark()</code> so each color has its light and dark value:
+        </TbText>
+        <CodeBlock Label="A custom palette" Code="@CustomPalette" Language="CodeLanguage.Css" />
+        <TbText>
+            Then choose it by the name its rule matches, as you would a built-in palette. Use
+            <code>new Palette("forest")</code> in <code>TrailblazorOptions.Theme</code> or
+            <code>IThemeService.SetPaletteAsync</code>. It is applied before the page first paints and remembered like
+            any other palette.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@CustomPaletteOption" />
+        <TbText>
+            Set the tokens below. The built-in palettes in <code>trailblazor.css</code> list every token a palette sets.
+        </TbText>
+        <ul>
+            <li>The background, surface, text, border, primary, secondary and neutral tokens.</li>
+            <li>
+                The four status colors with the text on them, such as <code>--tb-color-danger</code> and
+                <code>--tb-color-on-danger</code>.
+            </li>
+        </ul>
+        <TbText>
+            The states of the primary, the secondary and the status colors follow from those colors, and the focus ring
+            from the primary.
+        </TbText>
+
+        <DocsHeading Id="typography" Text="Typography" Class="docs-section" />
+        <TbText>
+            Components take the font of the text around them. On a page that <code>TbThemeHead</code> marks, that's
+            <code>--tb-font-family</code>, the system's interface font unless you change it. On any other page, it's
+            your page's font. Two kinds of text have a font of their own:
+        </TbText>
+        <ul>
+            <li>Headings take <code>--tb-font-family-heading</code>.</li>
+            <li>Code and keys take <code>--tb-font-family-mono</code>.</li>
+        </ul>
+        <TbText>
+            The page that <code>TbThemeHead</code> marks takes the rest of its type from tokens too, so your text and
+            the components match without any CSS of your own. Both <code>html</code> and <code>body</code> take
+            <code>--tb-line-height-normal</code>, and <code>body</code> takes <code>--tb-font-size-md</code>,
+            <code>--tb-font-weight-regular</code> and <code>--tb-letter-spacing-normal</code>.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Change the font everywhere</TbText>
+        <TbText>
+            Set <code>--tb-font-family</code> to change the page's font, components and headings included.
+        </TbText>
+        <CodeBlock Label="Change the font everywhere" Code="@Font" Language="CodeLanguage.Css" />
+        <ul>
+            <li>
+                A font you set on <code>body</code> or on one region, such as <code>font-family</code> on a sidebar,
+                reaches the components inside it too, but headings, code and keys keep their own tokens.
+            </li>
+            <li>
+                To set <code>--tb-font-family</code> on a region rather than on <code>:root</code>, put it in the
+                region's <code>style</code> attribute; set by a rule in your stylesheet, it doesn't reach the
+                components.
+            </li>
+        </ul>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A font for headings</TbText>
         <TbText>
-            The display, headline and title text styles, along with the titles of cards, dialogs, empty states and
-            accordion items, take <code>--tb-font-family-heading</code>, which is <code>--tb-font-family</code>
-            unless you set it. Set it to give those headings a display font while body text, subtitles and controls
-            keep the main font. Heading weights still come from <code>--tb-font-weight-*</code>. A region that
-            sets <code>--tb-font-family</code> in its <code>style</code> attribute changes its headings too; to change
-            them along with a <code>font-family</code> of its own, set <code>--tb-font-family-heading</code> on the
-            region as well.
+            Set <code>--tb-font-family-heading</code> to give headings a display font while body text, subtitles and
+            controls keep the main font. The display, headline and title text styles take it, along with the titles of
+            cards, dialogs, empty states and accordion items. Until you set it, it's <code>--tb-font-family</code>.
         </TbText>
         <CodeBlock Label="A font for headings" Code="@HeadingFont" Language="CodeLanguage.Css" />
+        <ul>
+            <li>Heading weights still come from <code>--tb-font-weight-*</code>.</li>
+            <li>
+                A region that sets <code>--tb-font-family</code> in its <code>style</code> attribute changes its
+                headings too. To change them along with a <code>font-family</code> of its own, set
+                <code>--tb-font-family-heading</code> on the region as well.
+            </li>
+        </ul>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Your own type for the page</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Keep your page's own font and sizes</TbText>
         <TbText>
             To keep the page's type your own instead, set it on <code>html</code> or <code>body</code> in your
             stylesheet. The themed page's type sits in a cascade layer and uses zero-specificity selectors, so any rule
@@ -157,6 +465,29 @@
             Text fields, tabs, menu items and the other controls set their own line height, so a line height of yours
             doesn't change how tall they are.
         </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">The type scale</TbText>
+        <TbText>
+            The sizes run from <code>--tb-font-size-xs</code>, 12px, to <code>--tb-font-size-5xl</code>, 48px.
+            <code>TbText</code>'s styles use them:
+        </TbText>
+        <ul>
+            <li>
+                <code>Display</code> grows with the window, from <code>--tb-font-size-3xl</code> on a phone to
+                <code>--tb-font-size-5xl</code> on a wide screen. The other styles keep one size.
+            </li>
+            <li>No style uses <code>--tb-font-size-4xl</code>, which is there for your own headings.</li>
+            <li>
+                <code>Display</code>, <code>Headline</code> and <code>Title</code> take
+                <code>--tb-letter-spacing-tight</code>. To give headings the same letter spacing as body text, set
+                that token to <code>var(--tb-letter-spacing-normal)</code>.
+            </li>
+            <li>
+                In browsers that support it, <code>Display</code>, <code>Headline</code> and <code>Title</code> balance
+                their lines, and <code>Body</code> and <code>BodySmall</code> try not to leave one word alone on the
+                last line.
+            </li>
+        </ul>
 
         <DocsHeading Id="density" Text="Density" Class="docs-section" />
         <TbText>
@@ -216,11 +547,19 @@
             Small and large menus, list boxes and trees work their heights out from <code>--tb-item-height</code>, and
             small and large tables and grids from <code>--tb-row-height</code>. To choose one of those heights
             yourself, set <code>--tb-item-height-sm</code>, <code>--tb-item-height-lg</code>,
-            <code>--tb-row-height-sm</code> or <code>--tb-row-height-lg</code>. In those two sizes they come before a
-            component's own token, such as <code>--tb-table-row-height</code>. A list box's options add 8px of padding
-            to theirs. Density doesn't set these four, so your value holds in both densities unless you set another
-            inside <code>[data-tb-density="compact"]</code>.
+            <code>--tb-row-height-sm</code> or <code>--tb-row-height-lg</code>:
         </TbText>
+        <ul>
+            <li>
+                In those two sizes they come before a component's own token, such as
+                <code>--tb-table-row-height</code>.
+            </li>
+            <li>A list box's options add 8px of padding to theirs.</li>
+            <li>
+                Density doesn't set these four, so your value holds in both densities unless you set another inside
+                <code>[data-tb-density="compact"]</code>.
+            </li>
+        </ul>
         <DocsCallout Tone="Tone.Warning" Title="Changing the control height on your own element">
             The small and large heights are worked out from <code>--tb-control-height</code> only where a density is
             set: on the page or on a <code>data-tb-density</code> region. To change <code>--tb-control-height</code> on
@@ -235,52 +574,71 @@
         </TbText>
         <CodeBlock Label="Token overrides" Code="@Overrides" Language="CodeLanguage.Css" />
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Which properties to rely on</TbText>
-        <TbText>
-            <code>TbTokens</code> lists every custom property an app may set or read: <code>Theme</code> for the theme's
-            tokens, <code>Component</code> for the tokens that restyle one component, and <code>SetByComponents</code>
-            for values a component sets for your CSS to read, such as <code>--tb-scroll-lock-offset</code>. Its
-            <code>Classes</code> are the classes you may put on your own elements, such as
-            <code>tb-visually-hidden</code>. A property that starts with <code>--_tb-</code>, such as a dialog's
-            position, is part of a component's own workings. It can change in any release, so don't set or read
-            it.
-        </TbText>
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Misspelled tokens</TbText>
-        <TbText>
-            A misspelled token, such as <code>--tb-color-boder</code>, changes nothing, so Trailblazor names it in the
-            browser's console. Once, as it does for <a href="guides/theming#other-stylesheets">other stylesheets</a>,
-            it checks the <code>--tb-</code> names your same-origin stylesheets and inline styles set or read with
-            <code>var()</code>, and warns about each one that isn't Trailblazor's, unless you both set and read it, as
-            you would a property of your own. Set <code>options.WarnAboutUnknownTokens</code> to
-            <code>builder.Environment.IsDevelopment()</code> to warn only in Development, or to <code>false</code> to
-            turn it off; in an app with a <code>.Client</code> project, set it in both projects.
-        </TbText>
-
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A primary for part of a page</TbText>
         <TbText>
-            The primary's hover, pressed, subtle and text colors and the focus ring are worked out from
-            <code>--tb-color-primary</code> wherever it is set: on the page, in a palette, or in an element's
-            <code>style</code>. So one color re-themes a part of a page, states included. You can still set any of the
-            derived tokens yourself, on the same element as the primary. The secondary's hover, pressed, subtle and
-            text colors follow <code>--tb-color-secondary</code> the same way, and each status color's follow
-            <code>--tb-color-success</code>, <code>--tb-color-warning</code>, <code>--tb-color-danger</code> or
-            <code>--tb-color-info</code>.
+            One color re-themes a part of a page, states included. The primary's hover, pressed, subtle and text colors
+            and the focus ring are worked out from <code>--tb-color-primary</code> wherever it is set: on the page, in a
+            palette, or in an element's <code>style</code>.
         </TbText>
         <CodeBlock Label="A primary for part of a page" Code="@RegionPrimary" />
+        <ul>
+            <li>You can still set any of the derived tokens yourself, on the same element as the primary.</li>
+            <li>
+                The secondary's hover, pressed, subtle and text colors follow <code>--tb-color-secondary</code> the same
+                way.
+            </li>
+            <li>
+                Each status color's follow <code>--tb-color-success</code>, <code>--tb-color-warning</code>,
+                <code>--tb-color-danger</code> or <code>--tb-color-info</code>.
+            </li>
+        </ul>
         <DocsCallout Tone="Tone.Warning" Title="A primary set from a class">
             If you set the primary, the secondary or a status color from a class in your stylesheet instead of
             <code>style</code>, also put an empty <code>data-tb-palette</code> attribute on that element so its states
             follow.
         </DocsCallout>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Which properties to rely on</TbText>
+        <TbText><code>TbTokens</code> lists every custom property an app may set or read:</TbText>
+        <ul>
+            <li><code>Theme</code>: the theme's tokens.</li>
+            <li><code>Component</code>: the tokens that restyle one component.</li>
+            <li>
+                <code>SetByComponents</code>: values a component sets for your CSS to read, such as
+                <code>--tb-scroll-lock-offset</code>.
+            </li>
+        </ul>
+        <TbText>
+            Its <code>Classes</code> are the classes you may put on your own elements, such as
+            <code>tb-visually-hidden</code>.
+        </TbText>
+        <TbText>
+            A property that starts with <code>--_tb-</code>, such as a dialog's position, is part of a component's own
+            workings. It can change in any release, so don't set or read it.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Misspelled tokens</TbText>
+        <TbText>
+            A misspelled token, such as <code>--tb-color-boder</code>, changes nothing, so Trailblazor names it in the
+            browser's console. The check runs once, along with the one for
+            <a href="guides/theming#other-stylesheets">other stylesheets</a>. It looks at the <code>--tb-</code> names
+            your same-origin stylesheets and inline styles set or read with <code>var()</code>, and warns about each one
+            that isn't Trailblazor's. A name you both set and read, as you would a property of your own, gets no
+            warning.
+        </TbText>
+        <TbText>
+            To warn only in Development, set <code>options.WarnAboutUnknownTokens</code> to
+            <code>builder.Environment.IsDevelopment()</code>. To turn the warning off, set it to <code>false</code>. In
+            an app with a <code>.Client</code> project, set it in both projects.
+        </TbText>
+
         <DocsHeading Id="restyle" Text="Restyle one component" Class="docs-section" />
         <TbText>To change one component rather than the whole theme, reach for these in order:</TbText>
         <ol>
             <li>
                 Its own tokens, such as <code>--tb-button-radius</code>, listed under Design tokens or in the notes on
-                its page. Set one
-                on the page to change the component everywhere, or on an element to change it only inside that element.
+                its page. Set one on the page to change the component everywhere, or on an element to change it only
+                inside that element.
             </li>
             <li>
                 Its <code>Classes</code> parameter, a <code>ButtonClasses</code> or <code>FieldClasses</code> record for
@@ -295,12 +653,21 @@
         </ol>
         <CodeBlock Label="app.css" Code="@Restyle" />
         <TbText>
-            <code>Class</code> and <code>Style</code> go on a component's outer element. A menu, popover, select,
-            autocomplete, color picker or date range picker keeps its popup inside that element, so reach the popup
-            through your class and the popup's <code>data-part</code>, such as
-            <code>.account-menu [data-part="menu"]</code>. A tooltip's <code>Class</code> goes on a span around its
-            trigger, with the bubble inside, and <code>BubbleClass</code> adds a class to the bubble itself.
+            <code>Class</code> and <code>Style</code> go on a component's outer element. To reach a popup or a tooltip:
         </TbText>
+        <ul>
+            <li>
+                A menu, popover, select, autocomplete, color picker or date range picker keeps its popup inside that
+                element, so use your class and the popup's <code>data-part</code>, such as
+                <code>.account-menu [data-part="menu"]</code>.
+            </li>
+            <li>
+                A tooltip's <code>Class</code> goes on a span around its trigger, with the bubble inside.
+                <code>BubbleClass</code> adds a class to the bubble itself.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Underlined fields</TbText>
         <TbText>
             Fields have tokens for their edges and fill, so you can make them quieter, such as underlined fields for a
             dense screen. <code>--tb-field-border-width</code> takes one to four widths, so <code>0 0 1px</code>
@@ -309,7 +676,7 @@
         </TbText>
         <CodeBlock Label="app.css" Code="@QuietFields" />
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What shows above what</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Stacking order and z-index</TbText>
         <TbText>
             Popovers, menus, toasts and dialogs open in the browser's top layer, above every
             <code>z-index</code> on the page. The rest use these values, so you can place an element of your own
@@ -335,45 +702,162 @@
             A component's <code>.razor.css</code> applies only to the elements that component writes itself, so a rule
             in it can't reach a Trailblazor component's parts. Put the component inside an element of your own and
             reach past it with <code>::deep</code>. The element has to be there: <code>::deep</code> needs a scoped
-            element above the part it styles. A menu, popover, select, autocomplete, color picker or date range picker
-            keeps its popup inside the component's element, so <code>::deep</code> reaches the popup too.
+            element above the part it styles.
         </TbText>
         <CodeBlock Label="TrailMenu.razor" Code="@ScopedMarkup" />
         <CodeBlock Label="TrailMenu.razor.css" Code="@ScopedCss" />
+        <TbText>
+            A menu, popover, select, autocomplete, color picker or date range picker keeps its popup inside the
+            component's element, so <code>::deep</code> reaches the popup too.
+        </TbText>
         <TbText>
             A page's scoped CSS can't reach what renders in <code>TbRoot</code>: dialogs opened from
             <code>IDialogService</code> and toasts from <code>IToastService</code>. Give a dialog your class names with
             <code>DialogOptions.Classes</code> and style them, like toasts, from your global stylesheet.
         </TbText>
 
-        <DocsHeading Id="brand" Text="Try a brand color" Class="docs-section" />
+        <DocsHeading Id="chart-colors" Text="Chart colors" Class="docs-section" />
+        <TbText>Charts take their colors from three sets of tokens, each with a light and a dark value:</TbText>
+        <ul>
+            <li>
+                <code>--tb-chart-series-1</code> to <code>-8</code>: a color for each series, in an order that keeps
+                neighbors easy to tell apart for color-blind readers. Each has 3:1 contrast against the surface. A
+                ninth series takes the first color again, dashed or outlined, as the chart's
+                <a href="components/chart#many-series">More than eight series</a> shows.
+            </li>
+            <li>
+                <code>--tb-chart-sequential-1</code> to <code>-9</code>: one blue from the least value to the most,
+                for amounts in order, such as a range of heights or a heat map's cells.
+            </li>
+            <li>
+                <code>--tb-chart-diverging-1</code> to <code>-9</code>: blue below a gray midpoint at step 5 and amber
+                above it, for values either side of a middle, such as a change from last year or answers from poor to
+                excellent. Blue and amber stay apart for color-blind readers.
+            </li>
+        </ul>
+        <div class="docs-ramps" aria-hidden="true">
+            @foreach (var ramp in new[] { "series", "sequential", "diverging" })
+            {
+                <span>@ramp</span>
+                <span>
+                    @for (var step = 1; step <= (ramp == "series" ? 8 : 9); step++)
+                    {
+                        <span class="docs-swatch" style="@($"background: var(--tb-chart-{ramp}-{step})")"></span>
+                    }
+                </span>
+            }
+        </div>
         <TbText>
-            Pick a color to see it as the primary, with the hover, pressed, selected and focus colors that follow from
-            it, then copy the CSS. If the color is too light for readable text on it in light mode, or too dark in dark
-            mode, it is darkened or lightened just that far; otherwise it is used as picked. To set the secondary,
-            neutral and status colors too, with corners, font, density and a contrast check, open the
-            <a href="guides/theme-studio">theme studio</a>.
+            Set a token on the root, or on an element, to change it there. A built-in palette leaves the chart colors as
+            they are.
         </TbText>
-        <TbColorPicker Label="Brand color" @bind-Value="_brand" class="docs-demo" />
-        <div class="docs-brand-preview docs-demo" style="@($"--tb-color-primary: {BrandPrimary}")">
-            <TbStack Row Gap="2" Wrap Align="Align.Center">
-                <TbButton>Save</TbButton>
-                <TbButton Variant="Variant.Soft">Preview</TbButton>
-                <TbCheckbox Label="Share with team" @bind-Value="_share" />
-                <TbChip Text="Open" Selected SelectedChanged="(bool _) => { }" />
-            </TbStack>
-            <TbList aria-label="Trails with your brand color">
-                <TbListItem Selected OnClick="() => { }">Ridge loop</TbListItem>
-                <TbListItem OnClick="() => { }">Creek path</TbListItem>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Series colors for a brand</TbText>
+        <TbText>
+            To give a brand's charts their own series colors, set <code>Chart</code> on its
+            <a href="guides/theming#seeded-palette">seeded palette</a>. The first color is the first series', and so on,
+            up to eight.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
+        <ul>
+            <li>
+                A series past the list keeps Trailblazor's color, so give all eight for a chart of many series.
+            </li>
+            <li>
+                Each dark form is <code>ChartDark</code>'s color in the same place, or a lighter form of the light one.
+            </li>
+            <li>
+                Choose colors that stay easy to tell from their neighbors in the order for people with red-green color
+                blindness.
+            </li>
+            <li>
+                Give each color 3:1 contrast against the background and the surface in both modes. Trailblazor warns of
+                any that falls short.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Colors for values in order</TbText>
+        <TbText>
+            A series takes a step of a ramp through its <code>Color</code>, as the chart's
+            <a href="components/chart#ramps">Colors for values in order</a> shows. On both ramps, more is further from
+            the surface: the steps run light to dark in light mode and dark to light in dark mode.
+        </TbText>
+        <TbText>
+            Sequential steps 5 to 9 and diverging steps 1, 2, 8 and 9 have 3:1 contrast against the surface. The other
+            steps are close to the surface's color, so use them for marks with their values written on them, or for
+            marks the reader doesn't need to pick out on their own.
+        </TbText>
+
+        <DocsHeading Id="scrollbars" Text="Scrollbars" Class="docs-section" />
+        <TbText>
+            Trailblazor's own scroll boxes, such as a select's list, a dialog's body or a data grid, draw the browser's
+            native scrollbar in the theme's colors. Three tokens set it:
+        </TbText>
+        <ul>
+            <li><code>--tb-scrollbar-thumb</code>: the part you drag, in the palette's strong border color.</li>
+            <li><code>--tb-scrollbar-track</code>: behind the thumb, transparent so the surface shows through.</li>
+            <li>
+                <code>--tb-scrollbar-width</code>: <code>auto</code> for the platform's width, or <code>thin</code>. A
+                thin bar is a smaller target to drag, so keep <code>auto</code> where people drag the bar, such as in
+                long lists.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">The page's own scrollbar</TbText>
+        <TbText>
+            The page's own bar keeps the browser's look until you add <code>data-tb-scrollbars</code> to
+            <code>&lt;html&gt;</code>. Then the page's bar takes all three tokens, and every scroll box in your app
+            takes the colors.
+        </TbText>
+        <CodeBlock Label="App.razor" Code="@ScrollbarPage" />
+        <CodeBlock Label="app.css" Code="@ScrollbarWidth" Language="CodeLanguage.Css" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Scroll boxes in your app</TbText>
+        <TbText>
+            Scrollbar colors are inherited, but the width isn't. So your own scroll boxes inside any Trailblazor
+            component, layout ones such as <code>TbAppShell</code> and <code>TbStack</code> included, already take the
+            colors, though not the width.
+        </TbText>
+        <ul>
+            <li>
+                To style your bars, set the tokens rather than <code>scrollbar-color</code> on
+                <code>&lt;html&gt;</code>, which the components would override inside them.
+            </li>
+            <li>
+                To theme one element's bar, width included, put <code>data-tb-scrollbars</code> on it. The bars inside
+                it take its colors.
+            </li>
+            <li>
+                To change the thumb for part of a page, set <code>--tb-scrollbar-thumb</code> there. In a region with a
+                palette set through <code>data-tb-palette</code>, the thumb already follows the palette.
+            </li>
+            <li>
+                To give a box the browser's default colors instead, set <code>scrollbar-color: auto</code> on it in your
+                stylesheet.
+            </li>
+        </ul>
+        <TbText>This region opts in on its own, with a thin bar and the primary color as its thumb:</TbText>
+        <div data-tb-scrollbars class="docs-scrollbar-demo docs-demo" tabindex="0" role="region" aria-label="Trails"
+             style="--tb-scrollbar-width: thin; --tb-scrollbar-thumb: var(--tb-color-primary)">
+            <TbList aria-label="Trail names">
+                @foreach (var trail in ScrollbarTrails)
+                {
+                    <TbListItem>@trail</TbListItem>
+                }
             </TbList>
         </div>
-        <CodeBlock Label="app.css" Code="@BrandCss" />
+        <CodeBlock Label="A region with its own scrollbar" Code="@ScrollbarRegion" />
+        <TbText>
+            The bar stays the browser's own, so it keeps overlay scrollbars on macOS and scrolls as it always does. In
+            forced colors, every bar goes back to the system's. A bar Trailblazor hides, such as on a dock's row of
+            tabs, stays hidden.
+        </TbText>
 
         <DocsHeading Id="other-stylesheets" Text="Other stylesheets" Class="docs-section" />
         <TbText>
-            The rule that lets your CSS win also lets any other stylesheet outside a layer win. A global rule such as
-            <code>* { margin: 0; padding: 0; }</code>, which many resets and some component libraries ship, then strips
-            the components' own spacing:
+            Trailblazor's CSS sits in cascade layers so that yours wins over it, and that lets any other stylesheet
+            outside a layer win too. A global rule such as <code>* { margin: 0; padding: 0; }</code>, which many resets
+            and some component libraries ship, then strips the components' own spacing:
         </TbText>
         <ul>
             <li>Dialogs sit in the page's top corner.</li>
@@ -399,10 +883,13 @@
             A layered stylesheet still reaches whatever Trailblazor leaves unset, so Trailblazor sets the themed page's
             font, font weight and letter spacing, the alignment of its own buttons' content, the components' margins
             (including the auto margins that center a dialog), <code>kbd</code> colors and focus outlines, which resets
-            such as Bootstrap's change. Your own CSS outside a layer wins over Trailblazor's, so rules for elements such
-            as <code>h1</code>–<code>h6</code>, <code>label</code> or <code>legend</code> restyle the components'
-            headings and labels too. Put those rules in a layer ordered before Trailblazor's, such as the other
-            stylesheet's, or scope them to your own content.
+            such as Bootstrap's change.
+        </TbText>
+        <TbText>
+            Your own CSS outside a layer wins over Trailblazor's, so rules for elements such as
+            <code>h1</code>–<code>h6</code>, <code>label</code> or <code>legend</code> restyle the components' headings
+            and labels too. Put those rules in a layer ordered before Trailblazor's, such as the other stylesheet's, or
+            scope them to your own content.
         </TbText>
 
         <DocsHeading Id="beside-another-library" Text="Running beside another library" Class="docs-section" />
@@ -437,205 +924,6 @@
             takes focus, or handles Escape and stops it, the popup has it and the dialog stays open. If a popup leaves
             focus in the dialog and lets Escape through, Escape cancels the dialog, unless <code>DismissOnEscape</code>
             is off.
-        </TbText>
-
-        <DocsHeading Id="seeded-palette" Text="A palette from seed colors" Class="docs-section" />
-        <TbText>
-            Give a palette a few seed colors and <code>TbThemeHead</code> writes its CSS, so the app needs none of its
-            own. <code>Primary</code> is required. <code>Neutral</code> tints the backgrounds, text, borders and the
-            neutral tone, keeping the built-in grays' lightness in both modes. <code>PrimaryDark</code>,
-            <code>Secondary</code> and <code>SecondaryDark</code> are optional, and so are the status colors
-            <code>Success</code>, <code>Warning</code>, <code>Danger</code> and <code>Info</code> and their dark forms;
-            a secondary or status color left out keeps the stylesheet's. When a dark color is left out, Trailblazor uses a lighter
-            form of the light one, except for a warning: choose a light warning that takes dark text, as amber does, and
-            it serves dark mode too. <code>Chart</code> gives up to eight colors for a chart's series, in order, and
-            <code>ChartDark</code> their dark forms, as <a href="#chart-colors">Chart colors</a> explains. Each seed
-            is a hex color or an <code>oklch()</code> color.
-            Under a Content Security Policy, the palette's <code>&lt;style&gt;</code> takes <code>TbThemeHead</code>'s
-            <code>Nonce</code>, as the <a href="guides/security">Content Security Policy</a> guide shows.
-        </TbText>
-        <CodeBlock Label="Program.cs" Code="@SeededPalette" />
-        <TbText>
-            The focus ring and the hover, pressed, subtle and text colors of the primary, the secondary and each status
-            color follow from the seeds as they do for a built-in palette. Text on a filled button is white or
-            near-black, whichever reads better. Trailblazor checks the result once per app, in both modes, and logs a
-            warning naming the tokens and the ratio for each text color under 4.5:1 against its background, and for the
-            strong border, the primary or the focus ring under 3:1 against the page background, and for a chart color
-            under 3:1 against the background or the surface. To warn only in Development, set
-            <code>WarnAboutContrast</code> to <code>builder.Environment.IsDevelopment()</code>.
-        </TbText>
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">More than one palette</TbText>
-        <TbText>
-            List the app's other palettes, such as one for each customer's brand, in <code>Theme.Palettes</code>.
-            <code>TbThemeHead</code> writes the CSS of each one that has seeds and checks its contrast, once per app. A
-            region then takes one by its name in <code>data-tb-palette</code>, and
-            <code>IThemeService.SetPaletteAsync</code> switches the page to one. After a reload,
-            <code>IThemeService.Palette</code> is the listed palette, seeds included. To let people choose among them,
-            pass the same palettes to the theme picker's <code>Palettes</code>.
-        </TbText>
-        <CodeBlock Label="Program.cs and a page" Code="@MorePalettes" />
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A palette the app learns as it runs</TbText>
-        <TbText>
-            For a palette the app doesn't know when it starts, such as the brand color a customer saves in their
-            settings, render <code>TbPaletteStyle</code>, which writes the same CSS <code>TbThemeHead</code> would. Put
-            it anywhere on the page. It colors every element whose <code>data-tb-palette</code> names the palette, so
-            one customer's records can show in their brand beside the app's own colors. Under a Content Security
-            Policy, give it the response's <code>Nonce</code>, as you give <code>TbThemeHead</code>.
-        </TbText>
-        <CodeBlock Label="CustomerPage.razor" Code="@TenantPalette" />
-        <TbText>
-            To switch the whole page, pass a seeded palette to <code>IThemeService.SetPaletteAsync</code>. It adds the
-            palette's CSS to the page, with the nonce the page loaded with, and remembers the CSS with the choice, so
-            the next visit starts in the palette before the page paints. After a reload,
-            <code>IThemeService.Palette</code> names the palette without its seeds, unless
-            <code>Theme.Palettes</code> lists it, so keep the color in the app's own settings, as below.
-        </TbText>
-        <CodeBlock Label="AccentSetting.razor" Code="@AccentPalette" />
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">In a standalone WebAssembly app</TbText>
-        <TbText>
-            A standalone app has no <code>TbThemeHead</code>, so put a <code>TbPaletteStyle</code> in its layout for
-            the app's palette and each one in <code>Theme.Palettes</code>, and copy the theme script into <code>index.html</code> as
-            <a href="#light-and-dark">Light and dark</a> shows. Until the app has loaded, the page shows the default
-            palette's colors; to color it from the first paint, put the CSS in a stylesheet of your own instead, as
-            <a href="#custom-palette">Your own palette</a> shows. A palette the user chose through
-            <code>SetPaletteAsync</code> comes back from the first paint, since the theme script keeps its CSS.
-        </TbText>
-        <CodeBlock Label="MainLayout.razor" Code="@StandalonePalette" />
-        <TbText>
-            <code>Palette.ToCss()</code> returns a seeded palette's CSS, the same CSS <code>TbPaletteStyle</code>
-            writes, so a small tool or a test can write it to a stylesheet of your own. The
-            <a href="guides/theme-studio">theme studio</a> exports it too. Link the stylesheet in
-            <code>index.html</code> after Trailblazor's, remove the palette's <code>TbPaletteStyle</code>, and set the
-            palette by name alone: <code>new Palette("brand")</code>, without seeds. The theme script's attributes set
-            the first paint's palette and density, so give it <code>data-palette="brand"</code> too, and
-            <code>data-density="compact"</code> for a compact app.
-        </TbText>
-        <CodeBlock Label="SavePaletteCss.cs and index.html" Code="@SavePaletteCss" />
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check a palette's contrast</TbText>
-        <TbText>
-            <code>Palette.CheckContrast()</code> gives the pairs <code>TbThemeHead</code> warns about, each a
-            <code>ContrastProblem</code> with the mode, the two tokens, their ratio and the minimum. Check a palette a
-            customer chooses before saving it, and tell them which colors are hard to read.
-        </TbText>
-        <CodeBlock Label="BrandSettings.razor" Code="@CheckContrast" />
-
-        <DocsHeading Id="custom-palette" Text="Your own palette" Class="docs-section" />
-        <TbText>
-            A palette is a block of color tokens for one value of <code>data-tb-palette</code>. Use
-            <code>light-dark()</code> so each color has its light and dark value, and set the background, surface, text,
-            border, primary, secondary and neutral tokens, and the four status colors with the text on them, such as
-            <code>--tb-color-danger</code> and <code>--tb-color-on-danger</code>. The states of the primary, the
-            secondary and the status colors follow from those colors, and the focus ring from the primary. The
-            built-in palettes in <code>trailblazor.css</code> list every token a palette sets.
-        </TbText>
-        <CodeBlock Label="A custom palette" Code="@CustomPalette" Language="CodeLanguage.Css" />
-        <TbText>
-            Choose it by the name its rule matches, as you would a built-in palette: <code>new Palette("forest")</code>
-            in <code>TrailblazorOptions.Theme</code> or <code>IThemeService.SetPaletteAsync</code>. It is applied before
-            the page first paints and remembered like any other palette. For a picker of your own,
-            <code>Palette.BuiltIn</code> lists the built-in palettes.
-        </TbText>
-        <CodeBlock Label="Program.cs" Code="@CustomPaletteOption" />
-
-        <DocsHeading Id="chart-colors" Text="Chart colors" Class="docs-section" />
-        <TbText>Charts take their colors from three sets of tokens, each with a light and a dark value:</TbText>
-        <ul>
-            <li>
-                <code>--tb-chart-series-1</code> to <code>-8</code>: a color for each series, in an order that keeps
-                neighbors easy to tell apart for color-blind readers. Each has 3:1 contrast against the surface. A
-                ninth series takes the first color again, dashed or outlined, as the chart's
-                <a href="components/chart#many-series">More than eight series</a> shows.
-            </li>
-            <li>
-                <code>--tb-chart-sequential-1</code> to <code>-9</code>: one blue from the least value to the most,
-                for amounts in order, such as a range of heights or a heat map's cells.
-            </li>
-            <li>
-                <code>--tb-chart-diverging-1</code> to <code>-9</code>: blue below a gray midpoint at step 5 and amber
-                above it, for values either side of a middle, such as a change from last year or answers from poor to
-                excellent. Blue and amber stay apart for color-blind readers.
-            </li>
-        </ul>
-        <div class="docs-ramps" aria-hidden="true">
-            @foreach (var ramp in new[] { "series", "sequential", "diverging" })
-            {
-                <span>@ramp</span>
-                <span>
-                    @for (var step = 1; step <= (ramp == "series" ? 8 : 9); step++)
-                    {
-                        <span class="docs-swatch" style="@($"background: var(--tb-chart-{ramp}-{step})")"></span>
-                    }
-                </span>
-            }
-        </div>
-        <TbText>
-            On both ramps, more is further from the surface: the steps run light to dark in light mode and dark to light
-            in dark mode. Sequential steps 5 to 9 and diverging steps 1, 2, 8 and 9 have 3:1 contrast against the
-            surface. The other steps are close to the surface's color, so use them for marks with their values
-            written on them, or for marks the reader doesn't need to pick out on their own. A series takes a step
-            through its <code>Color</code>, as the chart's <a href="components/chart#ramps">Colors for values in
-            order</a> shows. Set a token on the root, or on an element, to change it there.
-        </TbText>
-        <TbText>
-            A built-in palette leaves the chart colors as they are. To give a brand's charts their own series colors,
-            set <code>Chart</code> on its seeded palette: the first color is the first series', and so on, up to
-            eight. A series past the list keeps the stylesheet's color, so give all eight for a chart of many series.
-            Each dark form is <code>ChartDark</code>'s color in the same place, or a lighter form of the light one.
-            Choose colors that stay easy to tell from their neighbors in the order for people with red-green color
-            blindness, and that each have 3:1 contrast against the background and the surface in both modes;
-            Trailblazor warns of any that don't.
-        </TbText>
-        <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
-
-        <DocsHeading Id="scrollbars" Text="Scrollbars" Class="docs-section" />
-        <TbText>
-            Trailblazor's own scroll boxes, such as a select's list, a dialog's body or a data grid, draw the browser's
-            native scrollbar in the theme's colors. Three tokens set it:
-        </TbText>
-        <ul>
-            <li><code>--tb-scrollbar-thumb</code>: the part you drag, in the palette's strong border color.</li>
-            <li><code>--tb-scrollbar-track</code>: behind the thumb, transparent so the surface shows through.</li>
-            <li>
-                <code>--tb-scrollbar-width</code>: <code>auto</code> for the platform's width, or <code>thin</code>. A
-                thin bar is a smaller target to drag, so keep <code>auto</code> where people drag the bar, such as in
-                long lists.
-            </li>
-        </ul>
-        <TbText>
-            Scrollbar colors are inherited, but the width isn't. So your own scroll boxes inside any Trailblazor
-            component, layout ones such as <code>TbAppShell</code> and <code>TbStack</code> included, already take the
-            colors, though not the width. To style your bars, set the tokens rather than <code>scrollbar-color</code>
-            on <code>&lt;html&gt;</code>, which the components would override inside them. To give a box the browser's
-            default colors instead, set <code>scrollbar-color: auto</code> on it in your stylesheet.
-        </TbText>
-        <TbText>
-            The page's own bar keeps the browser's look until you add <code>data-tb-scrollbars</code> to
-            <code>&lt;html&gt;</code>. Then the page's bar takes all three tokens, and every scroll box in your app
-            takes the colors. On any other element, the attribute themes that element's bar, and the bars inside it
-            take its colors. The thumb follows a palette set with <code>data-tb-palette</code>; to change it for part
-            of a page without a palette, set <code>--tb-scrollbar-thumb</code> there.
-        </TbText>
-        <CodeBlock Label="App.razor" Code="@ScrollbarPage" />
-        <CodeBlock Label="app.css" Code="@ScrollbarWidth" Language="CodeLanguage.Css" />
-        <TbText>This region opts in on its own, with a thin bar and the primary color as its thumb:</TbText>
-        <div data-tb-scrollbars class="docs-scrollbar-demo docs-demo" tabindex="0" role="region" aria-label="Trails"
-             style="--tb-scrollbar-width: thin; --tb-scrollbar-thumb: var(--tb-color-primary)">
-            <TbList aria-label="Trail names">
-                @foreach (var trail in ScrollbarTrails)
-                {
-                    <TbListItem>@trail</TbListItem>
-                }
-            </TbList>
-        </div>
-        <CodeBlock Label="A region with its own scrollbar" Code="@ScrollbarRegion" />
-        <TbText>
-            The bar stays the browser's own, so it keeps overlay scrollbars on macOS and scrolls as it always does. In
-            forced colors, every bar goes back to the system's. A bar Trailblazor hides, such as on a dock's row of
-            tabs, stays hidden.
         </TbText>
 
         <DocsHeading Id="motion" Text="Motion" Class="docs-section" />
@@ -710,9 +998,12 @@
         </ul>
         <TbText>
             The other text and background colors stay as the palette sets them. A
-            <a href="guides/theming#seeded-palette">palette from seed colors</a> gets the stronger colors too. A token
-            you set in your own stylesheet, such as in a palette of your own, keeps your value, so set a stronger one
-            for this case:
+            <a href="guides/theming#seeded-palette">palette from seed colors</a> gets the stronger colors too.
+        </TbText>
+        <TbText>
+            A token you set in your own stylesheet, such as in a
+            <a href="guides/theming#custom-palette">custom palette</a>, keeps your value, so set a stronger one for this
+            case:
         </TbText>
         <CodeBlock Label="app.css" Code="@MoreContrast" />
 
@@ -726,10 +1017,14 @@
         <TbText>
             An app serves them from <code>_content/Trailblazor/tokens/</code>, and the package holds them in
             <code>staticwebassets/tokens/</code>. An app doesn't load them at run time, and they come to about 340 KB
-            across 27 files. A PWA whose service worker precaches <code>.json</code> files, as the Blazor PWA template's
-            does, can add a pattern for <code>_content/Trailblazor/tokens/</code> to <code>offlineAssetsExclude</code>
-            in <code>service-worker.published.js</code>.
+            across 27 files.
         </TbText>
+        <TbText>
+            A PWA whose service worker precaches <code>.json</code> files, as the Blazor PWA template's does, can add a
+            pattern for <code>_content/Trailblazor/tokens/</code> to <code>offlineAssetsExclude</code> in
+            <code>service-worker.published.js</code>.
+        </TbText>
+        <TbText>The files are:</TbText>
         <ul>
             <li>
                 <a href="@TokenFile("tokens.json")" download>tokens.json</a>: every theme token in light
@@ -757,14 +1052,21 @@
                 compact density changes.
             </li>
         </ul>
+        <TbText>Load the files in this order, and let a later file's token replace an earlier one's:</TbText>
+        <ol>
+            <li><code>tokens.json</code>.</li>
+            <li>For dark mode, <code>tokens.dark.json</code>.</li>
+            <li>A palette's file and, for dark mode, its dark file after it.</li>
+            <li>For compact density, <code>tokens.compact.json</code>.</li>
+        </ol>
         <TbText>
-            Load the files in this order, and let a later file's token replace an earlier one's:
-            <code>tokens.json</code>, then <code>tokens.dark.json</code> for dark mode, then a palette's file and, for
-            dark mode, its dark file, then <code>tokens.compact.json</code>. A palette's light file holds all of that
-            palette's colors in light mode, so it replaces the palette colors <code>tokens.dark.json</code> set, and
-            its dark file gives them the palette's dark values. The other files after <code>tokens.json</code> hold
-            only what they change. In Tokens Studio, add each file as a token set, order the sets in the list as above
-            (a set lower in the list wins), and make a theme for each mode and palette that turns on its sets.
+            A palette's light file holds all of that palette's colors in light mode, so it replaces the palette colors
+            <code>tokens.dark.json</code> set, and its dark file gives them the palette's dark values. The other files
+            after <code>tokens.json</code> hold only what they change.
+        </TbText>
+        <TbText>
+            In Tokens Studio, add each file as a token set, order the sets in the list as above (a set lower in the list
+            wins), and make a theme for each mode and palette that turns on its sets.
         </TbText>
         <TbText>
             A token's path is its custom property's name without <code>--tb-</code>, split before the last word:
@@ -886,6 +1188,17 @@
         :root {
             --tb-color-primary: {{BrandPrimary}};
         }
+        """;
+
+    private const string FirstToken = """
+        :root {
+            --tb-color-primary: light-dark(#0f766e, #5eead4);
+        }
+        """;
+
+    private const string FirstPalette = """
+        builder.Services.AddTrailblazor(options =>
+            options.Theme.Palette = Palette.Cobalt);
         """;
 
     private const string QuietFields = """
@@ -1096,7 +1409,7 @@
         builder.Services.AddTrailblazor(options =>
             options.Theme.Palette = new Palette("brand")
             {
-                Seeds = new() { Primary = "#1F5FAD", Neutral = "#5B6472" },
+                Seeds = new() { Primary = "#1F5FAD" },
             });
         """;
 

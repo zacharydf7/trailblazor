@@ -4,31 +4,81 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="choose" Text="Choose bUnit or Playwright" />
         <TbTableOfContentsItem TargetId="bunit" Text="Set up bUnit" />
         <TbTableOfContentsItem TargetId="bunit-fields" Text="Drive fields in bUnit" />
         <TbTableOfContentsItem TargetId="bunit-dialogs" Text="Test dialogs in bUnit" />
         <TbTableOfContentsItem TargetId="announcements" Text="Test what screen readers hear" />
         <TbTableOfContentsItem TargetId="telemetry" Text="Test what a page reports" />
-        <TbTableOfContentsItem TargetId="promises" Text="What every component promises" />
-        <TbTableOfContentsItem TargetId="browser-only" Text="What only a browser shows" />
-        <TbTableOfContentsItem TargetId="playwright" Text="Drive components in Playwright" />
-        <TbTableOfContentsItem TargetId="waiting" Text="Wait for the page" />
-        <TbTableOfContentsItem TargetId="slow-link" Text="Test over a slow link" />
         <TbTableOfContentsItem TargetId="fake-browser" Text="Test copies, saves and the eyedropper" />
-        <TbTableOfContentsItem TargetId="time" Text="Time and motion" />
-        <TbTableOfContentsItem TargetId="snapshots" Text="Snapshots and screenshots" />
+        <TbTableOfContentsItem TargetId="promises" Text="Shared component behavior" />
+        <TbTableOfContentsItem TargetId="browser-only" Text="What to test in a browser" />
+        <TbTableOfContentsItem TargetId="playwright" Text="Drive components in Playwright" />
         <TbTableOfContentsItem TargetId="finding" Text="Find components" />
+        <TbTableOfContentsItem TargetId="waiting" Text="Wait for the page" />
+        <TbTableOfContentsItem TargetId="time" Text="Time and motion" />
+        <TbTableOfContentsItem TargetId="slow-link" Text="Test slow network connections" />
+        <TbTableOfContentsItem TargetId="snapshots" Text="Snapshots and screenshots" />
         <TbTableOfContentsItem TargetId="recipes" Text="Recipes" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Testing</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            Pages built with Trailblazor are meant to be easy to test. One small library sets up bUnit, another drives
-            components in Playwright, and every component can be found by its role and name, the way users find it.
+            Test pages built with Trailblazor in bUnit, in Playwright or in both. One package sets up bUnit, another
+            drives components in Playwright, and both find components by role and name, the way users do.
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="choose" Text="Choose bUnit or Playwright" Class="docs-section" />
+        <TbText>
+            Start with bUnit, which renders your components in the test itself, with no browser or running app. Add a
+            Playwright test for what only a browser can show:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="bUnit or Playwright">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Tool</th>
+                        <th scope="col">Package</th>
+                        <th scope="col">Use it to check</th>
+                        <th scope="col">What it can't show</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">bUnit</th>
+                        <td><code>Trailblazor.Testing</code></td>
+                        <td>
+                            What your C# code decides: the markup and values a page shows, and the dialogs, toasts,
+                            announcements and telemetry it causes
+                        </td>
+                        <td>Anything a script or CSS does, such as moving focus, layout and motion</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Playwright</th>
+                        <td><code>Trailblazor.Testing.Playwright</code></td>
+                        <td>
+                            What happens in the running app: focus, keys, layout, screenshots and accessibility checks
+                        </td>
+                        <td>What stays in the app's .NET code, such as its telemetry</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>This bUnit test checks that a page keeps the size a user chooses:</TbText>
+        <CodeBlock Label="A choice checked in bUnit" Code="@ChooseBunit" />
+        <TbText>
+            This Playwright test checks that focus goes back to a button when the dialog it opened is dismissed. A
+            script moves that focus, so bUnit can't see it:
+        </TbText>
+        <CodeBlock Label="Focus checked in Playwright" Code="@ChoosePlaywright" />
+        <TbText>
+            <a href="guides/testing#browser-only">What to test in a browser</a> lists what each component's script sets.
+            To start from a project with a test of each kind, run <code>dotnet new trailblazor-app --tests</code>; see
+            <a href="guides/getting-started#template">Start from the template</a>.
+        </TbText>
+
         <DocsHeading Id="bunit" Text="Set up bUnit" Class="docs-section" />
         <ol>
             <li>
@@ -101,10 +151,13 @@
         <TbText>
             <code>cut.Tb()</code> finds fields by their labels and drives them the way a user does. A helper the
             <a href="guides/testing#playwright">Playwright helpers</a> also have goes by the same name there: a read
-            such as <code>Text</code> here is <code>TextAsync()</code> there. A grid, tree, sortable list,
-            pagination, breadcrumb trail, stepper, form, query builder, viewport, tabs, context menu, command palette,
-            kanban board or scheduler that's the only one of its kind can be found without its name, as in
-            <code>Grid()</code>.
+            such as <code>Text</code> here is <code>TextAsync()</code> there.
+        </TbText>
+        <CodeBlock Label="Driving fields in bUnit" Code="@BunitDrivers" />
+        <TbText>
+            A grid, tree, sortable list, pagination, breadcrumb trail, stepper, form, query builder, viewport, tabs,
+            context menu, command palette, kanban board or scheduler that's the only one of its kind can be found
+            without its name, as in <code>Grid()</code>.
         </TbText>
         <TbText>
             Every helper's <code>Element</code> is its component's root element, for checking what the helper doesn't
@@ -1157,7 +1210,7 @@
                 </tbody>
             </table>
         </div>
-        <CodeBlock Label="Driving fields in bUnit" Code="@BunitDrivers" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When a helper throws</TbText>
         <ul>
             <li>As in Playwright, choosing refuses a disabled field.</li>
             <li>
@@ -1174,38 +1227,95 @@
                 Choosing needs an interactive page, since a static select is a native one that posts with its form. The
                 slider, autocomplete, color picker and file upload helpers throw on a static page for the same reason.
             </li>
-            <li>
-                A number field without a <code>Format</code> reads what was typed through its own change event, which
-                bUnit's <code>Change</code> doesn't reach. <code>EnterAsync</code> types into either kind.
-            </li>
         </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Read a field's label, errors and state</TbText>
         <TbText>
-            Every field's helper reads the field's label: <code>Label</code>, or <code>LabelAsync()</code> in
-            Playwright, is the label's text without a required field's asterisk, or its <code>AriaLabel</code> when it
-            shows no label. Each also reads the field's error messages: <code>Error</code> is the first one,
-            <code>Errors</code> all of them in order, and <code>IsInvalid</code> whether the field is marked invalid.
-            In Playwright they're <code>ErrorAsync()</code>, <code>ErrorsAsync()</code> and
-            <code>IsInvalidAsync()</code>. <code>IsDisabled</code>, <code>IsReadOnly</code> and <code>IsRequired</code>
-            (<code>IsDisabledAsync()</code>, <code>IsReadOnlyAsync()</code> and <code>IsRequiredAsync()</code> in
-            Playwright) read whether the field is turned off or read-only, by its own setting or its form's, and
-            whether it's required, by its <code>Required</code> or a <code>[Required]</code> on its model property.
-            Use them for checks such as "the field stays off until the terms are accepted".
-            <code>LeaveAsync()</code> moves focus out of the field, which raises its <code>OnBlur</code>, shows its
-            messages where <code>ValidateOn</code> is <code>Blur</code>, and commits what was typed in an editor that
-            commits on leaving, such as a markdown editor or a mention input, which is when its <code>change</code>
-            counts. A text or number field's <code>EnterAsync</code> also leaves the field after typing, as a user
-            moving on would.
+            Every field's helper has these reads, for checks such as "the field stays off until the terms are accepted":
         </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Reads every field's helper has">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">In bUnit</th>
+                        <th scope="col">In Playwright</th>
+                        <th scope="col">What it reads</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Label</code></th>
+                        <td><code>LabelAsync()</code></td>
+                        <td>
+                            The label's text without a required field's asterisk, or the field's <code>AriaLabel</code>
+                            when it shows no label
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Error</code></th>
+                        <td><code>ErrorAsync()</code></td>
+                        <td>The first error message</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Errors</code></th>
+                        <td><code>ErrorsAsync()</code></td>
+                        <td>Every error message, in order</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>IsInvalid</code></th>
+                        <td><code>IsInvalidAsync()</code></td>
+                        <td>Whether the field is marked invalid</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>IsDisabled</code></th>
+                        <td><code>IsDisabledAsync()</code></td>
+                        <td>Whether the field is turned off, by its own setting or its form's</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>IsReadOnly</code></th>
+                        <td><code>IsReadOnlyAsync()</code></td>
+                        <td>Whether the field is read-only, by its own setting or its form's</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>IsRequired</code></th>
+                        <td><code>IsRequiredAsync()</code></td>
+                        <td>
+                            Whether the field is required, by its <code>Required</code> or a <code>[Required]</code> on
+                            its model property
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <DocsCallout Title="Check a field's error in the field">
             A field's error is also announced in <code>TbRoot</code>'s live region. To check that an error has
             cleared, look in the field, not the whole page, as the field's helper's <code>Error</code> does.
         </DocsCallout>
+        <TbText><code>LeaveAsync()</code> on a field's helper moves focus out of the field, which:</TbText>
+        <ul>
+            <li>raises its <code>OnBlur</code></li>
+            <li>shows its messages where <code>ValidateOn</code> is <code>Blur</code></li>
+            <li>
+                commits what was typed in an editor that commits on leaving, such as a markdown editor or a mention
+                input, which is when its <code>change</code> counts
+            </li>
+        </ul>
+        <TbText>
+            A text or number field's <code>EnterAsync</code> also leaves the field after typing, as a user moving on
+            would.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Markup that differs from plain HTML</TbText>
         <TbText>Some markup works differently from what a test written against plain HTML expects:</TbText>
         <ul>
             <li>
                 A <code>TbRadio</code>'s input handles only <code>change</code>, so bUnit's <code>Click()</code> on
                 it throws. Choose with <code>RadioGroup(label).ChooseAsync(option)</code>, or call
                 <code>Change()</code> on the input.
+            </li>
+            <li>
+                A number field without a <code>Format</code> reads what was typed through its own change event, which
+                bUnit's <code>Change</code> doesn't reach. <code>EnterAsync</code> types into either kind.
             </li>
             <li>
                 A tree's rows are siblings, not nested inside one another, and each says its depth with
@@ -1353,12 +1463,20 @@
 
         <DocsHeading Id="telemetry" Text="Test what a page reports" Class="docs-section" />
         <TbText>
-            A test can check what a page's controls count and trace, as the <a href="guides/telemetry">telemetry
-            guide</a> describes: that Export counted as used, that a grid counted a sort, or that a load failed. In
-            bUnit, call <code>this.CollectTelemetry()</code> after <code>AddTrailblazor()</code> and after registering
-            your test's own services, such as an <code>ITelemetryTags</code> or <code>ITelemetryFilter</code>, but
-            before rendering. Each read of the recorder it returns takes a <code>TelemetryName</code> and lists what
-            that name reported since the recorder started, oldest first:
+            A bUnit test can check what a page's controls count and trace, as the <a href="guides/telemetry">telemetry
+            guide</a> describes: that Export counted as used, that a grid counted a sort, or that a load failed.
+            Playwright has no counterpart. It sees only what the browser shows, and the counts and spans stay inside the
+            app's .NET code, on the server or in WebAssembly, until the app exports them.
+        </TbText>
+        <TbText>
+            Call <code>this.CollectTelemetry()</code> after <code>AddTrailblazor()</code> and after registering your
+            test's own services, such as an <code>ITelemetryTags</code> or <code>ITelemetryFilter</code>, but before
+            rendering. It returns a recorder; dispose of it to stop listening, as <code>using var</code> does.
+        </TbText>
+        <CodeBlock Label="Checking what a page reports" Code="@Telemetry" />
+        <TbText>
+            Each read of the recorder takes a <code>TelemetryName</code> and lists what that name reported since the
+            recorder started, oldest first:
         </TbText>
         <ul>
             <li><code>Shown(name)</code>: each time a control counted as shown.</li>
@@ -1392,17 +1510,91 @@
             Each count or duration is a <code>TelemetryMeasurement</code>. Its <code>Value</code> is 1 for a count or
             the seconds for a duration, and <code>Tags</code> holds every tag, your own included.
             <code>Component</code>, <code>Action</code>, <code>Input</code>, <code>Outcome</code> and
-            <code>ErrorType</code> read the tags most tests check. The counts come from the test's own meter factory, and the spans are the ones the test's own
-            renderer started, so tests running alongside never mix in, even with the same <code>TelemetryName</code>.
-            Dispose of the recorder to stop listening, as <code>using var</code> does.
+            <code>ErrorType</code> read the tags most tests check.
         </TbText>
-        <CodeBlock Label="Checking what a page reports" Code="@Telemetry" />
         <TbText>
-            Playwright has no counterpart. It sees only what the browser shows, and the counts and spans stay inside the
-            app's .NET code, on the server or in WebAssembly, until the app exports them.
+            The counts come from the test's own meter factory, and the spans are the ones the test's own renderer
+            started, so tests running alongside never mix in, even with the same <code>TelemetryName</code>.
         </TbText>
 
-        <DocsHeading Id="promises" Text="What every component promises" Class="docs-section" />
+        <DocsHeading Id="fake-browser" Text="Test copies, saves and the eyedropper" Class="docs-section" />
+        <TbText>
+            Chromium copies to the clipboard only when the test grants it permission, other browsers give a test no
+            way to read the clipboard back, and a test can't answer a save or folder dialog or the eyedropper, which
+            only some browsers have. Fakes stand in for them all:
+        </TbText>
+        <ul>
+            <li>
+                In bUnit, <code>AddTrailblazor()</code> makes a <code>FakeBrowserService</code> the
+                <code>IBrowserService</code>; get it from <code>Services</code>.
+            </li>
+            <li>
+                In Playwright, call <code>page.UseFakeBrowserAsync()</code> from
+                <code>Trailblazor.Testing.Playwright</code> before the page opens the app, or reload the page after.
+                In every browser, it replaces the clipboard with one that needs no permission and adds a save dialog,
+                a folder dialog and an eyedropper that answer as the test says. <code>page.Tb().Browser</code> then
+                reads what the page did and sets how the user answers.
+            </li>
+        </ul>
+        <CodeBlock Label="Checking a copy and a save" Code="@FakeBrowser" />
+        <TbText>Each list is oldest first:</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="What the fake browser reads and sets">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">What it reads or sets</th>
+                        <th scope="col">In bUnit</th>
+                        <th scope="col">In Playwright</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">What was copied</th>
+                        <td><code>Copied</code></td>
+                        <td><code>CopiedAsync()</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">What was saved</th>
+                        <td><code>Saves</code></td>
+                        <td>
+                            <code>SavesAsync()</code>, with each file's name, bytes, <code>Text</code> and the kinds of
+                            file the dialog offered
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">The files saved in a picked folder</th>
+                        <td><code>FolderSaves</code></td>
+                        <td><code>FolderSavesAsync()</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Whether the user cancels the save dialog</th>
+                        <td><code>CancelsSave</code></td>
+                        <td><code>SetCancelsSaveAsync(true)</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            The folder the user picks, <code>"Exports"</code> unless set, or null to cancel
+                        </th>
+                        <td><code>FolderName</code></td>
+                        <td><code>SetFolderNameAsync(name)</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">The color the eyedropper picks; while none is set, the eyedropper cancels</th>
+                        <td><code>PickedColor</code></td>
+                        <td><code>SetPickedColorAsync(color)</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            The <a href="guides/browser#testing">browser guide</a> lists the rest of what the bUnit fake records.
+        </TbText>
+        <TbText>
+            In Playwright, a download still goes through Playwright's own download events, and everything the fake
+            records or is told is forgotten when the page loads again.
+        </TbText>
+
+        <DocsHeading Id="promises" Text="Shared component behavior" Class="docs-section" />
         <TbText>
             These hold for every Trailblazor component, and Trailblazor's own tests check them, so your tests can rely
             on them.
@@ -1422,11 +1614,11 @@
                 refuses a change. To test that, render your component: a field given a lambda from the test keeps what
                 was entered, since nothing would give it the new value.
             </li>
+            <li>A component renders on a static or prerendered page without calling a script.</li>
             <li>
-                A component renders on a static or prerendered page without calling a script. A field bound with
-                <code>@@bind-Value</code> gives its input a <code>name</code> there, so a plain form posts its value.
-                A static form posts nothing for the rich text editor, tree select, signature pad, recurrence editor or
-                transfer list.
+                On such a page, a field bound with <code>@@bind-Value</code> gives its input a <code>name</code>, so a
+                plain form posts its value. A static form posts nothing for the rich text editor, tree select, signature
+                pad, recurrence editor or transfer list.
             </li>
             <li>
                 Once removed from the page, a component leaves nothing running: no handler on Trailblazor's services,
@@ -1434,48 +1626,103 @@
             </li>
             <li>
                 An element you found keeps working after the component renders again, so you can click a button twice
-                without finding it a second time. Blazor keeps an event handler's id only while each render passes an
-                equal delegate: the same method on the same object. Trailblazor's own inputs don't use
-                <code>@@bind</code>, so they keep working too. In your own components, <code>@@bind</code> and a lambda
-                that captures a loop variable make a new delegate on every render: if background work renders the
-                component after a test finds an element but before the test raises its event, bUnit throws "There is
-                no event handler with ID". Pass a method, such as
-                <code>@@onchange="OnNameChanged"</code>, instead. The check raises clicks, double clicks, changes,
-                input, key presses, focus and blur, focus entering and leaving a field, and the data grid's row and
-                edit events; it doesn't raise pointer or drag events.
+                without finding it a second time.
             </li>
             <li>
                 An element that waits for its first use drops the handlers that listen for it once it's used, together
-                with a mark. A trigger with <code>AttachOnFirstUse</code>, such as a move handle, has
-                <code>data-attach-on-use</code> until its script starts and a menu's items are drawn; raise focus or a
-                click on it only while it carries the mark, as the helpers do. The button of a date picker, date-time
-                picker or date range picker and the field of a tree select have <code>data-draw-on-use</code> until the
-                calendar or tree is drawn. In bUnit a click doesn't draw it, so call the helper's
-                <code>OpenAsync</code>, or raise focus while the mark is there.
+                with the mark that says it's waiting.
             </li>
         </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Elements found before a render</TbText>
+        <TbText>
+            Blazor keeps an event handler's id only while each render passes an equal delegate: the same method on the
+            same object. Trailblazor's own inputs don't use <code>@@bind</code>, so they keep working after a render.
+        </TbText>
+        <TbText>
+            In your own components, <code>@@bind</code> and a lambda that captures a loop variable make a new delegate
+            on every render. If background work renders the component after a test finds an element but before the test
+            raises its event, bUnit throws "There is no event handler with ID". Pass a method instead, such as
+            <code>@@onchange="OnNameChanged"</code>.
+        </TbText>
+        <TbText>
+            The check for this rule, which <code>TbContract</code> also runs on your own components, raises clicks,
+            double clicks, changes, input, key presses, focus and blur, focus entering and leaving a field, and the data
+            grid's row and edit events. It doesn't raise pointer or drag events.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Elements that wait for their first use</TbText>
+        <TbText>
+            Each of these carries a mark until its first use, and listens for that use only while the mark is there:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Marks of a first use">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Element</th>
+                        <th scope="col">Its mark</th>
+                        <th scope="col">Until</th>
+                        <th scope="col">In a bUnit test</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">
+                            A trigger with <code>AttachOnFirstUse</code>, such as a move handle
+                        </th>
+                        <td><code>data-attach-on-use</code></td>
+                        <td>Its script starts and a menu's items are drawn</td>
+                        <td>Raise focus or a click on it only while it carries the mark, as the helpers do</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            The button of a date picker, date-time picker or date range picker, and the field of a tree
+                            select
+                        </th>
+                        <td><code>data-draw-on-use</code></td>
+                        <td>The calendar or tree is drawn</td>
+                        <td>
+                            Call the helper's <code>OpenAsync</code>, or raise focus while the mark is there; a click
+                            doesn't draw it
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check your own components</TbText>
         <TbText>
             <code>TbContract.VerifyAsync&lt;TComponent&gt;()</code> checks a component of your own, such as a field
             that wraps a Trailblazor one, against the same rules. Each rule renders it afresh in bUnit, and the call
-            throws a <code>TbContractException</code> listing every rule it breaks. Use its setup to give the
-            parameters the component needs, the services it injects, stand-ins for the JavaScript calls it makes
-            itself, and two sample values for any type it binds other than <code>string</code>, <code>bool</code>,
-            the numeric types, <code>DateOnly</code>, <code>TimeOnly</code>, <code>DateTime</code>,
-            <code>DateTimeOffset</code>, <code>TimeSpan</code>, enums with two or more values and Trailblazor's own
-            value types: date and slider ranges, the grid's state, sorts and filters, and a query builder's query.
-        </TbText>
-        <TbText>
-            One rule renders the component as a static page does. If your component is meant only for interactive pages,
-            leave that rule out with <code>setup.InteractiveOnly()</code>.
+            throws a <code>TbContractException</code> listing every rule it breaks.
         </TbText>
         <CodeBlock Label="Checking your own component" Code="@Contract" />
+        <TbText>Use its setup to give the component what it needs:</TbText>
+        <ul>
+            <li><code>Parameter(name, value)</code> gives a parameter it needs.</li>
+            <li><code>Services(register)</code> registers the services it injects.</li>
+            <li>
+                <code>Context(configure)</code> configures the test context, such as with stand-ins for the JavaScript
+                calls it makes itself.
+            </li>
+            <li>
+                <code>Sample(first, second)</code> gives two sample values for a type it binds. These types need none:
+                <code>string</code>, <code>bool</code>, the numeric types, <code>DateOnly</code>,
+                <code>TimeOnly</code>, <code>DateTime</code>, <code>DateTimeOffset</code>, <code>TimeSpan</code>, enums
+                with two or more values, and Trailblazor's own value types: date and slider ranges, the grid's state,
+                sorts and filters, and a query builder's query.
+            </li>
+            <li>
+                <code>InteractiveOnly()</code> leaves out the rule that renders the component as a static page does,
+                for a component meant only for interactive pages.
+            </li>
+        </ul>
 
-        <DocsHeading Id="browser-only" Text="What only a browser shows" Class="docs-section" />
+        <DocsHeading Id="browser-only" Text="What to test in a browser" Class="docs-section" />
         <TbText>
-            Some state is set by a component's script, never by the server's render. bUnit runs no script, so it shows
-            what the server rendered: nothing, or a value the script would replace. Only a browser shows the real state,
-            so assert it in Playwright. Where the bUnit kit has a stand-in, the table lists it.
+            Test in Playwright the state a component's script sets, which the server's render never has. bUnit runs no
+            script, so it shows what the server rendered: nothing, or a value the script would replace. Where the bUnit
+            kit has a stand-in, the table lists it.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="State only a browser shows">
             <table>
@@ -1738,46 +1985,102 @@
             </table>
         </div>
         <TbText>
-            Focus that a script moves can't be seen in bUnit at all: in a tag input after a tag is removed, a chip group
-            after a chip is removed, an in-place editor's first control, or its value when the app closes it, a form's
-            first invalid field, a field with
-            <code>AutoFocus</code>, the toasts that F8 reaches, a sortable list's handle after a move, a blocking overlay's
-            content, the control a collapse's <code>aria-controls</code> names when the collapse closes with focus
-            inside it, and the control a dialog or menu moves focus to when its opener goes. bUnit's
-            <code>JSInterop.VerifyFocusAsyncInvoke()</code> only sees focus a component moves from .NET. In
-            Playwright, assert it with <code>ToBeFocusedAsync()</code>.
-        </TbText>
-        <TbText>
             Where a script sets <code>data-ready</code> itself, as on the accordion, select, menu, popover and tooltip,
             bUnit never shows it; the Playwright helpers wait for it.
         </TbText>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Focus</TbText>
+        <TbText>
+            Focus that a script moves can't be seen in bUnit at all. bUnit's
+            <code>JSInterop.VerifyFocusAsyncInvoke()</code> only sees focus a component moves from .NET. In Playwright,
+            assert it with <code>ToBeFocusedAsync()</code>. A script moves focus:
+        </TbText>
+        <ul>
+            <li>in a tag input after a tag is removed, and in a chip group after a chip is removed</li>
+            <li>to an in-place editor's first control, or to its value when the app closes it</li>
+            <li>to a form's first invalid field, and to a field with <code>AutoFocus</code></li>
+            <li>to the toasts, with F8</li>
+            <li>to a sortable list's handle after a move</li>
+            <li>to a blocking overlay's content</li>
+            <li>
+                to the control a collapse's <code>aria-controls</code> names, when the collapse closes with focus inside
+                it
+            </li>
+            <li>to the control a dialog or menu moves focus to when its opener goes</li>
+        </ul>
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Leave prompts</TbText>
         <TbText>
-            A form with <code>ConfirmLeave</code>, or a <code>TbLeaveGuard</code>, asks in a confirm dialog before
-            navigation inside the app, which <code>Dialog("Leave this page?").ChooseAsync("Leave")</code> answers.
-            Leaving the site, reloading or closing the tab shows the browser's own prompt instead, once Blazor has
-            turned it on after the change renders. Playwright raises it as <code>page.Dialog</code> with
-            <code>Type</code> "beforeunload", in Chromium and Firefox; Playwright's WebKit doesn't raise it.
+            A form with <code>ConfirmLeave</code>, or a <code>TbLeaveGuard</code>, asks before the user leaves, in one
+            of two ways:
         </TbText>
+        <ul>
+            <li>
+                Navigation inside the app opens a confirm dialog, which
+                <code>Dialog("Leave this page?").ChooseAsync("Leave")</code> answers.
+            </li>
+            <li>
+                Leaving the site, reloading or closing the tab shows the browser's own prompt instead, once Blazor has
+                turned it on after the change renders. Playwright raises it as <code>page.Dialog</code> with
+                <code>Type</code> "beforeunload", in Chromium and Firefox; Playwright's WebKit doesn't raise it.
+            </li>
+        </ul>
         <CodeBlock Label="Answering the browser's leave prompt in Playwright" Code="@BrowserLeavePrompt" />
 
         <DocsHeading Id="playwright" Text="Drive components in Playwright" Class="docs-section" />
         <TbText>
-            With <code>Trailblazor.Testing.Playwright</code> referenced, <code>page.Tb()</code> drives components the
-            way a person does. The package builds against Microsoft.Playwright 1.48.0 or later, and its helpers are
-            tested on the current release and smoke-tested on the minimum. Each helper waits for its component to be
+            <code>page.Tb()</code> drives components the way a person does. Each helper waits for its component to be
             ready before it clicks or types. A helper the
             <a href="guides/testing#bunit-fields">bUnit helpers</a> also have goes by the same name there, and the same
-            ones can be found without a name. <code>dotnet new trailblazor-app --tests</code> creates a project with
-            this setup; see <a href="guides/getting-started#template">Start from the template</a>.
+            ones can be found without a name.
+        </TbText>
+        <CodeBlock Label="A Playwright test" Code="@Playwright" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Add the package</TbText>
+        <TbText>
+            Reference <code>Trailblazor.Testing.Playwright</code> from the test project. It builds against
+            Microsoft.Playwright 1.48.0 or later, and its helpers are tested on the current release and smoke-tested on
+            the minimum. <code>dotnet new trailblazor-app --tests</code> creates a project with this setup; see
+            <a href="guides/getting-started#template">Start from the template</a>.
         </TbText>
         <TbText>
             Use the same version of this package as of <code>Trailblazor</code> in the app under test, since a helper
-            may look for a part that another version doesn't have. <code>TbRoot</code> gives the page's version in
-            <code>data-tb-version</code> on its <code>[data-part=announcer]</code>. When a helper can't find its
-            component, or waits in vain for it to be ready or for the app to answer, and the page runs another version,
-            the message says so.
+            may look for a part that another version doesn't have. When a helper can't find its component, or waits in
+            vain for it to be ready or for the app to answer, and the page runs another version, the message says so.
+            <code>TbRoot</code> gives the page's version in <code>data-tb-version</code> on its
+            <code>[data-part=announcer]</code>.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Look inside one part of the page</TbText>
+        <TbText>
+            When a label is used more than once, as in an open dialog over a form or in every row of a grid, call
+            <code>Tb()</code> on what holds the component you want, such as <code>dialog.Tb()</code> or
+            <code>row.Tb()</code>, and the helpers look only inside it.
+        </TbText>
+        <CodeBlock Label="Scoping the helpers" Code="@Scoped" />
+        <ul>
+            <li>
+                Dialogs, toasts, announcements and the lists a field opens are still found anywhere on the page, so
+                <code>row.Tb().Dialog("Remove order")</code> finds the dialog the row opened.
+            </li>
+            <li>
+                That works only while the scope is still on the page: once it's gone, as when a dialog you scoped to has
+                closed, use <code>page.Tb()</code> for them.
+            </li>
+            <li>For a page inside an iframe, use <code>page.FrameLocator(...).Tb()</code>.</li>
+        </ul>
+        <DocsCallout Title="Fields that share a label">
+            When a select, color picker, text field, number field or autocomplete shares its label with others, as in
+            the rows of an editable list, pass a locator instead of the label, such as
+            <code>page.Tb().Select(row.GetByLabel("Size"))</code>, or scope the helpers to the row with
+            <code>row.Tb()</code>. In bUnit, scope them with <code>cut.Tb().Within(() =&gt; row)</code>, or pass a
+            function that finds the field, such as <code>cut.Tb().Select(() =&gt; cut.Find("#size"))</code>.
+        </DocsCallout>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check the result</TbText>
+        <TbText>
+            Check what a helper's action changes, such as a value shown elsewhere on the page, with Playwright's
+            <code>Expect</code>, which retries until the page shows it.
         </TbText>
         <TbText>
             Every helper's <code>Element</code> is a locator for its component's root, so you don't need its selector
@@ -1787,15 +2090,16 @@
             <code>Trigger</code>.
         </TbText>
         <TbText>
-            When a label is used more than once, as in an open dialog over a form or in every row of a grid, call
-            <code>Tb()</code> on what holds the component you want, such as <code>dialog.Tb()</code> or
-            <code>row.Tb()</code>, and the helpers look only inside it. Dialogs, toasts, announcements and the lists a
-            field opens are still found anywhere on the page, so <code>row.Tb().Dialog("Remove order")</code> finds the
-            dialog the row opened. That works only while the scope is still on the page: once it's gone, as when a
-            dialog you scoped to has closed, use <code>page.Tb()</code> for them. For a page inside an iframe, use
-            <code>page.FrameLocator(...).Tb()</code>.
+            A helper's own reads, such as <code>SelectedAsync()</code>, read once. These reads retry until the value
+            matches, and after five seconds throw, naming the last value read:
         </TbText>
-        <CodeBlock Label="Scoping the helpers" Code="@Scoped" />
+        <ul>
+            <li><code>ExpectSelectedAsync</code> on a select</li>
+            <li><code>ExpectTextAsync</code> on a text field</li>
+            <li><code>ExpectRowsAsync</code> and <code>ExpectRowCountAsync</code> on a data grid</li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What each helper does</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Playwright helpers">
             <table>
                 <thead>
@@ -1817,33 +2121,329 @@
                 </tbody>
             </table>
         </div>
-        <DocsCallout Title="Fields that share a label">
-            When a select, color picker, text field, number field or autocomplete shares its label with others, as in
-            the rows of an editable list, pass a locator instead of the label, such as
-            <code>page.Tb().Select(row.GetByLabel("Size"))</code>, or scope the helpers to the row with
-            <code>row.Tb()</code>. In bUnit, scope them with <code>cut.Tb().Within(() =&gt; row)</code>, or pass a
-            function that finds the field, such as <code>cut.Tb().Select(() =&gt; cut.Find("#size"))</code>.
-        </DocsCallout>
+
+        <DocsHeading Id="finding" Text="Find components" Class="docs-section" />
         <TbText>
-            Check what a helper's action changes, such as a value shown elsewhere on the page, with Playwright's
-            <code>Expect</code>, which retries until the page shows it. A helper's own reads, such as
-            <code>SelectedAsync()</code>, read once. The select, text field and data grid also have reads that retry:
-            <code>ExpectSelectedAsync</code>, <code>ExpectTextAsync</code>, <code>ExpectRowsAsync</code> and
-            <code>ExpectRowCountAsync</code> read again until the value matches, and after five seconds throw, naming
-            the last value read.
+            Find components by role and accessible name rather than by CSS classes, which can change between versions.
         </TbText>
-        <CodeBlock Label="A Playwright test" Code="@Playwright" />
+        <CodeBlock Label="Finding components" Code="@Locators" />
+        <TbText>
+            Use a name that stays the same as the control's state changes: a toggle whose label flips, such as Play
+            to Pause, can't be found by its old label once it's pressed. Give it a fixed name and let
+            <code>aria-pressed</code> carry the state.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By role</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Roles">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Named by</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Button</th><td><code>button</code></td><td>Its text</td></tr>
+                    <tr>
+                        <th scope="row">Text field and other inputs</th>
+                        <td>The input's own role</td>
+                        <td>Its label, so <code>GetByLabel</code> finds it</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Select and autocomplete</th>
+                        <td><code>combobox</code> with <code>option</code>s</td>
+                        <td>Its label</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Menu</th>
+                        <td><code>menu</code> of <code>menuitem</code>s</td>
+                        <td>Its trigger</td>
+                    </tr>
+                    <tr><th scope="row">Dialog</th><td><code>dialog</code></td><td>Its title</td></tr>
+                    <tr>
+                        <th scope="row">Popover's panel</th>
+                        <td><code>dialog</code></td>
+                        <td>Its title or trigger, or its <code>PanelLabelledBy</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tabs</th>
+                        <td><code>tab</code>s with <code>tabpanel</code>s</td>
+                        <td>Their text</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <DocsCallout Title="Find a select or autocomplete by its role">
+            Its label also names its list of options, which <code>GetByLabel</code> would match as well. Use
+            <code>GetByRole(AriaRole.Combobox, new() { Name = "Size" })</code>.
+        </DocsCallout>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By part</TbText>
+        <TbText>
+            Every component marks the parts that have no role of their own with a stable <code>data-part</code>
+            attribute, such as a field's <code>[data-part=helper]</code> text or <code>[data-part=error]</code>
+            message. Each component's page lists its parts.
+        </TbText>
+        <ul>
+            <li>
+                Many components use the same part names, and a release can add more. In a tree,
+                <code>[data-part=content]</code> alone finds the rows' content and also that of an accordion inside a
+                row. Start from the part's own component, by its helper or its role, as in
+                <code>[role=treeitem] &gt; [data-part=content]</code>.
+            </li>
+            <li>
+                An empty list's message, such as "No matches", is a part: it isn't an option, so read it from
+                <code>[data-part=status]</code> rather than <code>GetByRole(AriaRole.Option)</code>.
+            </li>
+            <li>
+                Announcements go into <code>TbRoot</code>'s <code>[data-part=announcer]</code>, or a modal dialog's own,
+                as a <code>p</code> in <code>[data-part=polite]</code> or <code>[data-part=assertive]</code>. Several
+                can be there at once, so find the one with your text. While a dock panel is in a browser window of its
+                own, that window has a copy of <code>TbRoot</code>'s regions, which gets each message made from the time
+                the window opens.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By id</TbText>
+        <TbText>
+            An <code>id</code> you give a field names its control, as on a native input: <code>&lt;TbTextField
+            id="email" /&gt;</code> puts <code>id="email"</code> on the input, and its label points to it, so
+            <code>#email</code> reaches what the user types into.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Where an id goes">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Its id goes on</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Text field and other single fields</th><td>Its control</td></tr>
+                    <tr><th scope="row">Checkbox and switch</th><td>Its box</td></tr>
+                    <tr><th scope="row">Select</th><td>Its combobox</td></tr>
+                    <tr>
+                        <th scope="row">Date range picker, range slider, checkbox group and radio group</th>
+                        <td>Its root, since it has two or more controls</td>
+                    </tr>
+                    <tr><th scope="row">A radio or checkbox in a group</th><td>Its input</td></tr>
+                    <tr><th scope="row">Option</th><td>Itself</td></tr>
+                    <tr><th scope="row">Tab</th><td>Its tab button, not its panel</td></tr>
+                    <tr><th scope="row">Accordion item</th><td>Its root, which holds its header and panel</td></tr>
+                    <tr><th scope="row">Menu and popover</th><td>Its trigger, built in or your own</td></tr>
+                    <tr><th scope="row">Popover without a trigger</th><td>Its panel</td></tr>
+                    <tr><th scope="row">List item</th><td>Its link or button when it acts, otherwise the item</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <DocsCallout Tone="Tone.Warning" Title="A custom trigger's id">
+            A custom trigger gets its id from <code>context.Attributes</code>, so put the id on the
+            <code>TbMenu</code> or <code>TbPopover</code>, not on your button.
+        </DocsCallout>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">With the helpers</TbText>
+        <TbText>
+            <code>page.Tb()</code> searches the whole page. Call <code>Tb()</code> on a locator to search only inside
+            it, as <code>page.GetByRole(AriaRole.Dialog, new() { Name = "Edit trail" }).Tb().Select("Size")</code>
+            does when a second dialog has a field with the same label.
+        </TbText>
+        <TbText>
+            When the app draws a field's label itself, the text on screen isn't the field's accessible name, so the
+            label can't find it. Give the helper the field instead: a locator in Playwright, as
+            <code>page.Tb().Slider(page.Locator("#pace"))</code>, or a function that finds it in bUnit, as
+            <code>cut.Tb().Slider(() =&gt; cut.Find("#pace"))</code>.
+        </TbText>
+        <ul>
+            <li>
+                <strong>Which fields.</strong> Many of the Playwright helpers that take a label also take a locator, and
+                look for its match inside the scope as they do for a label. In bUnit, most field helpers take a
+                function.
+            </li>
+            <li>
+                <strong>Which element.</strong> Point it at the element the field's id goes on: a single field's
+                control, or the root of a range slider, checkbox group, radio group, rating, toggle group, date range
+                picker, date-time picker, transfer list or signature pad.
+            </li>
+            <li>
+                <strong>Other components.</strong> The button, link, tree, tabs, grid, menu and accordion item helpers
+                take one too, for when several share a name or have none, as
+                <code>page.Tb().Button(page.Locator("#edit-2"))</code>. Point it at the element their id goes on, which
+                for a menu is its trigger.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">How the helpers match names</TbText>
+        <TbText>Both packages find a component by its name in the same way:</TbText>
+        <ul>
+            <li>
+                <strong>A button or a link</strong> has the name a browser gives it: the text of the elements its
+                <code>aria-labelledby</code> names, joined in that order, or else its <code>aria-label</code>, or else
+                its own text.
+            </li>
+            <li>
+                <strong>A field</strong> is found by its label, by its <code>aria-label</code>, or by the text of any
+                one element its input's <code>aria-labelledby</code> names.
+            </li>
+        </ul>
+        <TbText>
+            The labels of fields and the parts of a component, such as tabs, steps, breadcrumbs, chips, nav links,
+            list items, options and suggestions, are found and read by these rules:
+        </TbText>
+        <ul>
+            <li>
+                Each run of spaces and line breaks counts as one space, in an <code>aria-label</code> too, so a name
+                written as markup over several lines is found by its words.
+            </li>
+            <li>
+                A part the browser lays out as a box of its own, such as a chip, a <code>div</code> or an element in a
+                <code>TbStack</code>, is read with a space on each side, so an option with an "Allowed" and a "High
+                Risk" chip reads "Allowed High Risk" even with no space between them in the markup.
+            </li>
+            <li>
+                A word that's partly bold stays one word inside an element such as a <code>span</code>, but not directly
+                in an option, which lays out each element in it as a box: <code>&lt;b&gt;Gui&lt;/b&gt;de</code> there
+                reads "Gui de".
+            </li>
+            <li>
+                To tell which parts are boxes, the Playwright helpers go by the page's styles. bUnit has none, so its
+                helpers go by HTML's block elements and Trailblazor's stylesheets, and don't see your app's own CSS.
+            </li>
+            <li>
+                Anything marked <code>aria-hidden</code> is left out, so a name beside an icon is found by its words. A
+                label still names its field when it's <code>aria-hidden</code> itself.
+            </li>
+            <li>
+                A suggestion or command that a template or <code>Columns</code> draws is also found by its item's text,
+                when no option has that whole name.
+            </li>
+            <li>
+                A helper that finds a component by an <code>aria-label</code> it writes from your strings, such as
+                <code>Sortable(name)</code>, a board's <code>Cell(column, lane)</code> (labeled "Column, Lane") or
+                <code>ContextMenu(name)</code>, compares the same way. So does the list that
+                <code>MoveToListAsync</code>, <code>DragToListAsync</code>, <code>MoveCardToListAsync</code> and
+                <code>DragCardToListAsync</code> move to.
+            </li>
+        </ul>
+        <TbText>
+            These are matched on all their text instead, hidden parts included, with spaces and line breaks collapsed:
+        </TbText>
+        <ul>
+            <li>
+                The items of a sortable list or drop zone without an <code>ItemLabel</code>, and the cards of a board
+                without a <code>CardLabel</code>.
+            </li>
+            <li>A statistic's label, an empty state's title and a description list's terms.</li>
+            <li>A Playwright chip locator's <code>Element</code>. Its methods find the chip by name.</li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When no component has the name</TbText>
+        <TbText>
+            When no button, link or field has the name a test asked for, the error message lists the names there are:
+        </TbText>
+        <ul>
+            <li>In bUnit, the helper's message lists up to a dozen.</li>
+            <li>
+                In Playwright, the button, link and field helpers wait up to five seconds for one with the name or
+                label, rather than the action's 30, and then throw a <code>TimeoutException</code> that lists, the same
+                way, the names of the buttons or links there, or the labels of the fields of that kind (their names, for
+                toggle groups). For a component that takes longer to appear, wait for it with <code>Expect</code> first.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Find several components at once</TbText>
+        <TbText>
+            <code>All&lt;TDriver&gt;()</code> in bUnit and <code>AllAsync&lt;TLocator&gt;()</code> in Playwright list
+            every component of one kind in the scope, such as every select in a form, or none.
+        </TbText>
+        <CodeBlock Label="Finding several components at once" Code="@AllOfAKind" />
+        <TbText>
+            <strong>Which helpers have it:</strong> those of the fields, toggle groups, buttons, links, data grids,
+            trees and tabs. For any other helper it throws a <code>NotSupportedException</code>, so find that component
+            by its name.
+        </TbText>
+        <TbText>
+            <strong>What it leaves out:</strong> fields, buttons and other components that a component renders for
+            itself:
+        </TbText>
+        <ul>
+            <li>the list boxes and filters of a transfer list</li>
+            <li>the calendar inside a date or date-time picker</li>
+            <li>the tree inside a tree select</li>
+            <li>
+                a data grid's search, page-size and filter fields, and the fields an app puts in its
+                <code>EditTemplate</code> or <code>FilterTemplate</code>, which the grid's row edit and filter helpers
+                reach
+            </li>
+            <li>a pager's page box and page sizes</li>
+            <li>a query builder's and a recurrence editor's own fields</li>
+            <li>the tabs of a ribbon</li>
+            <li>an AI prompt's own box and buttons</li>
+        </ul>
+        <TbText><strong>When it reads, and in what order:</strong></TbText>
+        <ul>
+            <li>
+                The list is in document order. Each item finds its component by its place in the list, so a component
+                added or removed before it shifts which one it finds.
+            </li>
+            <li>
+                Playwright's list, like <code>Locator.AllAsync()</code>, holds what is on the page as it's called, so
+                wait for the page to show what you expect first.
+            </li>
+        </ul>
+        <TbText>
+            The lookups take no condition of their own. To pick some of the components, filter the list on what the
+            helpers read, such as a field's <code>Label</code>:
+        </TbText>
+        <ul>
+            <li>In bUnit, use a LINQ <code>Where</code> over the reads.</li>
+            <li>
+                In Playwright, await the reads in a loop. Each read is a call to the browser that has to be awaited,
+                which a condition passed to a locator can't do.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Types for your own helpers</TbText>
+        <TbText>
+            A helper of your own that takes or returns a scope or a component's helper can name these types:
+        </TbText>
+        <ul>
+            <li>
+                In bUnit, <code>Tb()</code> on a rendered component returns a <code>TrailblazorMarkup</code>. In
+                Playwright, <code>Tb()</code> on a page, locator or frame locator returns a
+                <code>TrailblazorPage</code>.
+            </li>
+            <li>
+                Each helper on them is named for the component it drives, and returns a type with that name, a
+                <code>Tb</code> prefix and a <code>Driver</code> suffix in bUnit, or a <code>Locator</code> suffix in
+                Playwright: <code>Select("Size")</code> returns a <code>TbSelectDriver</code> or a
+                <code>TbSelectLocator</code>. A switch is a checkbox, so <code>Switch()</code> returns a
+                <code>TbCheckboxDriver</code> or a <code>TbCheckboxLocator</code>. <code>PropertyGrid()</code>, and
+                <code>Within()</code> in bUnit, return a scope of the same type, so the other helpers work inside it.
+            </li>
+            <li>
+                In bUnit, awaiting <code>ShowDialogAsync&lt;TDialog, TResult&gt;()</code> gives a
+                <code>TestDialog&lt;TDialog, TResult&gt;</code>, and awaiting
+                <code>ShowDialogAsync&lt;TDialog&gt;()</code> a <code>TestDialog&lt;TDialog, bool&gt;</code>.
+            </li>
+        </ul>
+        <CodeBlock Label="A helper of your own" Code="@OwnHelpers" />
 
         <DocsHeading Id="waiting" Text="Wait for the page" Class="docs-section" />
         <TbText>
             A page shows before its event handlers are attached, so a click that comes too soon does nothing. Before it
-            clicks or types, Playwright waits for the element to be in the page, visible, still, enabled and able to take
-            the pointer. It can't tell whether Blazor has wired the element up yet, or whether a component's script has
-            attached, so wait for those yourself, or use the helpers, which do.
+            clicks or types, Playwright waits for the element to be in the page, visible, still, enabled and able to
+            take the pointer. It can't tell whether Blazor has wired the element up yet, or whether a component's script
+            has attached, so wait for those yourself, or use the helpers, which do.
         </TbText>
         <DocsCallout Tone="Tone.Warning" Title="Clicks don't retry">
             Playwright's <code>Expect</code> assertions retry, but clicks and key presses don't, so wait first.
         </DocsCallout>
+        <CodeBlock Label="Waiting for the page" Code="@Waiting" />
+        <TbText>
+            The table lists what to wait for. Where that's a count, read it before the action and wait until it changes.
+            The rows with more to them have a section below.
+        </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="What to wait for">
             <table>
                 <thead>
@@ -1855,33 +2455,13 @@
                 <tbody>
                     <tr>
                         <th scope="row">The page</th>
-                        <td>
-                            <code>page.Tb().InteractiveAsync()</code>, which waits for the
-                            <code>[data-tb-interactive]</code> mark <code>TbRoot</code> renders once its dialogs,
-                            toasts and announcements run interactively. When <code>Routes</code> is interactive, that's
-                            when the page is. When interactivity is set page by page, that mark covers the first page
-                            only: an enhanced navigation takes it off, since it can't tell whether the new page is
-                            interactive. From then on <code>InteractiveAsync()</code> passes over it, even when the
-                            session starts late and the mark first renders after the navigation. Put a
-                            <code>&lt;TbInteractiveMark /&gt;</code> inside the part of each page that runs
-                            interactively (the page itself, or the component that has the render mode); it
-                            renders the same mark once that part runs interactively, and keeps it while Blazor keeps
-                            that part, as it does on a navigation to the same page. After navigating, wait for the new
-                            page to show before calling <code>InteractiveAsync()</code>, since the old page's mark
-                            stays until then. The helpers wait for their own components, so a test that only uses them
-                            needs neither the mark nor the wait.
-                        </td>
+                        <td><code>page.Tb().InteractiveAsync()</code></td>
                     </tr>
                     <tr>
                         <th scope="row">A component</th>
                         <td>
-                            <code>page.Tb().ReadyAsync(locator)</code>, with the element the table below names, such
-                            as a tree, a data grid, a select's combobox, a tab list, a menu's trigger or a number
-                            field's input. It waits for <code>data-ready</code> there, as the helpers do, and the mark
-                            stays the same between versions. A component with <code>AttachOnFirstUse</code>, such as
-                            every move handle in a sortable list or a data grid, gets the mark only once it's focused,
-                            pointed at or clicked. Until then it carries <code>data-attach-on-use</code>, and a menu's
-                            items aren't on the page. <code>ReadyAsync</code> focuses it for you.
+                            <code>page.Tb().ReadyAsync(locator)</code>, with the element the last table in this section
+                            names
                         </td>
                     </tr>
                     <tr>
@@ -1911,108 +2491,21 @@
                     </tr>
                     <tr>
                         <th scope="row">A button's handler</th>
-                        <td>
-                            <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>,
-                            <code>TbLink</code> or <code>TbNavLink</code>, or on a <code>TbCard</code>'s link or
-                            button; it counts the clicks whose
-                            <code>OnClick</code> has finished. A
-                            tab's header counts its clicks and close-mark clicks the same way, once the tabs' callbacks
-                            and its <code>OnClick</code> or <code>OnClose</code> have finished. A handler that awaits a
-                            dialog's answer finishes only once the dialog is answered, so also end the wait when a
-                            dialog opens, as the helpers do. The helpers that press a component's own
-                            button wait this way too: an alert's or banner's close, an insert divider, a popconfirm's
-                            buttons, a viewport's zoom buttons, a toolbar button, a toggle item, a carousel's Next and
-                            Previous, a lightbox's Next and Previous, a ribbon's collapse button, a speech-to-text's
-                            stop, and a signature pad's Undo and Clear, and the nav menu's <code>FollowAsync</code>
-                            waits on the link's count. <code>ClickAsync</code> on a submit or reset button also waits
-                            for its form's <code>data-submits</code> or <code>data-resets</code>, which count once the
-                            form's submit handlers or its <code>OnReset</code> have finished.
-                        </td>
+                        <td><code>data-clicks</code> to change on the button or link</td>
                     </tr>
                     <tr>
                         <th scope="row">A change the app answers</th>
-                        <td>
-                            <code>data-commits</code> to change on the field's root, tab list, sortable list, data grid,
-                            pagination, menu, tree, toaster, chip, list item, accordion item's header, nav group's
-                            button, stepper, carousel's picker, hotkey's marker, in-place editor or query builder; it
-                            counts the changes the app has answered. An app that changes a component's <code>@@key</code>
-                            replaces it, and the new component counts from 0 again, so the count can look unchanged
-                            after the app has answered.
-                            Also end the wait when the old element leaves the page or a dialog opens; the helpers stop
-                            on whichever comes first. The field helpers wait this way, the select, autocomplete, list box
-                            and transfer list ones included, so when a choice makes the app re-key the field, the helper
-                            still returns once the app has the value. The tree counts the clicks, toggles, checks and
-                            drops it has handled rather than changes: a double-click adds three, and keys aren't counted.
-                            A chip counts its clicks and removals, and a list item with an <code>OnClick</code> its
-                            clicks, once the app's handlers have finished; a chip or item that only links somewhere has
-                            no count. A click on a chip's remove button, or Delete or Backspace, while an earlier
-                            <code>OnRemove</code> runs counts at once, so Playwright's <code>RemoveAsync</code> then
-                            returns at once. An accordion item's header and a nav group's button count their toggles
-                            once <code>ExpandedChanged</code> has run, and a stepper counts each step click and each
-                            Back, Next or Finish press it handles, refused ones too, once the form check,
-                            <code>CanChange</code>,
-                            and <code>ActiveKeyChanged</code> or <code>OnFinish</code> have run. A carousel's picker counts the picks that move the
-                            slides once <code>ActiveIndexChanged</code> has run, a hotkey's marker counts its
-                            presses once <code>OnPress</code> has run, and an in-place editor counts each edit,
-                            save and cancel it handles, refused and failed saves too, once <code>OnSave</code>,
-                            <code>ValueChanged</code> and <code>EditingChanged</code> have run. A query builder counts each change once
-                            <code>ValueChanged</code> has run. A mention input counts each change of its text in
-                            <code>data-text-commits</code> on its input, once <code>ValueChanged</code> and
-                            <code>MentionsChanged</code> have run, as a chat's box does once
-                            <code>DraftChanged</code> has run, and a tour counts each step and end in
-                            <code>data-tour-commits</code> on a hidden span beside it, which stays while the tour is
-                            closed. Some counts also wait for other callbacks:
-                            <ul>
-                                <li>
-                                    A field inside a <code>TbForm</code> counts its commit once the form's
-                                    <code>IsValidChanged</code> and its other callbacks have run too.
-                                </li>
-                                <li>
-                                    A date, date-time or date range picker counts its commit once
-                                    <code>MonthChanged</code> has run for the month the new value shows.
-                                </li>
-                                <li>A code field counts its commit once <code>OnComplete</code> has run.</li>
-                                <li>
-                                    A menu counts a choice from a splitter's grip once the panes'
-                                    <code>SizeChanged</code> has run.
-                                </li>
-                            </ul>
-                        </td>
+                        <td><code>data-commits</code> to change on the component</td>
                     </tr>
                     <tr>
                         <th scope="row">A popup opening or closing</th>
-                        <td>
-                            <code>data-open-commits</code> to change on a select's combobox, a popover's root, a menu's
-                            or context menu's list, an autocomplete's list, a cascader's popup or a date range
-                            picker's calendar button; it counts the opens and closes whose
-                            <code>OpenChanged</code> has finished. A popover renders it only when it has an
-                            <code>OpenChanged</code>. An autocomplete's list opens and closes as the user types, so its
-                            script also counts each open and close it reports in <code>data-open-sent</code>: wait until
-                            <code>data-open-commits</code> has caught up. These helpers wait this way: the select's,
-                            popover's, menu's, tree select's and date, date-time and date range pickers'
-                            <code>OpenAsync</code> and <code>CloseAsync</code>;
-                            every other select or tree select helper that opens the list or tree; every cascader helper
-                            that opens or closes its lists; a select's, menu's or
-                            context menu's <code>ChooseAsync</code>; a context menu's <code>ItemsAsync</code> and
-                            <code>IsDisabledAsync</code>; the popconfirm's <code>ConfirmAsync</code> and
-                            <code>CancelAsync</code>, as they open it; and the autocomplete's <code>TypeAsync</code>,
-                            <code>ChooseAsync</code>, <code>EnterAsync</code> and <code>ClearAsync</code>. A command
-                            palette's <code>OpenAsync</code> waits for its hotkey's <code>data-commits</code> instead,
-                            which counts the press once <code>OpenChanged</code> has finished.
-                        </td>
+                        <td><code>data-open-commits</code> to change on the part that opens it, or on the popup</td>
                     </tr>
                     <tr>
                         <th scope="row">A dialog's answer</th>
                         <td>
-                            The dialog to leave the page. While it fades out it stays there with
-                            <code>data-leaving</code>, and the app gets the answer only once it has gone, so waiting
-                            for it to be hidden ends too soon. A dialog on a static page never fades or leaves, so wait for
-                            it to close instead. Then wait for <code>data-tb-answered-dialogs</code> to change on the
-                            hidden element <code>TbRoot</code> renders: it counts a <code>TbDialog</code> or
-                            <code>TbDrawer</code> once its <code>OpenChanged</code> has finished, and a dialog from
-                            <code>IDialogService</code> once its result is set. <code>ChooseAsync</code> and
-                            <code>CancelAsync</code> wait for both. Nothing on the page marks when a service dialog's
-                            caller has finished with the result, so check what it does with <code>Expect</code>.
+                            The dialog to leave the page, then <code>data-tb-answered-dialogs</code> to change on
+                            <code>TbRoot</code>'s hidden element
                         </td>
                     </tr>
                     <tr>
@@ -2054,7 +2547,272 @@
                 </tbody>
             </table>
         </div>
-        <CodeBlock Label="Waiting for the page" Code="@Waiting" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for the page to be interactive</TbText>
+        <TbText>
+            <code>InteractiveAsync()</code> waits for the <code>[data-tb-interactive]</code> mark <code>TbRoot</code>
+            renders once its dialogs, toasts and announcements run interactively. The helpers wait for their own
+            components, so a test that only uses them needs neither the mark nor the wait.
+        </TbText>
+        <ul>
+            <li>When <code>Routes</code> is interactive, the page is interactive once the mark shows.</li>
+            <li>
+                When interactivity is set page by page, that mark covers the first page only: an enhanced navigation
+                takes it off, since it can't tell whether the new page is interactive. From then on
+                <code>InteractiveAsync()</code> passes over it, even when the session starts late and the mark first
+                renders after the navigation.
+            </li>
+        </ul>
+        <TbText>
+            For pages after the first, put a <code>&lt;TbInteractiveMark /&gt;</code> inside the part of each page that
+            runs interactively: the page itself, or the component that has the render mode. It renders the same mark
+            once that part runs interactively, and keeps it while Blazor keeps that part, as it does on a navigation to
+            the same page.
+        </TbText>
+        <TbText>
+            After navigating, wait for the new page to show before calling <code>InteractiveAsync()</code>, since the
+            old page's mark stays until then.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for a button's handler</TbText>
+        <TbText>
+            <code>data-clicks</code> counts the clicks whose <code>OnClick</code> has finished. It's on a
+            <code>TbButton</code>, <code>TbIconButton</code>, <code>TbLink</code> or <code>TbNavLink</code>, and on a
+            <code>TbCard</code>'s link or button.
+        </TbText>
+        <ul>
+            <li>
+                A handler that awaits a dialog's answer finishes only once the dialog is answered, so also end the wait
+                when a dialog opens, as the helpers do.
+            </li>
+            <li>
+                A tab's header counts its clicks and close-mark clicks the same way, once the tabs' callbacks and its
+                <code>OnClick</code> or <code>OnClose</code> have finished.
+            </li>
+            <li>
+                On a submit or reset button, <code>ClickAsync</code> also waits for its form's
+                <code>data-submits</code> or <code>data-resets</code>, which count once the form's submit handlers or
+                its <code>OnReset</code> have finished.
+            </li>
+            <li>
+                The helpers that press a component's own button wait this way too: an alert's or banner's close, an
+                insert divider, a popconfirm's buttons, a viewport's zoom buttons, a toolbar button, a toggle item, a
+                carousel's Next and Previous, a lightbox's Next and Previous, a ribbon's collapse button, a
+                speech-to-text's stop, and a signature pad's Undo and Clear. The nav menu's <code>FollowAsync</code>
+                waits on the link's count.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for the app to answer a change</TbText>
+        <TbText>
+            <code>data-commits</code> counts the changes the app has answered. It's on a field's root, tab list,
+            sortable list, data grid, pagination, menu, tree, toaster, chip, list item, accordion item's header, nav
+            group's button, stepper, carousel's picker, hotkey's marker, in-place editor and query builder. The field
+            helpers wait for it, the select, autocomplete, list box and transfer list ones included.
+        </TbText>
+        <TbText>
+            Also end the wait when the old element leaves the page or a dialog opens; the helpers stop on whichever
+            comes first. An app that changes a component's <code>@@key</code> replaces it, and the new component counts
+            from 0 again, so the count can look unchanged after the app has answered. When a choice makes the app re-key
+            a field, the field's helper still returns once the app has the value.
+        </TbText>
+        <TbText>These components count something else, or wait for more callbacks before they count:</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="What data-commits counts">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">What it counts</th>
+                        <th scope="col">Once this has run</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Tree</th>
+                        <td>
+                            The clicks, toggles, checks and drops it has handled, rather than changes. A double-click
+                            adds three, and keys aren't counted.
+                        </td>
+                        <td>The app's handlers</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Chip</th>
+                        <td>
+                            Its clicks and removals; one that only links somewhere has no count. A click on its remove
+                            button, or Delete or Backspace, while an earlier <code>OnRemove</code> runs counts at once,
+                            so Playwright's <code>RemoveAsync</code> then returns at once.
+                        </td>
+                        <td>The app's handlers</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">List item with an <code>OnClick</code></th>
+                        <td>Its clicks; one that only links somewhere has no count</td>
+                        <td>The app's handlers</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Accordion item's header, nav group's button</th>
+                        <td>Its toggles</td>
+                        <td><code>ExpandedChanged</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Stepper</th>
+                        <td>Each step click and each Back, Next or Finish press it handles, refused ones too</td>
+                        <td>
+                            The form check, <code>CanChange</code>, and <code>ActiveKeyChanged</code> or
+                            <code>OnFinish</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Carousel's picker</th>
+                        <td>The picks that move the slides</td>
+                        <td><code>ActiveIndexChanged</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Hotkey's marker</th>
+                        <td>Its presses</td>
+                        <td><code>OnPress</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">In-place editor</th>
+                        <td>Each edit, save and cancel it handles, refused and failed saves too</td>
+                        <td>
+                            <code>OnSave</code>, <code>ValueChanged</code> and <code>EditingChanged</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Query builder</th>
+                        <td>Each change</td>
+                        <td><code>ValueChanged</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Field inside a <code>TbForm</code></th>
+                        <td>Its commits</td>
+                        <td>The form's <code>IsValidChanged</code> and its other callbacks too</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Date, date-time or date range picker</th>
+                        <td>Its commits</td>
+                        <td><code>MonthChanged</code> too, for the month the new value shows</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Code field</th>
+                        <td>Its commits</td>
+                        <td><code>OnComplete</code> too</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Menu</th>
+                        <td>Each choice</td>
+                        <td>The item's handler, and for a splitter's grip, the panes' <code>SizeChanged</code> too</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>Three components count in an attribute of their own:</TbText>
+        <ul>
+            <li>
+                A mention input counts each change of its text in <code>data-text-commits</code> on its input, once
+                <code>ValueChanged</code> and <code>MentionsChanged</code> have run.
+            </li>
+            <li>A chat's box counts there too, once <code>DraftChanged</code> has run.</li>
+            <li>
+                A tour counts each step and end in <code>data-tour-commits</code> on a hidden span beside it, which
+                stays while the tour is closed.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for a popup to open or close</TbText>
+        <TbText>
+            <code>data-open-commits</code> counts the opens and closes whose <code>OpenChanged</code> has finished. It's
+            on a select's combobox, a popover's root, a menu's or context menu's list, an autocomplete's list, a
+            cascader's popup and a date range picker's calendar button.
+        </TbText>
+        <ul>
+            <li>A popover renders it only when it has an <code>OpenChanged</code>.</li>
+            <li>
+                An autocomplete's list opens and closes as the user types, so its script also counts each open and close
+                it reports in <code>data-open-sent</code>: wait until <code>data-open-commits</code> has caught up.
+            </li>
+            <li>
+                A command palette's <code>OpenAsync</code> waits for its hotkey's <code>data-commits</code> instead,
+                which counts the press once <code>OpenChanged</code> has finished.
+            </li>
+        </ul>
+        <TbText>These helpers wait for <code>data-open-commits</code>:</TbText>
+        <ul>
+            <li>
+                <code>OpenAsync</code> and <code>CloseAsync</code> of a select, popover, menu, tree select, and date,
+                date-time or date range picker
+            </li>
+            <li>every other select or tree select helper that opens the list or tree</li>
+            <li>every cascader helper that opens or closes its lists</li>
+            <li><code>ChooseAsync</code> of a select, menu or context menu</li>
+            <li><code>ItemsAsync</code> and <code>IsDisabledAsync</code> of a context menu</li>
+            <li><code>ConfirmAsync</code> and <code>CancelAsync</code> of a popconfirm, as they open it</li>
+            <li>
+                <code>TypeAsync</code>, <code>ChooseAsync</code>, <code>EnterAsync</code> and <code>ClearAsync</code> of
+                an autocomplete
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for a dialog's answer</TbText>
+        <TbText>
+            The dialog helper's <code>ChooseAsync</code> and <code>CancelAsync</code> wait for both of these. Without
+            them:
+        </TbText>
+        <ol>
+            <li>
+                Wait for the dialog to leave the page. While it fades out it stays there with
+                <code>data-leaving</code>, and the app gets the answer only once it has gone, so waiting for it to be
+                hidden ends too soon. A dialog on a static page never fades or leaves, so wait for it to close instead.
+            </li>
+            <li>
+                Wait for <code>data-tb-answered-dialogs</code> to change on the hidden element <code>TbRoot</code>
+                renders. It counts a <code>TbDialog</code> or <code>TbDrawer</code> once its <code>OpenChanged</code>
+                has finished, and a dialog from <code>IDialogService</code> once its result is set.
+            </li>
+        </ol>
+        <TbText>
+            Nothing on the page marks when a service dialog's caller has finished with the result, so check what it does
+            with <code>Expect</code>.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for output that changes a render later</TbText>
+        <TbText>
+            Some output changes a render after the event that causes it, such as a count the app updates once a save
+            it awaits has finished. A read made straight after the event can still see the old output, so retry the
+            check:
+        </TbText>
+        <ul>
+            <li>In bUnit, <code>cut.WaitForAssertion</code> retries it after each render.</li>
+            <li>In Playwright, <code>Expect</code> retries until the page shows it.</li>
+            <li>
+                For a select's chosen options, a text field's text or a data grid's rows, the helpers'
+                <code>Expect</code> reads retry in both kits: in bUnit after each render until bUnit's wait times out,
+                and in Playwright for five seconds.
+            </li>
+        </ul>
+        <CodeBlock Label="Output that settles later" Code="@Settles" />
+        <TbText>
+            A component asks for its script in the step after a render, which causes no render of its own, so a dialog
+            opened by a late render can be in the markup before that call is made. The bUnit helpers' members that use
+            a script, such as those of <code>Dialog()</code>, <code>Select()</code>, <code>Menu()</code> and
+            <code>Tabs()</code>, wait for the call for up to <code>BunitContext.DefaultWaitTimeout</code>. Where it
+            never comes, as on a static page, they throw once that wait ends. A suite slow enough to hit that limit,
+            such as one on a busy build server, can set a longer <code>DefaultWaitTimeout</code>.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for a component to be ready</TbText>
+        <TbText>
+            <code>ReadyAsync(locator)</code> waits for <code>data-ready</code> on the element the table below names,
+            such as a tree, a data grid, a select's combobox, a tab list, a menu's trigger or a number field's input.
+            The helpers wait for it too, and the mark stays the same between versions.
+        </TbText>
+        <TbText>
+            A component with <code>AttachOnFirstUse</code>, such as every move handle in a sortable list or a data grid,
+            gets the mark only once it's focused, pointed at or clicked. Until then it carries
+            <code>data-attach-on-use</code>, and a menu's items aren't on the page. <code>ReadyAsync</code> focuses it
+            for you.
+        </TbText>
         <TbText>
             The components below set <code>data-ready</code> on the element listed once they're ready to use: those
             that rely on a script once it has attached, and a few others once the page is interactive. Any other
@@ -2080,119 +2838,128 @@
             </table>
         </div>
 
-        <DocsHeading Id="slow-link" Text="Test over a slow link" Class="docs-section" />
-        <TbText>
-            On a fast machine every click and key reaches the server at once, so a test can pass even when the page
-            drops a key pressed before the previous one was handled. <code>page.UseSlowLinkAsync(delay)</code> from
-            <code>Trailblazor.Testing.Playwright</code> holds back every message the page sends to an interactive
-            server app by <code>delay</code>, as a slow link would. Call it before the page opens the app. Trailblazor
-            runs the keyboard tests for its select, slider, toggle group, tree, splitter and data grid both ways. Your own
-            keyboard tests are worth running over a slow link too.
-        </TbText>
-        <CodeBlock Label="Opening a page over a slow link" Code="@SlowLinkPage" />
-
-        <DocsHeading Id="fake-browser" Text="Test copies, saves and the eyedropper" Class="docs-section" />
-        <TbText>
-            Chromium copies to the clipboard only when the test grants it permission, other browsers give a test no
-            way to read the clipboard back, and a test can't answer a save or folder dialog or the eyedropper, which
-            only some browsers have. Fakes stand in for them all.
-        </TbText>
-        <ul>
-            <li>
-                In bUnit, <code>AddTrailblazor()</code> makes a <code>FakeBrowserService</code> the
-                <code>IBrowserService</code>; get it from <code>Services</code>. <code>Copied</code> and
-                <code>Saves</code> list what was copied and saved, oldest first, <code>CancelsSave</code> makes the
-                user cancel the save dialog, <code>FolderName</code> names the folder the user picks,
-                <code>"Exports"</code> unless set, or null to cancel, and
-                <code>PickedColor</code> sets the color the eyedropper picks. The
-                <a href="guides/browser#testing">browser guide</a> lists the rest of what it records.
-            </li>
-            <li>
-                In Playwright, call <code>page.UseFakeBrowserAsync()</code> from
-                <code>Trailblazor.Testing.Playwright</code> before the page opens the app, or reload the page after.
-                In every browser, it replaces the clipboard with one that needs no permission and adds a save dialog,
-                a folder dialog and an eyedropper that answer as the test says.
-            </li>
-            <li>
-                <code>page.Tb().Browser</code> then reads what the page did: <code>CopiedAsync()</code> lists what was
-                copied, <code>SavesAsync()</code> what was saved, with each file's name, bytes, <code>Text</code> and
-                the kinds of file the dialog offered, and <code>FolderSavesAsync()</code> the files saved in a picked
-                folder, each oldest first.
-            </li>
-            <li>
-                It also sets how the user answers: <code>SetCancelsSaveAsync(true)</code> cancels the save dialog,
-                <code>SetFolderNameAsync(name)</code> names the folder picked, <code>"Exports"</code> until set, or
-                with null makes the user cancel, and <code>SetPickedColorAsync(color)</code> sets the color the
-                eyedropper picks. While none is set, the eyedropper cancels.
-            </li>
-            <li>
-                A download still goes through Playwright's own download events, and everything the fake records or is
-                told is forgotten when the page loads again.
-            </li>
-        </ul>
-        <CodeBlock Label="Checking a copy and a save" Code="@FakeBrowser" />
-
         <DocsHeading Id="time" Text="Time and motion" Class="docs-section" />
         <TbText>Some components wait on timers or transitions. Skip the wait rather than sleep through it.</TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Turn timers off</TbText>
         <TbText>
-            <code>options.UseTestDefaults()</code> in <code>AddTrailblazor</code> takes out the timer waits in one
-            call: tooltips show and hide without a delay, toasts without a <code>Duration</code> of their own stay until
-            they're dismissed, and carousels start with their slides stopped. Call it in a bUnit test's
-            <code>this.AddTrailblazor(...)</code>, and in the app a Playwright test opens. Transitions still run, so a
-            test can still wait for one to end. A test of a toast's timeout sets <code>options.Toasts.Duration</code>
-            after the call, or leaves the call out.
+            <code>options.UseTestDefaults()</code> in <code>AddTrailblazor</code> takes out the timer waits in one call.
+            Call it in a bUnit test's <code>this.AddTrailblazor(...)</code>, and in the app a Playwright test opens:
         </TbText>
         <CodeBlock Label="Test defaults" Code="@TestDefaults" />
+        <TbText>With these defaults:</TbText>
+        <ul>
+            <li>Tooltips show and hide without a delay.</li>
+            <li>
+                Toasts without a <code>Duration</code> of their own stay until they're dismissed. A test of a toast's
+                timeout sets <code>options.Toasts.Duration</code> after the call, or leaves the call out.
+            </li>
+            <li>Carousels start with their slides stopped.</li>
+            <li>Transitions still run, so a test can still wait for one to end.</li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Move the clock</TbText>
         <TbText>
-            To move time instead, hold the clock. Every timer the library runs in C# is on the app's
-            <code>TimeProvider</code>, so a test that holds that clock holds them all:
+            Every timer the library runs in C# is on the app's <code>TimeProvider</code>, so a test that holds that
+            clock holds them all. Which clock to hold depends on where the app runs:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Which clock to hold">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Test</th>
+                        <th scope="col">Clock to hold</th>
+                        <th scope="col">Move it with</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">bUnit</th>
+                        <td>
+                            A <code>FakeTimeProvider</code>, registered as the <code>TimeProvider</code> before
+                            <code>AddTrailblazor()</code>
+                        </td>
+                        <td><code>Advance</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Playwright, with a Blazor Server app the test hosts</th>
+                        <td>A <code>FakeTimeProvider</code>, registered as the app's <code>TimeProvider</code></td>
+                        <td><code>Advance</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            Playwright, with a Blazor Server app in its own process, as with <code>dotnet run</code>
+                        </th>
+                        <td>The test clock from <code>Trailblazor.Testing.Server</code></td>
+                        <td><code>page.Tb().AdvanceTimeAsync</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Playwright, with a WebAssembly app</th>
+                        <td><code>page.Clock</code>, installed before the page opens</td>
+                        <td><code>RunForAsync</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <CodeBlock Label="Time and motion" Code="@TimeAndMotion" />
+        <TbText>
+            Under Blazor Server the timers run on the server, where the browser's clock can't reach them. Under
+            WebAssembly they run in the browser. A fake clock holds every timer the library runs in C#, an
+            autocomplete's debounce without <code>Search</code> included, so give the tests that move it a host of
+            their own. When you move it:
         </TbText>
         <ul>
             <li>
-                In bUnit, register a <code>FakeTimeProvider</code> as the <code>TimeProvider</code> before
-                <code>AddTrailblazor()</code>, and advance it.
+                Move it once the timer has started: wait for what the page shows when it starts, such as the toast
+                itself.
             </li>
             <li>
-                In Playwright under Blazor Server, the timers run on the server, where the browser's clock can't reach
-                them. Host the app in the test with <code>WebApplicationFactory</code> (from the
-                Microsoft.AspNetCore.Mvc.Testing package), register a <code>FakeTimeProvider</code> as its
-                <code>TimeProvider</code>, and advance that. Start it at the real time,
-                <code>new FakeTimeProvider(DateTimeOffset.UtcNow)</code>, since it otherwise starts in 2000. Its local
-                zone is UTC; call <code>SetLocalTimeZone</code> for another.
+                Move the pointer and focus away first, since countdowns, carousels and toasts hold while either is on
+                them. Keyboard focus stops a carousel until it's started again.
             </li>
             <li>
-                In Playwright under Blazor Server, against an app that runs in its own process, as with
-                <code>dotnet run</code>, reference <code>Trailblazor.Testing.Server</code> from the app and call
-                <code>builder.Services.AddTrailblazorTestClock()</code> and
-                <code>app.MapTrailblazorTestClock()</code> only in a test build or a test environment; each throws in
-                Production. It replaces the app's whole <code>TimeProvider</code>, so whatever else in the app reads it
-                moves too. An app that requires sign-in for every page lets the test in with
-                <code>app.MapTrailblazorTestClock().AllowAnonymous()</code>. The test moves the clock with
-                <code>page.Tb().AdvanceTimeAsync</code>.
-            </li>
-            <li>
-                In Playwright under WebAssembly, the timers run in the browser, so <code>page.Clock</code> moves them.
-                Install it before the page opens, and move it with <code>RunForAsync</code>.
+                Move it again for a timer that starts after the move, such as a toast's fade once it times out, if the
+                test needs that timer to finish too. It waits its whole time from then.
             </li>
         </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Host the app in the test</TbText>
+        <TbText>
+            Host the app with <code>WebApplicationFactory</code>, from the Microsoft.AspNetCore.Mvc.Testing package.
+            Start the clock at the real time, <code>new FakeTimeProvider(DateTimeOffset.UtcNow)</code>, since it
+            otherwise starts in 2000. Its local zone is UTC; call <code>SetLocalTimeZone</code> for another.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Use the test clock in a running app</TbText>
+        <TbText>
+            Reference <code>Trailblazor.Testing.Server</code> from the app, and call
+            <code>builder.Services.AddTrailblazorTestClock()</code> and <code>app.MapTrailblazorTestClock()</code> only
+            in a test build or a test environment; each throws in Production.
+        </TbText>
         <CodeBlock Label="Mapping the test clock" Code="@TestClock" />
-        <TbText>
-            The test clock starts at the real time, in the machine's zone. <code>page.Tb().SetTimeAsync</code> sets its
-            date and time, as changing the system's clock does: timers keep the time they have left, so a component
-            that shows the time updates when its next timer fires, after an <code>AdvanceTimeAsync</code>. The clock
-            moves only when a test moves it, and every test that opens that app shares it, so run a second instance of
-            the app with the test clock for the tests that move time, and don't run them in parallel against one
-            instance.
-        </TbText>
-        <TbText>
-            A fake clock holds every timer the library runs in C#, an autocomplete's debounce without
-            <code>Search</code> included, so give the tests that move it a host of their own. Move it once the timer has
-            started: wait for what the page shows when it starts, such as the toast itself. Countdowns, carousels and
-            toasts hold while the pointer or focus is on them, so move the pointer and focus away first; keyboard focus
-            stops a carousel until it's started again. A timer that starts after the move, such as a toast's fade once
-            it times out, waits its whole time from then, so move the clock again if the test needs that timer to finish
-            too.
-        </TbText>
+        <ul>
+            <li>
+                It replaces the app's whole <code>TimeProvider</code>, so whatever else in the app reads it moves too.
+            </li>
+            <li>
+                An app that requires sign-in for every page lets the test in with
+                <code>app.MapTrailblazorTestClock().AllowAnonymous()</code>.
+            </li>
+            <li>
+                The clock starts at the real time, in the machine's zone, and moves only when a test moves it.
+            </li>
+            <li>
+                Every test that opens that app shares the clock, so run a second instance of the app with the test clock
+                for the tests that move time, and don't run them in parallel against one instance.
+            </li>
+            <li>
+                <code>page.Tb().SetTimeAsync</code> sets its date and time, as changing the system's clock does: timers
+                keep the time they have left, so a component that shows the time updates when its next timer fires,
+                after an <code>AdvanceTimeAsync</code>.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What each component waits for</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Timers and the clock">
             <table>
                 <thead>
@@ -2438,7 +3205,19 @@
                 </tbody>
             </table>
         </div>
-        <CodeBlock Label="Time and motion" Code="@TimeAndMotion" />
+
+        <DocsHeading Id="slow-link" Text="Test slow network connections" Class="docs-section" />
+        <TbText>
+            On a fast machine every click and key reaches the server at once, so a test can pass even when the page
+            drops a key pressed before the previous one was handled. Run your keyboard tests over a slow link too, as
+            Trailblazor does with those for its select, slider, toggle group, tree, splitter and data grid.
+        </TbText>
+        <TbText>
+            Call <code>page.UseSlowLinkAsync(delay)</code> from <code>Trailblazor.Testing.Playwright</code> before the
+            page opens the app. It holds back every message the page sends to an interactive server app by
+            <code>delay</code>, as a slow link would.
+        </TbText>
+        <CodeBlock Label="Opening a page over a slow link" Code="@SlowLinkPage" />
 
         <DocsHeading Id="snapshots" Text="Snapshots and screenshots" Class="docs-section" />
         <TbText>
@@ -2470,14 +3249,22 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Screenshots in Playwright</TbText>
         <TbText>
             <code>page.Tb().ScreenshotAsync(locator)</code> waits for the page to settle, then takes a screenshot of
-            what the locator finds and returns it as PNG bytes. To settle, it moves the pointer off the page (by way of
-            its top left corner when something still shows as hovered half a second later, as can happen in Firefox),
-            then waits until nothing shows as hovered, the page's web fonts have loaded, nothing is fading out, no
-            tooltip or hover popover is waiting to hide, no animation that ends is still running, and the page has gone
-            two animation frames without a change. For the shot itself, it hides the text caret and stops any animation that repeats
-            forever, such as a spinner's. To use a screenshot tool of your own, call <code>page.Tb().SettleAsync()</code> first; it settles
-            the page without taking the shot.
+            what the locator finds and returns it as PNG bytes. For the shot itself, it hides the text caret and stops
+            any animation that repeats forever, such as a spinner's. To use a screenshot tool of your own, call
+            <code>page.Tb().SettleAsync()</code> first; it settles the page without taking the shot.
         </TbText>
+        <CodeBlock Label="A screenshot in Playwright" Code="@Screenshot" />
+        <TbText>
+            To settle the page, it moves the pointer off it (by way of its top left corner when something still shows as
+            hovered half a second later, as can happen in Firefox), then waits until:
+        </TbText>
+        <ul>
+            <li>nothing shows as hovered</li>
+            <li>the page's web fonts have loaded</li>
+            <li>nothing is fading out, and no tooltip or hover popover is waiting to hide</li>
+            <li>no animation that ends is still running</li>
+            <li>the page has gone two animation frames without a change</li>
+        </ul>
         <TbText>
             A page that never settles fails the test after Playwright's timeout, 30 seconds by default. The message
             names what the page was still waiting for: the font, the element still hovered, fading out or waiting to
@@ -2489,7 +3276,6 @@
             Neither kit saves the first copy for you. When the saved file is missing, write <code>cut.Markup</code> or
             the screenshot to it, look it over, and commit it; when the page changes on purpose, write it again.
         </TbText>
-        <CodeBlock Label="A screenshot in Playwright" Code="@Screenshot" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What else changes between runs</TbText>
         <ul>
@@ -2526,246 +3312,6 @@
                 and theme you test, and make them where CI runs, such as in its container.
             </li>
         </ul>
-
-        <DocsHeading Id="finding" Text="Find components" Class="docs-section" />
-        <TbText>
-            Find components by role and accessible name rather than by CSS classes, which can change between versions.
-            Use a name that stays the same as the control's state changes: a toggle whose label flips, such as Play
-            to Pause, can't be found by its old label once it's pressed. Give it a fixed name and let
-            <code>aria-pressed</code> carry the state.
-        </TbText>
-        <TbText>
-            Both packages work out a button's or a link's name as a browser does: the text of the elements its
-            <code>aria-labelledby</code> names, joined in that order, or else its <code>aria-label</code>, or else
-            its own text. A field is found by its label, by its <code>aria-label</code>, or by the text of any one
-            element its input's <code>aria-labelledby</code> names. When no button, link or field has the name a
-            bUnit test asked for, the helper's message lists the names that are there, up to a dozen. In Playwright, the
-            button, link and field helpers wait up to five seconds for one with the name or label, rather than the
-            action's 30, and then throw a <code>TimeoutException</code> that lists, the same way, the names of the
-            buttons or links there, or the labels of the fields of that kind (their names, for toggle groups). For a
-            component that takes longer to appear, wait for it with <code>Expect</code> first.
-        </TbText>
-        <TbText>
-            The labels of fields and the parts of a component, such as tabs, steps, breadcrumbs, chips, nav links,
-            list items, options and suggestions, are found and read by their names in the same way, in both packages:
-        </TbText>
-        <ul>
-            <li>
-                Each run of spaces and line breaks counts as one space, in an <code>aria-label</code> too, so a name
-                written as markup over several lines is found by its words.
-            </li>
-            <li>
-                A part the browser lays out as a box of its own, such as a chip, a <code>div</code> or an element in a
-                <code>TbStack</code>, is read with a space on each side, so an option with an "Allowed" and a "High
-                Risk" chip reads "Allowed High Risk" even with no space between them in the markup. A word that's partly
-                bold stays one word inside an element such as a <code>span</code>, but not directly in an option, which
-                lays out each element in it as a box: <code>&lt;b&gt;Gui&lt;/b&gt;de</code> there reads "Gui de". The
-                Playwright helpers go by the page's styles. bUnit has none, so its helpers go by HTML's block elements
-                and Trailblazor's stylesheets, and don't see your app's own CSS.
-            </li>
-            <li>
-                Anything marked <code>aria-hidden</code> is left out, so a name beside an icon is found by its words.
-            </li>
-            <li>A label still names its field when it's <code>aria-hidden</code> itself.</li>
-            <li>
-                A suggestion or command that a template or <code>Columns</code> draws is also found by its item's text,
-                when no option has that whole name.
-            </li>
-            <li>
-                A helper that finds a component by an <code>aria-label</code> it writes from your strings, such as
-                <code>Sortable(name)</code>, a board's <code>Cell(column, lane)</code> (labeled "Column, Lane") or
-                <code>ContextMenu(name)</code>, compares the same way. So does the list that
-                <code>MoveToListAsync</code>, <code>DragToListAsync</code>, <code>MoveCardToListAsync</code> and
-                <code>DragCardToListAsync</code> move to.
-            </li>
-        </ul>
-        <TbText>
-            These are matched on all their text instead, hidden parts included, with spaces and line breaks collapsed:
-        </TbText>
-        <ul>
-            <li>
-                The items of a sortable list or drop zone without an <code>ItemLabel</code>, and the cards of a board
-                without a <code>CardLabel</code>.
-            </li>
-            <li>A statistic's label, an empty state's title and a description list's terms.</li>
-            <li>A Playwright chip locator's <code>Element</code>. Its methods find the chip by name.</li>
-        </ul>
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By role</TbText>
-        <div class="docs-api" tabindex="0" role="region" aria-label="Roles">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Component</th>
-                        <th scope="col">Role</th>
-                        <th scope="col">Named by</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><th scope="row">Button</th><td><code>button</code></td><td>Its text</td></tr>
-                    <tr>
-                        <th scope="row">Text field and other inputs</th>
-                        <td>The input's own role</td>
-                        <td>Its label, so <code>GetByLabel</code> finds it</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Select and autocomplete</th>
-                        <td><code>combobox</code> with <code>option</code>s</td>
-                        <td>Its label</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Menu</th>
-                        <td><code>menu</code> of <code>menuitem</code>s</td>
-                        <td>Its trigger</td>
-                    </tr>
-                    <tr><th scope="row">Dialog</th><td><code>dialog</code></td><td>Its title</td></tr>
-                    <tr>
-                        <th scope="row">Popover's panel</th>
-                        <td><code>dialog</code></td>
-                        <td>Its title or trigger, or its <code>PanelLabelledBy</code></td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Tabs</th>
-                        <td><code>tab</code>s with <code>tabpanel</code>s</td>
-                        <td>Their text</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <DocsCallout Title="Find a select or autocomplete by its role">
-            Its label also names its list of options, which <code>GetByLabel</code> would match as well. Use
-            <code>GetByRole(AriaRole.Combobox, new() { Name = "Size" })</code>.
-        </DocsCallout>
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By part</TbText>
-        <TbText>
-            Every component marks the parts that have no role of their own with a stable <code>data-part</code>
-            attribute, such as a field's <code>[data-part=helper]</code> text or <code>[data-part=error]</code>
-            message. Each component's page lists its parts. An empty list's message, such as "No matches", is one: it
-            isn't an option, so read it from <code>[data-part=status]</code> rather than
-            <code>GetByRole(AriaRole.Option)</code>.
-        </TbText>
-        <TbText>
-            Many components use the same part names, and a release can add more. In a tree,
-            <code>[data-part=content]</code> alone finds the rows' content and also that of an accordion inside a row.
-            Start from the part's own component, by its helper or its role, as in
-            <code>[role=treeitem] &gt; [data-part=content]</code>.
-        </TbText>
-        <TbText>
-            Announcements go into <code>TbRoot</code>'s <code>[data-part=announcer]</code>, or a modal dialog's own, as
-            a <code>p</code> in <code>[data-part=polite]</code> or <code>[data-part=assertive]</code>. Several can be
-            there at once, so find the one with your text. While a dock panel is in a browser window of its own, that
-            window has a copy of <code>TbRoot</code>'s regions, which gets each message made from the time the window
-            opens.
-        </TbText>
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By id</TbText>
-        <TbText>
-            An <code>id</code> you give a field names its control, as on a native input: <code>&lt;TbTextField
-            id="email" /&gt;</code> puts <code>id="email"</code> on the input, and its label points to it, so
-            <code>#email</code> reaches what the user types into.
-        </TbText>
-        <div class="docs-api" tabindex="0" role="region" aria-label="Where an id goes">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Component</th>
-                        <th scope="col">Its id goes on</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><th scope="row">Text field and other single fields</th><td>Its control</td></tr>
-                    <tr><th scope="row">Checkbox and switch</th><td>Its box</td></tr>
-                    <tr><th scope="row">Select</th><td>Its combobox</td></tr>
-                    <tr>
-                        <th scope="row">Date range picker, range slider, checkbox group and radio group</th>
-                        <td>Its root, since it has two or more controls</td>
-                    </tr>
-                    <tr><th scope="row">A radio or checkbox in a group</th><td>Its input</td></tr>
-                    <tr><th scope="row">Option</th><td>Itself</td></tr>
-                    <tr><th scope="row">Tab</th><td>Its tab button, not its panel</td></tr>
-                    <tr><th scope="row">Accordion item</th><td>Its root, which holds its header and panel</td></tr>
-                    <tr><th scope="row">Menu and popover</th><td>Its trigger, built in or your own</td></tr>
-                    <tr><th scope="row">Popover without a trigger</th><td>Its panel</td></tr>
-                    <tr><th scope="row">List item</th><td>Its link or button when it acts, otherwise the item</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <DocsCallout Tone="Tone.Warning" Title="A custom trigger's id">
-            A custom trigger gets its id from <code>context.Attributes</code>, so put the id on the
-            <code>TbMenu</code> or <code>TbPopover</code>, not on your button.
-        </DocsCallout>
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">With the helpers</TbText>
-        <TbText>
-            <code>page.Tb()</code> searches the whole page. Call <code>Tb()</code> on a locator to search only inside
-            it, as <code>page.GetByRole(AriaRole.Dialog, new() { Name = "Edit trail" }).Tb().Select("Size")</code>
-            does when a second dialog has a field with the same label.
-        </TbText>
-        <TbText>
-            When the app draws a field's label itself, the text on screen isn't the field's accessible name, so the
-            label can't find it. Give the helper a locator for the field instead, as
-            <code>page.Tb().Slider(page.Locator("#pace"))</code>. Many of the helpers that take a label also take a
-            locator, and look for its match inside the scope as they do for a label. Point it at the element the
-            field's id goes on: a single field's control, or the root of a range slider,
-            checkbox group, radio group, rating, toggle group, date range picker, date-time picker, transfer list or
-            signature pad. The button, link, tree, tabs, grid, menu and accordion item take a locator too, for when
-            several share a name or have none, as <code>page.Tb().Button(page.Locator("#edit-2"))</code>; point it at
-            the element their id goes on, which for a menu is its trigger.
-        </TbText>
-        <TbText>
-            In bUnit, most field helpers, and the helpers for those seven components, take a function that finds the
-            component instead of a locator, as <code>cut.Tb().Slider(() =&gt; cut.Find("#pace"))</code>.
-        </TbText>
-        <CodeBlock Label="Finding components" Code="@Locators" />
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Types for your own helpers</TbText>
-        <TbText>
-            A helper of your own that takes or returns a scope or a component's helper can name these types:
-        </TbText>
-        <ul>
-            <li>
-                In bUnit, <code>Tb()</code> on a rendered component returns a <code>TrailblazorMarkup</code>. In
-                Playwright, <code>Tb()</code> on a page, locator or frame locator returns a
-                <code>TrailblazorPage</code>.
-            </li>
-            <li>
-                Each helper on them is named for the component it drives, and returns a type with that name, a
-                <code>Tb</code> prefix and a <code>Driver</code> suffix in bUnit, or a <code>Locator</code> suffix in
-                Playwright: <code>Select("Size")</code> returns a <code>TbSelectDriver</code> or a
-                <code>TbSelectLocator</code>. A switch is a checkbox, so <code>Switch()</code> returns a
-                <code>TbCheckboxDriver</code> or a <code>TbCheckboxLocator</code>. <code>PropertyGrid()</code>, and
-                <code>Within()</code> in bUnit, return a scope of the same type, so the other helpers work inside it.
-            </li>
-            <li>
-                In bUnit, awaiting <code>ShowDialogAsync&lt;TDialog, TResult&gt;()</code> gives a
-                <code>TestDialog&lt;TDialog, TResult&gt;</code>, and awaiting
-                <code>ShowDialogAsync&lt;TDialog&gt;()</code> a <code>TestDialog&lt;TDialog, bool&gt;</code>.
-            </li>
-        </ul>
-        <CodeBlock Label="A helper of your own" Code="@OwnHelpers" />
-
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Every one of a kind</TbText>
-        <TbText>
-            <code>All&lt;TDriver&gt;()</code> in bUnit and <code>AllAsync&lt;TLocator&gt;()</code> in Playwright list
-            every component one helper drives in the scope, in document order, such as every select in a form. They work
-            for the fields, toggle groups, buttons, links, data grids, trees and tabs, and throw a
-            <code>NotSupportedException</code> for other helpers, which find their component by its name. Fields,
-            buttons and other components a component renders for itself aren't listed: the list boxes and filters of a
-            transfer list, the calendar inside a date or date-time picker, the tree inside a tree select, a data grid's
-            search, page-size and filter fields, a pager's page box and page sizes, a query builder's own fields, the tabs of a
-            ribbon, and an AI prompt's own box and buttons. That includes fields an app puts in a grid's
-            <code>EditTemplate</code> or <code>FilterTemplate</code>, which the grid's row edit and filter helpers reach. Each item finds its
-            component by its place in the list, so a component added or removed before it shifts which one it finds.
-            Playwright's list, like <code>Locator.AllAsync()</code>, holds what is on the page as it's called, so wait
-            for the page to show what you expect first.
-        </TbText>
-        <TbText>
-            To pick some of them, filter the list on what the helpers read, such as a field's <code>Label</code>. The
-            lookups take no condition of their own. In bUnit, a LINQ <code>Where</code> over the reads does that job.
-            In Playwright, each read is a call to the browser that has to be awaited, which a condition passed to a
-            locator can't do, so await the reads in a loop.
-        </TbText>
-        <CodeBlock Label="Every one of a kind" Code="@AllOfAKind" />
 
         <DocsHeading Id="recipes" Text="Recipes" Class="docs-section" />
         <TbText>
@@ -2804,24 +3350,6 @@
             select the tab first, since the other panels are hidden; bUnit reads hidden panels too.
         </TbText>
         <CodeBlock Label="One tab's fields" Code="@OneTab" />
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Output that settles a render later</TbText>
-        <TbText>
-            Some output changes a render after the event that causes it, such as a count the app updates once a save
-            it awaits has finished. A read made straight after the event can still see the old output, so retry the
-            check: <code>cut.WaitForAssertion</code> retries it after each render in bUnit, and Playwright's
-            <code>Expect</code> retries until the page shows it. For a select's chosen options, a text field's text or
-            a data grid's rows, the helpers' <code>Expect</code> reads retry in both kits: in bUnit after each render
-            until bUnit's wait times out, and in Playwright for five seconds.
-        </TbText>
-        <CodeBlock Label="Output that settles later" Code="@Settles" />
-        <TbText>
-            A component asks for its script in the step after a render, which causes no render of its own, so a dialog
-            opened by a late render can be in the markup before that call is made. The bUnit helpers' members that use
-            a script, such as those of <code>Dialog()</code>, <code>Select()</code>, <code>Menu()</code> and
-            <code>Tabs()</code>, wait for the call for up to <code>BunitContext.DefaultWaitTimeout</code>. Where it
-            never comes, as on a static page, they throw once that wait ends. A suite slow enough to hit that limit,
-            such as one on a busy build server, can set a longer <code>DefaultWaitTimeout</code>.
-        </TbText>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -3389,6 +3917,42 @@
             + "`SetTimeAsync(to)` sets its date and time; both return the clock's new time. The app maps the clock "
             + "with Trailblazor.Testing.Server; see Time and motion."),
     ];
+
+    private const string ChooseBunit = """
+        using Bunit;
+        using Trailblazor.Testing;
+
+        public class OrderPageTests : BunitContext
+        {
+            public OrderPageTests() => this.AddTrailblazor();
+
+            [Fact]
+            public async Task Size_ShouldShowTheChoice_WhenChosen()
+            {
+                var cut = Render<OrderPage>();
+
+                await cut.Tb().Select("Size").ChooseAsync("Medium");
+
+                Assert.Equal("Medium", cut.Tb().Select("Size").Text);
+            }
+        }
+        """;
+
+    private const string ChoosePlaywright = """
+        using Trailblazor.Testing.Playwright;
+        using static Microsoft.Playwright.Assertions;
+
+        [Fact]
+        public async Task CancelOrder_ShouldGetFocusBack_WhenItsDialogIsDismissed()
+        {
+            await page.GotoAsync("/order");
+
+            await page.Tb().Button("Cancel order").ClickAsync();
+            await page.Tb().Dialog("Cancel this order?").CancelAsync();
+
+            await Expect(page.Tb().Button("Cancel order").Element).ToBeFocusedAsync();
+        }
+        """;
 
     private const string Scoped = """
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Edit order" });

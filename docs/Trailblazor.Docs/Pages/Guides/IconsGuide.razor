@@ -12,7 +12,7 @@
     <Contents>
         <TbTableOfContentsItem TargetId="find-an-icon" Text="Find an icon" />
         <TbTableOfContentsItem TargetId="use-one" Text="Use one" />
-        <TbTableOfContentsItem TargetId="your-own-icons" Text="Your own icons" />
+        <TbTableOfContentsItem TargetId="your-own-icons" Text="Custom icons" />
         <TbTableOfContentsItem TargetId="font-icons" Text="Font and class icons" />
         <TbTableOfContentsItem TargetId="size-and-license" Text="Size and license" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -91,12 +91,17 @@
                 form is the same as the plain one.
             </li>
             <li>
-                Coming from Google's older Material Icons? A name Google renamed still compiles as a hidden alias of
-                its symbol, so <code>MaterialSymbols.OutlinedFilled.Clear</code> draws <code>Close</code>. A name that
-                their filled style drew as an outline, such as <code>FavoriteBorder</code>, returns the plain style's
-                symbol in the filled styles. The
-                <a href="guides/coming-from-another-library#icons">icon names</a> section of the coming-from guide maps
-                their styles to symbol styles and lists the common names that changed and the names with no alias.
+                A name from Google's older Material Icons that Google renamed still compiles, as a hidden alias of its
+                symbol, so <code>MaterialSymbols.OutlinedFilled.Clear</code> draws <code>Close</code>.
+            </li>
+            <li>
+                A name that the older filled style drew as an outline, such as <code>FavoriteBorder</code>, returns the
+                plain style's symbol in the filled styles.
+            </li>
+            <li>
+                The <a href="guides/coming-from-another-library#icons">icon names</a> section of the coming-from guide
+                maps the older styles to symbol styles, and lists the common names that changed and the names with no
+                alias.
             </li>
         </ul>
 
@@ -113,7 +118,7 @@
             </li>
         </ul>
 
-        <DocsHeading Id="your-own-icons" Text="Your own icons" Class="docs-section" />
+        <DocsHeading Id="your-own-icons" Text="Custom icons" Class="docs-section" />
         <TbText>
             An <code>Icon</code> holds the markup that goes inside an <code>&lt;svg&gt;</code>, plus its view box, so
             any icon set works. <code>Icon.FromSvg</code> takes a whole <code>&lt;svg&gt;</code> as a set publishes it,
@@ -156,11 +161,20 @@
         <TbText>
             An icon font, such as Font Awesome, Bootstrap Icons' font or a company's own, works in every component
             that takes an <code>Icon</code> except the rating, whose unchosen stars are SVG outlines.
-            <code>Icon.FromClass</code> takes the classes that draw the icon, and <code>Icon.FromLigature</code> takes
-            the word a ligature font turns into its symbol, with the font's class. Load the font's CSS in the app, as its own instructions say. Use the web font version: Font
-            Awesome's SVG and JavaScript version swaps the element for an <code>&lt;svg&gt;</code>, which Blazor can
-            then no longer update.
         </TbText>
+        <ol>
+            <li>
+                Load the font's CSS in the app, as its own instructions say. Use the web font version: Font Awesome's
+                SVG and JavaScript version swaps the element for an <code>&lt;svg&gt;</code>, which Blazor can then no
+                longer update.
+            </li>
+            <li>
+                Create each icon. <code>Icon.FromClass</code> takes the classes that draw the icon, and
+                <code>Icon.FromLigature</code> takes the word a ligature font turns into its symbol, with the font's
+                class.
+            </li>
+            <li>Pass the icon to <code>TbIcon</code> or another component, as you would an SVG icon.</li>
+        </ol>
         <CodeBlock Label="Icons.cs" Code="@Fonts" />
         <ul>
             <li>
@@ -183,10 +197,13 @@
         <ul>
             <li>
                 Untrimmed, the Material Symbols assembly, with its six styles, is about 16 MB, and the Tabler Icons
-                one about 5 MB. A server app loads them on the server only. Each icon is its own property and both
-                packages are marked trimmable, so a WebAssembly app published with trimming, as a WebAssembly publish
-                is by default, leaves out the icons it never uses. The packages are also AOT-compatible.
+                one about 5 MB. A server app loads them on the server only.
             </li>
+            <li>
+                A WebAssembly app published with trimming, as a WebAssembly publish is by default, leaves out the icons
+                it never uses, since each icon is its own property and both packages are marked trimmable.
+            </li>
+            <li>The packages are also AOT-compatible.</li>
             <li>Material Symbols' paths are Google's, under the Apache License 2.0; the package carries the notice.</li>
             <li>Tabler Icons are under the MIT license; the package carries the notice.</li>
         </ul>

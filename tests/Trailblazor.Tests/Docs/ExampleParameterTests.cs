@@ -25,7 +25,7 @@ public partial class ExampleParameterTests
         ["End"] = "A slot after the main content, which works alike on every component that has one, as the text "
             + "field's Start and end content section shows.",
         ["ForceLoad"] = "Loads a whole new page, which works alike on every component that draws a link, as the link "
-            + "page's A whole new page section shows.",
+            + "page's Full page loads section shows.",
         ["NewTabHint"] = "Rewords what screen readers hear after a link that opens a new tab, which works alike on "
             + "every component with `NewTab`.",
         ["Open"] = "Opens the popup from code with `@bind-Open`, which works alike on every popup, as the menu and "
@@ -132,7 +132,7 @@ public partial class ExampleParameterTests
             + "default does.",
         ["TbTreeView.ItemSize"] = "The height of each row in a virtualized tree, which has to match the rows; the "
             + "default does.",
-        ["TbDataGrid.TreeMovePositions"] = "Works as the tree view's `MovePositions`, which its No drops into a row "
+        ["TbDataGrid.TreeMovePositions"] = "Works as the tree view's `MovePositions`, which its Preventing drops into a row "
             + "and Drop onto a row sections show.",
         ["TbDataGrid.PrerenderJson"] = PrerenderJson,
         ["TbTreeView.PrerenderJson"] = PrerenderJson,
@@ -147,8 +147,8 @@ public partial class ExampleParameterTests
         ["TbMultiTreeSelect.CascadeChecks"] = "Works as the tree view's, which its Independent checks section shows.",
         ["TbRibbon.ActiveIndex"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",
         ["TbRibbon.ActiveIndexChanged"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",
-        ["TbRibbonButton.BusyWhileRunning"] = "Works as the button's, which its Busy while it runs section shows.",
-        ["TbToolbarButton.BusyWhileRunning"] = "Works as the button's, which its Busy while it runs section shows.",
+        ["TbRibbonButton.BusyWhileRunning"] = "Works as the button's, which its Busy while a click runs section shows.",
+        ["TbToolbarButton.BusyWhileRunning"] = "Works as the button's, which its Busy while a click runs section shows.",
         ["TbSpeechToText.MaxRecordingSize"] = "A limit on recordings sent to the app's own recognizer, which a demo "
             + "can't show.",
         ["TbStep.Key"] = "Defaults to the step's title, which the stepper examples key their steps by.",

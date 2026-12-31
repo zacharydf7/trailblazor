@@ -14,17 +14,17 @@
                 <span class="docs-hero__fade">Testable by design.</span>
             </TbText>
             <TbText TextStyle="TextStyle.Subtitle" Muted class="docs-hero__lede">
-                Trailblazor's <a href="guides/accessibility">accessible components</a>, from text fields to data grids,
-                come with keyboard support, focus handling and the roles and names screen readers rely on.
-                <a href="guides/testing">Testing kits</a> for bUnit and Playwright keep your tests short and readable,
-                and <a href="guides/telemetry">built-in telemetry</a> shows which features people use. Every example on
-                this site runs in your browser.
+                Build <a href="guides/accessibility">accessible</a> Blazor applications with customizable components,
+                built-in <a href="guides/testing">testing support</a>, and optional
+                <a href="guides/telemetry">OpenTelemetry integration</a>.
             </TbText>
             <div class="docs-hero__actions">
                 <TbButton Href="guides/getting-started" Size="Size.Large">Get started</TbButton>
                 <TbButton Href="#components" Variant="Variant.Outlined" Size="Size.Large">Browse components</TbButton>
             </div>
-            <TbText Muted class="docs-status">Release candidates are on nuget.org.</TbText>
+            <TbText Muted class="docs-status">
+                Release candidates are <a href="https://www.nuget.org/packages/Trailblazor">on nuget.org</a>.
+            </TbText>
         </div>
         <div class="docs-window">
             <div class="docs-window__bar" aria-hidden="true"><i></i><i></i><i></i><span>A trail form</span></div>
@@ -64,17 +64,17 @@
                 Build&nbsp;it. Test&nbsp;it. <span class="docs-band__fade">Measure&nbsp;it.</span>
             </TbText>
             <TbText TextStyle="TextStyle.Subtitle" Muted>
-                Most component libraries stop at building. Trailblazor also gives you the tools to test what you
-                built, and to see whether people use it.
+                Build pages from the components, test them with the library's own helpers, and see which parts people
+                use.
             </TbText>
         </div>
         <ul class="docs-pillars">
             <li class="docs-pillar">
-                <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Everything an app needs</TbText>
+                <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Components and forms</TbText>
                 <TbText Muted>
                     @ExampleCatalog.All.Count components: fields, pickers and file uploads, a data grid that sorts,
-                    pages and selects, a virtualized tree view, dialogs, menus, popovers, tabs, toasts and more, each
-                    accessible and themed, with fields and forms that work before the page is interactive.
+                    pages and selects, a virtualized tree view, dialogs, menus, popovers, tabs, toasts and more. Fields
+                    and forms work before the page is interactive.
                 </TbText>
                 <ul class="docs-tokens" aria-label="Components by group">
                     @foreach (var category in Enum.GetValues<ExampleCategory>())
@@ -86,7 +86,7 @@
                 <TbLink Href="#components">Browse the components</TbLink>
             </li>
             <li class="docs-pillar">
-                <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Easy to test</TbText>
+                <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Built-in testing support</TbText>
                 <TbText Muted>
                     <code>Trailblazor.Testing</code> sets up bUnit with fakes for the browser, time and JavaScript, and
                     <code>Trailblazor.Testing.Playwright</code> drives selects, trees, grids and popovers by their
@@ -113,11 +113,10 @@
     <div class="docs-wrap">
         <div class="docs-band__head">
             <TbText TextStyle="TextStyle.Headline" As="TextElement.H2" id="docs-why">
-                What you get in every component
+                Shared by every component
             </TbText>
             <TbText TextStyle="TextStyle.Subtitle" Muted>
-                The parts that are easy to get wrong in a component library, done the same way everywhere and checked
-                by tests in three browser engines.
+                Every component follows the same rules, and tests check them in three browser engines.
             </TbText>
         </div>
         <ul class="docs-features">
@@ -207,7 +206,7 @@
 
     private static readonly (string Title, string Text)[] Features =
     [
-        ("Accessible by default", "Each component follows its WAI-ARIA pattern, with the keyboard, focus and names "
+        ("Accessibility", "Each component follows its WAI-ARIA pattern, with the keyboard, focus and names "
             + "screen readers expect, and every example passes axe in Chromium, Firefox and WebKit. [See what's "
             + "tested and what isn't](guides/accessibility)."),
         ("Built on the platform", "Dialogs are native dialog elements and menus, selects and tooltips use the popover "
@@ -216,7 +215,7 @@
             + "system's light or dark setting, or change one token for the whole app."),
         ("Works before it's interactive", "Rendered statically, fields fall back to native controls and forms still "
             + "post, so pages work before a circuit connects or without one."),
-        ("Respects your users", "Reduced motion stops animations, forced colors keep outlines and fills, and "
+        ("The user's settings", "Reduced motion stops animations, forced colors keep outlines and fills, and "
             + "[right-to-left layouts mirror](guides/right-to-left), without extra work in your app."),
     ];
 

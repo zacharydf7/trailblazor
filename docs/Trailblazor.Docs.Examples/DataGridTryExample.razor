@@ -1,9 +1,10 @@
 @inherits ControlledExample
 
-<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Try this grid" @attributes="Values">
-    <TbColumn Field="trail => trail.Name" />
-    <TbColumn Field="trail => trail.Region" />
-    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" />
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Try this grid" FilterMode="GridFilterMode.Menu"
+            @attributes="Values">
+    <TbColumn Field="trail => trail.Name" Sortable Filterable />
+    <TbColumn Field="trail => trail.Region" Sortable Filterable />
+    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable Filterable />
 </TbDataGrid>
 
 @code {

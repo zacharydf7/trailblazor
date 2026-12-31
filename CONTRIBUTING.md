@@ -131,13 +131,16 @@ with an id, a title, a sentence or two and its own example component. The page s
 and its code on request, and lists the sections under "On this page". Demos sit centered in their frame; set `FullWidth`
 on an entry whose demos need the frame's width, such as a grid or a layout component.
 
-- The first section opens the page, before Usage, so it shows the component's most common use.
-- A section's first paragraph shows above its demo, along with the list or table it leads into when it ends with a
-  colon. The rest shows below the demo. Put what a reader needs to try the demo in the first paragraph, along with any
-  caveat that would cost them.
+- The first section opens the page, before Usage, so it shows the component's most common use, or its controls, which
+  start from that use.
+- A section's first paragraph shows above its demo, and the rest below it. When that paragraph ends with a colon, the
+  list or table after it shows above the demo too. Put what a reader needs to try the demo in the first paragraph,
+  along with a caveat that would catch out someone who read no further. Name a demo's parts instead of pointing at them
+  with "above" or "below".
 - A page too long to scan gets `Groups`: the sections after the first, gathered by task, each group under a heading and
-  a sentence of its own. "On this page" then lists the groups, and the sections of only the group in view. A test checks
-  that every section is in one group.
+  a sentence of its own that is true of every section in it. "On this page" then lists the groups, and the sections of
+  only the group in view. When to add them is a judgment call. The data grid has them, with more than 60 sections; a
+  page of 30 or so reads well as one list. A test checks that every section is in one group.
 
 A demo mounts once its frame is in view or within a screen below it, after scrolling rests, so a page with many
 sections appears right away; until then the frame holds its place. An example mustn't assume it renders with the page.
@@ -155,10 +158,10 @@ test output.
 The rest of the page comes from the entry's other slots. `Api`, `WhenToUse`, `Related`, `Accessibility`, `Blocks`,
 `Target`, `Modes` and `BeforeInteractive` are required. So is `AppDuties`, except on a field's page, which gets the
 shared duty; a layout piece's says "Nothing" and why. Every other slot is optional, and an empty one renders
-nothing. "On this page" lists every H2 section, leaving out Notes and limitations when it's empty, and each group's
-sections. On a narrow screen it's a bar that stays under the header, so it's in reach anywhere on the page. The H3s under
-Usage, Accessibility and Testing have ids of their own, such as `#keyboard` and `#whole-test`, for linking. The page
-shows the slots in this order:
+nothing. "On this page" lists every H2 section, except Notes and limitations when it's empty, and shows the sections of
+the group in view. On a page narrower than 80rem it folds into a bar that stays under the header, unless the screen is
+under 30rem tall, too short to spare the room. The H3s under Usage, Accessibility and Testing have ids of their own, such
+as `#keyboard` and `#whole-test`, for linking. The page shows the slots in this order:
 
 | Slot | Shown under | Holds |
 | --- | --- | --- |
@@ -258,6 +261,12 @@ mark it "n/a" with a reason (a layout component has no keys, for example).
       of that feature alone. No section stacks unrelated demos.
 - [ ] If a component offers controls (`ExampleSection.Controls`), they're in its first section and cover its main
       parameters.
+- [ ] The first section works as the page's opening: the component's most common use, and a paragraph that says what the
+      component does.
+- [ ] What to try in a demo, and any caveat that would catch out someone who read no further, is in the section's first
+      paragraph, which shows above the demo.
+- [ ] On a page with `Groups`, each section is in the group a reader would look in, and each group's sentence is true of
+      all its sections.
 - [ ] Every main parameter (the ones a typical app sets) is used in at least one section, and every parameter whose
       effect isn't obvious from its name has a demo.
 - [ ] The edge cases that apply are shown, not only described: empty, loading, error or failed load, invalid, disabled,
@@ -308,6 +317,8 @@ mark it "n/a" with a reason (a layout component has no keys, for example).
 
 ### Writing
 
+The guidelines under [Editorial guidelines](#editorial-guidelines) say how each kind of passage should read.
+
 - [ ] American English, short sentences, one idea per note, and no bullet longer than about four lines.
 - [ ] A section or note leads with one or two sentences that say what most readers need.
 - [ ] A paragraph keeps to about 80 words. Separate behaviors are bullets, one fact each, and edge cases go into a
@@ -318,6 +329,27 @@ mark it "n/a" with a reason (a layout component has no keys, for example).
 - [ ] Terms, section names and order match the other component pages; no time-bound wording ("for now", "currently").
 - [ ] Every statement matches the code: parameter names, defaults, keys and announcements were checked against the
       component and its tests, and every demo and link works on a phone at 390 px and in both themes.
+
+## Editorial guidelines
+
+They apply to the guides, the catalog's text and the homepage alike. A reader should find a working example, learn what
+happens by default and look up an exception without reading the whole page.
+
+- **Introductions** say in one or two sentences what the thing does and when someone needs it. They make no claims, such
+  as "powerful" or "easy".
+- **Headings** name the task or the thing in words a .NET developer would search for, in sentence case: "Truncating long
+  text", not "Cutting off long text". Keep the id when a heading changes, so links to it still work.
+- **Steps** come in the order someone does them, one action each, and end with how to check that they worked. Optional
+  settings and troubleshooting follow the steps.
+- **Comparison tables** fit a choice that changes two or more outcomes, such as the ways to disable a button: a sentence
+  that says what is compared, then a row for each option.
+- **Exceptions** come right after the rule they belong to, usually as bullets, each starting with its condition.
+- **Warnings** use a warning callout, or a `Pitfall` note in the catalog, and only for something that costs data,
+  security or a broken page. Anything less is an ordinary sentence.
+- **Paragraphs** hold one rule each. Split one that holds several, however short it is.
+
+A guide's H2s are `DocsHeading`s, listed in the same order in its contents; its H3s are `TbText`. Say everything a reader
+needs once, in the place they would look, and link to it from elsewhere.
 
 ## API names
 
