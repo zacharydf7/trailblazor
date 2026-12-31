@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -415,9 +416,9 @@ public partial class TbVirtualList<TItem>
 
     // The message stays while the items load again, so its button keeps focus and shows that it's busy. Once they load,
     // the script moves focus to the list, since the button is gone.
-    private async Task RetryAsync()
+    private async Task RetryAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "retry");
+        Telemetry.Clicked(TelemetryName, args, "retry");
         await _virtualize!.RefreshDataAsync();
     }
 

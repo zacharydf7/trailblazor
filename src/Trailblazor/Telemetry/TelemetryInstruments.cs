@@ -24,8 +24,8 @@ internal sealed class TelemetryInstruments
     public static readonly IReadOnlyList<double> InteractionBuckets = [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5,
         0.75, 1, 2.5, 5, 10];
 
-    // A dialog stays open while someone reads and types, so its buckets reach half an hour.
-    public static readonly IReadOnlyList<double> DialogBuckets = [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800];
+    // People read and type in a dialog and a form, so their buckets reach half an hour.
+    public static readonly IReadOnlyList<double> ReadingBuckets = [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800];
 
     public TelemetryInstruments(IMeterFactory meters, IOptions<TrailblazorOptions> options)
     {
@@ -52,11 +52,18 @@ internal sealed class TelemetryInstruments
             "Dialogs with a TelemetryName that closed, by how they closed.");
         DialogDuration = meter.CreateHistogram<double>("trailblazor.dialog.duration", "s",
             "How long dialogs with a TelemetryName stayed open, by how they closed.", tags: null,
-            new InstrumentAdvice<double> { HistogramBucketBoundaries = DialogBuckets });
+            new InstrumentAdvice<double> { HistogramBucketBoundaries = ReadingBuckets });
         ToastsClosed = meter.CreateCounter<long>("trailblazor.toast.closed", "{toast}",
             "Toasts with a TelemetryName that closed, by how they closed.");
         FormsSubmitted = meter.CreateCounter<long>("trailblazor.form.submitted", "{submit}",
             "Submits of forms with a TelemetryName, valid or not.");
+        FormsStarted = meter.CreateCounter<long>("trailblazor.form.started", "{form}",
+            "Forms with a TelemetryName that people started to fill in.");
+        FormsAbandoned = meter.CreateCounter<long>("trailblazor.form.abandoned", "{form}",
+            "Forms with a TelemetryName that people started and then left without submitting them.");
+        FormDuration = meter.CreateHistogram<double>("trailblazor.form.duration", "s",
+            "How long forms with a TelemetryName took to fill in, from the first change to the submit that passed.",
+            tags: null, new InstrumentAdvice<double> { HistogramBucketBoundaries = ReadingBuckets });
         FieldsInvalid = meter.CreateCounter<long>("trailblazor.field.invalid", "{field}",
             "Fields with a TelemetryName that had an error when their form was submitted.");
         meter.CreateObservableGauge("trailblazor.control.catalog",
@@ -149,6 +156,12 @@ internal sealed class TelemetryInstruments
     public Counter<long> ToastsClosed { get; }
 
     public Counter<long> FormsSubmitted { get; }
+
+    public Counter<long> FormsStarted { get; }
+
+    public Counter<long> FormsAbandoned { get; }
+
+    public Histogram<double> FormDuration { get; }
 
     public Counter<long> FieldsInvalid { get; }
 }

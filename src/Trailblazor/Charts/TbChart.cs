@@ -239,10 +239,10 @@ public partial class TbChart<TItem>
     // The legend's button for a series: the app hears the change when it has bound the series' Hidden. The chart
     // itself hides one of a split series' own series and leaves the split series' Hidden as it is. Shown while the
     // split series is hidden, that one shows alone: the split series shows, with its other values hidden.
-    private async Task ToggleAsync(ChartPart<TItem> part)
+    private async Task ToggleAsync(ChartPart<TItem> part, MouseEventArgs args)
     {
         var hidden = !part.IsHidden;
-        Telemetry.Used(TelemetryName, hidden ? "hide" : "show");
+        Telemetry.Clicked(TelemetryName, args, hidden ? "hide" : "show");
         try
         {
             if (part.Key is { } key && !hidden && part.Source.IsHidden)
@@ -575,9 +575,6 @@ public partial class TbChart<TItem>
             await ShowAsync(Within((shown.From + by, shown.To + by)), input);
         }
     }
-
-    // How a zoom button was pressed: a click has a count, and Enter or Space has none.
-    private static string Input(MouseEventArgs args) => args.Detail > 0 ? "pointer" : "keyboard";
 
     // A view `span` wide around the place a share `at` of the way along what is shown, which stays where it was on
     // the plot.

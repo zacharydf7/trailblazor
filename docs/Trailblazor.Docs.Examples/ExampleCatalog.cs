@@ -11840,8 +11840,8 @@ public static class ExampleCatalog
                 new("A field bound to a `[Required]` text or nullable property is marked required. It shows one "
                     + "required message whether its `Required`, the model's `[Required]` or both apply, and the "
                     + "[guide](guides/forms#model-and-data-annotations) says which message."),
-                new("A form with `OnSubmit` isn't counted in `trailblazor.form.submitted`, since it doesn't validate "
-                    + "the submit itself."),
+                new("A form with `OnSubmit` counts no submits, starts, durations or abandonments in telemetry, "
+                    + "since it doesn't validate the submit itself."),
                 new("A form takes `OnSubmit`, or either or both of `OnValidSubmit` and `OnInvalidSubmit`. `OnSubmit` "
                     + "replaces the check that raises the other two, so a form given `OnSubmit` with either of them "
                     + "throws as it renders, and build warning [TB015](guides/analyzers#rules) reports it in markup.")
@@ -11903,6 +11903,11 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"new-trail\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.form.submitted` with `trailblazor.outcome` `valid` or `invalid` for "
                     + "each submit it validates.",
+                "On an interactive page, the user's first change to one of its Trailblazor fields counts in "
+                    + "`trailblazor.form.started`. The submit that passes records the time since then in "
+                    + "`trailblazor.form.duration`, and a form that leaves the page or gets another "
+                    + "`Model` first counts in `trailblazor.form.abandoned`. A reset or `MarkAsSavedAsync` drops that "
+                    + "start and counts neither, and a form in a stepper's step counts none of these.",
                 "On an invalid submit, each field with a `TelemetryName` and an error counts "
                     + "`trailblazor.field.invalid`, so the fields people trip over stand out. No value is recorded.",
                 "A static page's posts count in `trailblazor.form.submitted` and `trailblazor.field.invalid` too, "
@@ -22695,8 +22700,8 @@ public static class ExampleCatalog
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `expand`, `collapse`, "
                     + "`select`, `check`, `activate`, `move` or `rename` for each of those the user does, by pointer "
                     + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure. Only a tree with "
-                    + "an `OnActivate` counts `activate`, and a `move` has the input `pointer` or `keyboard`. Asking "
-                    + "`CanMove` as a move menu opens isn't counted.",
+                    + "an `OnActivate` counts `activate`. All but `rename` and `refuse` also say whether a "
+                    + "`pointer` or the `keyboard` did it. Asking `CanMove` as a move menu opens isn't counted.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
                 "With a `MoveGroup`, a row that moves to another list counts `move` on the tree, or `refuse` when "
@@ -24381,7 +24386,9 @@ public static class ExampleCatalog
                     + "`discard_changes`, "
                     + "`copy`, `paste`, `fill_down`, `undo`, `redo`, `delete`, `undo_delete`, `add`, `export_csv`, "
                     + "`export_excel` or `export_pdf` "
-                    + "for each of those the user does.\n\n"
+                    + "for each of those the user does. Most of these also say whether a `pointer` or the `keyboard` "
+                    + "made them; `select`, `filter`, `search`, `page`, `set_page_size`, `edit`, `add`, `copy`, "
+                    + "`paste`, `fill_down`, `undo` and `redo` don't.\n\n"
                     + "Details:\n"
                     + "- A row that raises `OnRowClick`, by a click or, with cell navigation, Enter, counts "
                     + "`activate`.\n"

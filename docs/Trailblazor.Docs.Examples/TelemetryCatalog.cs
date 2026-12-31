@@ -22,7 +22,7 @@ public static class TelemetryCatalog
     // What a use was, for a component that does more than one thing, such as a grid's sort or page.
     public const string ActionTag = "trailblazor.action";
 
-    // Whether a pointer or the keyboard made a choice in a select or list box, or of an option, or a timed click.
+    // Whether a use or a timed click came from a pointer or the keyboard.
     public const string InputTag = "trailblazor.input";
 
     // How a dialog, toast, form submit or load ended.
@@ -44,8 +44,8 @@ public static class TelemetryCatalog
             "Uses of controls with a TelemetryName, such as clicks and choices.", [.. CommonTags, ActionTag, InputTag],
             "A control with a TelemetryName is used: clicked, chosen, changed, opened, closed or selected while it "
             + "is enabled. Many also say what they did, as trailblazor.action, such as show_next on a carousel or "
-            + "close on an alert, and a choice in a select or list box, or of an option, whether a pointer or the "
-            + "keyboard made it, as trailblazor.input. A field counts change once for each new value the user "
+            + "close on an alert. Most clicks, and choices in a select or list box, also say whether they came from a "
+            + "pointer or the keyboard, as trailblazor.input. A field counts change once for each new value the user "
             + "commits, never for one the app's code sets."),
         new("trailblazor.control.failed", "Counter", "{failure}",
             "Loads, searches, exports, uploads, generated responses, extractions, copies, click handlers and error "
@@ -127,6 +127,21 @@ public static class TelemetryCatalog
         new("trailblazor.form.submitted", "Counter", "{submit}",
             "Submits of forms with a TelemetryName, valid or not.", [.. CommonTags, OutcomeTag],
             "A TbForm with a TelemetryName validates a submit, valid or invalid."),
+        new("trailblazor.form.started", "Counter", "{form}",
+            "Forms with a TelemetryName that people started to fill in.", CommonTags,
+            "The user first changes a Trailblazor field of an interactive TbForm with a TelemetryName, and again after "
+            + "a submit that passes, another Model, a reset or MarkAsSavedAsync. A form with OnSubmit or in a stepper's "
+            + "step doesn't count."),
+        new("trailblazor.form.abandoned", "Counter", "{form}",
+            "Forms with a TelemetryName that people started and then left without submitting them.", CommonTags,
+            "A form counted as started leaves the page or gets another Model before a passing submit, a reset or "
+            + "MarkAsSavedAsync."),
+        new("trailblazor.form.duration", "Histogram", "s",
+            "How long forms with a TelemetryName took to fill in, from the first change to the submit that passed.",
+            CommonTags,
+            "A form counted as started passes a submit, with the seconds since its first change. The time covers "
+            + "earlier submits that didn't pass, but not the app's OnValidSubmit.",
+            [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800]),
         new("trailblazor.field.invalid", "Counter", "{field}",
             "Fields with a TelemetryName that had an error when their form was submitted.", CommonTags,
             "A TbForm's submit is invalid, once for each field with a TelemetryName that has an error."),
@@ -134,7 +149,8 @@ public static class TelemetryCatalog
             "Controls with a TelemetryName that the app has, 1 each, whether or not they have been shown.",
             CommonTags,
             "Whenever the app's metrics are read, after a control with a TelemetryName has rendered: 1 for each "
-            + "literal TelemetryName in the app's markup and each TelemetryCatalogEntry the app adds by hand, shown or not. "
+            + "TelemetryName in the app's markup that is plain text or a constant and each TelemetryCatalogEntry the "
+            + "app adds by hand, shown or not. "
             + "Its component is the one the markup names, such as an app's own wrapper, and it carries none of the "
             + "app's own tags."),
     ];
@@ -272,12 +288,12 @@ public static class TelemetryCatalog
         new("zoom", "Zoom something, such as a chart or a PDF viewer's pages."),
     ];
 
-    // Whether a pointer or the keyboard made a choice.
+    // Whether a use or a timed click came from a pointer or the keyboard.
     public static IReadOnlyList<TelemetryValue> Inputs { get; } =
     [
-        new("keyboard", "The keyboard made the choice, or the timed click: Enter, Space or an assistive "
-            + "technology's click."),
-        new("pointer", "A mouse, pen or touch made the choice, or the timed click."),
+        new("keyboard", "The use or timed click came from the keyboard: Enter, Space, another key such as an arrow, or "
+            + "an assistive technology's click."),
+        new("pointer", "The use or timed click came from a mouse, pen or touch."),
     ];
 
     // How something ended, in the past tense. A form submit's valid and invalid are the one exception, named after
@@ -345,6 +361,8 @@ public static class TelemetryCatalog
             + "PrerenderKey."),
         new(48000, "ScriptNotLoaded", "Warning", "The browser couldn't load a component's script, so the component "
             + "waits while Trailblazor tries the script again. Logged once for each script in a session."),
+        new(48100, "StaticCallback", "Warning", "A page sets a callback such as OnClick on a component that it renders "
+            + "statically, so the callback can't run. Logged once for each of a page's handlers."),
         new(49900, "UrlLoadedWhole", "Warning", "A PDF viewer loaded a large document from a URL whole, because the "
             + "server didn't offer range requests."),
         new(49901, "StreamLoadedWhole", "Warning", "A PDF viewer loaded a large stream source whole, because its "

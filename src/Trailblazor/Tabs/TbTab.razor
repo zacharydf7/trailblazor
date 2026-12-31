@@ -167,9 +167,9 @@
     internal bool CanClose => OnClose.HasDelegate && !Disabled && RendererInfo.IsInteractive;
 
     // Closing counts as a use, as removing a chip does.
-    internal Task CloseAsync()
+    internal Task CloseAsync(string input)
     {
-        Telemetry.Used(TelemetryName, "close");
+        Telemetry.Used(TelemetryName, "close", input);
         return Tabs!.CloseAsync(this);
     }
 
@@ -180,11 +180,11 @@
     internal string? TimedName => !RendererInfo.IsInteractive || Disabled ? null : Telemetry.Timed(TelemetryName);
 
     // A click on the close mark counts as one of the header's, even one ignored while an earlier close runs.
-    internal async Task CloseClickedAsync()
+    internal async Task CloseClickedAsync(MouseEventArgs args)
     {
         try
         {
-            await CloseAsync();
+            await CloseAsync(ControlTelemetry.InputOf(args));
         }
         finally
         {
@@ -195,7 +195,7 @@
 
     private bool IsSelected => Tabs!.ActiveTab == this;
 
-    internal void CountUse(string? action = null, string? input = null) => Telemetry.Used(TelemetryName, action, input);
+    internal void CountUse(string? action, string input) => Telemetry.Used(TelemetryName, action, input);
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

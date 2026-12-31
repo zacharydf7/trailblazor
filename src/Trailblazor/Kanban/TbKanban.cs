@@ -486,7 +486,7 @@ public partial class TbKanban<TItem> : ISortableBoard
     private string ToggleLabel(KanbanColumn<TItem> column) => string.Format(CultureInfo.CurrentCulture,
         Labels.Cards ?? Localizer[TbStrings.KanbanCards], column.Title);
 
-    private async Task ToggleAsync(KanbanColumn<TItem> column)
+    private async Task ToggleAsync(KanbanColumn<TItem> column, MouseEventArgs args)
     {
         var collapsing = _collapsed.Add(column.Id);
         if (!collapsing)
@@ -494,7 +494,7 @@ public partial class TbKanban<TItem> : ISortableBoard
             _collapsed.Remove(column.Id);
         }
 
-        Telemetry.Used(TelemetryName, collapsing ? "collapse" : "expand");
+        Telemetry.Clicked(TelemetryName, args, collapsing ? "collapse" : "expand");
         OrderColumns();
         await CollapsedColumnsChanged.InvokeAsync([.. _collapsed]);
     }
@@ -516,8 +516,9 @@ public partial class TbKanban<TItem> : ISortableBoard
 
     // A plain click on a card's body opens the card, and with a selection a click with Ctrl or Cmd selects it.
     private Task ClickAsync(TItem card, MouseEventArgs args) => HandleAsync(() =>
-        Selectable && (args.CtrlKey || args.MetaKey) ? ToggleSelectedAsync(card, announce: true)
-            : ActivateAsync(card));
+        Selectable && (args.CtrlKey || args.MetaKey)
+            ? ToggleSelectedAsync(card, ControlTelemetry.InputOf(args), announce: true)
+            : ActivateAsync(card, ControlTelemetry.InputOf(args)));
 
     // The handle and the checkbox beside the body hear their own keys, so these never reach them.
     private Task KeyAsync(TItem card, KeyboardEventArgs args)
@@ -529,13 +530,14 @@ public partial class TbKanban<TItem> : ISortableBoard
 
         return args.Key switch
         {
-            "Enter" => HandleAsync(() => ActivateAsync(card)),
-            " " => HandleAsync(() => Selectable ? ToggleSelectedAsync(card, announce: true) : ActivateAsync(card)),
+            "Enter" => HandleAsync(() => ActivateAsync(card, "keyboard")),
+            " " => HandleAsync(() => Selectable ? ToggleSelectedAsync(card, "keyboard", announce: true)
+                : ActivateAsync(card, "keyboard")),
             _ => Task.CompletedTask,
         };
     }
 
-    private Task SelectAsync(TItem card) => HandleAsync(() => ToggleSelectedAsync(card, announce: false));
+    private Task SelectAsync(TItem card) => HandleAsync(() => ToggleSelectedAsync(card, input: null, announce: false));
 
     private async Task HandleAsync(Func<Task> action)
     {
@@ -550,20 +552,20 @@ public partial class TbKanban<TItem> : ISortableBoard
         }
     }
 
-    private Task ActivateAsync(TItem card)
+    private Task ActivateAsync(TItem card, string input)
     {
         if (!OnCardActivate.HasDelegate)
         {
             return Task.CompletedTask;
         }
 
-        Telemetry.Used(TelemetryName, "activate");
+        Telemetry.Used(TelemetryName, "activate", input);
         return OnCardActivate.InvokeAsync(card);
     }
 
     // The checkbox reads out its own change, but a shortcut on the body changes the checkbox beside it, so that is
     // announced.
-    private async Task ToggleSelectedAsync(TItem card, bool announce)
+    private async Task ToggleSelectedAsync(TItem card, string? input, bool announce)
     {
         var key = KeyOf(card);
         var deselected = _selectedKeys.Remove(key);
@@ -577,7 +579,7 @@ public partial class TbKanban<TItem> : ISortableBoard
             _selected.Add(card);
         }
 
-        Telemetry.Used(TelemetryName, "select");
+        Telemetry.Used(TelemetryName, "select", input);
         await SelectedCardsChanged.InvokeAsync([.. _selected]);
         if (announce)
         {

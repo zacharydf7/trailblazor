@@ -66,7 +66,7 @@
                         @* Pressed while its series shows. *@
                         <button type="button" class="tb-chart__legend-button"
                                 aria-pressed="@(one.IsHidden ? "false" : "true")"
-                                @onclick="() => ToggleAsync(one)">@entry</button>
+                                @onclick="args => ToggleAsync(one, args)">@entry</button>
                     }
                     else
                     {
@@ -88,23 +88,23 @@
             <TbIconButton data-part="move-back" Icon="MoveBackIcon" Size="Size.Small"
                           Variant="Variant.Text" AriaLabel="@(Labels.MoveBack ?? Localizer[TbStrings.ChartMoveBack])"
                           Disabled="!CanMoveBack" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="@(args => ZoomAsync("back", null, Input(args)))" />
+                          OnClick="@(args => ZoomAsync("back", null, ControlTelemetry.InputOf(args)))" />
             <TbIconButton data-part="zoom-out" Icon="BuiltInIcons.Minus" Size="Size.Small" Variant="Variant.Text"
                           AriaLabel="@(Labels.ZoomOut ?? Localizer[TbStrings.ChartZoomOut])"
                           Disabled="!CanZoomOut" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="@(args => ZoomAsync("out", null, Input(args)))" />
+                          OnClick="@(args => ZoomAsync("out", null, ControlTelemetry.InputOf(args)))" />
             <TbIconButton data-part="zoom-in" Icon="BuiltInIcons.Plus" Size="Size.Small" Variant="Variant.Text"
                           AriaLabel="@(Labels.ZoomIn ?? Localizer[TbStrings.ChartZoomIn])"
                           Disabled="!CanZoomIn" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="@(args => ZoomAsync("in", null, Input(args)))" />
+                          OnClick="@(args => ZoomAsync("in", null, ControlTelemetry.InputOf(args)))" />
             <TbIconButton data-part="move-forward" Icon="MoveForwardIcon" Size="Size.Small"
                           Variant="Variant.Text"
                           AriaLabel="@(Labels.MoveForward ?? Localizer[TbStrings.ChartMoveForward])"
                           Disabled="!CanMoveForward" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="@(args => ZoomAsync("forward", null, Input(args)))" />
+                          OnClick="@(args => ZoomAsync("forward", null, ControlTelemetry.InputOf(args)))" />
             <TbButton data-part="show-all" Size="Size.Small" Variant="Variant.Text" Disabled="!CanZoomOut"
                       FocusableWhenDisabled BusyWhileRunning="false"
-                      OnClick="@(args => ZoomAsync("all", null, Input(args)))">
+                      OnClick="@(args => ZoomAsync("all", null, ControlTelemetry.InputOf(args)))">
                 @(Labels.ShowAll ?? Localizer[TbStrings.ChartShowAll])
             </TbButton>
             <span data-part="view" role="status" class="tb-chart__view">@ViewText()</span>

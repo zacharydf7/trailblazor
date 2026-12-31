@@ -105,6 +105,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool _focusColumnChooser;
     private string? _measureColumn;
     private bool _measuring;
+    // What chose a resize from a column's menu, until the script reports the new widths. A drag has none.
+    private string? _resizedBy;
     private KeyResize? _keyResize;
     // A provider's first load waits for the columns, for their totals and for the types JSON filters need.
     private bool _showForColumns;
@@ -134,21 +136,21 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private readonly ItemHandlers<object, Func<RowClickEventArgs, Task>> _rowClick;
     private readonly ItemHandlers<object, Func<RowExtendEventArgs, Task>> _rowExtend;
     private readonly ItemHandlers<object, Func<Task>> _choose;
-    private readonly ItemHandlers<object, Func<Task>> _toggleDetail;
-    private readonly ItemHandlers<object, Func<Task>> _deleteRow;
+    private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _toggleDetail;
+    private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _deleteRow;
 
     // Why the app last turned a delete down, shown above the rows until the next delete or refresh, or until its row
     // goes.
     private (object Key, string Message)? _deleteRefused;
     private readonly HashSet<object> _deleting = [];
-    private readonly ItemHandlers<object, Func<Task>> _toggleChildren;
+    private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _toggleChildren;
     private readonly Dictionary<object, TItem> _expanded = [];
     private string ChangedId => field ??= $"tb-grid-changed-{ElementIds.For(Services).Next()}";
     private string DeletedId => field ??= $"tb-grid-deleted-{ElementIds.For(Services).Next()}";
     private string DetailPrefix => field ??= $"tb-grid-detail-{ElementIds.For(Services).Next()}";
     private IReadOnlyCollection<TItem>? _expandedFromParent;
     private readonly ItemHandlers<(object, TbColumnBase<TItem>), Func<Task>> _startEdit;
-    private readonly ItemHandlers<GroupKey, Func<Task>> _toggleGroup;
+    private readonly ItemHandlers<GroupKey, Func<MouseEventArgs, Task>> _toggleGroup;
     private readonly ItemHandlers<TbColumnBase<TItem>, Func<KeyboardEventArgs, Task>> _applyOnEnter;
     private bool _columnsChanged;
     private ControlTelemetry? _telemetry;
@@ -173,13 +175,16 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _rowExtend = new(key => args => AnsweredAsync(() => OnRowAsync(key, item => OnRowExtendedAsync(item, args))),
             byValue: true);
         _choose = new(key => () => AnsweredAsync(() => OnRowAsync(key, ChooseAsync)), byValue: true);
-        _toggleDetail = new(key => () => AnsweredAsync(() => OnRowAsync(key, ToggleDetailAsync)), byValue: true);
-        _deleteRow = new(key => () => AnsweredAsync(() => IsAdded(key) ? RemoveAddedAsync(key) : OnRowAsync(key,
-            item => !CanDeleteRow(item) ? Task.CompletedTask
-                : EditMode == GridEditMode.Batch ? ToggleDeletedAsync(item) : DeleteRowAsync(item))), byValue: true);
-        _toggleChildren = new(key => () => AnsweredAsync(() => OnRowAsync(key, ToggleChildrenAsync)), byValue: true);
+        _toggleDetail = new(key => args => AnsweredAsync(() => OnRowAsync(key, item => ToggleDetailAsync(item, args))),
+            byValue: true);
+        _deleteRow = new(key => args => AnsweredAsync(() => IsAdded(key) ? RemoveAddedAsync(key, args)
+            : OnRowAsync(key, item => !CanDeleteRow(item) ? Task.CompletedTask
+                : EditMode == GridEditMode.Batch ? ToggleDeletedAsync(item, args) : DeleteRowAsync(item, args))),
+            byValue: true);
+        _toggleChildren = new(key => args => AnsweredAsync(() => OnRowAsync(key,
+            item => ToggleChildrenAsync(item, args))), byValue: true);
         _startEdit = new(cell => () => StartEditAsync(cell.Item1, cell.Item2));
-        _toggleGroup = new(key => () => AnsweredAsync(() => ToggleGroupAsync(key)), byValue: true);
+        _toggleGroup = new(key => args => AnsweredAsync(() => ToggleGroupAsync(key, args)), byValue: true);
         _applyOnEnter = new(column => args => ApplyOnEnterAsync(column, args));
     }
 
@@ -1969,7 +1974,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             return TakeWidthsAsync(e);
         }
 
-        Telemetry.Used(TelemetryName, "resize");
+        Telemetry.Used(TelemetryName, "resize", _resizedBy ?? "pointer");
+        _resizedBy = null;
         return AnsweredAsync(() => TakeWidthsAsync(e));
     }
 
@@ -2036,7 +2042,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 _keyResize = null;
                 Announcer.Polite(Format(Labels.ResizeKept, TbStrings.DataGridResizeKept, column.Heading,
                     WidthIn(column)));
-                Telemetry.Used(TelemetryName, "resize");
+                Telemetry.Used(TelemetryName, "resize", "keyboard");
                 return AnsweredAsync(StateChangedAsync);
             case "cancel":
                 _keyResize = null;
@@ -2050,18 +2056,20 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private double WidthIn(TbColumnBase<TItem> column) => _widths.GetValueOrDefault(column.Key);
 
-    private async Task StepWidthAsync(TbColumnBase<TItem> column, double delta)
+    private async Task StepWidthAsync(MouseEventArgs args, TbColumnBase<TItem> column, double delta)
     {
         if (_handle is not null)
         {
+            _resizedBy = ControlTelemetry.InputOf(args);
             await _handle.InvokeVoidAsync("resizeColumn", column.Key, delta);
         }
     }
 
-    private async Task FitWidthAsync(TbColumnBase<TItem> column)
+    private async Task FitWidthAsync(MouseEventArgs args, TbColumnBase<TItem> column)
     {
         if (_handle is not null)
         {
+            _resizedBy = ControlTelemetry.InputOf(args);
             await _handle.InvokeVoidAsync("fitColumn", column.Key);
             Announcer.Polite(Format(Labels.FittedToContent, TbStrings.DataGridFittedToContent, column.Heading));
         }
@@ -2078,9 +2086,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool CanShowOrHide(TbColumnBase<TItem> column) => !_shownColumns.Contains(column) || CanHide(column);
 
-    private async Task SetColumnShownAsync(TbColumnBase<TItem> column, bool shown)
+    private async Task SetColumnShownAsync(TbColumnBase<TItem> column, bool shown, string? input)
     {
-        Telemetry.Used(TelemetryName, shown ? "show" : "hide");
+        Telemetry.Used(TelemetryName, shown ? "show" : "hide", input);
         // A saved state that hid every column shows them all, so drop any hidden key whose column is now in view.
         _hidden = [.. _hidden.Where(key => key != column.Key && !_shownColumns.Any(other => other.Key == key))];
         if (!shown)
@@ -2097,11 +2105,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await StateChangedAsync();
     }
 
-    private async Task HideFromMenuAsync(TbColumnBase<TItem> column)
+    private async Task HideFromMenuAsync(TbColumnBase<TItem> column, MouseEventArgs args)
     {
         _focusColumnChooser = true;
         Announcer.Polite(Format(Labels.ColumnHidden, TbStrings.DataGridColumnHidden, column.Heading));
-        await SetColumnShownAsync(column, false);
+        await SetColumnShownAsync(column, false, ControlTelemetry.InputOf(args));
     }
 
     // The neighbor a column trades places with, among the columns pinned to its side.
@@ -2112,9 +2120,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return at >= 0 && at < side.Count ? side[at] : null;
     }
 
-    private async Task OnColumnOrderAsync(ColumnOrderEventArgs e)
+    private async Task OnColumnOrderAsync(ColumnOrderEventArgs e, string? input)
     {
-        Telemetry.Used(TelemetryName, "reorder");
+        Telemetry.Used(TelemetryName, "reorder", input);
         // The script reports only the columns it draws, so a column it doesn't report, hidden or out of view, keeps its
         // place, and the reported ones take the places they held, in their new order.
         var moved = e.Order.Where(key => _arrangedColumns.Any(column => column.Key == key)).Distinct().ToList();
@@ -2126,7 +2134,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await StateChangedAsync();
     }
 
-    private async Task MoveColumnAsync(TbColumnBase<TItem> column, int by)
+    private async Task MoveColumnAsync(TbColumnBase<TItem> column, int by, MouseEventArgs args)
     {
         if (NeighborOf(column, by) is not { } neighbor)
         {
@@ -2140,16 +2148,16 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         // The announced place counts the selection and order columns, as screen readers do.
         Announcer.Polite(Format(Labels.ColumnMoved, TbStrings.DataGridColumnMoved, column.Heading, LeadCount + to + 1,
             LeadCount + keys.Count));
-        await OnColumnOrderAsync(new() { Order = keys });
+        await OnColumnOrderAsync(new() { Order = keys }, ControlTelemetry.InputOf(args));
     }
 
     // The user's pin, if any, over the column's own.
     private ColumnPin PinOf(TbColumnBase<TItem> column) =>
         _pins.TryGetValue(column.Key, out var pin) ? pin : column.Pinned;
 
-    private async Task PinFromMenuAsync(TbColumnBase<TItem> column, ColumnPin pin)
+    private async Task PinFromMenuAsync(TbColumnBase<TItem> column, ColumnPin pin, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "pin");
+        Telemetry.Clicked(TelemetryName, args, "pin");
         _pins[column.Key] = pin;
         _focusColumnMenu = column.Key;
         Announcer.Polite(pin switch
@@ -2164,9 +2172,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await StateChangedAsync();
     }
 
-    private async Task ResetWidthsAsync()
+    private async Task ResetWidthsAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "resize");
+        Telemetry.Clicked(TelemetryName, args, "resize");
         _widths = [];
         await StateChangedAsync();
     }
@@ -2841,7 +2849,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return [.. _openParents.Values.Where(MayLoadChildren)];
     }
 
-    private async Task ToggleChildrenAsync(TItem item)
+    private async Task ToggleChildrenAsync(TItem item, MouseEventArgs args)
     {
         var key = KeyOf(item);
         // A row whose children haven't loaded opens as it would with no filter, so that it loads them.
@@ -2864,7 +2872,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
         }
 
-        Telemetry.Used(TelemetryName, open ? "expand" : "collapse");
+        Telemetry.Clicked(TelemetryName, args, open ? "expand" : "collapse");
         if (!open && _childLoads.TryGetValue(key, out var loading))
         {
             loading.Cancel.Cancel();
@@ -3188,17 +3196,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private async Task GroupFromMenuAsync(TbColumnBase<TItem> column, bool grouping)
+    private async Task GroupFromMenuAsync(TbColumnBase<TItem> column, bool grouping, MouseEventArgs args)
     {
-        await GroupByAsync(grouping ? [.. _groups, column.Key] : [.. _groups.Where(key => key != column.Key)]);
+        await GroupByAsync(grouping ? [.. _groups, column.Key] : [.. _groups.Where(key => key != column.Key)],
+            ControlTelemetry.InputOf(args));
         Announcer.Polite(grouping ? Format(Labels.GroupedBy, TbStrings.DataGridGroupedBy, column.Heading)
             : Format(Labels.UngroupedBy, TbStrings.DataGridUngroupedBy, column.Heading));
     }
 
     // Groups nest in the order the user picks them.
-    private async Task GroupByAsync(IReadOnlyList<string> keys)
+    private async Task GroupByAsync(IReadOnlyList<string> keys, string? input)
     {
-        Telemetry.Used(TelemetryName, "group");
+        Telemetry.Used(TelemetryName, "group", input);
         _groups = [.. keys];
         StartGroups();
         var pageMoved = _page != 1;
@@ -3365,14 +3374,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             return;
         }
 
-        Telemetry.Used(TelemetryName, "sort");
+        Telemetry.Clicked(TelemetryName, args, "sort");
         await ApplySortsAsync(column, NextSorts(column, adding: shifted));
     }
 
     // The menu's items aren't links like the header's sort, so with a StateHref the grid goes to the address itself.
-    private async Task SortFromMenuAsync(TbColumnBase<TItem> column, SortDirection? direction)
+    private async Task SortFromMenuAsync(TbColumnBase<TItem> column, SortDirection? direction, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "sort");
+        Telemetry.Clicked(TelemetryName, args, "sort");
         await ApplySortsAsync(column, direction is { } way ? [new(column.Key, way)]
             : [.. _sorts.Where(sort => sort.Column != column.Key)]);
         if (StateHref is not null)
@@ -3730,7 +3739,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string DeleteRefusedId => $"{DetailPrefix}-delete-refused";
 
-    private async Task ToggleDetailAsync(TItem item)
+    private async Task ToggleDetailAsync(TItem item, MouseEventArgs args)
     {
         var key = KeyOf(item);
         var open = !_expanded.Remove(key);
@@ -3744,7 +3753,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             _expanded[key] = item;
         }
 
-        Telemetry.Used(TelemetryName, open ? "open_detail" : "close_detail");
+        Telemetry.Clicked(TelemetryName, args, open ? "open_detail" : "close_detail");
         await ExpandedItemsChanged.InvokeAsync([.. _expanded.Values]);
     }
 
@@ -3859,7 +3868,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // Focus goes to the row in the deleted one's place, or the one before it at the end: to its first cell in a grid,
     // or to its Delete button in a plain table, which has no cells to focus.
-    private async Task DeleteRowAsync(TItem item)
+    private async Task DeleteRowAsync(TItem item, MouseEventArgs args)
     {
         var key = KeyOf(item);
         // A press while the row's delete is on its way, such as the second click of a double-click, asks only once.
@@ -3896,7 +3905,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 EndEdit();
             }
 
-            Telemetry.Used(TelemetryName, "delete");
+            Telemetry.Clicked(TelemetryName, args, "delete");
             Announcer.Polite(Format(Labels.RowDeleted, TbStrings.DataGridRowDeleted, label));
             await NextRenderAsync();
             if (_handle is null)
@@ -3989,7 +3998,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         if (OnRowClick.HasDelegate)
         {
-            Telemetry.Used(TelemetryName, "activate");
+            Telemetry.Used(TelemetryName, "activate", args.Input == "keyboard" ? "keyboard" : "pointer");
             await OnRowClick.InvokeAsync(item);
         }
 

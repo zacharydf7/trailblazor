@@ -228,11 +228,11 @@ public partial class TbCountdown : IDisposable
         StateHasChanged();
     }
 
-    private async Task ActAsync(string action, CountdownEnd end)
+    private async Task ActAsync(string action, CountdownEnd end, string? input = null)
     {
         Pause();
         _state = CountdownState.Done;
-        Telemetry.Used(TelemetryName, action);
+        Telemetry.Used(TelemetryName, action, input);
         StateHasChanged();
         if (Href is not null)
         {
@@ -242,21 +242,22 @@ public partial class TbCountdown : IDisposable
         await OnElapsed.InvokeAsync(end);
     }
 
-    private Task GoNowAsync() => ActAsync("go_now", CountdownEnd.GoNow);
+    private Task GoNowAsync(MouseEventArgs args) =>
+        ActAsync("go_now", CountdownEnd.GoNow, ControlTelemetry.InputOf(args));
 
-    private async Task StayAsync()
+    private async Task StayAsync(MouseEventArgs args)
     {
         Pause();
         _state = CountdownState.Stayed;
-        Telemetry.Used(TelemetryName, "stay");
+        Telemetry.Clicked(TelemetryName, args, "stay");
         // The buttons go, so focus goes to the countdown, which now says it stayed.
         StateHasChanged();
         await _root.FocusAsync();
     }
 
-    private async Task ExtendAsync()
+    private async Task ExtendAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "extend");
+        Telemetry.Clicked(TelemetryName, args, "extend");
         await OnExtend.InvokeAsync();
         Pause();
         (_left, _warned) = (Duration, false);

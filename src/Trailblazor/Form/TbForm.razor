@@ -72,6 +72,9 @@
     private int _submits;
     // The resets whose OnReset has finished, shown as data-resets.
     private int _resets;
+    // When the user made the first change since the form was shown, got another model, passed a submit, or was saved or
+    // reset; null when no start is being counted.
+    private long? _started;
     // IsSubmitting is a parameter the parent can overwrite, so the form tracks the real state here.
     private bool _submitting;
     // While a submit runs, what marks the dialogs its handler opens.
@@ -275,9 +278,10 @@
 
     /// <summary>Raised on submit instead of the form validating; check it yourself with
     /// <see cref="ValidateAsync()"/>. Focus stays where it is, so the handler can move it, for example to an error
-    /// summary, or call <see cref="FocusFirstError"/> to send it to the first field with a message. The submit isn't
-    /// counted under <see cref="TelemetryName"/>. A form with it throws if also given <see cref="OnValidSubmit"/> or
-    /// <see cref="OnInvalidSubmit"/>.</summary>
+    /// summary, or call <see cref="FocusFirstError"/> to send it to the first field with a message. The form then
+    /// counts only its first render and, with <see cref="ConfirmLeave"/>, its leave prompts under
+    /// <see cref="TelemetryName"/>, since it can't tell which submits passed. A form with it throws if also given
+    /// <see cref="OnValidSubmit"/> or <see cref="OnInvalidSubmit"/>.</summary>
     [Parameter]
     public EventCallback<EditContext> OnSubmit { get; set; }
 
@@ -300,8 +304,12 @@
     /// <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.form.submitted</c> with
     /// <c>trailblazor.outcome</c> <c>valid</c> or <c>invalid</c> on each submit it validates, a static page's posts
     /// included. On an invalid submit, each field with a <c>TelemetryName</c> and an error counts in
-    /// <c>trailblazor.field.invalid</c>. With <see cref="ConfirmLeave"/>, each leave prompt counts under it too, as a
-    /// dialog does. No value is ever recorded. It names the form, never the user.</summary>
+    /// <c>trailblazor.field.invalid</c>. On an interactive page, a form with fields people changed also counts in
+    /// <c>trailblazor.form.started</c>, then either records how long it took in <c>trailblazor.form.duration</c>, once
+    /// a submit passes, or counts in <c>trailblazor.form.abandoned</c>, when it leaves the page or gets another
+    /// <see cref="Model"/> first. A reset or <see cref="MarkAsSavedAsync"/> drops the start, and a form in a stepper's
+    /// step counts none of these. With <see cref="ConfirmLeave"/>, each leave prompt counts under it too, as a dialog
+    /// does. No value is ever recorded. It names the form, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -421,6 +429,7 @@
         if (!ReferenceEquals(context, _editContext))
         {
             StopChecks();
+            CountAbandoned();
             _modelCheck = null;
             _editContext.OnFieldChanged -= OnFieldChanged;
             _editContext.OnValidationRequested -= OnValidationRequested;
@@ -864,6 +873,7 @@
 
     private async Task ResetFieldsAsync()
     {
+        _started = null;
         _modelPasses = null;
         _edits++;
         try
@@ -906,6 +916,7 @@
             field.MarkAsSaved();
         }
 
+        _started = null;
         _editContext.MarkAsUnmodified();
         await ReportAsync();
     }
@@ -940,6 +951,25 @@
         // still be open, waiting on a slow handler, but this one's report doesn't wait for it.
         _stale = true;
         Reported = _reporter!.Queue();
+    }
+
+    // The user gave a field a new value. A step's form is checked by Next rather than submitted, so it isn't counted.
+    internal void CountStart()
+    {
+        if (Step is null && !OnSubmit.HasDelegate)
+        {
+            _started ??= Telemetry.FormStarted(TelemetryName);
+        }
+    }
+
+    // The user left what they had changed, for another page or another model, before a submit passed.
+    private void CountAbandoned()
+    {
+        if (_started is not null)
+        {
+            _started = null;
+            Telemetry.FormAbandoned(TelemetryName);
+        }
     }
 
     // The last queued report, the app's IsValidChanged included, which a field waits for before it counts its commit.
@@ -1047,6 +1077,12 @@
         if (valid)
         {
             Telemetry.Submitted(TelemetryName, valid: true);
+            if (_started is { } started)
+            {
+                Telemetry.FormFinished(TelemetryName, started);
+                _started = null;
+            }
+
             EndEdits();
             await OnValidSubmit.InvokeAsync(context);
             return;
@@ -1383,6 +1419,7 @@
     public void Dispose()
     {
         Step?.Detach(this);
+        CountAbandoned();
         if (_registeredId is not null)
         {
             Registry.Remove(_registeredId, this);

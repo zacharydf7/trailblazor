@@ -274,6 +274,7 @@ function registerEvents(blazor) {
             ignored: !!event.target.closest?.(rowControls) || !!event.target.closest?.('[data-part=editor]')
                 || event.detail > 1 || endsTextDrag(event) || event.detail > 0 && cellGesture(event),
             shiftKey: event.shiftKey,
+            input: event.detail > 0 ? 'pointer' : 'keyboard',
         }),
     });
     // The grid's script raises these only for their keys and clicks, so other keys cost no trip to the server.

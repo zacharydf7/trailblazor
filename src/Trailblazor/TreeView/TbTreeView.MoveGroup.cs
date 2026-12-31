@@ -144,7 +144,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
 
     // The handle's menu offers each other list of the group, and choosing one moves the row to the end of that list.
     private IEnumerable<MoveChoice> ListChoices(object key) => MoveHandle.ListChoices(MovePeers, Labels.MoveToList,
-        Localizer, (peer, args) => MoveToListFromMenuAsync(key, peer, args.Detail > 0 ? "pointer" : "keyboard"));
+        Localizer, (peer, args) => MoveToListFromMenuAsync(key, peer, ControlTelemetry.InputOf(args)));
 
     // A menu item's click doesn't draw the tree again, so the tree draws itself once the move is counted.
     private async Task MoveToListFromMenuAsync(object key, IMoveList<TItem> peer, string input)

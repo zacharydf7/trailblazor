@@ -61,7 +61,7 @@ public partial class TbDataGrid<TItem> : IFlatMoveList<TItem>
     // The handle's menu offers each other list of the group, and choosing one moves the row to the end of that list.
     private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(MovePeers,
         Labels.RowHandles.MoveToList, Localizer, (peer, args) => TransferRowAsync(AllIndexOf(item), peer, MoveSpot.End,
-            args.Detail > 0 ? "pointer" : "keyboard", follow: true));
+            ControlTelemetry.InputOf(args), follow: true));
 
     private Task<MoveCheck> OnRowDragOverListAsync(string id, string listId, string? targetId,
         TreeMovePosition position) => CanReorder && MovePeer(listId) is { } peer

@@ -142,14 +142,17 @@ public class TbPaginationTests : BunitContext
     }
 
     [Theory]
-    [InlineData(-1, 1, 1)]
-    [InlineData(10, -1, 1)]
-    [InlineData(10, 1, 0)]
-    public void Render_ShouldThrow_WhenACountIsOutOfRange(int count, int siblings, int boundaries)
+    [InlineData(-1, 1, 1, "PageCount of -1; it has to be at least 0.")]
+    [InlineData(10, -2, 1, "SiblingCount of -2; it has to be at least 0.")]
+    [InlineData(10, 1, 0, "BoundaryCount of 0; it has to be at least 1.")]
+    public void Render_ShouldThrow_WhenACountIsOutOfRange(int count, int siblings, int boundaries, string message)
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbPagination>(parameters => parameters
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbPagination>(parameters => parameters
             .Add(pagination => pagination.PageCount, count).Add(pagination => pagination.SiblingCount, siblings)
-            .Add(pagination => pagination.BoundaryCount, boundaries)));
+            .Add(pagination => pagination.BoundaryCount, boundaries)
+            .Add(pagination => pagination.AriaLabel, "Trail pages")));
+
+        Assert.Equal($"TbPagination \"Trail pages\" has a {message}", error.Message);
     }
 
     [Fact]
@@ -402,16 +405,20 @@ public class TbPaginationTests : BunitContext
     }
 
     [Theory]
-    [InlineData(0, -1, 20, false)]
-    [InlineData(0, 340, 0, false)]
-    [InlineData(0, null, 0, true)]
-    [InlineData(17, 340, 20, false)]
-    public void Render_ShouldThrow_WhenTheTotalOrPageSizeDoesNotFit(int count, int? total, int size, bool sizes)
+    [InlineData(0, -1, 20, false, "has a TotalCount of -1; it has to be at least 0.")]
+    [InlineData(0, 340, 0, false, "has a PageSize of 0; it has to be at least 1.")]
+    [InlineData(0, null, 0, true, "has a PageSize of 0; it has to be at least 1.")]
+    [InlineData(17, 340, 20, false,
+        "works out its page count from its TotalCount of 340, so leave out its PageCount of 17.")]
+    public void Render_ShouldThrow_WhenTheTotalOrPageSizeDoesNotFit(int count, int? total, int size, bool sizes,
+        string message)
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbPagination>(parameters => parameters
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbPagination>(parameters => parameters
             .Add(pagination => pagination.PageCount, count).Add(pagination => pagination.TotalCount, total)
             .Add(pagination => pagination.PageSize, size)
-            .Add(pagination => pagination.PageSizes, sizes ? [20, 50] : null)));
+            .Add(pagination => pagination.PageSizes, sizes ? [20, 50] : null).AddUnmatched("id", "trail-pages")));
+
+        Assert.Equal($"TbPagination #trail-pages {message}", error.Message);
     }
 
     // An app that works out its own page count and goes back to the first page as the size changes.

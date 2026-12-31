@@ -519,9 +519,18 @@ public class TbSplitterTests : BunitContext
     [Fact]
     public void Render_ShouldThrow_WhenAPanesLimitsAreOutOfRange()
     {
-        Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinSize: 60, MaxSize: 40)));
-        Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinPixels: 0)));
-        Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinPixels: 300, MaxPixels: 200)));
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        const string sizes = "both have to be from 0 to 100, with MinSize no larger than MaxSize.";
+        const string pixels = "both have to be more than 0, with MinPixels no larger than MaxPixels.";
+
+        Assert.Equal($"TbSplitterPane \"Left\" has a MinSize of 60.5 and a MaxSize of 40; {sizes}",
+            ErrorOf(new Pane("Left", MinSize: 60.5, MaxSize: 40)));
+        Assert.Equal($"TbSplitterPane \"Left\" has a MinPixels of 0 and a MaxPixels of null; {pixels}",
+            ErrorOf(new Pane("Left", MinPixels: 0)));
+        Assert.Equal($"TbSplitterPane \"Left\" has a MinPixels of 300 and a MaxPixels of 200; {pixels}",
+            ErrorOf(new Pane("Left", MinPixels: 300, MaxPixels: 200)));
+
+        string ErrorOf(Pane pane) => Assert.Throws<InvalidOperationException>(() => RenderSplitter(pane)).Message;
     }
 
     [Fact]

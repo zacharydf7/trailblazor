@@ -226,14 +226,11 @@ public sealed partial class TbViewport : TbComponentBase, IAsyncDisposable
         return settled > 0 ? settled : zoom;
     }
 
-    private Task ZoomInAsync(MouseEventArgs args) => ZoomToAsync(_zoom * ZoomStep, InputOf(args));
+    private Task ZoomInAsync(MouseEventArgs args) => ZoomToAsync(_zoom * ZoomStep, ControlTelemetry.InputOf(args));
 
-    private Task ZoomOutAsync(MouseEventArgs args) => ZoomToAsync(_zoom / ZoomStep, InputOf(args));
+    private Task ZoomOutAsync(MouseEventArgs args) => ZoomToAsync(_zoom / ZoomStep, ControlTelemetry.InputOf(args));
 
-    private Task ActualSizeAsync(MouseEventArgs args) => ZoomToAsync(1, InputOf(args));
-
-    // A click a key makes has no detail, so the zoom says which input made it.
-    private static string InputOf(MouseEventArgs args) => args.Detail > 0 ? "pointer" : "keyboard";
+    private Task ActualSizeAsync(MouseEventArgs args) => ZoomToAsync(1, ControlTelemetry.InputOf(args));
 
     private Task ZoomToAsync(double zoom, string? input)
     {

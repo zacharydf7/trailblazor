@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -32,7 +33,8 @@ public sealed class ControlTelemetry(IServiceProvider services, Type component)
 
     /// <summary>Counts a use in <c>trailblazor.control.used</c>, such as a click or a choice. A control with more than
     /// one thing to do says which in <paramref name="action"/>, such as <c>sort</c> or <c>page</c>, and
-    /// <paramref name="input"/> can say whether a <c>pointer</c> or the <c>keyboard</c> made it.</summary>
+    /// <paramref name="input"/> can say whether a <c>pointer</c> or the <c>keyboard</c> made it, as
+    /// <see cref="Clicked"/> does by itself.</summary>
     public void Used(string? telemetryName, string? action = null, string? input = null)
     {
         if (telemetryName is not null)
@@ -40,6 +42,15 @@ public sealed class ControlTelemetry(IServiceProvider services, Type component)
             Service?.ControlUsed(telemetryName, component, action, input);
         }
     }
+
+    /// <summary>Counts a click in <c>trailblazor.control.used</c>, as <see cref="Used"/> does, and tags it with what
+    /// made it, in <c>trailblazor.input</c>: <c>pointer</c> for a mouse, a pen or a touch, and <c>keyboard</c> for
+    /// Enter, Space or an assistive technology's click.</summary>
+    public void Clicked(string? telemetryName, MouseEventArgs click, string? action = null) =>
+        Used(telemetryName, action, InputOf(click));
+
+    // The browser counts a pointer's clicks in Detail, and gives any other click 0.
+    internal static string InputOf(MouseEventArgs click) => click.Detail > 0 ? "pointer" : "keyboard";
 
     // A failed load or search is logged for every control, since an app that binds no failure callback would never
     // hear of it otherwise, and counted for a control with a TelemetryName. The label names an unnamed control. The
@@ -82,9 +93,8 @@ public sealed class ControlTelemetry(IServiceProvider services, Type component)
             return null;
         }
 
-        var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
         var span = service.StartSpan(telemetryName, component, action);
-        return new(service, telemetryName, component, action, time, span);
+        return new(service, telemetryName, component, action, Time, span);
     }
 
     // The app's handler for a use, such as a button's OnClick, timed for a control with a TelemetryName. One that
@@ -95,7 +105,7 @@ public sealed class ControlTelemetry(IServiceProvider services, Type component)
 
     private async Task TimeAsync(Telemetry service, string telemetryName, string action, Func<Task> handler)
     {
-        var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+        var time = Time;
         var started = time.GetTimestamp();
         try
         {
@@ -130,6 +140,36 @@ public sealed class ControlTelemetry(IServiceProvider services, Type component)
             Service?.FormSubmitted(telemetryName, component, valid);
         }
     }
+
+    // Counts a form's first change, and returns when it was made, for the two below; null when nothing is counted.
+    internal long? FormStarted(string? telemetryName)
+    {
+        if (telemetryName is null || Service is not { } service)
+        {
+            return null;
+        }
+
+        service.FormStarted(telemetryName, component);
+        return Time.GetTimestamp();
+    }
+
+    internal void FormFinished(string? telemetryName, long started)
+    {
+        if (telemetryName is not null)
+        {
+            Service?.FormFinished(telemetryName, component, Time.GetElapsedTime(started));
+        }
+    }
+
+    internal void FormAbandoned(string? telemetryName)
+    {
+        if (telemetryName is not null)
+        {
+            Service?.FormAbandoned(telemetryName, component);
+        }
+    }
+
+    private TimeProvider Time => services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     private Telemetry? Service
     {

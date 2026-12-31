@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
@@ -232,9 +233,9 @@ public partial class TbDataGrid<TItem>
     }
 
     // The grid reports a failed export itself and keeps the rows shown; only a provider failure raises OnLoadFailed.
-    private async Task ExportFromMenuAsync(ExportFormat format)
+    private async Task ExportFromMenuAsync(ExportFormat format, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, format switch
+        Telemetry.Clicked(TelemetryName, args, format switch
         {
             ExportFormat.Excel => "export_excel",
             ExportFormat.Pdf => "export_pdf",

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -50,10 +51,10 @@ public partial class TbCarousel
     private ITimer? _timer;
     private TimeSpan _timerInterval;
     private bool _disposed;
-    private readonly ItemHandlers<int, Func<Task>> _goTo;
+    private readonly ItemHandlers<int, Func<MouseEventArgs, Task>> _goTo;
 
     /// <summary>Creates the carousel.</summary>
-    public TbCarousel() => _goTo = new(index => () => PickAsync(index));
+    public TbCarousel() => _goTo = new(index => args => PickAsync(index, args));
 
     /// <summary>Names the carousel for screen readers, such as "Trail photos". Required.</summary>
     [Parameter, EditorRequired]
@@ -308,11 +309,11 @@ public partial class TbCarousel
         StateHasChanged();
     }
 
-    private Task StepAsync(int by)
+    private Task StepAsync(int by, MouseEventArgs args)
     {
         if (Positions > 1)
         {
-            Telemetry.Used(TelemetryName, by < 0 ? "show_previous" : "show_next");
+            Telemetry.Clicked(TelemetryName, args, by < 0 ? "show_previous" : "show_next");
         }
 
         return GoToAsync(Current + by);
@@ -347,14 +348,14 @@ public partial class TbCarousel
     }
 
     // Counts a pick that moves the slides once ActiveIndexChanged has run, so a test can wait for the app's answer.
-    private async Task PickAsync(int index)
+    private async Task PickAsync(int index, MouseEventArgs args)
     {
         if (index == Current)
         {
             return;
         }
 
-        Telemetry.Used(TelemetryName, "pick");
+        Telemetry.Clicked(TelemetryName, args, "pick");
         try
         {
             await GoToAsync(index);

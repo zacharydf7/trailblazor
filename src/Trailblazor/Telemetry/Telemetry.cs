@@ -50,8 +50,8 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     public void ToastShown(string telemetryName) =>
         Add(instruments.ControlsShown, 1, telemetryName, ToastComponent);
 
-    // A component with more than one thing to do, such as a grid that sorts and pages, says which it did, and a
-    // choice says whether a pointer or the keyboard made it.
+    // A component with more than one thing to do, such as a grid that sorts and pages, says which it did, and
+    // most uses say whether they came from a pointer or the keyboard.
     public void ControlUsed(string telemetryName, Type component, string? action = null, string? input = null)
     {
         Add(instruments.ControlsUsed, 1, telemetryName, component, (ActionTag, action), (InputTag, input));
@@ -108,6 +108,15 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     public void FormSubmitted(string telemetryName, Type component, bool valid) =>
         Add(instruments.FormsSubmitted, 1, telemetryName, component,
             (OutcomeTag, valid ? "valid" : "invalid"));
+
+    public void FormStarted(string telemetryName, Type component) =>
+        Add(instruments.FormsStarted, 1, telemetryName, component);
+
+    public void FormAbandoned(string telemetryName, Type component) =>
+        Add(instruments.FormsAbandoned, 1, telemetryName, component);
+
+    public void FormFinished(string telemetryName, Type component, TimeSpan took) =>
+        Add(instruments.FormDuration, took.TotalSeconds, telemetryName, component);
 
     public void FieldInvalid(string telemetryName, Type component) =>
         Add(instruments.FieldsInvalid, 1, telemetryName, component);

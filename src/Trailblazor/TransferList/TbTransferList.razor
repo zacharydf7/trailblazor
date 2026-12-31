@@ -50,22 +50,22 @@
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveLabel, ChosenTitle)"
                                   Disabled="!Editable || markedAvailable.Count == 0"
-                                  OnClick="() => MoveToChosenAsync(markedAvailable)" />
+                                  OnClick="args => MoveToChosenAsync(markedAvailable, args)" />
                     <TbIconButton Icon="BuiltInIcons.PageLast" Size="Size" data-part="move-all-chosen"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveAllLabel, ChosenTitle)"
                                   Disabled="!Editable || available.All(IsOff)"
-                                  OnClick="() => MoveToChosenAsync(available)" />
+                                  OnClick="args => MoveToChosenAsync(available, args)" />
                     <TbIconButton Icon="BuiltInIcons.ChevronStart" Size="Size" data-part="move-available"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveLabel, AvailableTitle)"
                                   Disabled="!Editable || markedChosen.Count == 0"
-                                  OnClick="() => MoveToAvailableAsync(markedChosen)" />
+                                  OnClick="args => MoveToAvailableAsync(markedChosen, args)" />
                     <TbIconButton Icon="BuiltInIcons.PageFirst" Size="Size" data-part="move-all-available"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveAllLabel, AvailableTitle)"
                                   Disabled="!Editable || chosen.All(IsOff)"
-                                  OnClick="() => MoveToAvailableAsync(chosen)" />
+                                  OnClick="args => MoveToAvailableAsync(chosen, args)" />
                 </div>
                 <div data-part="chosen" class="tb-transfer-list__pane">
                     @if (Filterable)
@@ -88,11 +88,13 @@
                         <TbIconButton Icon="BuiltInIcons.ChevronUp" Size="Size" data-part="move-up"
                                       ShowTooltip FocusableWhenDisabled="!Disabled"
                                       AriaLabel="@MoveUpLabel" aria-keyshortcuts="Alt+ArrowUp"
-                                      Disabled="!CanReorder(chosen, markedChosen, -1)" OnClick="() => ReorderAsync(-1)" />
+                                      Disabled="!CanReorder(chosen, markedChosen, -1)"
+                                      OnClick="args => ReorderAsync(-1, args)" />
                         <TbIconButton Icon="BuiltInIcons.ChevronDown" Size="Size" data-part="move-down"
                                       ShowTooltip FocusableWhenDisabled="!Disabled"
                                       AriaLabel="@MoveDownLabel" aria-keyshortcuts="Alt+ArrowDown"
-                                      Disabled="!CanReorder(chosen, markedChosen, 1)" OnClick="() => ReorderAsync(1)" />
+                                      Disabled="!CanReorder(chosen, markedChosen, 1)"
+                                      OnClick="args => ReorderAsync(1, args)" />
                     </div>
                 }
             </div>

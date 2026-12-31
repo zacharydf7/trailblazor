@@ -27,7 +27,7 @@
 
     private Task InsertAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "insert");
+        Telemetry.Clicked(TelemetryName, args, "insert");
         return OnInsert.InvokeAsync(args);
     }
 

@@ -90,7 +90,7 @@
                                 <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry"
                                           aria-describedby="@($"{id}-body")"
                                           Disabled="@(Disabled || _retrying.Contains(message.Id))"
-                                          OnClick="() => RetryAsync(message)">
+                                          OnClick="args => RetryAsync(message, args)">
                                     @Text(Labels.Retry, TbStrings.ChatRetry)
                                 </TbButton>
                             }
@@ -130,7 +130,7 @@
             {
                 <TbButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@(Disabled || SuggestionsWait)"
                           FocusableWhenDisabled="@(!Disabled)" data-part="suggestion"
-                          OnClick="() => SuggestAsync(suggestion)">@suggestion</TbButton>
+                          OnClick="args => SuggestAsync(suggestion, args)">@suggestion</TbButton>
             }
         </div>
     }

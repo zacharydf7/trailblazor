@@ -46,7 +46,7 @@
                 {
                     @((RenderFragment)(handle => MoveHandle.Add(handle, 0, HandleLabel(item), at, Items.Count, Disabled,
                         Labels, Localizer,
-                        (to, args) => UserMoveAsync(id, to, args.Detail > 0 ? "pointer" : "keyboard"),
+                        (to, args) => UserMoveAsync(id, to, ControlTelemetry.InputOf(args)),
                         _menuChecks, keys[at],
                         CanMove is null ? null : to => Mover.CheckAsync(Items, at, to, CanMove, MoveListId),
                         MoveGroup is null ? null : () => MoveTargets(id), HandleHint)))

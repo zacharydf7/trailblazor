@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components.Web;
+
 namespace Trailblazor;
 
 // A provider groups the rows itself, a level at a time: the grid asks for the top-level groups, then for an open
@@ -270,18 +272,18 @@ public partial class TbDataGrid<TItem>
 
     private bool IsShown(GroupKey group) => _openGroups.Contains(group) && (group.Outer is null || IsShown(group.Outer));
 
-    private async Task ToggleGroupAsync(GroupKey key)
+    private async Task ToggleGroupAsync(GroupKey key, MouseEventArgs args)
     {
         if (!ProvidesGroups)
         {
-            Telemetry.Used(TelemetryName, IsGroupOpen(key) ? "collapse" : "expand");
+            Telemetry.Clicked(TelemetryName, args, IsGroupOpen(key) ? "collapse" : "expand");
             FlipGroup(key);
             Arrange(force: true);
             return;
         }
 
         var open = _openGroups.Add(key);
-        Telemetry.Used(TelemetryName, open ? "expand" : "collapse");
+        Telemetry.Clicked(TelemetryName, args, open ? "expand" : "collapse");
         if (!open)
         {
             _openGroups.Remove(key);

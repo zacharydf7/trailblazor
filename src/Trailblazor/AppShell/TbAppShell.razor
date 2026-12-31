@@ -51,7 +51,8 @@
         @* On a narrow window the navigation beside the page is hidden, and opens in this drawer instead. *@
         @if (Navigation is not null)
         {
-            <TbDrawer Side="DrawerSide.Start" Title="@MenuName" Open="_open" OpenChanged="SetOpenAsync"
+            <TbDrawer Side="DrawerSide.Start" Title="@MenuName" Open="_open"
+                      OpenChanged="open => SetOpenAsync(open, null)"
                       Options="DrawerSettings" class="tb-app-shell__drawer">
                 <nav aria-label="@NavigationName">@Navigation</nav>
             </TbDrawer>
@@ -285,17 +286,17 @@
         }
     }
 
-    internal Task OpenNavigationAsync() => SetOpenAsync(true);
+    internal Task OpenNavigationAsync(MouseEventArgs args) => SetOpenAsync(true, ControlTelemetry.InputOf(args));
 
-    internal Task ToggleCollapsedAsync()
+    internal Task ToggleCollapsedAsync(MouseEventArgs args)
     {
         _collapsed = !_collapsed;
-        Telemetry.Used(TelemetryName, _collapsed ? "collapse" : "expand");
+        Telemetry.Clicked(TelemetryName, args, _collapsed ? "collapse" : "expand");
         StateHasChanged();
         return NavigationCollapsedChanged.InvokeAsync(_collapsed);
     }
 
-    private Task SetOpenAsync(bool open)
+    private Task SetOpenAsync(bool open, string? input)
     {
         if (open == _open)
         {
@@ -303,7 +304,7 @@
         }
 
         _open = open;
-        Telemetry.Used(TelemetryName, open ? "open" : "close");
+        Telemetry.Used(TelemetryName, open ? "open" : "close", input);
         StateHasChanged();
         return NavigationOpenChanged.InvokeAsync(open);
     }
@@ -357,7 +358,7 @@
     {
         try
         {
-            await SetOpenAsync(false);
+            await SetOpenAsync(false, null);
         }
         catch (Exception exception)
         {

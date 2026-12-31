@@ -24,6 +24,23 @@ public class TelemetryUseContractTests : BunitContext
     private const string Dialog = "it counts as a dialog does: shown each time it opens, then how it closed in "
         + "trailblazor.dialog.closed";
 
+    private const string Value = "it counts a new value, which its choices report without the press that made it";
+
+    // Uses that can't say whether a pointer or the keyboard made them, with the reason.
+    private static readonly Dictionary<(Type Component, string Action), string> Untold = new()
+    {
+        [(typeof(TbAppShell), "close")] = "its drawer reports that it closed, not what closed it",
+        [(typeof(TbCommandPalette<string>), "open")] = "the app opens it, or its hotkey, which counts itself",
+        [(typeof(TbScheduler<string>), "change_view")] = Value,
+        [(typeof(TbThemePicker), "choose_light")] = Value, [(typeof(TbThemePicker), "choose_dark")] = Value,
+        [(typeof(TbThemePicker), "choose_system")] = Value,
+        [(typeof(TbViewport), "fit")] = Value,
+    };
+
+    private const string Clickable =
+        ":is(button, a, [role=option], [role^=menuitem], [role=treeitem], [role=row])[blazor\\:onclick]"
+        + ":not([disabled])";
+
     private static readonly EventCallback Ignored = EventCallback.Factory.Create(new object(), () => { });
 
     // Named components with no use to count, with the reason.
@@ -264,6 +281,29 @@ public class TelemetryUseContractTests : BunitContext
 
         Assert.Contains(Name,
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.telemetry_name"]));
+    }
+
+    [Theory, MemberData(nameof(Used))]
+    public async Task Click_ShouldSayTheKeyboardMadeIt_WhenItHasNoDetail(Type component)
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = Render<DynamicComponent>(parameters => parameters
+            .Add(host => host.Type, StandIns.GetValueOrDefault(component, component))
+            .Add(host => host.Parameters, ParametersOf(component)));
+
+        for (var at = 0; at < cut.FindAll(Clickable).Count; at++)
+        {
+            await cut.FindAll(Clickable)[at].ClickAsync(new MouseEventArgs());
+        }
+
+        // A field counts change for its new value, whatever set it.
+        var untold = used.GetMeasurementSnapshot().Select(use => use.Tags)
+            .Where(tags => Equals(tags["trailblazor.telemetry_name"], Name)
+                && !Equals(tags.GetValueOrDefault("trailblazor.input"), "keyboard"))
+            .Select(tags => $"{tags.GetValueOrDefault("trailblazor.action")}").Where(action => action != "change");
+        Assert.Equal(Untold.Keys.Where(use => use.Component == component).Select(use => use.Action).Order(),
+            untold.Distinct().Order());
     }
 
     [Fact]

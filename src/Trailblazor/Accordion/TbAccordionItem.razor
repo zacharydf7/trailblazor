@@ -205,12 +205,12 @@
     }
 
     // The click counts once the app's ExpandedChanged, and any closing of the other items, has run.
-    private async Task ToggleAsync()
+    private async Task ToggleAsync(MouseEventArgs args)
     {
         try
         {
             SetExpanded(!_expanded);
-            Telemetry.Used(TelemetryName, _expanded ? "expand" : "collapse");
+            Telemetry.Clicked(TelemetryName, args, _expanded ? "expand" : "collapse");
             await ExpandedChanged.InvokeAsync(_expanded);
             if (_expanded && Accordion is not null)
             {

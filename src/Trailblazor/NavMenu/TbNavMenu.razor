@@ -47,7 +47,8 @@
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    internal void Followed() => Telemetry.Used(TelemetryName);
+    internal void Followed(MouseEventArgs args) => Telemetry.Clicked(TelemetryName, args);
 
-    internal void Toggled(bool expanded) => Telemetry.Used(TelemetryName, expanded ? "expand" : "collapse");
+    internal void Toggled(bool expanded, string? input) =>
+        Telemetry.Used(TelemetryName, expanded ? "expand" : "collapse", input);
 }

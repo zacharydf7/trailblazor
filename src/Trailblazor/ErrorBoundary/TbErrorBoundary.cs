@@ -86,9 +86,9 @@ public partial class TbErrorBoundary
         return Logger.LogErrorAsync(exception).AsTask();
     }
 
-    private void Retry()
+    private void Retry(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "retry");
+        Telemetry.Clicked(TelemetryName, args, "retry");
         Recover();
     }
 }

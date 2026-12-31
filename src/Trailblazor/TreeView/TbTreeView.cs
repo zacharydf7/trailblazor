@@ -80,8 +80,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private bool _disposed;
     private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _rowClick;
     private readonly ItemHandlers<object, Func<Task>> _rowDoubleClick;
-    private readonly ItemHandlers<object, Func<Task>> _toggle;
-    private readonly ItemHandlers<object, Func<Task>> _toggleCheck;
+    private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _toggle;
+    private readonly ItemHandlers<object, Func<MouseEventArgs, Task>> _toggleCheck;
     private ControlTelemetry? _telemetry;
     private object? _builtFor;
     private object? _rowsFor;
@@ -111,8 +111,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         _rowClick = new(key => args => CountedAsync(() => OnNodeAsync(key, node => OnRowClickAsync(node, args))),
             byValue: true);
         _rowDoubleClick = new(key => () => CountedAsync(() => OnNodeAsync(key, OnRowDoubleClickAsync)), byValue: true);
-        _toggle = new(key => () => CountedAsync(() => OnNodeAsync(key, ToggleAsync)), byValue: true);
-        _toggleCheck = new(key => () => CountedAsync(() => OnNodeAsync(key, ToggleCheckAsync)), byValue: true);
+        _toggle = new(key => args => CountedAsync(() => OnNodeAsync(key,
+            node => ToggleAsync(node, ControlTelemetry.InputOf(args)))), byValue: true);
+        _toggleCheck = new(key => args => CountedAsync(() => OnNodeAsync(key,
+            node => ToggleCheckAsync(node, ControlTelemetry.InputOf(args)))), byValue: true);
     }
 
     /// <summary>The roots, or with a <see cref="ParentKeySelector"/>, every item. The rows are built again when this
@@ -433,10 +435,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
     /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
     /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move. Only a tree with an
-    /// <see cref="OnActivate"/> counts <c>activate</c>, and a <c>move</c> has the input <c>pointer</c> or
-    /// <c>keyboard</c>. With a <see cref="MoveGroup"/>, a row that moves
-    /// to another list counts <c>move</c> here too, or <c>refuse</c> when that list's <c>CanMove</c> refuses it, and
-    /// an item that comes in counts on the list it left.
+    /// <see cref="OnActivate"/> counts <c>activate</c>. All but <c>rename</c> and <c>refuse</c> also say whether a
+    /// <c>pointer</c> or the <c>keyboard</c> did it. With a <see cref="MoveGroup"/>, a row that moves to another list
+    /// counts <c>move</c> here too, or <c>refuse</c> when that list's <c>CanMove</c> refuses it, and an item that comes
+    /// in counts on the list it left.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
     /// a span from the <c>Trailblazor</c> source and is timed in <c>trailblazor.load.duration</c>. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
@@ -920,7 +922,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         if (_nodes.TryGetValue(key, out var node) && CanSelect(node))
         {
             _anchor = node.Key;
-            await SetSelectedAsync([node.Key], byUser: false);
+            await SetSelectedAsync([node.Key], input: null, byUser: false);
             StateHasChanged();
         }
     }
@@ -1036,7 +1038,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             var match = shown[found];
             if (FollowsFocus)
             {
-                await SelectAsync(match, shift: false, toggle: false);
+                await SelectAsync(match, shift: false, toggle: false, "keyboard");
             }
 
             await ScrollAfterRenderAsync(match, focus: true);
@@ -1056,7 +1058,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
         else if (follow)
         {
-            await SelectAsync(target, shift: false, toggle: false);
+            await SelectAsync(target, shift: false, toggle: false, "keyboard");
         }
 
         await ScrollAfterRenderAsync(target, focus: true);
@@ -1368,7 +1370,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         // A drag resting on a closed row opens it, and the tab stop stays with the row being dragged.
         if (key == "Open")
         {
-            CountOpening(node, open: true);
+            CountOpening(node, open: true, "pointer");
             await OpenAsync(node.Key);
             StateHasChanged();
             return;
@@ -1378,17 +1380,17 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         switch (key)
         {
             case "ArrowRight":
-                CountOpening(node, open: true);
+                CountOpening(node, open: true, "keyboard");
                 await OpenAsync(node.Key);
                 break;
             case "ArrowLeft":
-                CountOpening(node, open: false);
+                CountOpening(node, open: false, "keyboard");
                 await CloseAsync(node.Key);
                 break;
             case "*":
                 if (Siblings(node).Any(sibling => sibling.HasChildren && !IsOpen(sibling)))
                 {
-                    Telemetry.Used(TelemetryName, "expand");
+                    Telemetry.Used(TelemetryName, "expand", "keyboard");
                 }
 
                 await SetExpandedAsync(_expanded.Union(Siblings(node).Where(sibling => sibling.HasChildren)
@@ -1396,20 +1398,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 await Task.WhenAll(Siblings(node).Select(LoadIfNeededAsync));
                 break;
             case "Enter" when Checkable && Choice is not null:
-                await ToggleCheckAsync(node);
+                await ToggleCheckAsync(node, "keyboard");
                 break;
             case "Enter":
-                await SelectAsync(node, shift: false, toggle: false);
-                await ToggleAndActivateAsync(node, mayToggle: true);
+                await SelectAsync(node, shift: false, toggle: false, "keyboard");
+                await ToggleAndActivateAsync(node, mayToggle: true, "keyboard");
                 break;
             case " " when Checkable:
-                await ToggleCheckAsync(node);
+                await ToggleCheckAsync(node, "keyboard");
                 break;
             case " ":
-                await SelectAsync(node, shift, toggle: SelectionMode == SelectionMode.Multiple);
+                await SelectAsync(node, shift, toggle: SelectionMode == SelectionMode.Multiple, "keyboard");
                 break;
             case "Follow" when FollowsFocus:
-                await SelectAsync(node, shift: false, toggle: false);
+                await SelectAsync(node, shift: false, toggle: false, "keyboard");
                 break;
             case "MoveUp" or "MoveDown" or "Indent" or "Outdent" when CanDragRow(node):
                 await MoveByKeyAsync(node, key, "keyboard");
@@ -1419,7 +1421,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 break;
             case "SelectAll" when SelectionMode == SelectionMode.Multiple:
                 await SetSelectedAsync(_rows.Where(row => row.IsItem && CanSelect(row.Node))
-                    .Select(row => row.Node.Key));
+                    .Select(row => row.Node.Key), "keyboard");
                 break;
         }
 
@@ -1453,7 +1455,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 var refused = _menuMoves is { } asked && Equals(asked.Key, key)
                     && asked.Refused?.Contains(moveKey) == true;
                 yield return new(text, refused || KeyTargets(node, moveKey).Count == 0,
-                    args => MoveFromMenuAsync(key, moveKey, args.Detail > 0 ? "pointer" : "keyboard"))
+                    args => MoveFromMenuAsync(key, moveKey, ControlTelemetry.InputOf(args)))
                 {
                     Step = step,
                 };
@@ -1830,16 +1832,17 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         {
             if (args.Detail < 2)
             {
-                await ToggleAsync(node);
+                await ToggleAsync(node, ControlTelemetry.InputOf(args));
             }
         }
         else if (Checkable && Choice is not null)
         {
-            await ToggleCheckAsync(node);
+            await ToggleCheckAsync(node, ControlTelemetry.InputOf(args));
         }
         else
         {
-            await SelectAsync(node, args.ShiftKey, toggle: args.CtrlKey || args.MetaKey);
+            await SelectAsync(node, args.ShiftKey, toggle: args.CtrlKey || args.MetaKey,
+                ControlTelemetry.InputOf(args));
         }
     }
 
@@ -1847,7 +1850,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     {
         if (!Disabled)
         {
-            await ToggleAndActivateAsync(node, mayToggle: !TogglesOnClick(node));
+            await ToggleAndActivateAsync(node, mayToggle: !TogglesOnClick(node), "pointer");
         }
     }
 
@@ -1855,14 +1858,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // may wait on a dialog: a toggle after it would go by whether the row was open once the dialog closed. The
     // handler doesn't wait for the row's children to load. A row that is turned off is left as it is too, as a
     // click leaves it; its chevron and the arrow keys still open it, since its children might not be turned off.
-    private Task ToggleAndActivateAsync(TreeNode<TItem> node, bool mayToggle)
+    private Task ToggleAndActivateAsync(TreeNode<TItem> node, bool mayToggle, string input)
     {
         var toggles = mayToggle && node.HasChildren && !IsItemDisabled(node)
             && !(OnActivate.HasDelegate && CanSelect(node));
-        return Task.WhenAll(toggles ? ToggleAsync(node) : Task.CompletedTask, ActivateAsync(node));
+        return Task.WhenAll(toggles ? ToggleAsync(node, input) : Task.CompletedTask, ActivateAsync(node, input));
     }
 
-    private async Task ToggleAsync(TreeNode<TItem> node)
+    private async Task ToggleAsync(TreeNode<TItem> node, string input)
     {
         _focusId = node.Id;
         if (Disabled)
@@ -1870,7 +1873,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
-        CountOpening(node, open: !IsOpen(node));
+        CountOpening(node, open: !IsOpen(node), input);
         if (IsOpen(node))
         {
             await CloseAsync(node.Key);
@@ -1882,22 +1885,22 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     // ExpandAsync and CollapseAsync serve code too, so only the user's clicks and keys count, when they change a row.
-    private void CountOpening(TreeNode<TItem> node, bool open)
+    private void CountOpening(TreeNode<TItem> node, bool open, string input)
     {
         if (node.HasChildren && open != IsOpen(node))
         {
-            Telemetry.Used(TelemetryName, open ? "expand" : "collapse");
+            Telemetry.Used(TelemetryName, open ? "expand" : "collapse", input);
         }
     }
 
-    private Task ActivateAsync(TreeNode<TItem> node)
+    private Task ActivateAsync(TreeNode<TItem> node, string input)
     {
         if (!OnActivate.HasDelegate || !HasValue(node) || IsItemDisabled(node))
         {
             return Task.CompletedTask;
         }
 
-        Telemetry.Used(TelemetryName, "activate");
+        Telemetry.Used(TelemetryName, "activate", input);
         return OnActivate.InvokeAsync(node.Item);
     }
 
@@ -1988,11 +1991,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             _anchor = from.Key;
         }
 
-        return SelectAsync(target, shift: true, toggle: false);
+        return SelectAsync(target, shift: true, toggle: false, "keyboard");
     }
 
     // Shift selects from the last row chosen without it, while that row is shown; Ctrl or Cmd adds or removes one row.
-    private Task SelectAsync(TreeNode<TItem> node, bool shift, bool toggle)
+    private Task SelectAsync(TreeNode<TItem> node, bool shift, bool toggle, string input)
     {
         if (!CanSelect(node))
         {
@@ -2002,7 +2005,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         if (SelectionMode == SelectionMode.Single)
         {
             _anchor = node.Key;
-            return ChooseAsync(node.Key);
+            return ChooseAsync(node.Key, input);
         }
 
         if (shift && _anchor is not null && _rowIndex.ContainsKey(_anchor))
@@ -2012,23 +2015,23 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             var to = keys.FindIndex(other => Equals(other.Key, node.Key));
             var range = keys.Skip(Math.Min(from, to)).Take(Math.Abs(to - from) + 1).Where(CanSelect)
                 .Select(other => other.Key);
-            return SetSelectedAsync(toggle ? _selected.Union(range) : range);
+            return SetSelectedAsync(toggle ? _selected.Union(range) : range, input);
         }
 
         _anchor = node.Key;
         return SetSelectedAsync(!toggle ? [node.Key]
             : _selected.Contains(node.Key) ? _selected.Where(other => !Equals(other, node.Key))
-            : _selected.Append(node.Key));
+            : _selected.Append(node.Key), input);
     }
 
-    private async Task ToggleCheckAsync(TreeNode<TItem> node)
+    private async Task ToggleCheckAsync(TreeNode<TItem> node, string input)
     {
         if (Disabled || !CanCheck(node) || IsItemDisabled(node))
         {
             return;
         }
 
-        Telemetry.Used(TelemetryName, "check");
+        Telemetry.Used(TelemetryName, "check", input);
         // A cascade sets the rows it can reach, unchecking them once all the rows with nothing inside are checked, as a
         // tree select's value from outside carries no heading's key.
         var reached = CascadeChecks ? EnabledDescendants(node).ToList() : [];
@@ -2131,16 +2134,16 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
     }
 
-    private async Task ChooseAsync(object key)
+    private async Task ChooseAsync(object key, string input)
     {
-        await SetSelectedAsync([key]);
+        await SetSelectedAsync([key], input);
         if (Choice is not null)
         {
             await Choice.ChosenAsync(key);
         }
     }
 
-    private async Task SetSelectedAsync(IEnumerable<object> keys, bool byUser = true)
+    private async Task SetSelectedAsync(IEnumerable<object> keys, string? input, bool byUser = true)
     {
         var selected = keys.ToHashSet();
         if (selected.SetEquals(_selected))
@@ -2151,7 +2154,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         // Only a selection the user changed counts, not one SelectAsync makes.
         if (byUser)
         {
-            Telemetry.Used(TelemetryName, "select");
+            Telemetry.Used(TelemetryName, "select", input);
         }
 
         // A change to one row is heard on that row; a change to several says how many are selected now.

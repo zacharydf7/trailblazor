@@ -69,7 +69,7 @@
                                   Size="Size.Small" Variant="Variant.Text" AriaLabel="@ToggleLabel(column)"
                                   aria-expanded="@(collapsed ? "false" : "true")"
                                   aria-controls="@(collapsed ? null : cardsId)" data-part="collapse"
-                                  OnClick="() => ToggleAsync(column)" class="tb-kanban__collapse" />
+                                  OnClick="args => ToggleAsync(column, args)" class="tb-kanban__collapse" />
                 }
             </div>
             @* A collapsed column shows no cards, so no card can move into it until it opens again. *@

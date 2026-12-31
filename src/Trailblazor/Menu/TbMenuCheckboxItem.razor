@@ -113,7 +113,7 @@
             return Task.CompletedTask;
         }
 
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, args);
         Checked = !Checked;
         return Commits is null ? RunAsync(args) : Commits.RunAsync(() => RunAsync(args));
     }

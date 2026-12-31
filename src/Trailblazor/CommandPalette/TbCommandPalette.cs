@@ -405,7 +405,7 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase, IDisposab
         try
         {
             await OpenChanged.InvokeAsync(false);
-            Telemetry.Used(TelemetryName, "choose", args.Detail > 0 ? "pointer" : "keyboard");
+            Telemetry.Clicked(TelemetryName, args, "choose");
             await OnChoose.InvokeAsync(item);
             if (ItemHref?.Invoke(item) is { } href)
             {

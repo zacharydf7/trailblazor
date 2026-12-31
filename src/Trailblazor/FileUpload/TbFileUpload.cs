@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -195,13 +196,13 @@ public partial class TbFileUpload
 
     /// <summary>Takes every chosen file off the field and raises <c>ValueChanged</c>, as its clear button does, without
     /// moving focus. <see cref="SavedFiles"/> stay.</summary>
-    public Task ClearAsync() => ClearAsync(ValueEdit.Uncounted);
+    public Task ClearAsync() => ClearAsync(byUser: false);
 
-    private async Task ClearAsync(ValueEdit edit)
+    private async Task ClearAsync(bool byUser)
     {
         _rejected.Clear();
         Forget([]);
-        await SetValueAsync(NoFiles, edit: edit);
+        await (byUser ? SetValueAsync(NoFiles) : SetFromCodeAsync(NoFiles));
         StateHasChanged();
         await ClearPickerAsync(forgetEarlier: true);
     }
@@ -435,16 +436,16 @@ public partial class TbFileUpload
 
     // A file's first button cancels its upload while it is sent, retries it after it fails or is canceled, and
     // otherwise removes it. Being one button, it keeps the focus as the file's upload starts and ends.
-    private Task PressAsync(FileUploadItem item)
+    private Task PressAsync(FileUploadItem item, MouseEventArgs args)
     {
         switch (item.Status)
         {
             case FileUploadStatus.Uploading:
-                Telemetry.Used(TelemetryName, "cancel");
+                Telemetry.Clicked(TelemetryName, args, "cancel");
                 item.Stop?.Cancel();
                 return Task.CompletedTask;
             case FileUploadStatus.Failed or FileUploadStatus.Canceled:
-                Telemetry.Used(TelemetryName, "retry");
+                Telemetry.Clicked(TelemetryName, args, "retry");
                 item.Status = FileUploadStatus.Chosen;
                 item.Stop = new CancellationTokenSource();
                 StartWaiting();
@@ -666,7 +667,7 @@ public partial class TbFileUpload
 
     private async Task OnClearClickedAsync()
     {
-        await ClearAsync(ValueEdit.Committed);
+        await ClearAsync(byUser: true);
         await FocusAsync();
     }
 

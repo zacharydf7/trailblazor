@@ -400,7 +400,7 @@ public partial class TbTagInput : IAsyncDisposable
     // A click with the pointer goes back to typing; Enter or Space on the button moves on to the next tag. The tag is
     // looked up by its key when the click arrives, since an earlier removal can shift its position.
     private Task OnRemoveClickAsync(string key, MouseEventArgs e) =>
-        RemoveAsync(IndexOf(key), e.Detail > 0 ? FocusInput : FocusNext);
+        RemoveAsync(IndexOf(key), e.Detail > 0 ? FocusInput : FocusNext, ControlTelemetry.InputOf(e));
 
     // A tag keeps its id through the field's own changes, since a bound value can repeat a tag's text. Any other change
     // to the tags, such as a value the app replaced or changed in place, gives every tag a new id.
@@ -424,9 +424,9 @@ public partial class TbTagInput : IAsyncDisposable
         return Enumerable.Range(0, Tags.Count).FirstOrDefault(at => KeyOf(at) == key, -1);
     }
 
-    private Task OnRemoveKeyAsync(TagRemoveEventArgs e) => RemoveAsync(IndexOf(e.Key), e.Focus);
+    private Task OnRemoveKeyAsync(TagRemoveEventArgs e) => RemoveAsync(IndexOf(e.Key), e.Focus, "keyboard");
 
-    private async Task RemoveAsync(int index, string focus)
+    private async Task RemoveAsync(int index, string focus, string input)
     {
         if (!Editable || index < 0 || index >= Tags.Count)
         {
@@ -435,7 +435,7 @@ public partial class TbTagInput : IAsyncDisposable
 
         var tag = Tags[index];
         var tags = Tags.Where((_, at) => at != index).ToList();
-        Telemetry.Used(TelemetryName, "remove");
+        Telemetry.Used(TelemetryName, "remove", input);
         _ids.RemoveAt(index);
         _idsFor = [.. tags];
         await SetValueAsync(tags, edit: ValueEdit.Uncounted);
@@ -465,14 +465,14 @@ public partial class TbTagInput : IAsyncDisposable
         }
     }
 
-    private async Task ClearAsync()
+    private async Task ClearAsync(MouseEventArgs args)
     {
         var removed = string.Join(", ", Tags);
         _ids.Clear();
         _idsFor = [];
         // The button goes away with the tags, so focus moves to the input instead of the page.
         _focusAfter = -1;
-        Telemetry.Used(TelemetryName, "remove");
+        Telemetry.Clicked(TelemetryName, args, "remove");
         await SetValueAsync([], edit: ValueEdit.Uncounted);
         await RemovedAsync(removed);
     }

@@ -222,7 +222,7 @@
 
     private async Task OnClickAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, args);
         try
         {
             await OnClick.InvokeAsync(args);

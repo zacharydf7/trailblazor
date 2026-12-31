@@ -635,7 +635,7 @@
     {
         if (_tabs.Find(tab => tab.TabId == tabId) is { } tab)
         {
-            await ActivateAsync(tab);
+            await ActivateAsync(tab, "keyboard");
             StateHasChanged();
         }
     }
@@ -682,7 +682,7 @@
     {
         if (_tabs.Find(tab => tab.TabId == tabId) is { CanClose: true } tab)
         {
-            await tab.CloseAsync();
+            await tab.CloseAsync("keyboard");
         }
     }
 
@@ -724,7 +724,7 @@
     {
         try
         {
-            if (await ActivateAsync(tab))
+            if (await ActivateAsync(tab, ControlTelemetry.InputOf(args)))
             {
                 await tab.OnClick.InvokeAsync(args);
             }
@@ -738,7 +738,7 @@
 
     // Whether the tab is selected now: false when CanChange refused it, or is still deciding on another change, and for
     // a tab that's off, which a click still reaches when it has a reason to show.
-    private async Task<bool> ActivateAsync(TbTab tab)
+    private async Task<bool> ActivateAsync(TbTab tab, string input)
     {
         if (tab.Disabled)
         {
@@ -750,13 +750,13 @@
             return true;
         }
 
-        if (CanChange is not null && !await AskAsync(tab))
+        if (CanChange is not null && !await AskAsync(tab, input))
         {
             return false;
         }
 
         _keepIndexOnReorder = false;
-        tab.CountUse();
+        tab.CountUse(null, input);
         _active = _tabs.IndexOf(tab);
         if (SelectsByKey)
         {
@@ -769,7 +769,7 @@
         return true;
     }
 
-    private async Task<bool> AskAsync(TbTab tab)
+    private async Task<bool> AskAsync(TbTab tab, string input)
     {
         if (_asking)
         {
@@ -792,7 +792,7 @@
 
         if (!allowed)
         {
-            tab.CountUse("refuse");
+            tab.CountUse("refuse", input);
         }
 
         _refocus |= !allowed || _dropped;

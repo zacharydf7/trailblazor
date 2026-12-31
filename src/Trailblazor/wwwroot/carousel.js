@@ -1,5 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
-import { watchSwipe } from './swipe.js';
+import { pressForSwipe, watchSwipe } from './swipe.js';
 import { keepHandle } from './handles.js';
 // Tells the server when focus enters or leaves a carousel whose slides turn by themselves, and when keyboard focus lands
 // anywhere in it, which stops the turning until the user starts it again (WAI-ARIA carousel pattern). Focus from a
@@ -49,7 +49,7 @@ export function createCarousel(section, events) {
     const press = part => {
         const button = section.querySelector(`:scope > [data-part=controls] > [data-part=${part}]`);
         if (button.getAttribute('aria-disabled') !== 'true') {
-            button.click();
+            pressForSwipe(button);
         }
     };
     const onPointerDown = event => {

@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Trailblazor.Analyzers;
 
-/// <summary>Lists each literal <c>TelemetryName</c> on a component in the app's markup as a
+/// <summary>Lists each <c>TelemetryName</c> on a component in the app's markup that is text or a constant as a
 /// <c>TelemetryCatalogEntry</c> attribute, so the app can report controls it has but never showed.</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
@@ -17,22 +17,36 @@ public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
     private const string AttributeType = "Trailblazor.TelemetryCatalogEntryAttribute";
 
     // Commented-out markup isn't in the app.
-    private static readonly Regex Comments = new(@"@\*.*?\*@|<!--.*?-->", RegexOptions.Singleline);
+    internal static readonly Regex Comments = new(@"@\*.*?\*@|<!--.*?-->", RegexOptions.Singleline);
+
+    // "@@" writes an "@" in the text.
+    private static readonly Regex Expression = new("^@[^@]");
 
     private static readonly Regex CodeBlock = new(@"@(code|functions)\s*\{");
 
     /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var entries = context.AdditionalTextsProvider
-            .Where(file => Path.GetExtension(file.Path) == ".razor")
-            .SelectMany((file, cancel) => Find(file.GetText(cancel)?.ToString() ?? ""))
-            .Collect();
+        var pages = context.AdditionalTextsProvider.Where(file => Path.GetExtension(file.Path) == ".razor")
+            .Select((file, cancel) => new PageConstants(file.Path, file.GetText(cancel)?.ToString() ?? ""));
+        var literals = pages.SelectMany((page, _) => page.Literals).Collect();
+        // The classes are written before the compilation joins in, so an edit to C# only looks the constants up again.
+        var classes = pages.Where(page => page.HasExpressions)
+            .Combine(pages.Where(page => page.IsImports).Collect())
+            .Combine(context.ParseOptionsProvider).Combine(context.AnalyzerConfigOptionsProvider)
+            .Select((source, cancel) =>
+            {
+                var (((page, imports), options), project) = source;
+                return page.Parse(imports, (CSharpParseOptions)options, project.GlobalOptions, cancel);
+            }).Collect();
+        var constants = classes.Combine(context.CompilationProvider)
+            .SelectMany((source, cancel) => PageConstants.Read(source.Left, source.Right, cancel)).Collect();
         var hasAttribute = context.CompilationProvider
             .Select((compilation, _) => compilation.GetTypeByMetadataName(AttributeType) is not null);
-        context.RegisterSourceOutput(entries.Combine(hasAttribute), (output, found) =>
+        context.RegisterSourceOutput(literals.Combine(constants).Combine(hasAttribute), (output, found) =>
         {
-            var (list, available) = found;
+            var (names, available) = found;
+            var list = names.Left.AddRange(names.Right);
             if (available && list.Length > 0)
             {
                 output.AddSource("TelemetryCatalog.g.cs", Write(list));
@@ -40,7 +54,8 @@ public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
         });
     }
 
-    // A quoted value can hold a '>', as a lambda's arrow does, so the scan skips quoted text.
+    // Each name with its component: text as it stands, or an expression with its '@'. A quoted value can hold a '>', as
+    // a lambda's arrow does, so the scan skips quoted text.
     internal static ImmutableArray<(string Name, string Component)> Find(string markup)
     {
         markup = WithoutCodeBlocks(Comments.Replace(markup, " "));
@@ -63,7 +78,8 @@ public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
             var component = tag.Substring(tag.LastIndexOf('.') + 1);
             foreach (var (attribute, value) in Attributes(markup, nameEnd))
             {
-                if (attribute == "TelemetryName" && !string.IsNullOrWhiteSpace(value) && value.IndexOf('@') < 0)
+                if (attribute == "TelemetryName" && !string.IsNullOrWhiteSpace(value)
+                    && (value.IndexOf('@') < 0 || Expression.IsMatch(value)))
                 {
                     found.Add((value, component));
                 }
@@ -93,8 +109,10 @@ public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
             if (at < markup.Length && markup[at] == '=' && at + 1 < markup.Length
                 && markup[at + 1] is '"' or '\'')
             {
+                // @("a" + "b") can hold the quote that ends the value.
                 var quote = markup[at + 1];
-                var end = markup.IndexOf(quote, at + 2);
+                var expression = at + 3 < markup.Length && markup[at + 2] == '@' && markup[at + 3] == '(';
+                var end = markup.IndexOf(quote, expression ? ClosingBracket(markup, at + 3) : at + 2);
                 if (end < 0)
                 {
                     yield break;
@@ -124,25 +142,58 @@ public sealed class TelemetryCatalogGenerator : IIncrementalGenerator
     }
 
     // A code block is C#, not markup, though its strings and templates can look like markup.
-    private static string WithoutCodeBlocks(string markup)
+    internal static string WithoutCodeBlocks(string markup)
     {
         var text = new StringBuilder(markup);
-        var after = 0;
-        foreach (Match block in CodeBlock.Matches(markup))
+        foreach (var (start, end) in CodeBlocks(markup))
         {
-            if (block.Index < after)
-            {
-                continue;
-            }
-
-            after = ClosingBracket(markup, block.Index + block.Length - 1);
-            for (var at = block.Index; at < after; at++)
+            for (var at = start; at < end; at++)
             {
                 text[at] = text[at] == '\n' ? '\n' : ' ';
             }
         }
 
         return text.ToString();
+    }
+
+    // The constants the page's class declares, as C#. The markup can't name one inside a method.
+    internal static ImmutableArray<string> Constants(string markup)
+    {
+        var found = ImmutableArray.CreateBuilder<string>();
+        foreach (var (start, end) in CodeBlocks(markup))
+        {
+            var (depth, constant) = (0, -1);
+            foreach (var token in SyntaxFactory.ParseTokens(markup, start, start)
+                .TakeWhile(token => token.SpanStart < end))
+            {
+                depth += token.IsKind(SyntaxKind.OpenBraceToken) ? 1
+                    : token.IsKind(SyntaxKind.CloseBraceToken) ? -1 : 0;
+                if (depth == 1 && token.IsKind(SyntaxKind.ConstKeyword))
+                {
+                    constant = token.SpanStart;
+                }
+                else if (constant >= 0 && token.IsKind(SyntaxKind.SemicolonToken))
+                {
+                    found.Add(markup.Substring(constant, token.Span.End - constant));
+                    constant = -1;
+                }
+            }
+        }
+
+        return found.ToImmutable();
+    }
+
+    private static IEnumerable<(int Start, int End)> CodeBlocks(string markup)
+    {
+        var after = 0;
+        foreach (Match block in CodeBlock.Matches(markup))
+        {
+            if (block.Index >= after)
+            {
+                after = ClosingBracket(markup, block.Index + block.Length - 1);
+                yield return (block.Index, after);
+            }
+        }
     }
 
     // Finds where the bracket at open closes, reading C# tokens so one inside a string or comment doesn't count.

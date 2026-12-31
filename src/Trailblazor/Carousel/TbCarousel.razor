@@ -23,24 +23,24 @@
         {
             <TbIconButton Icon="PreviousIcon" AriaLabel="@PreviousName" Variant="Variant.Text" Size="Size.Small"
                           Disabled="@AtStart" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="() => StepAsync(-1)" aria-controls="@SlidesId" data-part="previous" />
+                          OnClick="args => StepAsync(-1, args)" aria-controls="@SlidesId" data-part="previous" />
         }
         else
         {
             <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtStart" FocusableWhenDisabled
-                      BusyWhileRunning="false" OnClick="() => StepAsync(-1)" aria-label="@PreviousName"
+                      BusyWhileRunning="false" OnClick="args => StepAsync(-1, args)" aria-label="@PreviousName"
                       aria-controls="@SlidesId" data-part="previous">@PreviousContent</TbButton>
         }
         @if (NextContent is null)
         {
             <TbIconButton Icon="NextIcon" AriaLabel="@NextName" Variant="Variant.Text" Size="Size.Small"
                           Disabled="@AtEnd" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="() => StepAsync(1)" aria-controls="@SlidesId" data-part="next" />
+                          OnClick="args => StepAsync(1, args)" aria-controls="@SlidesId" data-part="next" />
         }
         else
         {
             <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtEnd" FocusableWhenDisabled
-                      BusyWhileRunning="false" OnClick="() => StepAsync(1)" aria-label="@NextName"
+                      BusyWhileRunning="false" OnClick="args => StepAsync(1, args)" aria-label="@NextName"
                       aria-controls="@SlidesId" data-part="next">@NextContent</TbButton>
         }
     </div>

@@ -39,6 +39,10 @@ export function watchSwipe(down, element, onSwipe) {
     });
 }
 
+// Presses a button for a swipe. A click from button.click() has no count, which says the keyboard made it.
+export const pressForSwipe = button =>
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+
 // Follows a finger or pen that went down on a panel as it drags the panel out by one edge of the window: 'left',
 // 'right', 'top' or 'bottom'. onMove hears at each move how far to shift the panel, as x and y in pixels, toward that
 // edge only. onEnd hears once it lifts whether to let the panel go: dragged past a third of its size, or flicked after

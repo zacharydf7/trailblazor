@@ -301,7 +301,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         base.OnParametersSet();
         if (MaxLength < 1)
         {
-            throw new InvalidOperationException("An autocomplete's MaxLength has to be at least 1.");
+            throw new InvalidOperationException(
+                $"{NameInErrors(ShownLabel)} has a {nameof(MaxLength)} of {MaxLength}; it has to be at least 1.");
         }
 
         // A new value from the parent or the user, or new text for the same value, puts its text in the field, unless

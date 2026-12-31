@@ -165,7 +165,8 @@
 
         if (Clearable && Nullable.GetUnderlyingType(typeof(TValue)) is null)
         {
-            throw new InvalidOperationException("A clearable duration field needs a nullable type: TimeSpan?.");
+            throw new InvalidOperationException(
+                $"{NameInErrors(ShownLabel)} is {nameof(Clearable)}, so it needs a nullable type: TimeSpan?.");
         }
 
         ThrowIfNotWholeUnits(nameof(Step), Step);

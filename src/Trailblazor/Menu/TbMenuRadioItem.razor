@@ -108,14 +108,14 @@
         KeyShortcut.Check(Shortcut, nameof(TbMenuRadioItem<TValue>));
     }
 
-    private Task ChooseAsync()
+    private Task ChooseAsync(MouseEventArgs args)
     {
         if (Disabled)
         {
             return Task.CompletedTask;
         }
 
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, args);
         return Commits is null ? Group!.ChooseAsync(Value) : Commits.RunAsync(() => Group!.ChooseAsync(Value));
     }
 }

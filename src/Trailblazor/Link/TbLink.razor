@@ -98,7 +98,7 @@ else
 
         try
         {
-            Telemetry.Used(TelemetryName);
+            Telemetry.Clicked(TelemetryName, args);
             await OnClick.InvokeAsync(args);
         }
         finally

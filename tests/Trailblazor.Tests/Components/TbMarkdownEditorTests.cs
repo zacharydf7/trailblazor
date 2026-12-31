@@ -124,7 +124,7 @@ public class TbMarkdownEditorTests : BunitContext
         var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbMarkdownEditor>(parameters =>
             parameters.Add(editor => editor.Label, "Trail notes").Add(editor => editor.MaxLength, 0)));
 
-        Assert.Equal("A markdown editor's MaxLength has to be at least 1.", thrown.Message);
+        Assert.Equal("TbMarkdownEditor \"Trail notes\" has a MaxLength of 0; it has to be at least 1.", thrown.Message);
     }
 
     [Fact]

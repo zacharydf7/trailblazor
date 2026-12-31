@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
 using Trailblazor.Primitives;
@@ -216,17 +217,17 @@ public partial class TbSignaturePad
             edit: ValueEdit.Uncounted);
     }
 
-    private Task UndoAsync()
+    private Task UndoAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "undo");
+        Telemetry.Clicked(TelemetryName, args, "undo");
         return SetValueAsync(Strokes.Count <= 1 ? null
             : new Signature([.. Strokes.Take(Strokes.Count - 1)]) { SpaceHeight = ShownSpaceHeight },
             edit: ValueEdit.Uncounted);
     }
 
-    private Task ClearAsync()
+    private Task ClearAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "clear");
+        Telemetry.Clicked(TelemetryName, args, "clear");
         return SetValueAsync(null, edit: ValueEdit.Uncounted);
     }
 
@@ -242,10 +243,10 @@ public partial class TbSignaturePad
     }
 
     // Switching between drawing and typing starts the signature over, so it's never both at once.
-    private async Task ToggleTypingAsync()
+    private async Task ToggleTypingAsync(MouseEventArgs args)
     {
         _typing = !_typing;
-        Telemetry.Used(TelemetryName, _typing ? "type" : "draw_instead");
+        Telemetry.Clicked(TelemetryName, args, _typing ? "type" : "draw_instead");
         _switching = true;
         try
         {

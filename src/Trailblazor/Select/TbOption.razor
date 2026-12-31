@@ -170,7 +170,7 @@ else
     // A choice the script makes for a key, such as Enter, is a click with no count of presses.
     private async Task ChooseAsync(MouseEventArgs args)
     {
-        var input = args.Detail > 0 ? "pointer" : "keyboard";
+        var input = ControlTelemetry.InputOf(args);
         if (!Disabled && await Select!.ChooseAsync(Value, input))
         {
             Telemetry.Used(TelemetryName, input: input);

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
@@ -20,9 +21,9 @@ public partial class TbBanner
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    private Task CloseAsync()
+    private Task CloseAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "close");
+        Telemetry.Clicked(TelemetryName, args, "close");
         return OnClose.InvokeAsync();
     }
 

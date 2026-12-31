@@ -363,7 +363,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
     private IReadOnlyList<MoveChoice> MoveTargets(string id) => MoveHandle.ListChoices(Peers, Labels.MoveToList,
         Localizer, (peer, args) => UserTransferAsync(IndexOf(id), peer, MoveSpot.End,
-            args.Detail > 0 ? "pointer" : "keyboard", follow: true));
+            ControlTelemetry.InputOf(args), follow: true));
 
     // A plain column's handle takes the hint MoveHandle gives every handle.
     private string? HandleHint => MoveGroup is not null ? Labels.GroupHint ?? Labels.Hint

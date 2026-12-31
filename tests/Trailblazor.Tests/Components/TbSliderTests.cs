@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -222,15 +223,25 @@ public class TbSliderTests : BunitContext
     }
 
     [Theory]
-    [InlineData(11, 10, 1)]
-    [InlineData(0, 10, 0)]
-    [InlineData(0, 10, 0.5)]
-    [InlineData(0.5, 10, 1)]
-    public void Render_ShouldThrow_WhenTheLimitsOrStepDontFitTheType(decimal min, decimal max, decimal step)
+    [InlineData(11, 10, 1, Range)]
+    [InlineData(0, 10, 0, Range)]
+    [InlineData(0, 10, 0.5, Whole)]
+    [InlineData(0.5, 10, 1, Whole)]
+    public void Render_ShouldThrow_WhenTheLimitsOrStepDontFitTheType(decimal min, decimal max, decimal step,
+        string rule)
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbSlider<int>>(parameters => parameters
-            .Add(slider => slider.Min, min).Add(slider => slider.Max, max).Add(slider => slider.Step, step)));
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbSlider<int>>(parameters => parameters
+            .Add(slider => slider.Label, "Distance").Add(slider => slider.Min, min).Add(slider => slider.Max, max)
+            .Add(slider => slider.Step, step)));
+
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture,
+            $"TbSlider \"Distance\" has a Min of {min}, a Max of {max} and a Step of {step}; {rule}"), error.Message);
     }
+
+    private const string Range =
+        "Min can't be above Max, both have to fit in Int32, and Step has to be more than 0.";
+
+    private const string Whole = "for Int32, all three have to be whole numbers.";
 
     [Fact]
     public void Render_ShouldShowTheOneValueDisabled_WhenMinEqualsMax()
@@ -284,7 +295,10 @@ public class TbSliderTests : BunitContext
     [Fact]
     public void Render_ShouldThrow_WhenTheValueIsntANumber()
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbSlider<string>>());
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbSlider<string>>(parameters => parameters
+            .Add(slider => slider.AriaLabel, "Distance")));
+
+        Assert.Equal("TbSlider \"Distance\" needs a number type, not String.", error.Message);
     }
 
     [Fact]

@@ -111,6 +111,6 @@ public class FieldInfoTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbTextField<string>>(parameters =>
             parameters.Add(field => field.AriaLabel, "Trail").Add(field => field.Info, "The name hikers see.")));
 
-        Assert.Equal("A field needs a Label to show an info button.", error.Message);
+        Assert.Equal("TbTextField \"Trail\" needs a Label to show an info button.", error.Message);
     }
 }

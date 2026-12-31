@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
@@ -109,7 +110,7 @@ public partial class TbCopyButton : IDisposable
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    private async Task CopyAsync()
+    private async Task CopyAsync(MouseEventArgs args)
     {
         var copied = await Browser.CopyTextAsync(Text);
         if (_disposed)
@@ -121,7 +122,7 @@ public partial class TbCopyButton : IDisposable
         Announcer.Polite(copied ? CopiedText : FailedText);
         if (copied)
         {
-            Telemetry.Used(TelemetryName, "copy");
+            Telemetry.Clicked(TelemetryName, args, "copy");
         }
         else
         {

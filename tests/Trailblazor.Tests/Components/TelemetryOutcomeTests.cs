@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
@@ -186,6 +187,118 @@ public class TelemetryOutcomeTests : BunitContext
     }
 
     [Fact]
+    public async Task Form_ShouldCountItsStartAndTheTimeToThePassingSubmit_WhenItsFieldsAreFilledIn()
+    {
+        using var started = Collect("trailblazor.form.started");
+        using var abandoned = Collect("trailblazor.form.abandoned");
+        using var duration = new MetricCollector<double>(_meters, "Trailblazor", "trailblazor.form.duration");
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "new-trail")
+            .Add(form => form.ChildContent, NameField));
+
+        await cut.Tb().TextField("Name").EnterAsync(" ");
+        _time.Advance(TimeSpan.FromSeconds(30));
+        await cut.Find("form").SubmitAsync();
+        await cut.Tb().TextField("Name").EnterAsync("Pine Hollow");
+        _time.Advance(TimeSpan.FromSeconds(12));
+        await cut.Find("form").SubmitAsync();
+        await cut.Find("form").SubmitAsync();
+        await DisposeComponentsAsync();
+
+        var start = Assert.Single(started.GetMeasurementSnapshot());
+        Assert.Equal(("new-trail", "TbForm"),
+            (start.Tags["trailblazor.telemetry_name"], start.Tags["trailblazor.component"]));
+        Assert.Equal(42, Assert.Single(duration.GetMeasurementSnapshot()).Value);
+        Assert.Empty(abandoned.GetMeasurementSnapshot());
+    }
+
+    [Fact]
+    public async Task Form_ShouldCountAsAbandoned_WhenItLeavesThePageWithAChangeNoSubmitTook()
+    {
+        using var abandoned = Collect("trailblazor.form.abandoned");
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "new-trail")
+            .Add(form => form.ChildContent, NameField));
+
+        await cut.Tb().TextField("Name").EnterAsync("Pine Hollow");
+        await DisposeComponentsAsync();
+
+        Assert.Equal("new-trail",
+            Assert.Single(abandoned.GetMeasurementSnapshot()).Tags["trailblazor.telemetry_name"]);
+    }
+
+    [Fact]
+    public async Task Form_ShouldCountAsAbandonedAndStartAgain_WhenItGetsAnotherModelBeforeASubmitPasses()
+    {
+        using var started = Collect("trailblazor.form.started");
+        using var abandoned = Collect("trailblazor.form.abandoned");
+        using var duration = new MetricCollector<double>(_meters, "Trailblazor", "trailblazor.form.duration");
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "edit-trail")
+            .Add(form => form.Model, new object()).Add(form => form.ChildContent, NameField));
+
+        await cut.Tb().TextField("Name").EnterAsync("Pine Hollow");
+        _time.Advance(TimeSpan.FromSeconds(30));
+        cut.Render(parameters => parameters.Add(form => form.Model, new object()));
+        await cut.Tb().TextField("Name").EnterAsync("Cedar Flats");
+        _time.Advance(TimeSpan.FromSeconds(12));
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal((2, 1), (started.GetMeasurementSnapshot().Count, abandoned.GetMeasurementSnapshot().Count));
+        Assert.Equal(12, Assert.Single(duration.GetMeasurementSnapshot()).Value);
+    }
+
+    [Fact]
+    public async Task Form_ShouldCountNoSecondStart_WhenTheAppClearsItsUploadAfterThePassingSubmit()
+    {
+        using var started = Collect("trailblazor.form.started");
+        using var abandoned = Collect("trailblazor.form.abandoned");
+        IRenderedComponent<TbForm>? cut = null;
+        cut = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "new-trail")
+            .Add(form => form.OnValidSubmit, _ => cut!.FindComponent<TbFileUpload>().Instance.ClearAsync())
+            .AddChildContent<TbFileUpload>(field => field.Add(photos => photos.Label, "Photos")));
+
+        cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("map", "map.txt"));
+        await cut.Find("form").SubmitAsync();
+        await DisposeComponentsAsync();
+
+        Assert.Single(started.GetMeasurementSnapshot());
+        Assert.Empty(abandoned.GetMeasurementSnapshot());
+    }
+
+    [Theory, InlineData("untouched"), InlineData("reset"), InlineData("saved")]
+    public async Task Form_ShouldNotCountAsAbandoned_WhenItHoldsNothingUnsaved(string state)
+    {
+        using var abandoned = Collect("trailblazor.form.abandoned");
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "new-trail")
+            .Add(form => form.ChildContent, NameField));
+
+        if (state != "untouched")
+        {
+            await cut.Tb().TextField("Name").EnterAsync("Pine Hollow");
+            await cut.InvokeAsync(() => state == "reset" ? cut.Instance.ResetAsync() : cut.Instance.MarkAsSavedAsync());
+        }
+
+        await DisposeComponentsAsync();
+
+        Assert.Empty(abandoned.GetMeasurementSnapshot());
+    }
+
+    [Fact]
+    public async Task Form_ShouldCountNoStart_WhenTheAppChecksItsSubmitsOrAStepperItsFields()
+    {
+        using var started = Collect("trailblazor.form.started");
+        var own = Render<TbForm>(parameters => parameters.Add(form => form.TelemetryName, "new-trail")
+            .Add(form => form.OnSubmit, _ => { }).Add(form => form.ChildContent, NameField));
+        var stepper = Render<TbStepper>(parameters => parameters.Add(steps => steps.AriaLabel, "Booking")
+            .AddChildContent<TbStep>(step => step.Add(first => first.Title, "Trail")
+                .AddChildContent<TbForm>(form => form.Add(inner => inner.TelemetryName, "new-trail")
+                    .Add(inner => inner.ChildContent, NameField))));
+
+        await own.Tb().TextField("Name").EnterAsync("Pine Hollow");
+        await stepper.Tb().TextField("Name").EnterAsync("Pine Hollow");
+
+        Assert.Empty(started.GetMeasurementSnapshot());
+    }
+
+    [Fact]
     public void Option_ShouldSayWhetherAPointerOrTheKeyboardChoseIt_WhenItHasATelemetryName()
     {
         using var used = Collect("trailblazor.control.used");
@@ -264,6 +377,16 @@ public class TelemetryOutcomeTests : BunitContext
         Assert.Equal("select_all", use.Tags["trailblazor.action"]);
         Assert.Equal("keyboard", use.Tags["trailblazor.input"]);
     }
+
+    // A required name, kept by the field itself.
+    private static readonly RenderFragment NameField = builder =>
+    {
+        builder.OpenComponent<TbTextField<string>>(0);
+        builder.AddAttribute(1, nameof(TbTextField<string>.Label), "Name");
+        builder.AddAttribute(2, nameof(TbTextField<string>.Validation), (Func<string?, IEnumerable<string>>)(value =>
+            string.IsNullOrWhiteSpace(value) ? ["Enter a name."] : []));
+        builder.CloseComponent();
+    };
 
     private ListBoxEvents ListBoxEvents() =>
         ((DotNetObjectReference<ListBoxEvents>)JSInterop.Invocations["attachListBox"].Single().Arguments[1]!).Value;

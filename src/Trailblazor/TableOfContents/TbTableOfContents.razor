@@ -95,7 +95,7 @@
     // The page's own address with the section's id, so the link works under any base address.
     internal string Href(string targetId) => $"{Navigation.Uri.Split('#')[0]}#{targetId}";
 
-    internal void Followed() => Telemetry.Used(TelemetryName);
+    internal void Followed(MouseEventArgs args) => Telemetry.Clicked(TelemetryName, args);
 
     private async Task OnActiveAsync(string? targetId)
     {

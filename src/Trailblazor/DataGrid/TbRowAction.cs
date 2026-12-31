@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
 
@@ -10,6 +11,9 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
 
     [CascadingParameter]
     private TbActionColumn<TItem>? Column { get; set; }
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = null!;
 
     /// <summary>The action's text, such as "Edit". Required.</summary>
     [Parameter, EditorRequired]
@@ -76,6 +80,17 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
     internal bool IsLoadingFor(TItem item) => Loading?.Invoke(item) ?? false;
 
     internal string LabelFor(TItem item) => IsLoadingFor(item) ? LoadingLabel ?? Label : Label;
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            Services.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized()

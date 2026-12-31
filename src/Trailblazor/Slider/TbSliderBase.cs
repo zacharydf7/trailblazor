@@ -61,23 +61,28 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
         base.OnParametersSet();
         if (!NumberTypes.IsNumber(NumberType))
         {
-            throw new InvalidOperationException($"A slider needs a number type, not {NumberType.Name}.");
+            throw new InvalidOperationException($"{NameInErrors(Label ?? AriaLabel)} needs a number type, not "
+                + $"{NumberType.Name}.");
         }
 
         var (lowest, highest) = NumberTypes.Limits(NumberType);
         if (Min > Max || Step <= 0 || Min < lowest || Max > highest)
         {
-            throw new InvalidOperationException(
-                $"A slider needs a Min no higher than its Max, both within {NumberType.Name}, and a Step above 0.");
+            throw new InvalidOperationException($"{LimitsInErrors()}; {nameof(Min)} can't be above {nameof(Max)}, "
+                + $"both have to fit in {NumberType.Name}, and {nameof(Step)} has to be more than 0.");
         }
 
         // A whole number type can't hold a fractional step, which would round back and leave the thumb stuck.
         if (NumberTypes.IsWhole(NumberType) && (Min % 1 != 0 || Max % 1 != 0 || Step % 1 != 0))
         {
             throw new InvalidOperationException(
-                $"A slider of {NumberType.Name} needs a whole Min, Max and Step.");
+                $"{LimitsInErrors()}; for {NumberType.Name}, all three have to be whole numbers.");
         }
     }
+
+    private string LimitsInErrors() => string.Create(CultureInfo.InvariantCulture,
+        $"{NameInErrors(Label ?? AriaLabel)} has a {nameof(Min)} of {Min}, a {nameof(Max)} of {Max} and a "
+        + $"{nameof(Step)} of {Step}");
 
     // Where a number sits along the track, from 0 at the start to 1 at the end.
     private protected double Fraction(decimal number) =>

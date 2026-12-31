@@ -498,7 +498,8 @@ public class TbTextFieldTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbTextField<string>>(parameters => parameters
             .Add(field => field.Revealable, true).Add(field => field.Type, type).Add(field => field.Lines, lines)));
 
-        Assert.Contains("Revealable needs Type set to Password", error.Message);
+        Assert.Equal("TbTextField is Revealable, but only a field with one line and its Type set to Password can show "
+            + "and hide its text.", error.Message);
     }
 
     [Theory]
@@ -676,7 +677,7 @@ public class TbTextFieldTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbTextField<string>>(parameters =>
             parameters.Add(field => field.MaxLength, 0)));
 
-        Assert.Contains("MaxLength has to be at least 1", error.Message);
+        Assert.Equal("TbTextField has a MaxLength of 0; it has to be at least 1.", error.Message);
     }
 
     [Fact]

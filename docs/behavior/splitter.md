@@ -70,6 +70,10 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 
 - [x] The grip menu's Larger and Smaller items count their choice once the app's `SizeChanged` has finished, so Playwright's menu `ChooseAsync` waits for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
 
+## Mistakes
+
+- [x] A pane's limits that don't fit throw, with the pane's label or id and both values. `TbSplitterTests.Render_ShouldThrow_WhenAPanesLimitsAreOutOfRange`
+
 ## Not applicable
 
 - F6 between panes: the pattern makes it optional, and a page's panes aren't the only regions F6 would need to visit.

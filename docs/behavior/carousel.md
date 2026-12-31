@@ -49,6 +49,10 @@ Familiar apps: the featured stories at the top of a news site, a store's home pa
 - [x] With the app's `Carousels.AutoPlay` off, as `UseTestDefaults()` sets it, slides start stopped and turn once the start button is pressed. `TbCarouselTests.AutoPlayInterval_ShouldStartStoppedAndTurnOnceStarted_WhenTheAppTurnsAutoPlayOff`
 - [x] The slide buttons are a group named "Choose slide to display". `TbCarouselTests.Render_ShouldGroupThePickerUnderAName_WhenItShows`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a swipe says its input is `pointer`. `InputTelemetryTests.Swipe_ShouldCountAsAPointer_WhenItTurnsACarouselOrALightbox`
+
 ## Not applicable
 
 - Arrow keys between slides: this follows the pattern's basic carousel, where each button is its own tab stop. Arrow keys belong to the tabbed carousel, whose slide picker is a tab list.

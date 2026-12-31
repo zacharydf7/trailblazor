@@ -123,7 +123,7 @@ public class TbToggleGroupTests : BunitContext
     {
         var failure = Assert.Throws<InvalidOperationException>(() => Render<TbToggleGroup<string>>());
 
-        Assert.Equal("A toggle group needs a Label or an AriaLabel.", failure.Message);
+        Assert.Equal("TbToggleGroup needs a Label or an AriaLabel.", failure.Message);
     }
 
     [Fact]
@@ -320,8 +320,11 @@ public class TbToggleGroupTests : BunitContext
     [Fact]
     public void Render_ShouldThrow_WhenAClearableGroupsValueTypeIsNotNullable()
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbToggleGroup<DayOfWeek>>(parameters => parameters
-            .Add(group => group.AriaLabel, "Day").Add(group => group.Clearable, true)));
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbToggleGroup<DayOfWeek>>(parameters =>
+            parameters.Add(group => group.AriaLabel, "Day").Add(group => group.Clearable, true)));
+
+        Assert.Equal("TbToggleGroup \"Day\" is Clearable, so it needs a nullable value type, such as DayOfWeek?.",
+            error.Message);
     }
 
     [Fact]
@@ -355,14 +358,17 @@ public class TbToggleGroupTests : BunitContext
     [Fact]
     public void Render_ShouldThrow_WhenAnItemsValueIsNotTheGroupsType()
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbToggleGroup<string>>(parameters => parameters
-            .Add(group => group.AriaLabel, "Map view")
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbToggleGroup<string>>(parameters =>
+            parameters.Add(group => group.AriaLabel, "Map view")
             .Add(group => group.ChildContent, (RenderFragment)(builder =>
             {
                 builder.OpenComponent<TbToggleItem<object>>(0);
                 builder.AddAttribute(1, nameof(TbToggleItem<object>.Value), (object)3);
                 builder.CloseComponent();
             }))));
+
+        Assert.Equal("TbToggleGroup \"Map view\" holds String values, but its TbToggleItem \"3\" is of type Int32.",
+            error.Message);
     }
 
     private IRenderedComponent<TbToggleGroup<string?>> RenderGroup(string? value, bool clearable = false,

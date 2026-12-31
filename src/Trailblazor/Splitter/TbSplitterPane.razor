@@ -35,7 +35,7 @@
                 </TbMenuItem>
                 @if (Splitter.ToggleTarget(before) is { } toggled)
                 {
-                    <TbMenuItem OnClick="() => Splitter.ToggleAsync(before)">
+                    <TbMenuItem OnClick="args => Splitter.ToggleAsync(before, ControlTelemetry.InputOf(args))">
                         @(toggled.IsCollapsed ? Format(Splitter.Labels.Restore, TbStrings.SplitterRestore, toggled)
                             : Format(Splitter.Labels.Collapse, TbStrings.SplitterCollapse, toggled))
                     </TbMenuItem>
@@ -174,14 +174,17 @@
 
         if (MinSize < 0 || MaxSize > 100 || MinSize > MaxSize)
         {
-            throw new InvalidOperationException(
-                "A pane needs a MinSize from 0 to its MaxSize, and a MaxSize up to 100.");
+            throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture,
+                $"{NameInErrors(Label)} has a {nameof(MinSize)} of {MinSize} and a {nameof(MaxSize)} of {MaxSize}; ")
+                + $"both have to be from 0 to 100, with {nameof(MinSize)} no larger than {nameof(MaxSize)}.");
         }
 
         if (MinPixels <= 0 || MaxPixels <= 0 || MinPixels > MaxPixels)
         {
-            throw new InvalidOperationException(
-                "A pane's MinPixels and MaxPixels have to be more than 0, with MinPixels no larger than MaxPixels.");
+            throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture,
+                $"{NameInErrors(Label)} has a {nameof(MinPixels)} of {MinPixels ?? (object)"null"} and a "
+                + $"{nameof(MaxPixels)} of {MaxPixels ?? (object)"null"}; ")
+                + $"both have to be more than 0, with {nameof(MinPixels)} no larger than {nameof(MaxPixels)}.");
         }
     }
 

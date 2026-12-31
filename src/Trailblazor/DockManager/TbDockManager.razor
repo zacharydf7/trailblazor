@@ -53,7 +53,8 @@
                     <TbMenuItem data-away="show" data-window="@PanelId(id)">
                         @(Labels.ShowWindow ?? Localizer[TbStrings.DockShowWindow])
                     </TbMenuItem>
-                    <TbMenuItem data-away="return" OnClick="() => ReturnFromPageAsync(id, focus: true)">
+                    <TbMenuItem data-away="return"
+                                OnClick="args => ReturnFromPageAsync(id, focus: true, ControlTelemetry.InputOf(args))">
                         @(Labels.Return ?? Localizer[TbStrings.DockReturn])
                     </TbMenuItem>
                 </ChildContent>
@@ -63,7 +64,8 @@
         {
             <TbButton @key="@($"open-{id}")" Size="Size.Small" Variant="Variant.Text" data-part="away-open"
                       data-panel="@id" data-pop="@PanelId(id)" data-pop-panel="@id"
-                      aria-describedby="@OpensInWindowHintId" OnClick="() => ReopenAsync(id)">
+                      aria-describedby="@OpensInWindowHintId"
+                      OnClick="args => ReopenAsync(id, ControlTelemetry.InputOf(args))">
                 <ChildContent>@Panel(id)!.Title</ChildContent>
                 <End><TbIcon Icon="BuiltInIcons.NewWindow" Size="Size.Small" /></End>
             </TbButton>
@@ -206,14 +208,16 @@
                         <TbIconButton Icon="BuiltInIcons.Restore" Size="Size.Small" Variant="Variant.Text"
                                       Class="tb-dock__restore" data-part="restore"
                                       AriaLabel="@(Labels.Restore ?? Localizer[TbStrings.DockRestore])"
-                                      OnClick="() => MaximizeAsync(group.Box.Active, false)" />
+                                      OnClick="args => MaximizeAsync(group.Box.Active, false,
+                                          ControlTelemetry.InputOf(args))" />
                     }
                     @if (HasMenu(group, group.Box.Active, others))
                     {
                         <TbMenu Icon="BuiltInIcons.More" Size="Size.Small" Align="PlacementAlign.End" AttachOnFirstUse
                                 Class="tb-dock__menu" data-part="group-menu"
                                 AriaLabel="@Format(Labels.Menu, TbStrings.DockMenu, Panel(group.Box.Active)!.Title)">
-                            @MenuItems(group, group.Box.Active, others, id => CloseAsync(id, true))
+                            @MenuItems(group, group.Box.Active, others,
+                                (id, args) => CloseAsync(id, true, ControlTelemetry.InputOf(args)))
                         </TbMenu>
                     }
                 }
@@ -250,7 +254,8 @@
                         <TbButton Size="Size.Small" Variant="Variant.Text" data-part="return"
                                   aria-describedby="@(host.Panel.Modified ? ReturnHintId(host.Panel.Name) : null)"
                                   data-modified="@(host.Panel.Modified ? "" : null)"
-                                  OnClick="() => ReturnAsync(host.Panel.Name, focus: true)">
+                                  OnClick="args => ReturnAsync(host.Panel.Name, focus: true,
+                                      ControlTelemetry.InputOf(args))">
                             @(Labels.Return ?? Localizer[TbStrings.DockReturn])
                             @if (host.Panel.Modified)
                             {
@@ -384,9 +389,9 @@
     // and so its elements and its number, while it holds a panel it held before, no matter which window is in front.
     private List<(string Key, HashSet<string> Panels)> _windows = [];
     private int _windowsMade;
-    private readonly ItemHandlers<string, Func<Task>> _select;
-    private readonly ItemHandlers<string, Func<Task>> _close;
-    private readonly ItemHandlers<string, Func<Task>> _closeShowing;
+    private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _select;
+    private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _close;
+    private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _closeShowing;
     // The panels whose content is rendered: the ones showing, and the ones kept alive since they last showed.
     private HashSet<string> _rendered = [];
     private DockLayout _layout = new();
@@ -484,9 +489,9 @@
     /// <summary>Creates the dock.</summary>
     public TbDockManager()
     {
-        _select = new(panel => () => PressAsync(panel));
-        _close = new(panel => () => CloseFromTabAsync(panel));
-        _closeShowing = new(panel => () => CloseAsync(panel, true));
+        _select = new(panel => args => PressAsync(panel, args));
+        _close = new(panel => args => CloseFromTabAsync(panel, args));
+        _closeShowing = new(panel => args => CloseAsync(panel, true, ControlTelemetry.InputOf(args)));
     }
 
     /// <summary>The <see cref="TbDockPanel"/>s. Where each one is comes from <see cref="Layout"/>, not from their
@@ -653,7 +658,7 @@
     /// <summary>Brings a panel back to the dock from its own browser window, which closes. The panel shows where it
     /// was docked before it went, or in the floating window it had to itself. Does nothing for a panel that isn't
     /// in a window of its own.</summary>
-    public Task ReturnAsync(string panel) => InvokeAsync(() => ReturnFromPageAsync(panel, focus: false));
+    public Task ReturnAsync(string panel) => InvokeAsync(() => ReturnFromPageAsync(panel, focus: false, input: null));
 
     /// <summary>Brings a docked panel to the front. The dock sets the layout that <see cref="DockLayout.Open"/>
     /// gives, in which the panel's tab is its group's showing tab and no other group covers it, and raises
@@ -1262,7 +1267,7 @@
         return keys;
     }
 
-    private async Task SelectAsync(string panel)
+    private async Task SelectAsync(string panel, string? input)
     {
         try
         {
@@ -1283,12 +1288,12 @@
 
             if (selects)
             {
-                await ChangeAsync(opened, "select");
+                await ChangeAsync(opened, "select", input);
             }
             else if (_compact && _front != showed)
             {
                 // Its own group showed the panel already, so the layout stays as it is.
-                Telemetry.Used(TelemetryName, "select");
+                Telemetry.Used(TelemetryName, "select", input);
             }
 
             // A compact dock brings a panel to the front without a new layout.
@@ -1303,12 +1308,13 @@
 
     // A press on a tab's mark, or Close in the tab's own menu, leaves the focus where it was, so the script says
     // whether the tab or its panel holds it.
-    private async Task CloseFromTabAsync(string panel) => await CloseAsync(panel,
-        _handle is not null && await _handle.InvokeAsync<bool>("holdsFocus", TabId(panel)));
+    private async Task CloseFromTabAsync(string panel, MouseEventArgs args) => await CloseAsync(panel,
+        _handle is not null && await _handle.InvokeAsync<bool>("holdsFocus", TabId(panel)),
+        ControlTelemetry.InputOf(args));
 
     // The focus the closed tab or its panel held goes to a neighbor, to a button on its strip or a tab that shows, or
     // to the dock when none is left.
-    private async Task CloseAsync(string panel, bool focused)
+    private async Task CloseAsync(string panel, bool focused, string? input)
     {
         try
         {
@@ -1328,7 +1334,7 @@
                 _focusAfterRender = focused ? tab : null;
                 _focusStripAfterRender = focused && tab is null ? button : null;
                 _focusDockAfterRender = focused && tab is null && button is null;
-                await ChangeAsync(_layout.Close(panel), "close");
+                await ChangeAsync(_layout.Close(panel), "close", input);
             }
         }
         finally
@@ -1481,7 +1487,7 @@
 
     // A move from a menu keeps the focus on the moved panel's tab, wherever the tab is drawn now, and says where the
     // panel went.
-    private async Task MoveAsync(string panel, DockLayout layout, string action = "move")
+    private async Task MoveAsync(string panel, DockLayout layout, string input, string action = "move")
     {
         try
         {
@@ -1496,7 +1502,7 @@
                 // A moved tab shows where it lands, in a compact dock too, where its own group may have shown it
                 // already behind another group's panel.
                 _front = group >= 0 ? panel : _front;
-                await ChangeAsync(layout, action);
+                await ChangeAsync(layout, action, input);
                 // A panel that isn't in a docked group now is in a window.
                 Announcer.Polite(group < 0 ? Format(Labels.Floated, TbStrings.DockFloated, title)
                     : Format(Labels.Moved, TbStrings.DockMoved, title, group + 1));
@@ -1508,14 +1514,15 @@
         }
     }
 
-    private Task MoveAsync(string panel, string target, DockPosition position) =>
-        MoveAsync(panel, _layout.Move(panel, target, position));
+    private Task MoveAsync(string panel, string target, DockPosition position, MouseEventArgs args) =>
+        MoveAsync(panel, _layout.Move(panel, target, position), ControlTelemetry.InputOf(args));
 
-    private Task MoveAsync(string panel, DockPosition edge) => MoveAsync(panel, _layout.MoveToEdge(panel, edge));
+    private Task MoveAsync(string panel, DockPosition edge, MouseEventArgs args) =>
+        MoveAsync(panel, _layout.MoveToEdge(panel, edge), ControlTelemetry.InputOf(args));
 
     // Has the group of a panel fill the dock, or shows every group again. The focus goes to the group's showing
     // tab, the row's one tab stop, since the button that restores goes away with the click.
-    private async Task MaximizeAsync(string panel, bool maximize)
+    private async Task MaximizeAsync(string panel, bool maximize, string input)
     {
         try
         {
@@ -1527,7 +1534,7 @@
                 && !Hides(() => layout, panel))
             {
                 _focusAfterRender = maximize || group < 0 ? panel : groups[group].Active;
-                await ChangeAsync(layout, maximize ? "maximize" : "restore");
+                await ChangeAsync(layout, maximize ? "maximize" : "restore", input);
                 Announcer.Polite(maximize ? Format(Labels.Maximized, TbStrings.DockMaximized, group + 1)
                     : Labels.Restored ?? Localizer[TbStrings.DockRestored]);
             }
@@ -1603,7 +1610,7 @@
 
     // What a group's menu, and the context menu of its tabs, offer for one of the group's panels.
     private RenderFragment MenuItems(GroupSlot group, string panel, List<GroupSlot> others,
-        Func<string, Task> close) => __builder =>
+        Func<string, MouseEventArgs, Task> close) => __builder =>
     {
         var tabs = group.Box.Panels;
         var canMaximize = CanMaximize(group, others);
@@ -1620,7 +1627,7 @@
                     var reopens = Reopens(each);
                     <TbMenuItem @key="each" Disabled="!reopens && Hides(() => _layout.Open(each), each)"
                                 data-go-to="@each" data-pop="@(reopens ? PanelId(each) : null)"
-                                data-pop-panel="@(reopens ? each : null)" OnClick="() => PressAsync(each)">
+                                data-pop-panel="@(reopens ? each : null)" OnClick="args => PressAsync(each, args)">
                         @Panel(each)!.Title
                     </TbMenuItem>
                 }
@@ -1628,14 +1635,15 @@
         }
         @if (group.Maximized)
         {
-            <TbMenuItem data-move="restore" OnClick="() => MaximizeAsync(panel, false)">
+            <TbMenuItem data-move="restore"
+                        OnClick="args => MaximizeAsync(panel, false, ControlTelemetry.InputOf(args))">
                 @(Labels.Restore ?? Localizer[TbStrings.DockRestore])
             </TbMenuItem>
         }
         else if (canMaximize)
         {
             <TbMenuItem Disabled="Hides(() => _layout.Maximize(panel), panel)" data-move="maximize"
-                        OnClick="() => MaximizeAsync(panel, true)">
+                        OnClick="args => MaximizeAsync(panel, true, ControlTelemetry.InputOf(args))">
                 @(Labels.Maximize ?? Localizer[TbStrings.DockMaximize])
             </TbMenuItem>
         }
@@ -1645,7 +1653,7 @@
             {
                 <TbMenuSeparator />
             }
-            <TbMenuItem data-move="close" OnClick="() => close(panel)">
+            <TbMenuItem data-move="close" OnClick="args => close(panel, args)">
                 @(Labels.Close ?? Localizer[TbStrings.DockClose])
             </TbMenuItem>
         }
@@ -1667,13 +1675,13 @@
         DockLayout Docked() => _layout.Close(panel).Place(panel).Open(panel);
         <TbMenuItem Disabled="at == 0 || Hides(() => _layout.Move(panel, tabs[at - 1], DockPosition.Before), panel)"
                     data-move="back"
-                    OnClick="() => MoveAsync(panel, tabs[at - 1], DockPosition.Before)">
+                    OnClick="args => MoveAsync(panel, tabs[at - 1], DockPosition.Before, args)">
             @(Labels.MoveTabBack ?? Localizer[TbStrings.DockMoveTabBack])
         </TbMenuItem>
         <TbMenuItem Disabled="at == tabs.Count - 1
                         || Hides(() => _layout.Move(panel, tabs[at + 1], DockPosition.After), panel)"
                     data-move="forward"
-                    OnClick="() => MoveAsync(panel, tabs[at + 1], DockPosition.After)">
+                    OnClick="args => MoveAsync(panel, tabs[at + 1], DockPosition.After, args)">
             @(Labels.MoveTabForward ?? Localizer[TbStrings.DockMoveTabForward])
         </TbMenuItem>
         @if (others.Count > 0)
@@ -1684,7 +1692,7 @@
                     var last = other.Box.Panels[^1];
                     <TbMenuItem @key="other.Index" data-move-group="@(other.Index + 1)"
                                 Disabled="Hides(() => _layout.Move(panel, last, DockPosition.After), panel)"
-                                OnClick="() => MoveAsync(panel, last, DockPosition.After)">
+                                OnClick="args => MoveAsync(panel, last, DockPosition.After, args)">
                         @Format(Labels.GroupItem, TbStrings.DockGroupItem, other.Index + 1,
                             Panel(other.Box.Active)!.Title)
                     </TbMenuItem>
@@ -1698,7 +1706,7 @@
                 @foreach (var (position, label, text) in Sides(edge: false))
                 {
                     <TbMenuItem @key="position" data-move-beside="@label"
-                                OnClick="() => MoveAsync(panel, sibling, position)">
+                                OnClick="args => MoveAsync(panel, sibling, position, args)">
                         @text
                     </TbMenuItem>
                 }
@@ -1709,7 +1717,8 @@
             <TbSubMenu Label="@(Labels.NewGroupAtEdge ?? Localizer[TbStrings.DockNewGroupAtEdge])">
                 @foreach (var (position, label, text) in Sides(edge: true))
                 {
-                    <TbMenuItem @key="position" data-move-edge="@label" OnClick="() => MoveAsync(panel, position)">
+                    <TbMenuItem @key="position" data-move-edge="@label"
+                                OnClick="args => MoveAsync(panel, position, args)">
                         @text
                     </TbMenuItem>
                 }
@@ -1722,7 +1731,7 @@
                 {
                     <TbMenuItem @key="position" data-move-hide="@label"
                                 Disabled="Hides(() => _layout.AutoHide(panel, position))"
-                                OnClick="() => AutoHideAsync(panel, position)">
+                                OnClick="args => AutoHideAsync(panel, position, ControlTelemetry.InputOf(args))">
                         @text
                     </TbMenuItem>
                 }
@@ -1732,20 +1741,22 @@
         {
             @* The script opens the window in the click, and keeps it for this panel until the dock asks for it. *@
             <TbMenuItem data-move="pop-out" data-pop="@PanelId(panel)" data-pop-panel="@panel"
-                        OnClick="() => PopOutAsync(panel)">
+                        OnClick="args => PopOutAsync(panel, ControlTelemetry.InputOf(args))">
                 @(Labels.PopOut ?? Localizer[TbStrings.DockPopOut])
             </TbMenuItem>
         }
         @if (Reopens(panel))
         {
-            <TbMenuItem data-move="keep-docked" OnClick="() => KeepDockedAsync(panel)">
+            <TbMenuItem data-move="keep-docked" OnClick="args => KeepDockedAsync(panel, args)">
                 @(Labels.KeepDocked ?? Localizer[TbStrings.DockKeepDocked])
             </TbMenuItem>
         }
         @* A panel alone in its window has a window to itself already. *@
         @if (group.Layer is null || sibling is not null || group.Edge is not null)
         {
-            <TbMenuItem data-move="float" OnClick="() => MoveAsync(panel, _layout.Float(panel), FloatAction)">
+            <TbMenuItem data-move="float"
+                        OnClick="args => MoveAsync(panel, _layout.Float(panel), ControlTelemetry.InputOf(args),
+                            FloatAction)">
                 @(Labels.Float ?? Localizer[TbStrings.DockFloat])
             </TbMenuItem>
         }
@@ -1753,7 +1764,7 @@
         {
             @* It becomes the showing tab of the largest group. *@
             <TbMenuItem data-move="dock" Disabled="Hides(Docked, panel)"
-                        OnClick="() => MoveAsync(panel, Docked(), DockAction)">
+                        OnClick="args => MoveAsync(panel, Docked(), ControlTelemetry.InputOf(args), DockAction)">
                 @(Labels.Dock ?? Localizer[TbStrings.DockDock])
             </TbMenuItem>
         }
@@ -1796,7 +1807,8 @@
                             aria-describedby="@StripHints(panel, reopens)"
                             data-modified="@(panel.Modified ? "" : null)"
                             class="tb-dock__strip-button"
-                            @onclick="() => reopens ? ReopenAsync(id) : ToggleRevealAsync(id)">
+                            @onclick="args => reopens ? ReopenAsync(id, ControlTelemetry.InputOf(args))
+                                : ToggleRevealAsync(id, ControlTelemetry.InputOf(args))">
                         @if (panel.Icon is { } icon)
                         {
                             <TbIcon Icon="icon" Size="Size.Small" data-part="icon" />
@@ -1820,10 +1832,11 @@
         [reopens ? OpensInWindowHintId : null, panel.Modified ? ModifiedHintId : null], " ");
 
     // A press on a panel's tab, or on its name in a menu.
-    private Task PressAsync(string panel) => Reopens(panel) ? ReopenAsync(panel) : SelectAsync(panel);
+    private Task PressAsync(string panel, MouseEventArgs args) => Reopens(panel)
+        ? ReopenAsync(panel, ControlTelemetry.InputOf(args)) : SelectAsync(panel, ControlTelemetry.InputOf(args));
 
     // Opens a panel's browser window again. The script opens it in the press, as for the menu's item.
-    private async Task ReopenAsync(string panel)
+    private async Task ReopenAsync(string panel, string input)
     {
         // A second press while the window loads, as in a double click, opens no other.
         if (_popped.Contains(panel))
@@ -1835,20 +1848,21 @@
         // Before the script attaches, a press opens no window.
         if (!_attached)
         {
-            await ShowDockedAsync(panel);
+            await ShowDockedAsync(panel, input);
             return;
         }
 
         _pressed.Add(panel);
-        await PopOutAsync(panel);
+        await PopOutAsync(panel, input);
     }
 
     // Has a panel show in the dock from now on, not in a browser window of its own.
-    private async Task KeepDockedAsync(string panel)
+    private async Task KeepDockedAsync(string panel, MouseEventArgs args)
     {
         try
         {
-            await ChangeAsync(_layout.OpeningInWindow(panel, false), KeepInDockAction);
+            await ChangeAsync(_layout.OpeningInWindow(panel, false), KeepInDockAction,
+                ControlTelemetry.InputOf(args));
         }
         finally
         {
@@ -1858,11 +1872,11 @@
 
     // Shows a panel in the browser window that the script opened as the menu's item was clicked. The panel first
     // gets a floating window of its own in the layout, which keeps a place for it until it goes back where it was.
-    private async Task PopOutAsync(string panel)
+    private async Task PopOutAsync(string panel, string input)
     {
         try
         {
-            await ChangeAsync(FloatedForItsWindow(panel), PopOutAction);
+            await ChangeAsync(FloatedForItsWindow(panel), PopOutAction, input);
         }
         finally
         {
@@ -1957,7 +1971,7 @@
                     await GoHomeAsync(panel, forget: wrong is "blocked" or "closed");
                     if (pressed && !_disposed)
                     {
-                        await ShowDockedAsync(panel);
+                        await ShowDockedAsync(panel, input: null);
                     }
 
                     // The app can take its time over the layout it is handed, and the dock can go meanwhile.
@@ -2006,19 +2020,20 @@
     }
 
     // Shows a panel in the dock as a press on it does when it opens no window.
-    private Task ShowDockedAsync(string panel) => _layout.StripOf(panel) is null ? SelectAsync(panel)
-        : _layout.Revealed == panel ? Task.CompletedTask : ToggleRevealAsync(panel);
+    private Task ShowDockedAsync(string panel, string? input) => _layout.StripOf(panel) is null
+        ? SelectAsync(panel, input)
+        : _layout.Revealed == panel ? Task.CompletedTask : ToggleRevealAsync(panel, input);
 
     // A return that starts on the page, from the panel's button there or from the app's code. The dock draws the
     // panel as its own before the script moves it, which loses its scroll positions, so the script notes them first.
-    private async Task ReturnFromPageAsync(string panel, bool focus)
+    private async Task ReturnFromPageAsync(string panel, bool focus, string? input)
     {
         if (_landed.Contains(panel) && _handle is not null)
         {
             await _handle.InvokeVoidAsync("noteScrolls", PanelId(panel));
         }
 
-        await ReturnAsync(panel, focus);
+        await ReturnAsync(panel, focus, input);
     }
 
     private async Task ReturnFromScriptAsync(string panel, bool leftPage)
@@ -2028,7 +2043,7 @@
             _justClosed.Add(panel);
         }
 
-        await ReturnAsync(panel, focus: false, forget: false);
+        await ReturnAsync(panel, focus: false, input: null, forget: false);
     }
 
     // The page has outlived the panel's window, so the user closed it, and the panel no longer opens in one. The user
@@ -2044,12 +2059,12 @@
     // A panel comes back from its browser window to where it was docked, or to the floating window it had to
     // itself: its Return button was pressed, which leaves the focus on its tab, or its browser window closed. Forget
     // says that it no longer opens in a window of its own.
-    private async Task ReturnAsync(string panel, bool focus, bool forget = true)
+    private async Task ReturnAsync(string panel, bool focus, string? input, bool forget = true)
     {
         if (_popped.Remove(panel) && Panel(panel) is { } back)
         {
             _focusAfterRender = focus ? panel : null;
-            Telemetry.Used(TelemetryName, ReturnAction);
+            Telemetry.Used(TelemetryName, ReturnAction, input);
             Announcer.Polite(Format(Labels.Returned, TbStrings.DockReturned, back.Title));
             _commits++;
             await GoHomeAsync(panel, forget);
@@ -2105,7 +2120,7 @@
     }
 
     // Puts a panel away on a strip, with the focus on its button there, and says where it went.
-    private async Task AutoHideAsync(string panel, DockPosition edge)
+    private async Task AutoHideAsync(string panel, DockPosition edge, string input)
     {
         try
         {
@@ -2119,7 +2134,7 @@
             // Read before the app's LayoutChanged runs, since the app may take the panel away in it.
             var title = Panel(panel)!.Title;
             _focusStripAfterRender = panel;
-            await ChangeAsync(layout, AutoHideAction);
+            await ChangeAsync(layout, AutoHideAction, input);
             Announcer.Polite(Format(Labels.AutoHidden, TbStrings.DockAutoHidden, title));
         }
         finally
@@ -2136,7 +2151,7 @@
         if (!Locked && Panel(panel) is not null && Enum.TryParse<DockPosition>(edge, ignoreCase: true, out var where)
             && where is DockPosition.Start or DockPosition.End or DockPosition.Top or DockPosition.Bottom)
         {
-            await AutoHideAsync(panel, where);
+            await AutoHideAsync(panel, where, "pointer");
         }
         else
         {
@@ -2149,7 +2164,7 @@
     private DockLayout Toggled(string panel) => _layout.Revealed == panel ? _layout.Conceal() : _layout.Open(panel);
 
     // A strip's button slides its panel out, with the focus on the panel's tab, and slides it back.
-    private async Task ToggleRevealAsync(string panel)
+    private async Task ToggleRevealAsync(string panel, string? input)
     {
         try
         {
@@ -2158,7 +2173,7 @@
             if (!Hides(() => layout) && (!reveals || await MayChangeAsync(layout) && !Hides(() => layout)))
             {
                 _focusAfterRender = reveals ? panel : _focusAfterRender;
-                await ChangeAsync(layout, reveals ? RevealAction : null);
+                await ChangeAsync(layout, reveals ? RevealAction : null, input);
             }
         }
         finally
@@ -2209,13 +2224,13 @@
         }
     }
 
-    private async Task ChangeAsync(DockLayout layout, string? action)
+    private async Task ChangeAsync(DockLayout layout, string? action, string? input = null)
     {
         Follow(layout);
         _layout = layout;
         if (action is not null)
         {
-            Telemetry.Used(TelemetryName, action);
+            Telemetry.Used(TelemetryName, action, input);
         }
 
         await LayoutChanged.InvokeAsync(layout);
@@ -2313,13 +2328,13 @@
     // The script's calls arrive outside Blazor's events, so the dock renders what they changed itself.
     private async Task SelectFromScriptAsync(string panel)
     {
-        await SelectAsync(panel);
+        await SelectAsync(panel, "keyboard");
         StateHasChanged();
     }
 
     private async Task CloseFromScriptAsync(string panel, bool focused)
     {
-        await CloseAsync(panel, focused);
+        await CloseAsync(panel, focused, input: null);
         StateHasChanged();
     }
 
@@ -2338,7 +2353,7 @@
                 : where is DockPosition.Before or DockPosition.After ? _layout : _layout.MoveToEdge(panel, where);
         }
 
-        await MoveAsync(panel, layout);
+        await MoveAsync(panel, layout, "pointer");
         StateHasChanged();
     }
 
@@ -2348,7 +2363,8 @@
         // Rounded as a window's style is. A locked dock, or a panel the dock doesn't have, keeps the layout, as any
         // other drop does.
         await MoveAsync(panel, Locked || Panel(panel) is null ? _layout
-            : _layout.FloatAt(panel, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height)), FloatAction);
+            : _layout.FloatAt(panel, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height)), "pointer",
+            FloatAction);
         StateHasChanged();
     }
 
@@ -2357,7 +2373,7 @@
     {
         var shown = Shown();
         await MaximizeAsync(panel,
-            !(shown.Maximized is { } filling && shown.Groups[filling].Panels.Contains(panel)));
+            !(shown.Maximized is { } filling && shown.Groups[filling].Panels.Contains(panel)), "pointer");
         StateHasChanged();
     }
 

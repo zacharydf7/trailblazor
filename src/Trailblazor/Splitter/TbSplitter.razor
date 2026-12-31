@@ -358,11 +358,11 @@
     }
 
     // A toggle counts once the app's CollapsedChanged has run, so a test can wait for the app's answer.
-    internal async Task ToggleAsync(TbSplitterPane before)
+    internal async Task ToggleAsync(TbSplitterPane before, string? input)
     {
         if (ToggleTarget(before) is { } pane)
         {
-            Telemetry.Used(TelemetryName, pane.IsCollapsed ? "expand" : "collapse");
+            Telemetry.Used(TelemetryName, pane.IsCollapsed ? "expand" : "collapse", input);
             try
             {
                 await pane.SetCollapsedAsync(!pane.IsCollapsed);
@@ -380,7 +380,7 @@
     {
         if (_panes.Find(pane => pane.Id == before) is { } pane)
         {
-            await ToggleAsync(pane);
+            await ToggleAsync(pane, "keyboard");
         }
     }
 

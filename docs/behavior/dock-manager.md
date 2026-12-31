@@ -355,6 +355,7 @@ Familiar apps: VS Code's editor groups and panel, Visual Studio's tool windows, 
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, a key says its input is `keyboard`, and a drag `pointer`. `InputTelemetryTests.DockManager_ShouldTellItsKeysFromItsDrags_WhenItsScriptReportsThem`
 - [x] With a `TelemetryName`, a close that a panel's `CanClose` refuses counts `refuse`, not a failure. `TbDockManagerCloseGuardTests.Close_ShouldCountARefusalButNoFailure_WhenCanCloseAnswersNoInADockWithATelemetryName`
 - [x] With a `TelemetryName`, a change that `CanChangeLayout` refuses counts `refuse`, not a failure. `TbDockManagerChangeGuardTests.CanChangeLayout_ShouldCountARefusalButNoFailure_WhenItAnswersNoInADockWithATelemetryName`
 

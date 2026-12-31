@@ -270,7 +270,7 @@ public class TextFieldMaskTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbTextField<string>>(parameters => parameters
             .Add(field => field.Label, "Notes").Add(field => field.Lines, 3).Add(field => field.Mask, Phone)));
 
-        Assert.Contains("text area", error.Message);
+        Assert.Contains("Lines can't be 3", error.Message);
     }
 
     [Fact]

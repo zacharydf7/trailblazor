@@ -6,7 +6,8 @@
 {
     <TbIconButton Icon="BuiltInIcons.Sparkle" AriaLabel="@Label" ShowTooltip Size="Size.Small"
                   Disabled="TriggerDisabled" aria-haspopup="dialog" aria-expanded="@(_open ? "true" : "false")"
-                  aria-controls="@SectionId" data-part="trigger" Class="tb-ai-prompt__trigger" OnClick="ToggleAsync" />
+                  aria-controls="@SectionId" data-part="trigger" Class="tb-ai-prompt__trigger"
+                  OnClick="args => ToggleAsync(ControlTelemetry.InputOf(args))" />
 }
 @* data-ready marks that the script handles Enter and Escape; data-generating, that a response is streaming. An inline
    prompt is a popover the script shows while data-open is set. *@
@@ -134,18 +135,19 @@
                     }
                     <div data-part="actions" class="tb-ai-prompt__actions">
                         <TbButton Variant="Variant.Text" Size="Size.Small" data-part="copy"
-                                  Disabled="@(busy || output.Text.Length == 0)" OnClick="() => CopyAsync(output)">
+                                  Disabled="@(busy || output.Text.Length == 0)"
+                                  OnClick="args => CopyAsync(output, args)">
                             @Text(Labels.Copy, TbStrings.AiPromptCopy)
                         </TbButton>
                         <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry"
-                                  Disabled="@(Disabled || Generating)" OnClick="() => RetryAsync(at)">
+                                  Disabled="@(Disabled || Generating)" OnClick="args => RetryAsync(at, args)">
                             @Text(Labels.Retry, TbStrings.AiPromptRetry)
                         </TbButton>
                         @if (OnInsert.HasDelegate)
                         {
                             <TbButton Variant="Variant.Text" Size="Size.Small" data-part="insert"
                                       Disabled="@(Disabled || busy || output.Text.Length == 0)"
-                                      OnClick="() => InsertAsync(output)">
+                                      OnClick="args => InsertAsync(output, args)">
                                 @Text(Labels.Insert, TbStrings.AiPromptInsert)
                             </TbButton>
                         }
@@ -181,7 +183,7 @@
                 @foreach (var suggestion in Suggestions)
                 {
                     <TbButton Variant="Variant.Outlined" Size="Size.Small" Disabled="Disabled" data-part="suggestion"
-                              OnClick="() => Suggest(suggestion)">@suggestion</TbButton>
+                              OnClick="args => Suggest(suggestion, args)">@suggestion</TbButton>
                 }
             </div>
         }

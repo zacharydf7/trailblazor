@@ -89,7 +89,7 @@
                     }
                     @{ var button = Button(item); }
                     <TbIconButton Icon="button.Icon" Size="Size.Small" Variant="Variant.Text" AriaLabel="@button.Label"
-                                  Disabled="@(Disabled || ReadOnly)" OnClick="() => PressAsync(item)"
+                                  Disabled="@(Disabled || ReadOnly)" OnClick="args => PressAsync(item, args)"
                                   data-part="@button.Part" />
                     @if (item.Status is FileUploadStatus.Failed or FileUploadStatus.Canceled)
                     {

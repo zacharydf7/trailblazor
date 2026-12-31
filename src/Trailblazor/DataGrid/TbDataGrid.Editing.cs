@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
 
@@ -475,15 +476,15 @@ public partial class TbDataGrid<TItem>
         return Task.CompletedTask;
     }
 
-    private async Task SaveChangesFromBarAsync()
+    private async Task SaveChangesFromBarAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "save_changes");
+        Telemetry.Clicked(TelemetryName, args, "save_changes");
         await SaveChangesAsync();
     }
 
-    private Task DiscardChangesFromBarAsync()
+    private Task DiscardChangesFromBarAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "discard_changes");
+        Telemetry.Clicked(TelemetryName, args, "discard_changes");
         return DiscardChangesAsync();
     }
 
@@ -856,7 +857,7 @@ public partial class TbDataGrid<TItem>
 
     // An added row that is deleted goes at once, with what was typed into it, since nothing has been saved. Focus goes
     // to the row in its place: the next added row, or the one before at the end, then the first row, then Add row.
-    private async Task RemoveAddedAsync(object key)
+    private async Task RemoveAddedAsync(object key, MouseEventArgs args)
     {
         // A row already on its way to the app is saved with the batch, so it stays.
         if (_sendingAdded.Contains(key))
@@ -880,7 +881,7 @@ public partial class TbDataGrid<TItem>
         }
 
         _rowVersion++;
-        Telemetry.Used(TelemetryName, "delete");
+        Telemetry.Clicked(TelemetryName, args, "delete");
         Announcer.Polite(Text(Labels.NewRowRemoved, TbStrings.DataGridNewRowRemoved));
         await NextRenderAsync();
         var column = _shownColumns.FirstOrDefault()?.Key;
@@ -900,13 +901,13 @@ public partial class TbDataGrid<TItem>
 
     // A batch grid keeps a delete as a change until the changes are saved or discarded, and a second press restores
     // the row. An edit of the row is dropped, since its cells can't be edited while it's deleted.
-    private Task ToggleDeletedAsync(TItem item)
+    private Task ToggleDeletedAsync(TItem item, MouseEventArgs args)
     {
         var key = KeyOf(item);
         var label = LabelOf(item);
         if (_deleted.Remove(key))
         {
-            Telemetry.Used(TelemetryName, "undo_delete");
+            Telemetry.Clicked(TelemetryName, args, "undo_delete");
             Announcer.Polite(Format(Labels.RowRestored, TbStrings.DataGridRowRestored, label));
         }
         else
@@ -917,7 +918,7 @@ public partial class TbDataGrid<TItem>
             }
 
             _deleted[key] = item;
-            Telemetry.Used(TelemetryName, "delete");
+            Telemetry.Clicked(TelemetryName, args, "delete");
             Announcer.Polite(Format(Labels.RowMarkedDeleted, TbStrings.DataGridRowMarkedDeleted, label));
         }
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
@@ -98,9 +99,9 @@ public partial class TbSmartPaste
     }
 
     // Busy from the press on, so a second press while the browser asks about the clipboard starts nothing.
-    private async Task PasteAsync()
+    private async Task PasteAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "paste");
+        Telemetry.Clicked(TelemetryName, args, "paste");
         _busy = true;
         var text = await ReadClipboardAsync();
         _busy = false;

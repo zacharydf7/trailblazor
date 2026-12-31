@@ -87,7 +87,7 @@ else
     // Following a link and clicking a button both count as a use of the trail.
     internal Task ClickedAsync(MouseEventArgs args)
     {
-        Trail!.Followed();
+        Trail!.Followed(args);
         return OnClick.InvokeAsync(args);
     }
 

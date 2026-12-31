@@ -74,7 +74,7 @@
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    internal void Followed() => Telemetry.Used(TelemetryName);
+    internal void Followed(MouseEventArgs args) => Telemetry.Clicked(TelemetryName, args);
 
     internal string More => MoreLabel ?? Localizer[TbStrings.BreadcrumbsMore];
 

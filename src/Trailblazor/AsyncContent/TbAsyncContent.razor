@@ -34,13 +34,14 @@
                 <p class="tb-async-content__message">@FailedText</p>
                 @if (RendererInfo.IsInteractive)
                 {
-                    <TbButton Variant="Variant.Outlined" Tone="Tone.Neutral" Size="Size.Small" OnClick="RetryAsync"
+                    <TbButton Variant="Variant.Outlined" Tone="Tone.Neutral" Size="Size.Small"
+                              OnClick="args => RetryAsync(ControlTelemetry.InputOf(args))"
                               data-part="retry">@RetryText</TbButton>
                 }
             }
             else
             {
-                @FailedContent(new(failure, RetryAsync))
+                @FailedContent(new(failure, () => RetryAsync(null)))
             }
         </div>
     }

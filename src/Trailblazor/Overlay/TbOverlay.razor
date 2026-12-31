@@ -209,7 +209,7 @@
 
     // Clicks on the overlay reach the scrim, and a click on a layer above it mustn't close it, so only Escape counts.
     private Task OnDismissAsync(DismissReason reason) =>
-        reason == DismissReason.EscapeKey ? CloseAsync() : Task.CompletedTask;
+        reason == DismissReason.EscapeKey ? CloseAsync("keyboard") : Task.CompletedTask;
 
     private async Task OnScrimClickAsync(MouseEventArgs e)
     {
@@ -218,7 +218,7 @@
             await OnClick.InvokeAsync(e);
             if (CloseOnClick)
             {
-                await CloseAsync();
+                await CloseAsync(ControlTelemetry.InputOf(e));
             }
         }
         finally
@@ -227,11 +227,11 @@
         }
     }
 
-    private async Task CloseAsync()
+    private async Task CloseAsync(string input)
     {
         Open = false;
         _openOrder = 0;
-        Telemetry.Used(TelemetryName, "close");
+        Telemetry.Used(TelemetryName, "close", input);
         await OpenChanged.InvokeAsync(false);
     }
 

@@ -245,22 +245,28 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (PageCount < 0 || TotalCount < 0 || SiblingCount < 0 || BoundaryCount < 1)
+        ThrowIfBelow(0, PageCount, nameof(PageCount));
+        ThrowIfBelow(0, TotalCount, nameof(TotalCount));
+        ThrowIfBelow(0, SiblingCount, nameof(SiblingCount));
+        ThrowIfBelow(1, BoundaryCount, nameof(BoundaryCount));
+        if (TotalCount is not null || PageSizes is { Count: > 0 })
         {
-            throw new InvalidOperationException("A pagination needs a PageCount, TotalCount and SiblingCount of 0 or "
-                + "more, and a BoundaryCount of 1 or more.");
-        }
-
-        if (PageSize < 1 && (TotalCount is not null || PageSizes is { Count: > 0 }))
-        {
-            throw new InvalidOperationException(
-                "A pagination with a TotalCount or PageSizes needs a PageSize of 1 or more.");
+            ThrowIfBelow(1, PageSize, nameof(PageSize));
         }
 
         if (TotalCount is not null && PageCount > 0)
         {
+            throw new InvalidOperationException($"{NameInErrors(AriaLabel)} works out its page count from its "
+                + $"{nameof(TotalCount)} of {TotalCount}, so leave out its {nameof(PageCount)} of {PageCount}.");
+        }
+    }
+
+    private void ThrowIfBelow(int least, int? value, string parameter)
+    {
+        if (value < least)
+        {
             throw new InvalidOperationException(
-                "A pagination works out its page count from a TotalCount, so leave out its PageCount.");
+                $"{NameInErrors(AriaLabel)} has a {parameter} of {value}; it has to be at least {least}.");
         }
     }
 
@@ -281,10 +287,10 @@
     // A modified click opens the link in a new tab or window. This tab's address stays put, so its page must too.
     private Task OnClickedAsync(MouseEventArgs args, int page) =>
         PageHref is not null && (args.CtrlKey || args.MetaKey || args.ShiftKey || args.AltKey)
-            ? Task.CompletedTask : GoToAsync(page);
+            ? Task.CompletedTask : GoToAsync(page, ControlTelemetry.InputOf(args));
 
     // Compared with Page, not the clamped page shown, so a parent left on a page past a shrunken count can come back.
-    private async Task GoToAsync(int page)
+    private async Task GoToAsync(int page, string? input)
     {
         page = Math.Clamp(page, 1, Count);
         if (page == Page)
@@ -294,7 +300,7 @@
 
         var move = ++_moves;
         Page = page;
-        Telemetry.Used(TelemetryName, "page");
+        Telemetry.Used(TelemetryName, "page", input);
         await PageChanged.InvokeAsync(page);
         ReadOut(move);
     }
@@ -361,7 +367,7 @@
             return;
         }
 
-        var going = GoToAsync(target);
+        var going = GoToAsync(target, input: null);
         var move = _moves;
         await going;
         Follow(move, target);

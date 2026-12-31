@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
 
@@ -29,13 +30,31 @@ public abstract class TbComponentBase : ComponentBase
         // Checked first, since a misnamed parameter can make the component throw for want of the real one.
         parameters.SetParameterProperties(this);
         AttributeCheck.Check(AttributeServices, this, AdditionalAttributes);
+        CheckCallbacks(parameters);
         return base.SetParametersAsync(ParameterView.Empty);
+    }
+
+    // For a component that passes no parameters on to SetParametersAsync above, having set them itself.
+    private protected void CheckCallbacks(ParameterView parameters)
+    {
+        // The callbacks come first, since bUnit throws for RendererInfo in a test that doesn't set one.
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            AttributeServices.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
     }
 
     // The id given, for a component whose id names the part users act on; one bound to null or empty gives none.
     private protected string? GivenId =>
         Convert.ToString(AdditionalAttributes?.GetValueOrDefault("id"), CultureInfo.InvariantCulture) is
             { Length: > 0 } id ? id : null;
+
+    // Names this component in a parameter error, by its label or else its id, so it's told from the page's others.
+    private protected string NameInErrors(string? label)
+    {
+        var type = Telemetry.NameOf(GetType());
+        return !string.IsNullOrWhiteSpace(label) ? $"{type} \"{label}\"" : GivenId is { } id ? $"{type} #{id}" : type;
+    }
 
     // The other attributes, for the root of a component whose part takes the id. Names ignore case, as in HTML.
     private protected IReadOnlyDictionary<string, object>? AttributesWithoutId => GivenId is null

@@ -48,6 +48,10 @@ Familiar apps: search results, GitHub's lists, the pager under a data table
 - [x] A focused control shows a focus ring. `trailblazor.css`
 - [x] The navigation is named "Pagination", or by `AriaLabel`. `TbPaginationTests.Render_ShouldNameTheNavigationByAriaLabel_WhenGivenOne`
 
+## Mistakes
+
+- [x] A count or page size out of range throws, with the pagination's label or id and the value. `TbPaginationTests.Render_ShouldThrow_WhenACountIsOutOfRange`, `TbPaginationTests.Render_ShouldThrow_WhenTheTotalOrPageSizeDoesNotFit`
+
 ## Not applicable
 
 - Arrow keys between pages: a pagination is a list of separate controls, each its own tab stop.

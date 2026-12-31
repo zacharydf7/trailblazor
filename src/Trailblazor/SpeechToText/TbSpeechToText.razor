@@ -18,7 +18,7 @@
     @* The reason it stopped goes in a tooltip, since beside the button it would squeeze the field the button sits in.
        Escape, another tooltip, starting again or ten seconds takes it away. *@
     <TbTooltip Text="@_failure" Open="true" OpenChanged="ClearFailure">
-        <TbIconButton id="@ButtonId" Icon="BuiltInIcons.Microphone"
+        <TbIconButton @ref="_button" id="@ButtonId" Icon="BuiltInIcons.Microphone"
                       AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
                       PressedChanged="SetListeningAsync" Disabled="Disabled"
                       Loading="@(_recognitions > 0 && !_listening)" data-part="button" />
@@ -29,6 +29,7 @@
     private string ButtonId => field ??= $"tb-speech-to-text-{ElementIds.For(Services).Next()}";
     private readonly CancellationTokenSource _gone = new();
     private ElementReference _root;
+    private TbIconButton? _button;
     private IJSObjectReference? _module;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<SpeechToTextEvents>? _events;
@@ -214,7 +215,7 @@
             _listening = true;
             _failure = null;
             _stopsAfterPhrase = !Continuous;
-            Telemetry.Used(TelemetryName, "start");
+            Telemetry.Used(TelemetryName, "start", _button!.PressedBy);
             Announcer.Polite(Labels.Listening ?? Localizer[TbStrings.SpeechToTextListening]);
             if (_records)
             {
@@ -232,7 +233,7 @@
         }
         else
         {
-            Telemetry.Used(TelemetryName, "stop");
+            Telemetry.Used(TelemetryName, "stop", _button!.PressedBy);
             await StopListeningAsync(_handle);
         }
     }

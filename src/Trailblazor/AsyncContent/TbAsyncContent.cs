@@ -273,9 +273,9 @@ public partial class TbAsyncContent : IDisposable
 
     // The failure view stays while a retry runs, so its Retry button keeps focus and shows that it's busy. Once the
     // content loads, focus goes to the region, since the button it was on is gone.
-    private async Task RetryAsync()
+    private async Task RetryAsync(string? input)
     {
-        Telemetry.Used(TelemetryName, "retry");
+        Telemetry.Used(TelemetryName, "retry", input);
         await LoadAsync();
         if (_failure is null && _loaded)
         {

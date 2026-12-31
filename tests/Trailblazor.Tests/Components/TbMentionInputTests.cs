@@ -310,7 +310,7 @@ public class TbMentionInputTests : BunitContext
         var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbMentionInput>(parameters =>
             parameters.Add(field => field.Label, "Comment").Add(field => field.MaxLength, 0)));
 
-        Assert.Equal("A mention input's MaxLength has to be at least 1.", thrown.Message);
+        Assert.Equal("TbMentionInput \"Comment\" has a MaxLength of 0; it has to be at least 1.", thrown.Message);
     }
 
     [Fact]

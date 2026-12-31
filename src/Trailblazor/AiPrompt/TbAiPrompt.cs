@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -201,7 +202,7 @@ public partial class TbAiPrompt
         if (Inline && !_open)
         {
             // Opening puts the focus in the box.
-            await ToggleAsync();
+            await ToggleAsync(input: null);
             StateHasChanged();
             return;
         }
@@ -229,10 +230,10 @@ public partial class TbAiPrompt
 
     private void Type(ChangeEventArgs args) => _draft = args.Value as string ?? "";
 
-    private void Suggest(string suggestion)
+    private void Suggest(string suggestion, MouseEventArgs args)
     {
         _draft = suggestion;
-        Telemetry.Used(TelemetryName, "choose_suggestion");
+        Telemetry.Clicked(TelemetryName, args, "choose_suggestion");
     }
 
     // Counts every submit, refused or not, once it's done, so a test can wait for the response.
@@ -264,7 +265,7 @@ public partial class TbAiPrompt
         }
     }
 
-    private async Task RetryAsync(int index)
+    private async Task RetryAsync(int index, MouseEventArgs args)
     {
         try
         {
@@ -274,7 +275,7 @@ public partial class TbAiPrompt
             }
 
             _outputs[index] = (_outputs[index].Key, new(_outputs[index].Output.Prompt, "", AiPromptStatus.Generating));
-            Telemetry.Used(TelemetryName, "retry");
+            Telemetry.Clicked(TelemetryName, args, "retry");
             await RunAsync(index);
         }
         finally
@@ -342,36 +343,36 @@ public partial class TbAiPrompt
         }
     }
 
-    private void StopIfGenerating()
+    private void StopIfGenerating(MouseEventArgs args)
     {
         if (_generating is null)
         {
             return;
         }
 
-        Telemetry.Used(TelemetryName, "stop");
+        Telemetry.Clicked(TelemetryName, args, "stop");
         _generating.Cancel();
     }
 
-    private async Task CopyAsync(AiPromptOutput output)
+    private async Task CopyAsync(AiPromptOutput output, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "copy");
+        Telemetry.Clicked(TelemetryName, args, "copy");
         if (await Browser.CopyTextAsync(output.Text))
         {
             Announcer.Polite(Text(Labels.Copied, TbStrings.AiPromptCopied));
         }
     }
 
-    private async Task InsertAsync(AiPromptOutput output)
+    private async Task InsertAsync(AiPromptOutput output, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "insert");
+        Telemetry.Clicked(TelemetryName, args, "insert");
         await OnInsert.InvokeAsync(output);
     }
 
     // The button is off while the field can't be changed, so a disabled or read-only field's text stays as it is.
     private bool TriggerDisabled => Disabled || !Target!.Revisable;
 
-    private async Task ToggleAsync()
+    private async Task ToggleAsync(string? input)
     {
         if (_open)
         {
@@ -390,10 +391,10 @@ public partial class TbAiPrompt
         _changes = null;
         _draft = "";
         _open = true;
-        Telemetry.Used(TelemetryName, "open");
+        Telemetry.Used(TelemetryName, "open", input);
     }
 
-    private async Task AcceptAsync()
+    private async Task AcceptAsync(MouseEventArgs args)
     {
         // A field turned disabled or read-only while the prompt was open keeps its text.
         if (!Target!.Revisable)
@@ -403,13 +404,13 @@ public partial class TbAiPrompt
 
         // The field takes the focus first, so closing doesn't put it back on the button.
         await Target!.AcceptRevisionAsync(_outputs[0].Output.Text);
-        Telemetry.Used(TelemetryName, "accept");
+        Telemetry.Clicked(TelemetryName, args, "accept");
         Close();
     }
 
-    private void Reject()
+    private void Reject(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "reject");
+        Telemetry.Clicked(TelemetryName, args, "reject");
         Close();
     }
 

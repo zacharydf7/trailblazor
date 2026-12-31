@@ -57,7 +57,8 @@
                         <CascadingValue TValue="TbForm" Value="null">
                             @* A group on a column that isn't there groups nothing, so the field doesn't name it. *@
                             <TbMultiSelect TItem="string" Label="@Text(Labels.GroupBy, TbStrings.DataGridGroupBy)"
-                                           Size="Size.Small" Clearable Value="_groups" ValueChanged="GroupByAsync"
+                                           Size="Size.Small" Clearable Value="_groups"
+                                           ValueChanged="keys => GroupByAsync(keys, input: null)"
                                            UnmatchedText="_ => string.Empty" class="tb-data-grid__group-by">
                                 @foreach (var column in _arrangedColumns.Where(column => column.CanGroup))
                                 {
@@ -77,7 +78,7 @@
                     {
                         <TbMenuCheckboxItem KeepOpen Checked="_shownColumns.Contains(column)"
                                             Disabled="!CanShowOrHide(column)"
-                                            CheckedChanged="shown => SetColumnShownAsync(column, shown)">
+                                            CheckedChanged="shown => SetColumnShownAsync(column, shown, input: null)">
                             @column.Heading
                         </TbMenuCheckboxItem>
                     }
@@ -93,13 +94,13 @@
                             @Text(Labels.ExportSelected, TbStrings.DataGridExportSelected)
                         </TbMenuCheckboxItem>
                     }
-                    <TbMenuItem OnClick="() => ExportFromMenuAsync(ExportFormat.Csv)">
+                    <TbMenuItem OnClick="args => ExportFromMenuAsync(ExportFormat.Csv, args)">
                         @Text(Labels.ExportCsv, TbStrings.DataGridExportCsv)
                     </TbMenuItem>
-                    <TbMenuItem OnClick="() => ExportFromMenuAsync(ExportFormat.Excel)">
+                    <TbMenuItem OnClick="args => ExportFromMenuAsync(ExportFormat.Excel, args)">
                         @Text(Labels.ExportExcel, TbStrings.DataGridExportExcel)
                     </TbMenuItem>
-                    <TbMenuItem OnClick="() => ExportFromMenuAsync(ExportFormat.Pdf)">
+                    <TbMenuItem OnClick="args => ExportFromMenuAsync(ExportFormat.Pdf, args)">
                         @Text(Labels.ExportPdf, TbStrings.DataGridExportPdf)
                     </TbMenuItem>
                 </TbMenu>
@@ -168,7 +169,7 @@
                @ontbselectall="SelectAllAsync" @ontbselectall:stopPropagation
                @ontbcolumnwidths="OnColumnWidthsAsync" @ontbcolumnwidths:stopPropagation
                @ontbcolumnkeyresize="OnColumnKeyResizeAsync" @ontbcolumnkeyresize:stopPropagation
-               @ontbcolumnorder="OnColumnOrderAsync" @ontbcolumnorder:stopPropagation
+               @ontbcolumnorder="args => OnColumnOrderAsync(args, input: null)" @ontbcolumnorder:stopPropagation
                data-reorder-columns="@(ReorderableColumns ? "" : null)"
                aria-busy="@(ShowsLoading ? "true" : null)"
                aria-rowcount="@(!NumbersRows ? null : CountUnknown ? -1
@@ -688,7 +689,7 @@
                     @((RenderFragment)(handle => MoveHandle.Add(handle, 0,
                         Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)), at,
                         _total, disabled: false, Labels.RowHandles, Localizer,
-                        (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"), _menuChecks,
+                        (to, args) => MoveRowAsync(item, to, ControlTelemetry.InputOf(args)), _menuChecks,
                         key, CanMove is null ? null : to => Mover.CheckAsync(AllItems, at, to, CanMove, MoveListId),
                         MoveGroup is null ? null : () => MoveTargets(item))))
                 </td>
@@ -1165,25 +1166,27 @@
             <ChildContent>
                 @if (ReorderableColumns)
                 {
-                    <TbMenuItem Disabled="NeighborOf(column, -1) is null" OnClick="() => MoveColumnAsync(column, -1)">
+                    <TbMenuItem Disabled="NeighborOf(column, -1) is null"
+                                OnClick="args => MoveColumnAsync(column, -1, args)">
                         @Format(Labels.Earlier, TbStrings.DataGridEarlier, column.Heading)
                     </TbMenuItem>
-                    <TbMenuItem Disabled="NeighborOf(column, 1) is null" OnClick="() => MoveColumnAsync(column, 1)">
+                    <TbMenuItem Disabled="NeighborOf(column, 1) is null"
+                                OnClick="args => MoveColumnAsync(column, 1, args)">
                         @Format(Labels.Later, TbStrings.DataGridLater, column.Heading)
                     </TbMenuItem>
                 }
                 @if (CanResize(column))
                 {
-                    <TbMenuItem OnClick="() => StepWidthAsync(column, WidthStep)">
+                    <TbMenuItem OnClick="args => StepWidthAsync(args, column, WidthStep)">
                         @Format(Labels.Wider, TbStrings.DataGridWider, column.Heading)
                     </TbMenuItem>
-                    <TbMenuItem OnClick="() => StepWidthAsync(column, -WidthStep)">
+                    <TbMenuItem OnClick="args => StepWidthAsync(args, column, -WidthStep)">
                         @Format(Labels.Narrower, TbStrings.DataGridNarrower, column.Heading)
                     </TbMenuItem>
                     <TbMenuItem Shortcut="Alt+R" OnClick="() => StartKeyResizeAsync(column)">
                         @Format(Labels.Resize, TbStrings.DataGridResize, column.Heading)
                     </TbMenuItem>
-                    <TbMenuItem OnClick="() => FitWidthAsync(column)">
+                    <TbMenuItem OnClick="args => FitWidthAsync(args, column)">
                         @Format(Labels.FitToContent, TbStrings.DataGridFitToContent, column.Heading)
                     </TbMenuItem>
                     <TbMenuItem Disabled="_widths.Count == 0" OnClick="ResetWidthsAsync">
@@ -1192,7 +1195,7 @@
                 }
                 @if (CanHide(column))
                 {
-                    <TbMenuItem OnClick="() => HideFromMenuAsync(column)">
+                    <TbMenuItem OnClick="args => HideFromMenuAsync(column, args)">
                         @Format(Labels.Hide, TbStrings.DataGridHide, column.Heading)
                     </TbMenuItem>
                 }
@@ -1200,16 +1203,16 @@
                 {
                     var sorted = _sorts.FirstOrDefault(sort => sort.Column == column.Key);
                     <TbMenuItem Disabled="@(sorted is { Direction: SortDirection.Ascending } && _sorts.Count == 1)"
-                                OnClick="() => SortFromMenuAsync(column, SortDirection.Ascending)">
+                                OnClick="args => SortFromMenuAsync(column, SortDirection.Ascending, args)">
                         @Format(Labels.SortAscending, TbStrings.DataGridSortAscending, column.Heading)
                     </TbMenuItem>
                     <TbMenuItem Disabled="@(sorted is { Direction: SortDirection.Descending } && _sorts.Count == 1)"
-                                OnClick="() => SortFromMenuAsync(column, SortDirection.Descending)">
+                                OnClick="args => SortFromMenuAsync(column, SortDirection.Descending, args)">
                         @Format(Labels.SortDescending, TbStrings.DataGridSortDescending, column.Heading)
                     </TbMenuItem>
                     @if (sorted is not null)
                     {
-                        <TbMenuItem OnClick="() => SortFromMenuAsync(column, null)">
+                        <TbMenuItem OnClick="args => SortFromMenuAsync(column, null, args)">
                             @Format(Labels.ClearSort, TbStrings.DataGridClearSort, column.Heading)
                         </TbMenuItem>
                     }
@@ -1219,19 +1222,19 @@
                     var pin = PinOf(column);
                     @if (pin != ColumnPin.Start)
                     {
-                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.Start)">
+                        <TbMenuItem OnClick="args => PinFromMenuAsync(column, ColumnPin.Start, args)">
                             @Format(Labels.PinStart, TbStrings.DataGridPinStart, column.Heading)
                         </TbMenuItem>
                     }
                     @if (pin != ColumnPin.End)
                     {
-                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.End)">
+                        <TbMenuItem OnClick="args => PinFromMenuAsync(column, ColumnPin.End, args)">
                             @Format(Labels.PinEnd, TbStrings.DataGridPinEnd, column.Heading)
                         </TbMenuItem>
                     }
                     @if (pin != ColumnPin.None)
                     {
-                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.None)">
+                        <TbMenuItem OnClick="args => PinFromMenuAsync(column, ColumnPin.None, args)">
                             @Format(Labels.Unpin, TbStrings.DataGridUnpin, column.Heading)
                         </TbMenuItem>
                     }
@@ -1239,7 +1242,7 @@
                 @if (HasGroupBy && column.CanGroup)
                 {
                     var grouped = _groups.Contains(column.Key);
-                    <TbMenuItem OnClick="() => GroupFromMenuAsync(column, !grouped)">
+                    <TbMenuItem OnClick="args => GroupFromMenuAsync(column, !grouped, args)">
                         @(grouped ? Format(Labels.StopGrouping, TbStrings.DataGridStopGrouping, column.Heading)
                             : Format(Labels.GroupByColumn, TbStrings.DataGridGroupByColumn, column.Heading))
                     </TbMenuItem>

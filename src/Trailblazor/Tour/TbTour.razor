@@ -35,12 +35,14 @@
             }
             <div class="tb-tour__footer" data-part="footer">
                 <span id="@PositionId" data-part="position" class="tb-tour__position">@Position</span>
-                <TbButton Variant="Variant.Text" OnClick="() => EndAsync(TourEnd.Skipped)" data-part="skip">
+                <TbButton Variant="Variant.Text"
+                          OnClick="args => EndAsync(TourEnd.Skipped, ControlTelemetry.InputOf(args))" data-part="skip">
                     @(Labels.Skip ?? Localizer[TbStrings.TourSkip])
                 </TbButton>
                 @if (Current > 0)
                 {
-                    <TbButton Variant="Variant.Outlined" OnClick="() => GoToAsync(Current - 1)" data-part="back">
+                    <TbButton Variant="Variant.Outlined" OnClick="args => GoToAsync(Current - 1, args)"
+                              data-part="back">
                         @(Labels.Back ?? Localizer[TbStrings.TourBack])
                     </TbButton>
                 }
@@ -141,9 +143,9 @@
     }
 
     // Only the user's Next and Back come here, so each call counts as a press.
-    private Task GoToAsync(int index)
+    private Task GoToAsync(int index, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, index > Current ? "go_forward" : "go_back");
+        Telemetry.Clicked(TelemetryName, args, index > Current ? "go_forward" : "go_back");
         _current = index;
         return CountedAsync(() => ActiveIndexChanged.InvokeAsync(index));
     }
@@ -162,9 +164,10 @@
         }
     }
 
-    private Task NextAsync() => Last ? EndAsync(TourEnd.Completed) : GoToAsync(Current + 1);
+    private Task NextAsync(MouseEventArgs args) =>
+        Last ? EndAsync(TourEnd.Completed, ControlTelemetry.InputOf(args)) : GoToAsync(Current + 1, args);
 
-    private Task EndAsync(TourEnd end)
+    private Task EndAsync(TourEnd end, string input)
     {
         if (!Open)
         {
@@ -172,7 +175,7 @@
         }
 
         Open = false;
-        Telemetry.Used(TelemetryName, end == TourEnd.Completed ? "complete" : "skip");
+        Telemetry.Used(TelemetryName, end == TourEnd.Completed ? "complete" : "skip", input);
         return CountedAsync(async () =>
         {
             await OpenChanged.InvokeAsync(false);
@@ -203,7 +206,7 @@
                     }
 
                     _events ??= DotNetObjectReference.Create(
-                        new TourEvents(DispatchExceptionAsync, () => EndAsync(TourEnd.Skipped)));
+                        new TourEvents(DispatchExceptionAsync, () => EndAsync(TourEnd.Skipped, "keyboard")));
                     var root = _root;
                     var handle = await _module.InvokeAsync<IJSObjectReference?>("createTour", root, _events,
                         Settings.Value.Dialogs.OutsidePopups);

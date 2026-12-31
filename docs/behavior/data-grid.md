@@ -338,6 +338,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, a click on a row says its input is `pointer` and Enter `keyboard`, and a column resized by dragging its edge says `pointer`, or what chose it in the column's menu. `InputTelemetryTests.Row_ShouldSayWhatOpenedIt_WhenClickedOrOpenedWithEnter`, `InputTelemetryTests.DataGrid_ShouldTellADragFromAResizeInTheColumnsMenu_WhenAColumnChangesWidth`
 - [x] With a `TelemetryName`, a click on a row, or Enter on one with cell navigation, counts `activate` when the grid has an `OnRowClick`. Without one, it counts only what else it does, such as `select`. `TbDataGridTests.RowClick_ShouldCountAnActivation_WhenTheGridHasAnOnRowClick`
 - [x] With a `TelemetryName`, a row move that `CanMove` refuses counts `refuse`, not a failure. `TbDataGridTests.RowMove_ShouldCountARefusalButNoFailure_WhenCanMoveRefusesInAGridWithATelemetryName`
 - [x] Asking `CanMove` as a row's handle menu opens isn't counted. `TbDataGridTests.RowMove_ShouldTurnOffTheMenusMovesCanMoveRefuses_WhenItOpens`

@@ -124,9 +124,9 @@ public partial class TbScheduler<TEvent>
     }
 
     // Once the events load, focus goes to the scheduler, since the button it was on is gone.
-    private async Task RetryAsync()
+    private async Task RetryAsync(string? input)
     {
-        Telemetry.Used(TelemetryName, "retry");
+        Telemetry.Used(TelemetryName, "retry", input);
         var loaded = await LoadAsync(force: true);
         Place();
         StateHasChanged();

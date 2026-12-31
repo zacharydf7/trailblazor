@@ -26,10 +26,12 @@
             <span data-part="actions" class="tb-in-place-editor__actions" data-tb-edit-actions>
                 <TbIconButton Icon="BuiltInIcons.Check"
                               AriaLabel="@(Labels.Save ?? Localizer[TbStrings.InPlaceEditorSave])" Size="Size.Small"
-                              Loading="_saving" OnClick="SaveAsync" data-part="save" />
+                              Loading="_saving" data-part="save"
+                              OnClick="args => SaveAsync(refocus: true, ControlTelemetry.InputOf(args))" />
                 <TbIconButton Icon="BuiltInIcons.Close"
                               AriaLabel="@(Labels.Cancel ?? Localizer[TbStrings.InPlaceEditorCancel])"
-                              Size="Size.Small" Variant="Variant.Text" OnClick="CancelAsync" data-part="cancel" />
+                              Size="Size.Small" Variant="Variant.Text"
+                              OnClick="args => CancelAsync(ControlTelemetry.InputOf(args))" data-part="cancel" />
             </span>
         </div>
         @if (_failed)
@@ -214,7 +216,7 @@
 
     private void Open()
     {
-        _draft = new(Value, SaveAsync, CancelAsync);
+        _draft = new(Value, () => SaveAsync(refocus: true, input: null), () => CancelAsync(input: null));
         _focusEditor = true;
     }
 
@@ -224,10 +226,10 @@
         _failed = false;
     }
 
-    private async Task EditAsync()
+    private async Task EditAsync(MouseEventArgs args)
     {
         Open();
-        Telemetry.Used(TelemetryName, "edit");
+        Telemetry.Clicked(TelemetryName, args, "edit");
         await ReportAsync(true);
     }
 
@@ -245,13 +247,11 @@
         }
     }
 
-    private Task SaveAsync() => SaveAsync(refocus: true);
-
     private Task LeaveAsync(FieldFocusEventArgs crossing) =>
-        crossing.CrossesEdit ? SaveAsync(refocus: false) : Task.CompletedTask;
+        crossing.CrossesEdit ? SaveAsync(refocus: false, input: null) : Task.CompletedTask;
 
     // A draft a field rejects, or one OnSave doesn't save, keeps the editor open; a save on blur leaves focus alone.
-    private async Task SaveAsync(bool refocus)
+    private async Task SaveAsync(bool refocus, string? input)
     {
         if (_draft is not { } edit || _saving)
         {
@@ -266,7 +266,7 @@
             if (!await FieldsPassAsync())
             {
                 _focusError = refocus;
-                Telemetry.Used(TelemetryName, "refuse");
+                Telemetry.Used(TelemetryName, "refuse", input);
                 return;
             }
 
@@ -279,7 +279,7 @@
             Value = draft;
             _draft = null;
             _focusDisplay = refocus;
-            Telemetry.Used(TelemetryName, "save");
+            Telemetry.Used(TelemetryName, "save", input);
             await ValueChanged.InvokeAsync(Value);
             // The user may have started another edit while the app handled the value.
             if (_draft is null)
@@ -344,13 +344,13 @@
         return false;
     }
 
-    private async Task CancelAsync()
+    private async Task CancelAsync(string? input)
     {
         if (_draft is not null && !_saving)
         {
             Close();
             _focusDisplay = true;
-            Telemetry.Used(TelemetryName, "cancel");
+            Telemetry.Used(TelemetryName, "cancel", input);
             StateHasChanged();
             await ReportAsync(false);
         }
@@ -371,7 +371,8 @@
                 }
 
                 _events = DotNetObjectReference.Create(
-                    new InPlaceEditorEvents(DispatchExceptionAsync, SaveAsync, CancelAsync));
+                    new InPlaceEditorEvents(DispatchExceptionAsync, () => SaveAsync(refocus: true, "keyboard"),
+                        () => CancelAsync("keyboard")));
                 var handle = await module.InvokeAsync<IJSObjectReference?>("attachInPlaceEditor", _root, _events);
                 if (_disposed && handle is not null)
                 {

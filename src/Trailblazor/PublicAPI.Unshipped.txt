@@ -1,6 +1,7 @@
 #nullable enable
 Trailblazor.CascaderItem<TValue>.Keywords.get -> System.Collections.Generic.IEnumerable<string!>!
 Trailblazor.CascaderItem<TValue>.Keywords.init -> void
+Trailblazor.ControlTelemetry.Clicked(string? telemetryName, Microsoft.AspNetCore.Components.Web.MouseEventArgs! click, string? action = null) -> void
 Trailblazor.DataGridLabels.EditCheckFailed.get -> string?
 Trailblazor.DataGridLabels.EditCheckFailed.init -> void
 Trailblazor.DataGridLabels.FilterNotBlank.get -> string?
@@ -17,6 +18,8 @@ Trailblazor.Internal.Events.RichTextFormatEventArgs.Name.set -> void
 Trailblazor.Internal.Events.RichTextFormatEventArgs.On.get -> bool?
 Trailblazor.Internal.Events.RichTextFormatEventArgs.On.set -> void
 Trailblazor.Internal.Events.RichTextFormatEventArgs.RichTextFormatEventArgs() -> void
+Trailblazor.Internal.Events.RowClickEventArgs.Input.get -> string?
+Trailblazor.Internal.Events.RowClickEventArgs.Input.set -> void
 Trailblazor.PropertyGridLabels.CheckFailed.get -> string?
 Trailblazor.PropertyGridLabels.CheckFailed.init -> void
 Trailblazor.RichTextEditorLabels.FormatOff.get -> string?
@@ -78,6 +81,7 @@ override Trailblazor.RecurrenceJsonConverter.Read(ref System.Text.Json.Utf8JsonR
 override Trailblazor.RecurrenceJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Trailblazor.Recurrence! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Trailblazor.TbInPlaceEditor<TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
+override Trailblazor.TbRowAction<TItem>.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TimeZoneJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.TimeZoneInfo!
 override Trailblazor.TimeZoneJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, System.TimeZoneInfo! value, System.Text.Json.JsonSerializerOptions! options) -> void
@@ -249,6 +253,8 @@ Trailblazor.TbTransferList<TItem>.Reorderable.get -> bool
 Trailblazor.TbTransferList<TItem>.Reorderable.set -> void
 Trailblazor.TimeZoneJsonConverter
 Trailblazor.TimeZoneJsonConverter.TimeZoneJsonConverter() -> void
+Trailblazor.TrailblazorOptions.WarnAboutStaticCallbacks.get -> bool
+Trailblazor.TrailblazorOptions.WarnAboutStaticCallbacks.set -> void
 Trailblazor.TransferListLabels.MoveDown.get -> string?
 Trailblazor.TransferListLabels.MoveDown.init -> void
 Trailblazor.TransferListLabels.MoveUp.get -> string?

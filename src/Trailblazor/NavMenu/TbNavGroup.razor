@@ -281,7 +281,7 @@
         }
     }
 
-    private async Task ToggleAsync()
+    private async Task ToggleAsync(MouseEventArgs args)
     {
         // In a row, the button's popovertarget opens and closes the popup, which the popover script reports.
         if (IsPopup)
@@ -297,7 +297,7 @@
             }
 
             _expanded = !_expanded;
-            Menu!.Toggled(_expanded);
+            Menu!.Toggled(_expanded, ControlTelemetry.InputOf(args));
             await ExpandedChanged.InvokeAsync(_expanded);
         }
         finally
@@ -319,7 +319,7 @@
             }
 
             _expanded = open;
-            Menu!.Toggled(open);
+            Menu!.Toggled(open, input: null);
             StateHasChanged();
             await ExpandedChanged.InvokeAsync(open);
         }

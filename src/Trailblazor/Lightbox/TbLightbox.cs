@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
@@ -132,36 +133,36 @@ public partial class TbLightbox
 
     private void ResetView() => (_zoom, _turns) = (0, 0);
 
-    private async Task GoByAsync(int by)
+    private async Task GoByAsync(int by, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, by < 0 ? "show_previous" : "show_next");
+        Telemetry.Clicked(TelemetryName, args, by < 0 ? "show_previous" : "show_next");
         _current = (Current + by + Images.Count) % Images.Count;
         ResetView();
         await ActiveIndexChanged.InvokeAsync(_current);
     }
 
-    private void ZoomBy(int steps)
+    private void ZoomBy(int steps, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "zoom");
+        Telemetry.Clicked(TelemetryName, args, "zoom");
         _zoom = Math.Clamp(_zoom + steps, 0, Zooms.Length - 1);
     }
 
     // A double click zooms in to twice the fitted size, or back out to fit.
-    private void ToggleZoom()
+    private void ToggleZoom(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "zoom");
+        Telemetry.Clicked(TelemetryName, args, "zoom");
         _zoom = _zoom == 0 ? Array.IndexOf(Zooms, 2d) : 0;
     }
 
-    private void Turn(int quarters)
+    private void Turn(int quarters, MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "rotate");
+        Telemetry.Clicked(TelemetryName, args, "rotate");
         _turns = (_turns + quarters + 4) % 4;
     }
 
-    private void Fit()
+    private void Fit(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "fit");
+        Telemetry.Clicked(TelemetryName, args, "fit");
         ResetView();
     }
 }

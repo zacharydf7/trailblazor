@@ -226,8 +226,8 @@
         // A value type's default is a real value, 0, so clearing needs a nullable type.
         if (Clearable && Nullable.GetUnderlyingType(typeof(TValue)) is null)
         {
-            throw new InvalidOperationException(
-                $"A clearable number field needs a nullable type, such as {NumberType.Name}?.");
+            throw new InvalidOperationException($"{NameInErrors(ShownLabel)} is {nameof(Clearable)}, so it needs a "
+                + $"nullable type, such as {NumberType.Name}?.");
         }
 
         if (Step <= 0)

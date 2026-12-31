@@ -54,6 +54,14 @@ Familiar apps: Word's text alignment and its bold, italic and underline buttons
 
 - [x] The testing helpers say whether one item is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a press of an item says in its input whether it came from a `pointer` or the `keyboard`. `InputTelemetryTests.ToggleItem_ShouldSayWhatPressedIt_WhenGivenAClicksDetail`
+
+## Mistakes
+
+- [x] A `Clearable` group whose type isn't nullable throws, and names the group by its label. `TbToggleGroupTests.Render_ShouldThrow_WhenAClearableGroupsValueTypeIsNotNullable`
+
 ## Not applicable
 
 - Wrapping on a narrow screen: wrapped items would lose their joined look, so a horizontal group stays on one line. The page says to keep labels short or use `Vertical`.

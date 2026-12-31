@@ -20,15 +20,16 @@
                   OnClick="TodayAsync">@TodayLabel</TbButton>
         <TbIconButton Icon="PreviousIcon" AriaLabel="@PreviousLabel" Size="Size.Small"
                       Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="previous"
-                      OnClick="() => PageAsync(-1)" />
+                      OnClick="args => PageAsync(-1, args)" />
         <TbIconButton Icon="NextIcon" AriaLabel="@NextLabel" Size="Size.Small"
                       Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="next"
-                      OnClick="() => PageAsync(1)" />
+                      OnClick="args => PageAsync(1, args)" />
         <span class="tb-scheduler__title" data-part="title">@Title</span>
         @if (Views.Count > 1)
         {
-            <TbToggleGroup TValue="SchedulerView" Value="_view" ValueChanged="ShowViewAsync" AriaLabel="@ViewsLabel"
-                           Size="Size.Small" class="tb-scheduler__views" data-part="views">
+            <TbToggleGroup TValue="SchedulerView" Value="_view"
+                           ValueChanged="(SchedulerView view) => ShowViewAsync(view, input: null)"
+                           AriaLabel="@ViewsLabel" Size="Size.Small" class="tb-scheduler__views" data-part="views">
                 @foreach (var view in Views)
                 {
                     <TbToggleItem Value="view" Text="@ViewName(view)" data-view="@ViewMark(view)" />
@@ -57,12 +58,12 @@
                 @if (RendererInfo.IsInteractive)
                 {
                     <TbButton Variant="Trailblazor.Variant.Text" Size="Size.Small" data-part="retry"
-                              OnClick="RetryAsync">@RetryText</TbButton>
+                              OnClick="args => RetryAsync(ControlTelemetry.InputOf(args))">@RetryText</TbButton>
                 }
             }
             else
             {
-                @FailedContent(new(failure, RetryAsync))
+                @FailedContent(new(failure, () => RetryAsync(input: null)))
             }
         </div>
     }

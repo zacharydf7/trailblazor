@@ -23,8 +23,8 @@ public class TbToggleGroup<TValue> : TbToggleGroupBase<TValue>
         // A value type's default is a real value, such as an enum's first member, so clearing needs a nullable type.
         if (Clearable && typeof(TValue).IsValueType && Nullable.GetUnderlyingType(typeof(TValue)) is null)
         {
-            throw new InvalidOperationException(
-                $"A clearable toggle group needs a nullable value type, such as {typeof(TValue).Name}?.");
+            throw new InvalidOperationException($"{NameInErrors(ShownLabel ?? AriaLabel)} is {nameof(Clearable)}, so "
+                + $"it needs a nullable value type, such as {typeof(TValue).Name}?.");
         }
     }
 

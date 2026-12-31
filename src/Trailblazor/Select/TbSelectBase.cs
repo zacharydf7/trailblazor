@@ -424,7 +424,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     {
         if (_itemOptions.FirstOrDefault(option => option.Id == id) is { Disabled: false } option)
         {
-            await ((ISelect)this).ChooseAsync(option.Value, args.Detail > 0 ? "pointer" : "keyboard");
+            await ((ISelect)this).ChooseAsync(option.Value, ControlTelemetry.InputOf(args));
         }
     }
 
@@ -470,7 +470,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
             return;
         }
 
-        await AddAsync(text, args.Detail > 0 ? "pointer" : "keyboard");
+        await AddAsync(text, ControlTelemetry.InputOf(args));
         StateHasChanged();
         SayIfAtLimit();
     }
@@ -556,7 +556,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
             return;
         }
 
-        Telemetry.Used(TelemetryName, "select_all", args.Detail > 0 ? "pointer" : "keyboard");
+        Telemetry.Clicked(TelemetryName, args, "select_all");
         var enabled = _options.Where(option => !option.Disabled).Select(option => option.Value);
         await SetValueAsync(ChooseAll(enabled, !AllChosen), edit: ValueEdit.Uncounted);
         StateHasChanged();

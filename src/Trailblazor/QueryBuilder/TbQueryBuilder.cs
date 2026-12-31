@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
@@ -201,9 +202,9 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         Groups = [.. group.Groups.Select(QueryOf)],
     };
 
-    private async Task ChangedAsync(string action)
+    private async Task ChangedAsync(string action, MouseEventArgs? args = null)
     {
-        Telemetry.Used(TelemetryName, action);
+        Telemetry.Used(TelemetryName, action, args is null ? null : ControlTelemetry.InputOf(args));
         _raised = QueryOf(_root);
         // Counted in finally, after the app's callback, since the builder shows the change before it runs.
         try
@@ -221,36 +222,36 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         Key = Fields[0].Key, Field = Fields[0], Operator = OperatorsOf(Fields[0])[0], IsTyped = true,
     };
 
-    private Task AddConditionAsync(Group group)
+    private Task AddConditionAsync(Group group, MouseEventArgs args)
     {
         var condition = NewCondition();
         group.Conditions.Add(condition);
         _added = condition;
-        return ChangedAsync("add_condition");
+        return ChangedAsync("add_condition", args);
     }
 
     // A new group starts with a condition, since an empty one matches everything.
-    private Task AddGroupAsync(Group group)
+    private Task AddGroupAsync(Group group, MouseEventArgs args)
     {
         var inner = new Group { Conditions = [NewCondition()] };
         group.Groups.Add(inner);
         _added = inner;
-        return ChangedAsync("add_group");
+        return ChangedAsync("add_group", args);
     }
 
-    private Task RemoveConditionAsync(Group group, Condition condition)
+    private Task RemoveConditionAsync(Group group, Condition condition, MouseEventArgs args)
     {
         group.Conditions.Remove(condition);
         _focusAfterRemove = group;
-        return ChangedAsync("remove");
+        return ChangedAsync("remove", args);
     }
 
-    private Task RemoveGroupAsync(Group parent, Group group)
+    private Task RemoveGroupAsync(Group parent, Group group, MouseEventArgs args)
     {
         parent.Groups.Remove(group);
         Forget(group);
         _focusAfterRemove = parent;
-        return ChangedAsync("remove");
+        return ChangedAsync("remove", args);
     }
 
     private void Forget(Group group)

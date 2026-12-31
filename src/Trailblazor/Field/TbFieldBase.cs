@@ -653,7 +653,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     {
         if (HasInfo && string.IsNullOrWhiteSpace(Label))
         {
-            throw new InvalidOperationException($"A field needs a {nameof(Label)} to show an info button.");
+            throw new InvalidOperationException(
+                $"{NameInErrors(AriaLabel)} needs a {nameof(Label)} to show an info button.");
         }
 
         var control = InputAttributes;
@@ -841,6 +842,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         parameters.SetParameterProperties(this);
+        CheckCallbacks(parameters);
         // The edit stays until ValueChanged has run and the edit has rendered: going back is then a change of its own,
         // so the browser follows it, even for a checkbox it has already checked.
         if (_givenAgain)
@@ -951,8 +953,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     protected Task SetValueAsync(TValue? value, ValueEdit edit = ValueEdit.Committed) =>
         SetValueAsync(value, null, edit);
 
+    // Takes a value the app's code sets, which counts neither as a change nor as the user starting the form.
+    private protected Task SetFromCodeAsync(TValue? value) =>
+        SetValueAsync(value, null, ValueEdit.Uncounted, byUser: false);
+
     // Typed text, from a field that updates as the user types, stays with the value it was typed for.
-    private async Task SetValueAsync(TValue? value, string? typedText, ValueEdit edit)
+    private async Task SetValueAsync(TValue? value, string? typedText, ValueEdit edit, bool byUser = true)
     {
         CountChange(value, edit);
         (_typedText, _typedValue) = (typedText, value);
@@ -972,6 +978,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _unparsedText = null;
         _lastValue = Value = value;
         _edited = true;
+        if (byUser)
+        {
+            _form?.CountStart();
+        }
+
         var change = _form is null ? ChangeAsync(value) : _form.EditAsync(() => ChangeAsync(value));
         if (typedText is not null)
         {

@@ -36,6 +36,7 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, a swipe says its input is `pointer`, and an arrow key `keyboard`. `InputTelemetryTests.Swipe_ShouldCountAsAPointer_WhenItTurnsACarouselOrALightbox`
 - [x] With a `TelemetryName`, its previous, next, zoom, rotate and fit buttons, and a double click's zoom, count `show_previous`, `show_next`, `zoom`, `rotate` and `fit`. `TbLightboxTests.TelemetryName_ShouldCountEachButtonPressed_WhenGiven`, `TbLightboxTests.TelemetryName_ShouldCountADoubleClicksZoom_WhenGiven`
 
 ## Not applicable

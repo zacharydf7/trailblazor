@@ -240,6 +240,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
     private bool Toggles => PressedChanged.HasDelegate;
 
+    // What made the last press, for a component that counts its own toggle, since PressedChanged can't say.
+    internal string? PressedBy { get; private set; }
+
     private bool CancelsClicks => Inert || _blocking || Submitting is FormSubmitting.BehindDialog;
 
     // Still focusable, but nothing happens when it is pressed.
@@ -346,7 +349,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
             if (ShowsReason)
             {
                 // How often people press a button that's off is worth knowing.
-                Telemetry.Used(TelemetryName, "press_off");
+                Telemetry.Clicked(TelemetryName, args, "press_off");
             }
 
             return;
@@ -355,14 +358,15 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         if (Ignores)
         {
             // Many of these point to a slow handler.
-            Telemetry.Used(TelemetryName, "ignore_busy");
+            Telemetry.Clicked(TelemetryName, args, "ignore_busy");
             return;
         }
 
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, args);
 
         if (Toggles)
         {
+            PressedBy = ControlTelemetry.InputOf(args);
             Pressed = Mixed || !Pressed;
             await PressedChanged.InvokeAsync(Pressed);
         }

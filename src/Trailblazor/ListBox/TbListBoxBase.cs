@@ -190,7 +190,7 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     {
         if (_itemOptions.FirstOrDefault(option => option.Id == id) is { Disabled: false } option)
         {
-            await ((ISelect)this).ChooseAsync(option.Value, args.Detail > 0 ? "pointer" : "keyboard");
+            await ((ISelect)this).ChooseAsync(option.Value, ControlTelemetry.InputOf(args));
         }
     }
 

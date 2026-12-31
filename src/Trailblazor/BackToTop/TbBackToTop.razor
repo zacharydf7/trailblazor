@@ -11,12 +11,12 @@
 <div @ref="_root" @attributes="AdditionalAttributes" style="@Style" class="@ClassNames.Join("tb-back-to-top", Class)">
     @if (ChildContent is not null)
     {
-        @ChildContent(TopAsync)
+        @ChildContent(() => TopAsync(input: null))
     }
     else
     {
         <TbFab Icon="BuiltInIcons.ArrowUp" Label="@(Label ?? Localizer[TbStrings.BackToTopLabel])" Position="Position"
-               Size="Size.Small" OnClick="TopAsync" data-part="button" />
+               Size="Size.Small" OnClick="args => TopAsync(ControlTelemetry.InputOf(args))" data-part="button" />
     }
 </div>
 
@@ -119,9 +119,9 @@
         Telemetry.Rendered(TelemetryName);
     }
 
-    private async Task TopAsync()
+    private async Task TopAsync(string? input)
     {
-        Telemetry.Used(TelemetryName);
+        Telemetry.Used(TelemetryName, input: input);
         if (_handle is not null)
         {
             await _handle.InvokeVoidAsync("top", FocusTarget);

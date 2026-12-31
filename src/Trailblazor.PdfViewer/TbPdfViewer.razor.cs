@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
@@ -805,7 +806,14 @@ public partial class TbPdfViewer
 
     private Task GoToPageAsync(int page) => ActiveController.GoToPageAsync(page);
 
-    private Task ZoomByAsync(double factor) => CountZoom(ActiveController.ZoomByAsync(factor));
+    // What a shortcut passes for a toolbar button's click: one without a Detail, as the keyboard makes.
+    private static MouseEventArgs KeyPress { get; } = new();
+
+    private Task ZoomByAsync(double factor, MouseEventArgs click)
+    {
+        Telemetry.Clicked(TelemetryName, click, "zoom");
+        return ActiveController.ZoomByAsync(factor);
+    }
 
     private Task ZoomToAsync(string? choice) => choice switch
     {
@@ -815,15 +823,15 @@ public partial class TbPdfViewer
         _ => CountZoom(ActiveController.SetZoomAsync(double.Parse(choice, CultureInfo.InvariantCulture))),
     };
 
-    private Task RotateAsync()
+    private Task RotateAsync(MouseEventArgs click)
     {
-        Telemetry.Used(TelemetryName, "rotate");
+        Telemetry.Clicked(TelemetryName, click, "rotate");
         return ActiveController.RotateByAsync(90);
     }
 
-    private async Task ToggleDarkPagesAsync()
+    private async Task ToggleDarkPagesAsync(MouseEventArgs click)
     {
-        Telemetry.Used(TelemetryName, "dark_pages");
+        Telemetry.Clicked(TelemetryName, click, "dark_pages");
         _pageColors = _pagesDark ? PdfPageColors.Original : PdfPageColors.Dark;
         if (_backend is not null)
         {
@@ -841,9 +849,9 @@ public partial class TbPdfViewer
         return Task.CompletedTask;
     }
 
-    private async Task DownloadAsync()
+    private async Task DownloadAsync(MouseEventArgs click)
     {
-        Telemetry.Used(TelemetryName, "download");
+        Telemetry.Clicked(TelemetryName, click, "download");
         // A file the user opened keeps its own name.
         await ActiveController.DownloadAsync(_chosenSource is null ? DownloadFileName : null);
     }
@@ -871,12 +879,12 @@ public partial class TbPdfViewer
         builder.CloseComponent();
     };
 
-    private async Task ToggleSidePanelAsync()
+    private async Task ToggleSidePanelAsync(MouseEventArgs click)
     {
         SidePanelOpen = !SidePanelOpen;
         if (SidePanelOpen)
         {
-            Telemetry.Used(TelemetryName, "side_panel");
+            Telemetry.Clicked(TelemetryName, click, "side_panel");
         }
         await SidePanelOpenChanged.InvokeAsync(SidePanelOpen);
     }
@@ -974,9 +982,9 @@ public partial class TbPdfViewer
     private string PageName(int page) => string.Format(CultureInfo.CurrentCulture,
         Text(Labels.PageOf, TbStrings.PdfViewerPageOf), page, ActiveController.PageCount);
 
-    private async Task PrintAsync()
+    private async Task PrintAsync(MouseEventArgs click)
     {
-        Telemetry.Used(TelemetryName, "print");
+        Telemetry.Clicked(TelemetryName, click, "print");
         await ActiveController.PrintAsync();
     }
 
@@ -1004,25 +1012,27 @@ public partial class TbPdfViewer
                 (nameof(PdfViewerShortcuts.NextPage), Shortcuts.NextPage,
                     Text(Labels.NextPage, TbStrings.PdfViewerNextPage), () => TurnByAsync(1), true, true),
                 (nameof(PdfViewerShortcuts.ZoomOut), Shortcuts.ZoomOut, Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut),
-                    () => ZoomByAsync(1 / ZoomStep), true, true),
+                    () => ZoomByAsync(1 / ZoomStep, KeyPress), true, true),
                 (nameof(PdfViewerShortcuts.ZoomIn), Shortcuts.ZoomIn, Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn),
-                    () => ZoomByAsync(ZoomStep), true, true),
+                    () => ZoomByAsync(ZoomStep, KeyPress), true, true),
                 (nameof(PdfViewerShortcuts.FitWidth), Shortcuts.FitWidth,
                     Text(Labels.FitWidth, TbStrings.PdfViewerFitWidth), () => ZoomToAsync("fit-width"), true, true),
                 (nameof(PdfViewerShortcuts.Rotate), Shortcuts.Rotate, Text(Labels.Rotate, TbStrings.PdfViewerRotate),
-                    RotateAsync, true, true),
+                    () => RotateAsync(KeyPress), true, true),
                 (nameof(PdfViewerShortcuts.Search), Shortcuts.Search, Text(Labels.Search, TbStrings.PdfViewerSearch),
                     OpenSearchAsync, ShowSearch, true),
                 (nameof(PdfViewerShortcuts.Open), Shortcuts.Open, Text(Labels.Open, TbStrings.PdfViewerOpen),
                     ChooseFileAsync, ShowOpen, false),
                 (nameof(PdfViewerShortcuts.Download), Shortcuts.Download,
-                    Text(Labels.Download, TbStrings.PdfViewerDownload), DownloadAsync, ShowDownload, true),
+                    Text(Labels.Download, TbStrings.PdfViewerDownload), () => DownloadAsync(KeyPress), ShowDownload,
+                    true),
                 (nameof(PdfViewerShortcuts.Print), Shortcuts.Print, Text(Labels.Print, TbStrings.PdfViewerPrint),
-                    PrintAsync, ShowPrint, true),
+                    () => PrintAsync(KeyPress), ShowPrint, true),
                 (nameof(PdfViewerShortcuts.Draw), Shortcuts.Draw, Text(Labels.Draw, TbStrings.PdfViewerDraw),
                     () => ActiveController.StartKeyboardDrawAsync(), !ReadOnly, true),
                 (nameof(PdfViewerShortcuts.DarkPages), Shortcuts.DarkPages,
-                    Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages), ToggleDarkPagesAsync, ShowPageColors, true),
+                    Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages), () => ToggleDarkPagesAsync(KeyPress),
+                    ShowPageColors, true),
             };
             return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
                 (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));

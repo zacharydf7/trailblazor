@@ -75,6 +75,10 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 - [x] `IsDisabled` and `DisabledReason` read whether a button is off and the reason it's described by, apart from being busy. `DisabledReasonTests.Driver_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReasonOrBusy`, `DriverReadsTests.Disabled_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReason`
 - [x] `Tone` reads a button's tone. `ToneTests.Tone_ShouldReadAComponentsTone_WhenItHasOne`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a click says in its input whether it came from a `pointer` or the `keyboard`. `InputTelemetryTests.Button_ShouldSayWhatPressedIt_WhenGivenAClicksDetail`
+
 ## Not applicable
 
 - Space on a button with an `Href`: it's a link, and links only take Enter.

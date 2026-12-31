@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
@@ -195,16 +196,16 @@ public partial class TbPopconfirm
         }
     }
 
-    private async Task CancelAsync()
+    private async Task CancelAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "cancel");
+        Telemetry.Clicked(TelemetryName, args, "cancel");
         await SetOpenAsync(false);
         await OnCancel.InvokeAsync();
     }
 
-    private async Task ConfirmAsync()
+    private async Task ConfirmAsync(MouseEventArgs args)
     {
-        Telemetry.Used(TelemetryName, "confirm");
+        Telemetry.Clicked(TelemetryName, args, "confirm");
         _confirming = true;
         try
         {

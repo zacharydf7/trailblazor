@@ -210,7 +210,8 @@
 
         if (MaxLength < 1)
         {
-            throw new InvalidOperationException("A mention input's MaxLength has to be at least 1.");
+            throw new InvalidOperationException(
+                $"{NameInErrors(ShownLabel)} has a {nameof(MaxLength)} of {MaxLength}; it has to be at least 1.");
         }
 
         // Mentions the app gives, such as for text being edited again, are kept as chosen.

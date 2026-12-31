@@ -1,0 +1,26 @@
+@page "/input-telemetry"
+
+@* A carousel, a lightbox and a grid of rows that open, each with a TelemetryName. *@
+<TbCarousel AriaLabel="Trail photos" TelemetryName="photos">
+    @foreach (var trail in Trails)
+    {
+        <TbCarouselSlide><p style="block-size: 4rem">@trail</p></TbCarouselSlide>
+    }
+</TbCarousel>
+<TbButton OnClick="() => _open = true">Open photos</TbButton>
+<TbLightbox Title="Photo viewer" @bind-Open="_open" Images="Images" TelemetryName="viewer" />
+<TbDataGrid TItem="string" AriaLabel="Trails" Items="Trails" CellNavigation TelemetryName="trails"
+            OnRowClick="trail => _opened += trail">
+    <TbColumn Field="trail => trail" Title="Name" />
+</TbDataGrid>
+<p data-testid="opened">@_opened</p>
+
+@code {
+    private const string Photo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E";
+
+    private static readonly string[] Trails = ["Pine", "Cedar"];
+    private static readonly LightboxImage[] Images = [new(Photo, "Pine"), new(Photo, "Cedar")];
+
+    private bool _open;
+    private string _opened = "";
+}

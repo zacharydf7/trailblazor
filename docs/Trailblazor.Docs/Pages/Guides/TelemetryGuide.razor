@@ -195,14 +195,29 @@
                 fails still counts its change, and isn't a failure.
             </li>
             <li>
-                <strong>No input for fields:</strong> fields don't carry <code>trailblazor.input</code>, since whether a
-                picker was used by pointer or keyboard can't be told reliably across browsers and pickers. A select's
-                and a list box's choices are the exception.
+                <strong>Pointer or keyboard:</strong> a click on a button, link, tab, menu item, chip or another
+                control says in <code>trailblazor.input</code> whether it came from a pointer or the keyboard, and so
+                does a choice in a select or list box.
+            </li>
+            <li>
+                <strong>Uses without an input:</strong> other fields' <code>change</code> doesn't say, since whether a
+                picker was used by pointer or keyboard can't be told reliably across browsers and pickers. Neither do a
+                few other uses, such as opening a menu or popover, a move that a check refuses, a scheduler's change of
+                view, a rich text editor's alignment, or a data grid's selection, pages and pasted cells.
             </li>
             <li>
                 <strong>Forms:</strong> a labeled form counts each submit it validates in
                 <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>,
                 a static page's posts included.
+            </li>
+            <li>
+                <strong>Forms people start:</strong> on an interactive page, a labeled form counts in
+                <code>trailblazor.form.started</code> when the user first changes one of its Trailblazor fields, by
+                hand or with a smart paste. The submit that passes records the time since then in
+                <code>trailblazor.form.duration</code>, and a form that leaves the page or gets another
+                <code>Model</code> first counts in <code>trailblazor.form.abandoned</code>. A reset or
+                <code>MarkAsSavedAsync</code> drops that start without counting either, and the next change counts a new
+                one. A form with <code>OnSubmit</code> or inside a stepper's step counts none of these.
             </li>
             <li>
                 <strong>Dialogs and toasts:</strong> give <code>DialogOptions</code> or <code>ToastOptions</code> a
@@ -334,7 +349,7 @@
                 the one exception, named after <code>OnValidSubmit</code> and <code>OnInvalidSubmit</code>.
             </li>
             <li>
-                <code>trailblazor.input</code> says whether a pointer or the keyboard made a choice or a timed click.
+                <code>trailblazor.input</code> says whether a use or a timed click came from a pointer or the keyboard.
             </li>
             <li>Each value is lowercase, with underscores between words.</li>
         </ul>
@@ -643,11 +658,13 @@
         <ul class="docs-notes">
             <li>
                 <strong>Interactive Server:</strong> the components run on the server, so the server's OpenTelemetry
-                setup exports the counts with nothing more to do.
+                setup exports the counts with nothing more to do. A form someone leaves by closing the browser tab
+                counts as abandoned when its circuit ends.
             </li>
             <li>
                 <strong>WebAssembly:</strong> the components run in the browser, so the client exports the counts; see
-                the steps below.
+                the steps below. Closing the browser tab stops them at once, so a form left that way isn't counted as
+                abandoned.
             </li>
             <li>
                 <strong>Auto:</strong> set up both: the server's export for its renders, and the client's for after the
@@ -703,8 +720,10 @@
         <TbText>
             A control only counts as shown once it renders, so one on a page nobody opens never appears at all.
             <code>trailblazor.control.catalog</code> lists every control the app has, shown or not: when the app
-            builds, Trailblazor reads each literal <code>TelemetryName</code> in its <code>.razor</code> files. For a
-            name set from code or bound to a value, add a <code>TelemetryCatalogEntry</code> attribute yourself.
+            builds, Trailblazor reads each <code>TelemetryName</code> in its <code>.razor</code> files that is plain
+            text or a constant, such as <code>@@Names.ExportCsv</code>. Add a <code>TelemetryCatalogEntry</code>
+            attribute yourself for any other name: one that code chooses or a variable holds, or a constant from the
+            page's base class, a generic page's code-behind or another page's <code>@@code</code> block.
         </TbText>
         <CodeBlock Label="A name set from code" Code="@CatalogEntry" />
         <TbText>
@@ -726,7 +745,9 @@
             <li>Create one for each component instance, from its services and its type.</li>
             <li>Call <code>Rendered</code> from <code>OnAfterRender</code>, so it counts shown once it's
                 interactive.</li>
-            <li>Call <code>Used</code> for each use, with an action when it does more than one thing.</li>
+            <li>Call <code>Clicked</code> for a click, which also says whether it came from a pointer or the keyboard,
+                and <code>Used</code> for any other use. Give either an action when the component does more than one
+                thing.</li>
             <li>Call <code>Failed</code> with an exception, or <code>FailedWithCode</code> with a short code, for a
                 failure.</li>
             <li>Wrap a load in <code>StartCall</code>, and finish it with how it went.</li>
@@ -739,9 +760,10 @@
             <code>Trailblazor.Testing</code>. Its reads take a <code>TelemetryName</code> and cover the counts and
             spans most tests check: <code>Shown</code>, <code>Used</code>, <code>Failed</code>, <code>Loads</code>,
             <code>Handlers</code>, <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It hears only this test's
-            components, even with other tests running alongside under the same names. Dialog durations, toast closes
-            and invalid fields have no read of their own: check them with <code>MetricCollector&lt;T&gt;</code> from
-            <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the test's <code>IMeterFactory</code>.
+            components, even with other tests running alongside under the same names. Dialog durations, toast closes,
+            invalid fields, and a form's starts, durations and abandonments have no read of their own: check them with
+            <code>MetricCollector&lt;T&gt;</code> from <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the
+            test's <code>IMeterFactory</code>.
         </TbText>
         <CodeBlock Label="A bUnit test" Code="@Test" />
         <TbText>
@@ -853,9 +875,12 @@
             "The fields of a settings page or a filter bar, such as `units` and `show-closed`.",
             "`trailblazor.control.used` with the action `change` against `trailblazor.control.shown`: a field "
             + "nobody changes may only need a better default."),
-        new("Forms and data entry", "Where do people get stuck?", "The `TbForm` and its fields.",
-            "Invalid submits in `trailblazor.form.submitted`, and `trailblazor.field.invalid` by field: the fields "
-            + "to fix first."),
+        new("Forms and data entry", "Where do people get stuck, and how many give up?",
+            "The `TbForm` and its fields.",
+            "`trailblazor.form.abandoned` divided by `trailblazor.form.started`: the share who give up, not counting "
+            + "tabs closed on a WebAssembly page. "
+            + "`trailblazor.form.duration`: how long filling it in takes. Invalid submits in "
+            + "`trailblazor.form.submitted`, and `trailblazor.field.invalid` by field: the fields to fix first."),
         new("Destructive actions", "Do people mean it when they press Delete?",
             "`ConfirmAsync` with a `telemetryName`, such as `delete-trail`.",
             "`trailblazor.dialog.closed` by outcome: many cancels can mean the action is too easy to hit, or its "
@@ -892,8 +917,8 @@
             "The buttons, menu items, tabs, chips and list boxes people wait on, with `TimeInteractions` on.",
             "`trailblazor.interaction.duration` by name at the 75th percentile, split by "
             + "`trailblazor.render_mode`: the clicks to speed up first, and what the trip to the server adds."),
-        new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
-            "Selects, list boxes, their options, and dialogs.",
+        new("Accessibility", "How many people work by keyboard, and close dialogs with Escape?",
+            "Buttons, menu items, tabs, selects, list boxes and dialogs.",
             "`trailblazor.control.used` by `trailblazor.input`, and dialogs `closed_by_escape`: real keyboard use "
             + "to test against."),
     ];
@@ -1032,9 +1057,9 @@
 
             protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-            private async Task RefreshAsync()
+            private async Task RefreshAsync(MouseEventArgs click)
             {
-                Telemetry.Used(TelemetryName);
+                Telemetry.Clicked(TelemetryName, click);
                 var call = Telemetry.StartCall(TelemetryName, "load");
                 try
                 {

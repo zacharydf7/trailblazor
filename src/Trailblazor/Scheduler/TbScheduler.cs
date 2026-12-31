@@ -54,14 +54,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private int? _moreDay;
     // Counts the selections, openings and moves the app has answered, so a test can wait for its own.
     private int _handled;
-    private readonly ItemHandlers<TEvent, Func<Task>> _open;
+    private readonly ItemHandlers<TEvent, Func<MouseEventArgs, Task>> _open;
     // Names each event to the script, the same name across renders, so a move reported late still finds its event.
     private readonly KeyIds _ids = new();
     // Set while a move is checked and saved, so a second drop or key press in the meantime puts its event back.
     private bool _moving;
 
     /// <summary>Creates the scheduler.</summary>
-    public TbScheduler() => _open = new(item => () => OpenAsync(item));
+    public TbScheduler() => _open = new(item => args => OpenAsync(item, args));
 
     /// <summary>Names the scheduler for screen readers, such as "Room bookings". Required.</summary>
     [Parameter, EditorRequired]
@@ -419,8 +419,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
 
             _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
-                ShowDateAsync, () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack, Hold, DropAsync,
-                WindowAsync, FindEvent));
+                date => ShowDateAsync(date, "keyboard"), () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack,
+                Hold, DropAsync, WindowAsync, FindEvent));
             var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
             if (script is null)
             {
@@ -889,7 +889,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             _moving = true;
             try
             {
-                await RunMoveAsync(move, args.Detail > 0 ? "pointer" : "keyboard");
+                await RunMoveAsync(move, ControlTelemetry.InputOf(args));
             }
             finally
             {
@@ -919,17 +919,17 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
                 Join(to.ToString("D", DateCulture), MomentText(end)));
     }
 
-    private Task PageAsync(int direction) =>
-        ShowDateAsync(_view == SchedulerView.Month ? _date.AddMonths(direction) : _date.AddDays(direction * Step));
+    private Task PageAsync(int direction, MouseEventArgs args) => ShowDateAsync(_view == SchedulerView.Month
+        ? _date.AddMonths(direction) : _date.AddDays(direction * Step), ControlTelemetry.InputOf(args));
 
-    private Task TodayAsync() => ShowDateAsync(Today);
+    private Task TodayAsync(MouseEventArgs args) => ShowDateAsync(Today, ControlTelemetry.InputOf(args));
 
-    private async Task ShowDateAsync(DateOnly date)
+    private async Task ShowDateAsync(DateOnly date, string input)
     {
         _date = date;
         _days = DaysOf(date, _view);
         Place();
-        Telemetry.Used(TelemetryName, "page");
+        Telemetry.Used(TelemetryName, "page", input);
         Announcer.Polite(PeriodText);
         StateHasChanged();
         await DateChanged.InvokeAsync(date);
@@ -939,18 +939,18 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         StateHasChanged();
     }
 
-    private async Task ShowAgendaAsync()
+    private async Task ShowAgendaAsync(MouseEventArgs args)
     {
         _focusAgenda = true;
-        await ShowViewAsync(SchedulerView.Agenda);
+        await ShowViewAsync(SchedulerView.Agenda, ControlTelemetry.InputOf(args));
     }
 
-    private async Task ShowViewAsync(SchedulerView view)
+    private async Task ShowViewAsync(SchedulerView view, string? input)
     {
         _view = view;
         _days = DaysOf(_date, view);
         Place();
-        Telemetry.Used(TelemetryName, "change_view");
+        Telemetry.Used(TelemetryName, "change_view", input);
         // Focus moving into the agenda reads its name, the same dates.
         if (!_focusAgenda)
         {
@@ -993,12 +993,12 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             ? slot with { ResourceKey = ResourceList[resource].Key } : slot;
     }
 
-    private async Task OpenAsync(TEvent item)
+    private async Task OpenAsync(TEvent item, MouseEventArgs args)
     {
         (_moreDay, _moreCell) = (null, null);
         if (OnItemClick.HasDelegate)
         {
-            Telemetry.Used(TelemetryName, "activate");
+            Telemetry.Clicked(TelemetryName, args, "activate");
             await OnItemClick.InvokeAsync(item);
         }
 

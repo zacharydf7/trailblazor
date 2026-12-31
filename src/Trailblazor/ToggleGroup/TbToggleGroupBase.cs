@@ -90,7 +90,7 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
     // The group's value after the user presses this item.
     private protected abstract TValue? Toggle(object? item);
 
-    private string? ShownLabel => string.IsNullOrWhiteSpace(Label) ? null : Label;
+    private protected string? ShownLabel => string.IsNullOrWhiteSpace(Label) ? null : Label;
 
     private bool Wrapped => ShownLabel is not null || HasHelper;
 
@@ -105,7 +105,8 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
     {
         if (ShownLabel is null && string.IsNullOrWhiteSpace(AriaLabel))
         {
-            throw new InvalidOperationException($"A toggle group needs a {nameof(Label)} or an {nameof(AriaLabel)}.");
+            throw new InvalidOperationException(
+                $"{NameInErrors(null)} needs a {nameof(Label)} or an {nameof(AriaLabel)}.");
         }
     }
 
@@ -169,8 +170,8 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
     {
         if (value is not null && !ItemType.IsInstanceOfType(value))
         {
-            throw new InvalidOperationException($"A TbToggleItem's value must be a {ItemType.Name}, the type of its " +
-                $"group, but {value} is a {value.GetType().Name}.");
+            throw new InvalidOperationException($"{NameInErrors(ShownLabel ?? AriaLabel)} holds {ItemType.Name} "
+                + $"values, but its {nameof(TbToggleItem<>)} \"{value}\" is of type {value.GetType().Name}.");
         }
     }
 

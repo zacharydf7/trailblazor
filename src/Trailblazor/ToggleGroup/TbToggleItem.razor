@@ -4,14 +4,16 @@
 
 @if (ChildContent is null && string.IsNullOrEmpty(Text) && Icon is Icon icon)
 {
-    <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@(AriaLabel ?? "")" Variant="Group!.Variant"
+    <TbIconButton @ref="_button" @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@(AriaLabel ?? "")"
+                  Variant="Group!.Variant"
                   Tone="Group.Tone" Size="Group.Size" Disabled="Off" FocusableWhenDisabled="KeptFocusable"
                   Pressed="Group.IsPressed(Value)" PressedChanged="OnPressedChanged" PressedLook="Look" data-part="item"
                   data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style" ShowTooltip />
 }
 else
 {
-    <TbButton @attributes="AdditionalAttributes" Variant="Group!.Variant" Tone="Group.Tone" Size="Group.Size"
+    <TbButton @ref="_button" @attributes="AdditionalAttributes" Variant="Group!.Variant" Tone="Group.Tone"
+              Size="Group.Size"
               Disabled="Off" FocusableWhenDisabled="KeptFocusable" Pressed="Group.IsPressed(Value)"
               PressedChanged="OnPressedChanged" PressedLook="Look" Start="StartIcon" data-part="item"
               data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style">
@@ -28,6 +30,7 @@ else
 
 @code {
     private ControlTelemetry? _telemetry;
+    private TbButtonBase? _button;
 
     /// <summary>The value the group takes, or adds, when this item is pressed.</summary>
     [Parameter, EditorRequired]
@@ -94,7 +97,7 @@ else
     // The group decides what pressing means, so the button's own idea of its new state is ignored.
     private Task OnPressedChanged(bool _)
     {
-        Telemetry.Used(TelemetryName);
+        Telemetry.Used(TelemetryName, input: _button!.PressedBy);
         return Group!.ToggleAsync(Value);
     }
 

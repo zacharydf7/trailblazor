@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -469,7 +470,7 @@ public partial class TbChat
 
     // With OnStop, counts every press, refused or not, so a test can wait for the app's answer; a click on Send counts
     // as a refused Stop too, since the two are one button.
-    private async Task StopAsync()
+    private async Task StopAsync(MouseEventArgs args)
     {
         if (!OnStop.HasDelegate)
         {
@@ -483,7 +484,7 @@ public partial class TbChat
                 return;
             }
 
-            Telemetry.Used(TelemetryName, "stop");
+            Telemetry.Clicked(TelemetryName, args, "stop");
             await OnStop.InvokeAsync();
         }
         finally
@@ -493,13 +494,13 @@ public partial class TbChat
     }
 
     // Counts every press, so a test can wait for the app's answer.
-    private async Task RetryAsync(ChatMessage message)
+    private async Task RetryAsync(ChatMessage message, MouseEventArgs args)
     {
         try
         {
             if (!Disabled && _retrying.Add(message.Id))
             {
-                Telemetry.Used(TelemetryName, "retry");
+                Telemetry.Clicked(TelemetryName, args, "retry");
                 _retried.Add(message.Id);
                 try
                 {
@@ -529,15 +530,15 @@ public partial class TbChat
     // the send goes ahead.
     private bool SuggestionsWait => !OnSuggestion.HasDelegate && (_sending || Stoppable);
 
-    private async Task SuggestAsync(string suggestion)
+    private async Task SuggestAsync(string suggestion, MouseEventArgs args)
     {
         if (!OnSuggestion.HasDelegate)
         {
-            await SendAsync(suggestion, fromBox: false);
+            await SendAsync(suggestion, fromBox: false, ControlTelemetry.InputOf(args));
             return;
         }
 
-        Telemetry.Used(TelemetryName, "choose_suggestion");
+        Telemetry.Clicked(TelemetryName, args, "choose_suggestion");
         try
         {
             await OnSuggestion.InvokeAsync(suggestion);
@@ -550,9 +551,9 @@ public partial class TbChat
 
     // Counts every send, refused or not, once it's done, so a test can wait for the app's answer. The box clears at
     // once, so the user can write the next message, but a second send before the first has been handled is refused.
-    private Task SendAsync() => SendAsync(_draft.Trim(), fromBox: true);
+    private Task SendAsync() => SendAsync(_draft.Trim(), fromBox: true, input: null);
 
-    private async Task SendAsync(string text, bool fromBox)
+    private async Task SendAsync(string text, bool fromBox, string? input)
     {
         try
         {
@@ -575,10 +576,10 @@ public partial class TbChat
             }
             else
             {
-                Telemetry.Used(TelemetryName, "choose_suggestion");
+                Telemetry.Used(TelemetryName, "choose_suggestion", input);
             }
 
-            Telemetry.Used(TelemetryName, "send");
+            Telemetry.Used(TelemetryName, "send", input);
             try
             {
                 await Task.WhenAll(fromBox ? DraftChanged.InvokeAsync("") : Task.CompletedTask,

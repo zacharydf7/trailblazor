@@ -112,7 +112,7 @@
     // Whether Enter in a form of this step presses the stepper's Next or Finish button.
     internal bool TakesEnter => Stepper!.ShowsNavigation;
 
-    internal Task GoOnAsync() => Stepper!.NextAsync();
+    internal Task GoOnAsync() => Stepper!.NextAsync(input: null);
 
     private bool IsCurrent => Stepper!.Current == StepKey;
 
@@ -251,5 +251,6 @@
     /// <inheritdoc />
     public void Dispose() => Stepper?.Remove(this);
 
-    private Task GoAsync() => IsCurrent ? Task.CompletedTask : Stepper!.GoToAsync(this);
+    private Task GoAsync(MouseEventArgs args) =>
+        IsCurrent ? Task.CompletedTask : Stepper!.GoToAsync(this, args);
 }

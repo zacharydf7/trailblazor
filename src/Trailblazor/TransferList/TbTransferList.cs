@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
@@ -23,14 +24,15 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     /// <summary>Creates the transfer list.</summary>
     public TbTransferList()
     {
-        _availableOptions = new(item => OptionAttributes("available", item, () => MoveToChosenAsync([item])));
-        _chosenOptions = new(item => OptionAttributes("chosen", item, () => MoveToAvailableAsync([item])));
+        _availableOptions = new(item => OptionAttributes("available", item, args => MoveToChosenAsync([item], args)));
+        _chosenOptions = new(item => OptionAttributes("chosen", item, args => MoveToAvailableAsync([item], args)));
         _optionNumbers = new(_ => _lastNumber++, byValue: true);
     }
 
     // An option keeps its id as others come into its list or leave it, and as the app loads equal items again, so the
     // active option stays the same item.
-    private Dictionary<string, object> OptionAttributes(string list, TItem item, Func<Task> move) => new()
+    private Dictionary<string, object> OptionAttributes(string list, TItem item,
+        Func<MouseEventArgs, Task> move) => new()
     {
         ["id"] = $"{FieldId}-{list}-{_optionNumbers.For(item)}",
         ["ondblclick"] = EventCallback.Factory.Create(this, move),
@@ -203,11 +205,13 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     private IReadOnlyList<TItem> InOrder(IReadOnlyList<TItem> chosen) => Reorderable ? chosen :
         [.. Items.Where(Among(chosen)), .. chosen.Where(Outside(Items))];
 
-    private Task MoveToChosenAsync(IEnumerable<TItem> moving) => MoveAsync(moving, toChosen: true);
+    private Task MoveToChosenAsync(IEnumerable<TItem> moving, MouseEventArgs args) =>
+        MoveAsync(moving, toChosen: true, args);
 
-    private Task MoveToAvailableAsync(IEnumerable<TItem> moving) => MoveAsync(moving, toChosen: false);
+    private Task MoveToAvailableAsync(IEnumerable<TItem> moving, MouseEventArgs args) =>
+        MoveAsync(moving, toChosen: false, args);
 
-    private async Task MoveAsync(IEnumerable<TItem> moving, bool toChosen)
+    private async Task MoveAsync(IEnumerable<TItem> moving, bool toChosen, MouseEventArgs args)
     {
         var moved = moving.Where(item => !IsOff(item)).ToList();
         if (!Editable || moved.Count == 0)
@@ -218,7 +222,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         var value = Value ?? [];
         var chosen = InOrder(toChosen ? [.. value, .. Items.Where(Among(moved)).Where(Outside(value))]
             : [.. value.Where(Outside(moved))]);
-        Telemetry.Used(TelemetryName, "move");
+        Telemetry.Clicked(TelemetryName, args, "move");
         _markedAvailable = [];
         _markedChosen = [];
         await SetValueAsync(chosen, edit: ValueEdit.Uncounted);
@@ -232,7 +236,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     // Each marked item changes places with the one shown beside it, so those a filter hides keep theirs. Marked items
     // next to each other move together.
-    private async Task ReorderAsync(int by)
+    private async Task ReorderAsync(int by, MouseEventArgs args)
     {
         var shown = ChosenShown.ToList();
         var marked = Shown(_markedChosen, shown);
@@ -257,7 +261,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
             }
         }
 
-        Telemetry.Used(TelemetryName, "reorder");
+        Telemetry.Clicked(TelemetryName, args, "reorder");
         await SetValueAsync(order, edit: ValueEdit.Uncounted);
         Announcer.Polite(string.Join(' ', shown.Index().Where(row => moved.Contains(row.Item)).Select(row => Format(
             Labels.Reordered ?? Localizer[TbStrings.SortableMoved], TextOf(row.Item), row.Index + 1, shown.Count))));

@@ -99,6 +99,21 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldSayWhatMadeTheUse_WhenAButtonIsClickedOrItsShortcutPressed()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        var viewer = RenderViewer("rotate-viewer", new PdfViewerController(), parameters => parameters
+            .Add(component => component.Shortcuts, PdfViewerShortcuts.Default with { Rotate = "Mod+Shift+L" }));
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        await viewer.Find("button[aria-label='Rotate clockwise']").ClickAsync(new() { Detail = 1 });
+        await viewer.Tb().Hotkey("Mod+Shift+L").PressAsync();
+
+        Assert.Equal(["open:", "rotate:pointer", "rotate:keyboard"], used.GetMeasurementSnapshot().Select(use =>
+            $"{use.Tags["trailblazor.action"]}:{use.Tags.GetValueOrDefault("trailblazor.input")}"));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountADownload_WhenTheToolbarDownloads()
     {
         using var used = Collect<long>("trailblazor.control.used");

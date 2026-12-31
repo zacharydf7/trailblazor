@@ -1341,7 +1341,7 @@ public class TbAutocompleteTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbAutocomplete<string>>(parameters =>
             parameters.Add(field => field.MaxLength, 0)));
 
-        Assert.Contains("MaxLength has to be at least 1", error.Message);
+        Assert.Equal("TbAutocomplete has a MaxLength of 0; it has to be at least 1.", error.Message);
     }
 
     private IRenderedComponent<TbAutocomplete<string?>> RenderTrails(string? value = null,

@@ -13,6 +13,10 @@ public sealed class RowClickEventArgs : EventArgs
 
     /// <summary>Whether Shift was held, which selects a range of rows.</summary>
     public bool ShiftKey { get; set; }
+
+    /// <summary>What made the click: <c>pointer</c>, or <c>keyboard</c> for a key or an assistive
+    /// technology.</summary>
+    public string? Input { get; set; }
 }
 
 /// <summary>A range of <see cref="TbDataGrid{TItem}"/> rows growing or shrinking to reach this row. Raised by the grid's

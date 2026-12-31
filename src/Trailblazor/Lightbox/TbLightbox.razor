@@ -10,18 +10,19 @@
         <div class="tb-lightbox__tools" data-part="tools">
             <TbIconButton Icon="BuiltInIcons.ZoomOut" AriaLabel="@Text(Labels.ZoomOut, TbStrings.LightboxZoomOut)"
                           Variant="Variant.Text" Size="Size.Small" ShowTooltip Disabled="@(_zoom == 0)"
-                          FocusableWhenDisabled OnClick="() => ZoomBy(-1)" data-part="zoom-out" />
+                          FocusableWhenDisabled OnClick="args => ZoomBy(-1, args)" data-part="zoom-out" />
             <output class="tb-lightbox__zoom" data-part="zoom">@ZoomText</output>
             <TbIconButton Icon="BuiltInIcons.ZoomIn" AriaLabel="@Text(Labels.ZoomIn, TbStrings.LightboxZoomIn)"
                           Variant="Variant.Text" Size="Size.Small" ShowTooltip
-                          Disabled="@(_zoom == Zooms.Length - 1)" FocusableWhenDisabled OnClick="() => ZoomBy(1)"
+                          Disabled="@(_zoom == Zooms.Length - 1)" FocusableWhenDisabled
+                          OnClick="args => ZoomBy(1, args)"
                           data-part="zoom-in" />
             <TbIconButton Icon="BuiltInIcons.RotateLeft"
                           AriaLabel="@Text(Labels.RotateLeft, TbStrings.LightboxRotateLeft)" Variant="Variant.Text"
-                          Size="Size.Small" ShowTooltip OnClick="() => Turn(-1)" data-part="rotate-left" />
+                          Size="Size.Small" ShowTooltip OnClick="args => Turn(-1, args)" data-part="rotate-left" />
             <TbIconButton Icon="BuiltInIcons.RotateRight"
                           AriaLabel="@Text(Labels.RotateRight, TbStrings.LightboxRotateRight)" Variant="Variant.Text"
-                          Size="Size.Small" ShowTooltip OnClick="() => Turn(1)" data-part="rotate-right" />
+                          Size="Size.Small" ShowTooltip OnClick="args => Turn(1, args)" data-part="rotate-right" />
             <TbIconButton Icon="BuiltInIcons.Fit" AriaLabel="@Text(Labels.Fit, TbStrings.LightboxFit)"
                           Variant="Variant.Text" Size="Size.Small" ShowTooltip
                           Disabled="@(_zoom == 0 && _turns == 0)" FocusableWhenDisabled OnClick="Fit"
@@ -47,11 +48,11 @@
                 <TbIconButton Icon="PreviousIcon"
                               AriaLabel="@Text(Labels.Previous, TbStrings.LightboxPrevious)" Variant="Variant.Filled"
                               Disabled="@(!CanGoBack)" FocusableWhenDisabled BusyWhileRunning="false"
-                              OnClick="() => GoByAsync(-1)" Class="tb-lightbox__previous"
+                              OnClick="args => GoByAsync(-1, args)" Class="tb-lightbox__previous"
                               data-part="previous" />
                 <TbIconButton Icon="NextIcon" AriaLabel="@Text(Labels.Next, TbStrings.LightboxNext)"
                               Variant="Variant.Filled" Disabled="@(!CanGoOn)" FocusableWhenDisabled
-                              BusyWhileRunning="false" OnClick="() => GoByAsync(1)" Class="tb-lightbox__next"
+                              BusyWhileRunning="false" OnClick="args => GoByAsync(1, args)" Class="tb-lightbox__next"
                               data-part="next" />
             }
             <div class="tb-lightbox__footer" data-part="footer">

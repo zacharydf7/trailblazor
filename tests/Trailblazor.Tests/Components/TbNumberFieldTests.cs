@@ -459,7 +459,7 @@ public class TbNumberFieldTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbNumberField<decimal>>(parameters =>
             parameters.Add(field => field.Clearable, true)));
 
-        Assert.Equal("A clearable number field needs a nullable type, such as Decimal?.", error.Message);
+        Assert.Equal("TbNumberField is Clearable, so it needs a nullable type, such as Decimal?.", error.Message);
     }
 
     [Fact]

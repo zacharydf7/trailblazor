@@ -34,7 +34,8 @@
     @if (OnRemove.HasDelegate)
     {
         <button type="button" data-part="remove" class="tb-chip__remove" disabled="@Disabled"
-                aria-label="@RemoveName" data-tb-telemetry="@TimedName" @onclick="RemoveAsync"
+                aria-label="@RemoveName" data-tb-telemetry="@TimedName"
+                @onclick="args => RemoveAsync(ControlTelemetry.InputOf(args))"
                 @onkeydown="OnKeyDownAsync">
             <TbIcon Icon="BuiltInIcons.Close" Size="Size.Small" />
         </button>
@@ -187,7 +188,7 @@
 
     private async Task OnLinkClickAsync(MouseEventArgs e)
     {
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, e);
         try
         {
             await OnClick.InvokeAsync(e);
@@ -200,7 +201,7 @@
 
     private async Task OnActionClickAsync(MouseEventArgs e)
     {
-        Telemetry.Used(TelemetryName);
+        Telemetry.Clicked(TelemetryName, e);
         try
         {
             if (Toggles)
@@ -222,12 +223,12 @@
         // A held key repeats, and each repeat would ask to remove the chip again.
         if (OnRemove.HasDelegate && !Disabled && !e.Repeat && e.Key is "Delete" or "Backspace")
         {
-            await RemoveAsync();
+            await RemoveAsync("keyboard");
         }
     }
 
     // In a group, focus moves to the chip that takes this one's place, instead of falling back to the page.
-    private async Task RemoveAsync()
+    private async Task RemoveAsync(string input)
     {
         // A second click on the remove button while an async OnRemove runs mustn't ask again, but counts as answered,
         // as a busy button's ignored click does, so the browser times the first click until both are answered.
@@ -240,7 +241,7 @@
         _removing = true;
         try
         {
-            Telemetry.Used(TelemetryName, "remove");
+            Telemetry.Used(TelemetryName, "remove", input);
             if (Group is not null && RendererInfo.IsInteractive)
             {
                 await Group.RememberPlaceAsync(_chip);

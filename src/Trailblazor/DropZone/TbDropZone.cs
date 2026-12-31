@@ -221,7 +221,7 @@ public sealed partial class TbDropZone<TItem> : TbComponentBase, IDropZone<TItem
 
     // The held item's handle menu offers each other list of the group, and choosing one moves the item to its end.
     private IReadOnlyList<MoveChoice> MoveTargets() => MoveHandle.ListChoices(Peers, Labels.MoveToList, Localizer,
-        (peer, args) => UserTransferAsync(peer, MoveSpot.End, args.Detail > 0 ? "pointer" : "keyboard", follow: true));
+        (peer, args) => UserTransferAsync(peer, MoveSpot.End, ControlTelemetry.InputOf(args), follow: true));
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId,
         TreeMovePosition position) => !Disabled && Peer(listId) is { } peer

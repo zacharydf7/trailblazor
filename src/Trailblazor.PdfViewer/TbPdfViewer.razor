@@ -55,14 +55,15 @@
                              OnClick="() => TurnByAsync(1)" />
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut)" Icon="PdfViewerIcons.ZoomOut"
-                             Size="Size.Small" Disabled="@noDocument" OnClick="() => ZoomByAsync(1 / ZoomStep)" />
+                             Size="Size.Small" Disabled="@noDocument"
+                             OnClick="click => ZoomByAsync(1 / ZoomStep, click)" />
             <div class="tb-pdf-toolbar__zoom" data-part="zoom">
                 <TbSelect TValue="string" AriaLabel="@Text(Labels.Zoom, TbStrings.PdfViewerZoom)" Size="Size.Small"
                           Items="ZoomChoices" ItemText="ZoomText" UnmatchedText="ZoomText" Value="ZoomValue(controller)"
                           ValueChanged="ZoomToAsync" Disabled="@noDocument" />
             </div>
             <TbToolbarButton AriaLabel="@Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn)" Icon="PdfViewerIcons.ZoomIn"
-                             Size="Size.Small" Disabled="@noDocument" OnClick="() => ZoomByAsync(ZoomStep)" />
+                             Size="Size.Small" Disabled="@noDocument" OnClick="click => ZoomByAsync(ZoomStep, click)" />
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" Icon="PdfViewerIcons.Rotate"
                              Size="Size.Small" Disabled="@noDocument" OnClick="RotateAsync" />

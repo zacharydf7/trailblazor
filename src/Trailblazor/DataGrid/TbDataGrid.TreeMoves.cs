@@ -314,7 +314,7 @@ public partial class TbDataGrid<TItem>
                 var refused = _treeMenuMoves is { } asked && Equals(asked.Key, key)
                     && asked.Refused?.Contains(moveKey) == true;
                 yield return new(text, refused || !TreeKeyTargets(item, moveKey).Any(),
-                    args => MoveTreeRowFromMenuAsync(key, moveKey, args.Detail > 0 ? "pointer" : "keyboard"))
+                    args => MoveTreeRowFromMenuAsync(key, moveKey, ControlTelemetry.InputOf(args)))
                 {
                     Step = step,
                 };

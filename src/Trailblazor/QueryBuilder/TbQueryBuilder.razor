@@ -31,7 +31,7 @@
                 {
                     <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveGroup, TbStrings.QueryBuilderRemoveGroup, number)"
                                   Size="Size.Small" Variant="Variant.Text" data-part="remove-group" Disabled="IsDisabled"
-                                  OnClick="() => RemoveGroupAsync(parent, group)" />
+                                  OnClick="args => RemoveGroupAsync(parent, group, args)" />
                 }
             </div>
             @if (group.Conditions.Count > 0)
@@ -71,14 +71,14 @@
                 <div data-part="group-actions" class="tb-query-builder__actions">
                     <TbButton @ref="_addButtons[group]" Variant="Variant.Text" Size="Size.Small"
                               StartIcon="BuiltInIcons.Plus" Disabled="CantAdd" FocusableWhenDisabled="!IsDisabled"
-                              data-part="add-condition" OnClick="() => AddConditionAsync(group)">
+                              data-part="add-condition" OnClick="args => AddConditionAsync(group, args)">
                         @Text(Labels.AddCondition, TbStrings.QueryBuilderAddCondition)
                     </TbButton>
                     @if (level < MaxDepth)
                     {
                         <TbButton Variant="Variant.Text" Size="Size.Small" StartIcon="BuiltInIcons.Plus"
                                   Disabled="CantAdd" FocusableWhenDisabled="!IsDisabled" data-part="add-group"
-                                  OnClick="() => AddGroupAsync(group)">
+                                  OnClick="args => AddGroupAsync(group, args)">
                             @Text(Labels.AddGroup, TbStrings.QueryBuilderAddGroup)
                         </TbButton>
                     }
@@ -102,7 +102,7 @@
             {
                 <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveCondition, TbStrings.QueryBuilderRemoveCondition, number)"
                               Size="Size.Small" Variant="Variant.Text" data-part="remove-condition" Disabled="IsDisabled"
-                              OnClick="() => RemoveConditionAsync(group, condition)" />
+                              OnClick="args => RemoveConditionAsync(group, condition, args)" />
             }
         </text>;
 

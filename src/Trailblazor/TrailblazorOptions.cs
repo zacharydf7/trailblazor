@@ -67,6 +67,13 @@ public sealed class TrailblazorOptions
     /// <c>builder.Environment.IsDevelopment()</c> to warn only in Development.</summary>
     public bool WarnAboutUnknownAttributes { get; set; } = true;
 
+    /// <summary>Whether a component logs a warning, once per app, for each callback a page sets on it that can't run,
+    /// such as <c>OnClick</c>, because the page renders statically. The callbacks of a <see cref="TbForm"/> that a
+    /// post raises, a <c>@bind-Value</c>, whose value the form can post, and <c>OnLoadFailed</c>, which a load on the
+    /// server can raise, aren't reported. Defaults to true; set it to <c>builder.Environment.IsDevelopment()</c> to
+    /// warn only in Development.</summary>
+    public bool WarnAboutStaticCallbacks { get; set; } = true;
+
     /// <summary>Text for built-in strings in place of the English, by the keys in <see cref="TbStrings"/>, for the
     /// default <see cref="TbLocalizer"/> and for <see cref="TbResourceLocalizer"/>, which also reads a counted key's
     /// forms here, such as <c>FileUpload.Chosen#one</c>. An app that registers its own <see cref="ITbLocalizer"/>

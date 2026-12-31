@@ -1,17 +1,17 @@
 import { onEachPage } from './pages.js';
-import { watchSwipe } from './swipe.js';
+import { pressForSwipe, watchSwipe } from './swipe.js';
 
 // A lightbox's keys, dragging and swiping, and the sizes its images fit at. It acts on every lightbox through the
 // document, so it needs no setup when a lightbox opens. The keys and gestures press the lightbox's own buttons, so the
 // server keeps one way to change the image, zoom or rotation.
 const lightboxOf = target => target.nodeType === Node.ELEMENT_NODE ? target.closest('dialog.tb-lightbox') : null;
-const press = (lightbox, part) => {
+const press = (lightbox, part, click = button => button.click()) => {
     const button = lightbox.querySelector(`[data-part="${part}"]`);
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) {
         return false;
     }
 
-    button.click();
+    click(button);
     return true;
 };
 const rtl = element => getComputedStyle(element).direction === 'rtl';
@@ -74,7 +74,7 @@ document.addEventListener('pointerdown', event => {
         return;
     }
 
-    watchSwipe(event, stage, forward => press(lightboxOf(stage), forward ? 'next' : 'previous'));
+    watchSwipe(event, stage, forward => press(lightboxOf(stage), forward ? 'next' : 'previous', pressForSwipe));
 });
 
 // The image's own shape and size, which the styles fit to the window and zoom from. Each image gets a new frame.
