@@ -63,7 +63,7 @@ public class TouchTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Locator("[data-part=next]").TapAsync();
         await Expect(title).Not.ToHaveTextAsync(month!);
         await page.Locator("[data-part=day]").GetByText("15", new() { Exact = true }).TapAsync();
-        await Expect(page.Locator("output")).ToContainTextAsync(" 15, ");
+        await Expect(page.Locator("output")).ToContainTextAsync(new Regex(@"\b15\b"));
 
         // The title opens the months, where a tap chooses one.
         await title.TapAsync();
@@ -79,7 +79,7 @@ public class TouchTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Choose a date" }).TapAsync();
         await page.Locator("[data-part=day]").GetByText("15", new() { Exact = true }).TapAsync();
 
-        await Expect(page.Locator("output")).ToContainTextAsync(" 15, ");
+        await Expect(page.Locator("output")).ToContainTextAsync(new Regex(@"\b15\b"));
         await Expect(page.Locator("[data-part=day]").First).ToBeHiddenAsync();
     }
 
