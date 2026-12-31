@@ -311,7 +311,8 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
             return;
         }
 
-        var found = Paths(Items, []).Where(path => ChoosablePath(path) && TextFold.Contains(PathText(path), _text));
+        var found = Paths(Items, []).Where(path => ChoosablePath(path) && (TextFold.Contains(PathText(path), _text)
+            || path.Any(item => item.Keywords.Any(keyword => TextFold.Contains(keyword, _text)))));
         _results = [.. MaxItems is int most ? found.Take(most) : found];
         _pickPath.KeepOnly(_results);
         // Only a new count is spoken, so typing doesn't bring an announcement with every key.

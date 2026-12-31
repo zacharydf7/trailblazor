@@ -1,5 +1,6 @@
 <TbStack Gap="2" Style="max-inline-size: 24rem">
-    <TbCascader TValue="string" @bind-Value="_trailhead" Label="Trailhead" Items="Regions" Clearable />
+    <TbCascader TValue="string" @bind-Value="_trailhead" Label="Trailhead" Items="Regions" Clearable
+                HelperText="Search by a trail's name or old name." />
     <output>Trailhead value: @(_trailhead ?? "null")</output>
 </TbStack>
 
@@ -16,6 +17,7 @@
                 },
                 new("Eagle Ridge", "eagle")
                 {
+                    Keywords = ["Lookout Way"],
                     Children = [new("Main lot", "eagle-main"), new("Overflow lot", "eagle-overflow")],
                 },
             ],

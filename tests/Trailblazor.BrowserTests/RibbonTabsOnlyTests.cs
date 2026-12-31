@@ -112,6 +112,24 @@ public class RibbonTabsOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CollapsedRibbon_ShouldLeaveItsCommandsAsTheyAre_WhenADisabledTabIsPressed(string browser)
+    {
+        var page = await OpenCollapsedAsync(browser);
+        // Playwright otherwise waits for an aria-disabled tab to be enabled.
+        await Tab(page, "Share").DblClickAsync(new() { Force = true });
+        await Expect(Ribbon(page)).Not.ToHaveAttributeAsync("data-peek", "");
+        await Tab(page, "Home").ClickAsync();
+        await Expect(Button(page, "Add")).ToBeVisibleAsync();
+
+        await Tab(page, "Share").ClickAsync(new() { Force = true });
+
+        // The command reaches the server after anything the disabled tab sent, so the ribbon would show itself by then.
+        await Button(page, "Add").ClickAsync();
+        await Expect(page.GetByTestId("last")).ToHaveTextAsync("Add");
+        await Expect(page.GetByTestId("collapsed")).ToHaveTextAsync("collapsed");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CollapsedRibbon_ShouldRunTheCommandAndHideTheCommands_WhenACommandIsChosen(string browser)
     {
         var page = await OpenCollapsedAsync(browser);

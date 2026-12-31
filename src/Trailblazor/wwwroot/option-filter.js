@@ -17,6 +17,11 @@ export const localeOf = listbox => {
     }
 };
 
+// The changes in a listbox that call for filtering again: options that come or go, and new text or keywords.
+export const optionChanges = {
+    childList: true, subtree: true, characterData: true, attributeFilter: ['data-text', 'data-keywords'],
+};
+
 // Hides the options whose text and keywords both lack the query, and the groups left empty, and shows the status's
 // no-results text when none is left, unless the listbox holds its own `data-part="status"` message, such as an empty
 // list's.

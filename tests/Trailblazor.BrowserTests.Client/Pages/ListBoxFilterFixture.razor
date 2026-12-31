@@ -34,6 +34,7 @@
     </TbOptionGroup>
     <TbOptionGroup Label="South">
         <TbOption Value="@("cedar")" Keywords="@(["12", "Old Sawmill"])">Cedar Flats</TbOption>
+        <TbOption Value="@("fern")" Keywords="_fernKeywords">@_fern</TbOption>
         @foreach (var added in _added)
         {
             <TbOption Value="added">@added</TbOption>
@@ -41,6 +42,8 @@
     </TbOptionGroup>
 </TbListBox>
 <TbButton OnClick="@(() => _added.Add("Lake Shore"))">Add a trail</TbButton>
+<TbButton OnClick="@(() => _fern = "Moss Hollow")">Rename Fern Gully</TbButton>
+<TbButton OnClick="@(() => _fernKeywords = ["Quarry"])">Give Fern Gully another word</TbButton>
 
 @* A list with no filter leaves its groups alone, even an empty one. *@
 <TbListBox TValue="string" Label="Season" @bind-Value="_season">
@@ -65,4 +68,6 @@
     private string? _season;
     private string? _big;
     private readonly List<string> _added = [];
+    private string _fern = "Fern Gully";
+    private string[] _fernKeywords = [];
 }

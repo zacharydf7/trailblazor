@@ -79,6 +79,11 @@ export function createCalendar(grid, events) {
             return;
         }
 
+        // Held, Enter would go on to press what the pick shows next, such as a month of the year it picked.
+        if (event.key === 'Enter') {
+            ignoreHeldKey(grid.ownerDocument);
+        }
+
         // The button's own click would pick the cell it now shows, so the server is told the cell the keys moved to.
         if ((event.key === 'Enter' || event.key === ' ') && intended && intended !== button.dataset.date) {
             event.preventDefault();

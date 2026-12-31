@@ -44,8 +44,9 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     }
 
     /// <summary>Opens an inline prompt over its field's text, as pressing its button does, and waits until it's open
-    /// with the focus in its box. A prompt that isn't inline, or whose button is off because the prompt or its field
-    /// is disabled or read-only, throws; an open one is left as it is.</summary>
+    /// with the focus in its box. An open one is left as it is. A prompt that isn't inline throws, and so does one
+    /// whose button is off, because the prompt or its field is disabled or read-only, or because the editor it's in
+    /// shows its preview or HTML source.</summary>
     public async Task OpenAsync()
     {
         if (await Trigger.CountAsync() == 0)
@@ -56,7 +57,8 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
         if (await Trigger.IsDisabledAsync())
         {
             throw new InvalidOperationException(
-                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only.");
+                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only, or the "
+                    + "editor it's in shows its preview or HTML source.");
         }
 
         if (await IsOpenAsync())

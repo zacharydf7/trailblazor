@@ -297,7 +297,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         _anchor = null;
         _replacing = null;
         _focus = Clamp(StartDate ?? EndDate ?? OpeningDate(DefaultMonth, Today));
-        _firstMonth = FirstOfMonth(_focus);
+        _firstMonth = FirstShown(_focus);
     }
 
     // Only a change the parent didn't ask for is reported, so opening from code isn't echoed back.
@@ -323,9 +323,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private async Task OnShowDateAsync(DateOnly date)
     {
         _focus = date;
-        if (date < _firstMonth || date >= _firstMonth.AddMonths(2))
+        if (date < _firstMonth || FirstOfMonth(date) > _firstMonth.AddMonths(1))
         {
-            _firstMonth = date < _firstMonth ? FirstOfMonth(date) : FirstOfMonth(date).AddMonths(-1);
+            _firstMonth = FirstShown(date, date < _firstMonth ? 0 : -1);
             StateHasChanged();
             await ReportMonthAsync();
         }
@@ -340,9 +340,22 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
     private Task ShowMonthsAsync(int months)
     {
-        _firstMonth = _firstMonth.AddMonths(months);
+        var first = FirstShown(_firstMonth, months);
+        if (first == _firstMonth)
+        {
+            return Task.CompletedTask;
+        }
+
+        _firstMonth = first;
         _focus = _focus.AddMonths(months);
         return ReportMonthAsync();
+    }
+
+    // The first of the two months to show, months after the date's own, kept where both fit in years 1 to 9999.
+    private static DateOnly FirstShown(DateOnly date, int months = 0)
+    {
+        var month = Math.Clamp(date.Year * 12 + date.Month - 1 + months, 12, 9999 * 12 + 10);
+        return new DateOnly(month / 12, month % 12 + 1, 1);
     }
 
     private void ShowYear(int offset)
@@ -355,7 +368,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private Task ReplaceMonthAsync(DateOnly month)
     {
         var first = FirstOfMonth(month);
-        _firstMonth = first.AddMonths(-_replacing!.Value);
+        _firstMonth = FirstShown(first, -_replacing!.Value);
         _focus = Clamp(SameDayIn(first, _focus.Day));
         _replacing = null;
         _moveFocus = true;

@@ -113,6 +113,23 @@ public class ListBoxFilterTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Filter_ShouldRunAgain_WhenAnOptionsTextOrKeywordsChange(string browser)
+    {
+        var page = await OpenFilterAsync(browser);
+        var region = page.GetByRole(AriaRole.Listbox, new() { Name = "Region" });
+        await FilterOf(region).FillAsync("hollow");
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Pine Hollow"]);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Rename Fern Gully" }).ClickAsync();
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Pine Hollow", "Moss Hollow"]);
+        await FilterOf(region).FillAsync("quarry");
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Give Fern Gully another word" }).ClickAsync();
+
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Moss Hollow"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Groups_ShouldAllShow_WhenTheListIsntFilterable(string browser)
     {
         var page = await OpenFilterAsync(browser);

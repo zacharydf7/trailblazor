@@ -2,6 +2,7 @@
     <TbTreeSelect TItem="Place" TKey="string" Label="Trail" Items="Places" KeySelector="place => place.Id"
                   ItemText="place => place.Name" ChildrenSelector="place => place.Children"
                   ItemSelectable="place => place.Children is null" Placeholder="Choose a trail" Filterable Clearable
+                  ItemKeywords="place => [place.Number]" HelperText="Filter by a trail's name or number."
                   ItemIcon="place => place.Children is null ? ExampleIcons.Trail : ExampleIcons.Folder"
                   ItemDisabled="place => place.Closed"
                   ItemAttributes="@(place => new Dictionary<string, object> { ["data-place"] = place.Id })"
@@ -12,12 +13,14 @@
 @code {
     private static readonly Place[] Places =
     [
-        new("north", "North ridge", [new("pine", "Pine Hollow loop"), new("eagle", "Eagle Ridge traverse")]),
-        new("valley", "River valley", [new("cedar", "Cedar Flats"), new("fern", "Fern Gully")]),
-        new("peaks", "High peaks", [new("summit", "Summit Gate", Closed: true)]),
+        new("north", "North ridge", "",
+            [new("pine", "Pine Hollow loop", "27"), new("eagle", "Eagle Ridge traverse", "41")]),
+        new("valley", "River valley", "", [new("cedar", "Cedar Flats", "12"), new("fern", "Fern Gully", "8")]),
+        new("peaks", "High peaks", "", [new("summit", "Summit Gate", "33", Closed: true)]),
     ];
 
     private string? _trail;
 
-    private sealed record Place(string Id, string Name, IReadOnlyList<Place>? Children = null, bool Closed = false);
+    private sealed record Place(string Id, string Name, string Number, IReadOnlyList<Place>? Children = null,
+        bool Closed = false);
 }

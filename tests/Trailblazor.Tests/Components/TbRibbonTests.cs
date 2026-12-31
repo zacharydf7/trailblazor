@@ -536,6 +536,28 @@ public class TbRibbonTests : BunitContext
     }
 
     [Fact]
+    public async Task Tab_ShouldSayWhyItIsOffAfterItsContext_WhenDisabledWithAReason()
+    {
+        var cut = RenderRibbon(tabs: builder =>
+        {
+            AddTab(builder, 0, "Notes", null, _ => { });
+            builder.OpenComponent<TbRibbonTab>(10);
+            builder.AddComponentParameter(11, nameof(TbRibbonTab.Title), "Table design");
+            builder.AddComponentParameter(12, nameof(TbRibbonTab.Context), "Table tools");
+            builder.AddComponentParameter(13, nameof(TbRibbonTab.Disabled), true);
+            builder.AddComponentParameter(14, nameof(TbRibbonTab.DisabledReason), "The table is locked.");
+            builder.CloseComponent();
+        });
+
+        var tab = cut.FindAll("[role=tab]")[1];
+        Assert.Equal((false, "true"), (tab.HasAttribute("disabled"), tab.GetAttribute("aria-disabled")));
+        Assert.Equal(["Table tools", "The table is locked."], tab.GetAttribute("aria-describedby")!.Split(' ')
+            .Select(id => cut.Find($"[id='{id}']").TextContent.Trim()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Ribbon().SelectAsync("Table design"));
+        Assert.Equal("Notes", cut.Tb().Ribbon().Selected);
+    }
+
+    [Fact]
     public async Task Dispose_ShouldDetachTheCommandsScript_WhenTheRibbonGoesAway()
     {
         var module = JSInterop.SetupModule("./_content/Trailblazor/ribbon.js");

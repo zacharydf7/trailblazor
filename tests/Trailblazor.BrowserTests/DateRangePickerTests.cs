@@ -691,6 +691,21 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldPickOnlyTheStart_WhenEnterIsHeldOnADay(string browser)
+    {
+        var page = await OpenWithCalendarAsync(browser);
+        await Day(page, "Monday, June 22, 2026").FocusAsync();
+
+        await HoldEnterAsync(page);
+
+        await Expect(Calendar(page)).ToHaveAttributeAsync("data-anchor", "2026-06-22");
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("0");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByTestId("trip")).ToHaveTextAsync("2026-06-22 to 2026-06-23");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Preset_ShouldCommitItsRangeAndClose_WhenChosen(string browser)
     {
         var page = await OpenAsync(browser, "/date-range");
@@ -712,6 +727,30 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByTestId("trip")).ToHaveTextAsync("2026-06-20 to 2026-06-27");
         await Expect(page.GetByTestId("changes")).ToHaveTextAsync("1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldStayAtTheLastDayADateCanHave_WhenAKeyMovesPastIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-range");
+        await Box(page, "start", "Next trip").FillAsync("12/31/9999");
+        await Box(page, "end", "Next trip").FillAsync("12/31/9999");
+        await Box(page, "end", "Next trip").PressAsync("Enter");
+        await Picker(page, "Next trip").GetByRole(AriaRole.Button, new() { Name = "Choose dates" }).ClickAsync();
+        var last = Calendar(page).Locator("[data-date='9999-12-31']");
+        await Expect(last).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("PageDown");
+
+        await Expect(last).ToBeFocusedAsync();
+        // The next key still starts from the last day, and the day it moves to can be picked.
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Box(page, "start", "Next trip")).ToHaveValueAsync("12/30/9999");
+        await Expect(Box(page, "end", "Next trip")).ToHaveValueAsync("12/31/9999");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

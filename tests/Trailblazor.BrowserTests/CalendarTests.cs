@@ -101,6 +101,24 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldOpenOneViewForEachPress_WhenEnterIsHeldOnAYearAndAMonth(string browser)
+    {
+        var page = await OpenOnTheValueAsync(browser);
+        await Title(page).ClickAsync();
+        await Title(page).ClickAsync();
+        await Expect(Grid(page)).ToHaveAttributeAsync("data-view", "years");
+        await Cell(page, "2027").FocusAsync();
+
+        await HoldEnterAsync(page);
+        await Expect(Cell(page, "June 2027")).ToBeFocusedAsync();
+        await Expect(Grid(page)).ToHaveAttributeAsync("data-view", "months");
+        await HoldEnterAsync(page);
+
+        await Expect(Cell(page, "Thursday, June 3, 2027")).ToBeFocusedAsync();
+        await Expect(page.GetByTestId("hike")).ToHaveTextAsync("2026-06-03");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldMoveAlongRowsAndPages_WhenKeysArePressedAmongTheMonthsAndYears(string browser)
     {
         var page = await OpenOnTheValueAsync(browser);
@@ -376,6 +394,24 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Cell(page, "Friday, June 12, 2026, End date", "Stay")).ToBeFocusedAsync();
         await Expect(Cell(page, "Thursday, June 11, 2026, in range", "Stay")).ToBeVisibleAsync();
         await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldPickADayOnce_WhenEnterIsHeldOnItInARangeOrMultipleCalendar(string browser)
+    {
+        // This range has no least number of days, so its start could be picked as its end too.
+        const string range = "Right to left stay";
+        var page = await OpenOnTheValueAsync(browser, range);
+
+        await HoldEnterAsync(page);
+
+        await Expect(Grid(page, range)).ToHaveAttributeAsync("data-anchor", "2026-06-03");
+        await Expect(page.GetByTestId("right-to-left-stay")).ToHaveTextAsync("2026-06-03/2026-06-04");
+        // The key goes down an even number of times, which would add the day and take it out again.
+        await Grid(page, "Volunteer days").Locator("[tabindex='0']").FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await HoldEnterAsync(page);
+        await Expect(page.GetByTestId("days")).ToHaveTextAsync("2026-06-03,2026-06-04");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

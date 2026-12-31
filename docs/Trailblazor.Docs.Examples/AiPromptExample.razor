@@ -3,7 +3,7 @@
 <TbStack Gap="4">
     <TbAiPrompt Label="Ask about the ridge trail" Generate="Answer" Suggestions="Suggestions"
                 Placeholder="How long is it, is it shaded, what to pack…" OnInsert="Insert">
-        <OutputTemplate>@((MarkupString)RichTextDocument.FromMarkdown(context.Text).ToHtml())</OutputTemplate>
+        <OutputTemplate>@((MarkupString)RichTextDocument.FromMarkdown(context.Text, Replies).ToHtml())</OutputTemplate>
     </TbAiPrompt>
     @if (_notes.Count > 0)
     {
@@ -18,6 +18,12 @@
 </TbStack>
 
 @code {
+    // Models often answer with tables and code, which the default schema reads as paragraphs.
+    private static readonly RichTextSchema Replies = RichTextSchema.Default with
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Tables | RichTextBlocks.CodeBlocks,
+    };
+
     private static readonly string[] Suggestions = ["How long is the loop?", "Is it shaded?", "What should I pack?"];
     private readonly List<string> _notes = [];
 

@@ -230,8 +230,8 @@ public class TbAiPromptInlineTests : BunitContext
         var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().AiPrompt().OpenAsync());
 
         Assert.True(cut.Find("[data-part=trigger]").HasAttribute("disabled"));
-        Assert.Equal("This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only.",
-            thrown.Message);
+        Assert.Equal("This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only, or "
+            + "the editor it's in shows its preview or HTML source.", thrown.Message);
     }
 
     [Fact]

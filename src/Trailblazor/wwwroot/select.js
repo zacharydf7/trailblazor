@@ -1,7 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
-import { announceMatches, filterOptions } from './option-filter.js';
+import { announceMatches, filterOptions, optionChanges } from './option-filter.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { viewOf } from './pages.js';
@@ -141,6 +141,9 @@ export function createSelect(combobox, listbox, toggle) {
         // A virtualized list's count comes from the server a moment later, so it isn't read.
         announceMatches(listbox, results, filter.value.trim() && !virtual()
             ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0);
+        if (active?.hidden) {
+            setActive(null);
+        }
     };
     // Opening from code leaves focus where it is; the user opening it moves focus to the filter.
     const open = (target, focus = true) => {
@@ -451,9 +454,9 @@ export function createSelect(combobox, listbox, toggle) {
             onKeyDown(event);
         }
     };
-    // Options can arrive after the user has typed, such as when they load as the list opens.
+    // Options can arrive or change after the user has typed, such as when they load as the list opens.
     const observer = filter ? new MutationObserver(applyFilter) : null;
-    observer?.observe(listbox, { childList: true, subtree: true });
+    observer?.observe(listbox, optionChanges);
     // A virtualized list draws its options again as it measures and scrolls, so the active one is found by its id.
     const redrawn = new MutationObserver(() => {
         const again = active && !active.isConnected ? listbox.ownerDocument.getElementById(active.id) : null;

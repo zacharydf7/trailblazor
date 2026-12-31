@@ -142,9 +142,14 @@
     [Parameter]
     public int InitialExpandDepth { get; set; }
 
-    /// <summary>Adds a filter box above the tree. It keeps the items whose text contains what's typed, with the
-    /// items above and below them. It filters only the items loaded so far, so with <see cref="LoadChildren"/> it
-    /// skips branches that haven't been opened.</summary>
+    /// <summary>Other words that find an item in the <see cref="Filterable"/> box, such as a code or an old name. They
+    /// match as the item's text does, but aren't shown or read out.</summary>
+    [Parameter]
+    public Func<TItem, IEnumerable<string>>? ItemKeywords { get; set; }
+
+    /// <summary>Adds a filter box above the tree. It keeps the items whose text or <see cref="ItemKeywords"/> contain
+    /// what's typed, with the items above and below them. It filters only the items loaded so far, so with
+    /// <see cref="LoadChildren"/> it skips branches that haven't been opened.</summary>
     [Parameter]
     public bool Filterable { get; set; }
 
@@ -282,7 +287,7 @@
     {
         var text = _filter?.Trim();
         FilterMatch = string.IsNullOrEmpty(text) ? null
-            : item => TextFold.Contains(ItemText(item), text);
+            : item => TextFold.Contains($"{ItemText(item)}\n{ItemOption.KeywordsOf(ItemKeywords?.Invoke(item))}", text);
         int? matches = FilterMatch is { } filter ? ByKey().Values.Count(filter) : null;
         // Only a new count is spoken, so typing doesn't bring an announcement with every key.
         if (matches is { } count && count != _announcedMatches)

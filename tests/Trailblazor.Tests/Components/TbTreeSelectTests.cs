@@ -265,6 +265,26 @@ public class TbTreeSelectTests : BunitContext
         Assert.Equal(["River valley", "Cedar Flats"], cut.FindAll("[role=treeitem]").Select(ItemName));
     }
 
+    [Theory]
+    [InlineData("SAWMILL", "River valley,Cedar Flats")]
+    [InlineData("41", "North ridge,Eagle Ridge")]
+    [InlineData("flats sawmill", "")]
+    public void Filter_ShouldFindAnItemByItsKeywords_WhenTyped(string typed, string shown)
+    {
+        var cut = RenderInMemory(parameters => parameters.Add(select => select.Filterable, true)
+            .Add(select => select.ItemKeywords, place => place.Id switch
+            {
+                "cedar" => ["Sawmill Road", "12"],
+                "eagle" => ["41"],
+                _ => [],
+            }));
+
+        cut.Find("[data-part=filter]").Input(typed);
+
+        Assert.Equal(shown, string.Join(",", cut.FindAll("[role=treeitem]").Select(ItemName)));
+        Assert.DoesNotContain("Sawmill", cut.Markup);
+    }
+
     [Fact]
     public async Task Filter_ShouldReachTheSelect_WhenItRendersBetweenATestReadingTheFilterAndRaisingItsEvent()
     {

@@ -240,6 +240,8 @@ export function attachRibbonRoot(root, events) {
     const tabs = () => root.querySelector(':scope > .tb-tabs > [role="tablist"]');
     const selectedTab = () => tabs()?.querySelector(':scope > [aria-selected="true"]');
     const tabOf = target => tabs()?.contains(target) ? target.closest('[role="tab"]') : null;
+    // A disabled tab that says why can still be pressed, which does nothing.
+    const isOff = tab => tab?.getAttribute('aria-disabled') === 'true';
     // Not closest, which a tab panel nested in the commands would answer first.
     const inCommands = target => Boolean(target?.nodeType)
         && [...root.querySelectorAll(':scope > .tb-tabs > [role="tabpanel"]')].some(panel => panel.contains(target));
@@ -260,11 +262,12 @@ export function attachRibbonRoot(root, events) {
         ?.matches(':not([aria-haspopup], [aria-expanded], [popovertarget])') === true;
 
     const onClick = event => {
-        if (!collapsed()) {
+        const tab = tabOf(event.target);
+        if (!collapsed() || isOff(tab)) {
             return;
         }
 
-        if (tabOf(event.target)) {
+        if (tab) {
             root.setAttribute('data-peek', '');
         } else if (isCommand(event.target)) {
             // A command chosen in the shown commands or beside the tabs hides the shown commands again.
@@ -272,7 +275,8 @@ export function attachRibbonRoot(root, events) {
         }
     };
     const onDoubleClick = event => {
-        if (root.hasAttribute('data-collapsible') && tabOf(event.target)) {
+        const tab = tabOf(event.target);
+        if (root.hasAttribute('data-collapsible') && tab && !isOff(tab)) {
             callDotNet(events, 'OnToggle');
         }
     };

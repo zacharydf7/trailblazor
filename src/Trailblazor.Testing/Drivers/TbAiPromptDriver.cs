@@ -32,9 +32,9 @@ public sealed class TbAiPromptDriver
     /// there's a suggestion or when the text is empty.</summary>
     public string Original => _find().QuerySelector("[data-part=original]")?.TextContent ?? "";
 
-    /// <summary>Opens an inline prompt over its field's text, as pressing its button does. A prompt that isn't inline,
-    /// or whose button is off because the prompt or its field is disabled or read-only, throws; an open one is left
-    /// as it is.</summary>
+    /// <summary>Opens an inline prompt over its field's text, as pressing its button does. An open one is left as it
+    /// is. A prompt that isn't inline throws, and so does one whose button is off, because the prompt or its field is
+    /// disabled or read-only, or because the editor it's in shows its preview or HTML source.</summary>
     public async Task OpenAsync()
     {
         var prompt = _find();
@@ -43,7 +43,8 @@ public sealed class TbAiPromptDriver
         if (trigger.HasAttribute("disabled"))
         {
             throw new InvalidOperationException(
-                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only.");
+                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only, or the "
+                    + "editor it's in shows its preview or HTML source.");
         }
 
         if (!prompt.HasAttribute("data-open"))

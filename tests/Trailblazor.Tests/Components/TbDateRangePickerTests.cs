@@ -437,6 +437,37 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Equal([july], _changes);
     }
 
+    [Fact]
+    public async Task Calendar_ShouldStopAtTheLastMonthADateCanHave_WhenTheRangeStartsInDecember9999()
+    {
+        var cut = RenderPicker(new DateRange<DateOnly>(DateOnly.MaxValue, DateOnly.MaxValue));
+
+        await cut.Find("[data-part=next-month]").ClickAsync(new());
+
+        Assert.Equal(["November 9999", "December 9999"],
+            cut.FindAll("[data-part=title]").Select(title => title.TextContent.Trim()));
+        Assert.Equal("9999-12-31", cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
+
+        await cut.FindAll("[data-part=title]")[0].ClickAsync(new());
+        await cut.Find("[data-part=month][data-date='9999-12-01']").ClickAsync(new());
+
+        Assert.Equal(["November 9999", "December 9999"],
+            cut.FindAll("[data-part=title]").Select(title => title.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task Calendar_ShouldStopAtTheFirstMonthADateCanHave_WhenTheRangeStartsInYear1()
+    {
+        var cut = RenderPicker(new DateRange<DateOnly>(DateOnly.MinValue.AddDays(1), DateOnly.MinValue.AddDays(3)));
+
+        await cut.Find("[data-part=previous-month]").ClickAsync(new());
+
+        Assert.Equal("0001-01-02", cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
+        await cut.FindAll("[data-part=title]")[1].ClickAsync(new());
+        await cut.Find("[data-part=month][data-date='0001-01-01']").ClickAsync(new());
+        Assert.Equal("0001-01-02", cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
+    }
+
     [Theory]
     [InlineData(0, "2024-02-01", "2024-02-03")]
     [InlineData(1, "2024-01-01", "2024-02-03")]

@@ -15,6 +15,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 - [x] While a choice is active, Home and End move to the first and last choice of its list, and Left and Right move between levels; with none active, all four stay with the text box and move its caret. `CascaderTests.Cascader_ShouldMoveToTheEndsOfTheActiveList_WhenHomeOrEndIsPressedWithAChoiceActive`, `CascaderTests.Cascader_ShouldChooseAPathWithTheKeys_WhenRightOpensEachLevel`, `CascaderTests.Cascader_ShouldLeaveTheCaretKeysToTheText_WhenNoChoiceIsActive`
 - [x] Escape closes the lists, and closed lists stay hidden. `CascaderTests.Cascader_ShouldHideItsLists_WhenClosed`
 - [x] Typing searches every level, ignoring case and accents, and lists the matching paths. `TbCascaderTests.Typing_ShouldSearchEveryLevelIgnoringAccents_WhenTheUserTypes`
+- [x] A choice's `Keywords` find it and the choices under it, and aren't shown. `TbCascaderTests.Typing_ShouldFindAChoiceAndThoseUnderItByTheirKeywords_WhenTheUserTypes`
 
 ## Pointer
 

@@ -3507,8 +3507,10 @@ public static class ExampleCatalog
                     + "which the response shows as it arrives. Enter generates, Shift+Enter starts a new line, and "
                     + "Stop or Escape cancels the token. `Suggestions` fill the box, ready to change. Responses list "
                     + "newest first, each with Copy and Retry, and Insert when `OnInsert` is set, as the trip notes "
-                    + "here show. `OutputTemplate` draws a response, here its Markdown rendered to HTML with "
-                    + "`RichTextDocument.FromMarkdown`.",
+                    + "here show.\n\n"
+                    + "`OutputTemplate` draws a response, here its Markdown rendered to HTML with "
+                    + "`RichTextDocument.FromMarkdown`. The schema passed to it keeps tables and code, which the "
+                    + "default one reads as paragraphs.",
                     typeof(AiPromptExample)),
                 new("inline", "Inline", "`Inline` makes the prompt a button in the `End` of a "
                     + "[text field](components/text-field), a [rich text editor](components/rich-text-editor) or a "
@@ -6460,6 +6462,9 @@ public static class ExampleCatalog
                     + "has one of them. While the button is off, its `DisabledReason` takes the description's place, "
                     + "as on the trash button until a stop is added. `Shortcut` doesn't listen for the keys, so pair "
                     + "it with a [hotkey](components/hotkeys) that does, as this ribbon does. Try Alt+Shift+N.\n\n"
+                    + "A `Disabled` `TbRibbonTab` can have a `DisabledReason` too, as the Elevation tab does until the "
+                    + "route has two stops. The arrow keys then stop on the tab so the reason can be found, but people "
+                    + "can't select it.\n\n"
                     + "Don't wrap a ribbon button in a `TbTooltip`: where the button has a tooltip of its own, when "
                     + "it's `IconOnly`, off with a reason, or has a `Description` or `Shortcut`, the outer one never "
                     + "shows, yet screen readers still read it. Use `Description` and `Shortcut` instead.",
@@ -6517,8 +6522,10 @@ public static class ExampleCatalog
             ],
             Keyboard =
             [
-                new(["Left", "Right"], "Moves to the tab before or after and selects it.") { When = "On a tab" },
-                new(["Home", "End"], "Goes to the first or last tab and selects it.") { When = "On a tab" },
+                new(["Left", "Right"], "Moves to the tab before or after and selects it. Skips disabled tabs, but "
+                    + "stops on one with a `DisabledReason` without selecting it.") { When = "On a tab" },
+                new(["Home", "End"], "Goes to the first or last tab and selects it, unless it's off with a "
+                    + "`DisabledReason`.") { When = "On a tab" },
                 new(["Tab"], "Moves from the selected tab into its row of commands, which is one tab stop, and "
                     + "then out of the ribbon. `Start` content comes before the tabs, and `End` content and the "
                     + "collapse button come between the tabs and the commands."),
@@ -6559,6 +6566,8 @@ public static class ExampleCatalog
                 "The collapse button is named by `Labels.Collapse`, \"Ribbon commands\" unless set.",
                 "A tab with a `Context` keeps its `Title` as its name and takes the context, such as \"Table "
                     + "tools\", as its description, followed by its keys when it has a `KeyTip`.",
+                "A disabled tab's `DisabledReason` is its description, after any `Context`, and its tooltip is hidden "
+                    + "from screen readers.",
                 "The ribbon, its tabs, its groups and its buttons each need a name. A blank name written as "
                     + "text in markup gets build warning TB001, and any blank name throws when it renders.",
             ],
@@ -6785,6 +6794,8 @@ public static class ExampleCatalog
                 "A tab with a `Context` is found by its `Title` like any other.",
                 "Check a tab's context with `ToHaveAccessibleDescriptionAsync(\"Table tools\")` in Playwright, or "
                     + "with \"Table tools Key tip: Alt, J\" when the tab has the key tip J.",
+                "A disabled tab's description is its `Context` and then its `DisabledReason`. `SelectAsync` throws for "
+                    + "a disabled tab.",
                 "Check the context's announcement with `page.Tb().Announcements.ExpectAnnouncedAsync(\"Table "
                     + "tools\")`. In bUnit, read `Services.GetRequiredService<FakeAnnouncer>().Polite`.",
                 "bUnit runs no script, so groups never collapse there; test collapsing in a browser.",
@@ -14994,6 +15005,9 @@ public static class ExampleCatalog
                     + "- `ItemAttributes` adds attributes to an item's row, such as a hook for a script.\n"
                     + "- `Filterable` adds a filter box that keeps the items whose text contains what's typed, with "
                     + "the items above and below them, once typing pauses. Matching ignores case and accents.\n"
+                    + "- `ItemKeywords` gives an item other words that find it, such as each trail's number here: type "
+                    + "\"41\" to find Eagle Ridge traverse. The tree doesn't show them, so say in `HelperText` what "
+                    + "people can search by.\n"
                     + "- `Clearable` adds a button that clears the choice.\n"
                     + "- `@bind-Open` opens or closes the tree from code, though a disabled or read-only field stays "
                     + "closed.\n"
@@ -15538,8 +15552,12 @@ public static class ExampleCatalog
                 new("basic", "Cascader", "`Items` holds the first level as `CascaderItem` records, each with its "
                     + "`Text`, its `Value` and the `Children` under it. Choosing one with children opens their list "
                     + "beside it; choosing one at the end of a path makes its `Value` the field's value, and the "
-                    + "field shows the path, joined by `Separator`. Typing searches every level and lists the "
-                    + "paths that match. `Disabled` on an item keeps it from being chosen, as High peaks is here.",
+                    + "field shows the path, joined by `Separator`. `Disabled` on an item keeps it from being "
+                    + "chosen, as High peaks is here.\n\n"
+                    + "Typing searches every level and lists the paths that match. `Keywords` on an item adds other "
+                    + "words that find it and what's under it, such as Eagle Ridge's old name here: type \"lookout\" "
+                    + "to find its two lots. "
+                    + "The lists don't show them, so say in `HelperText` what people can search by.",
                     typeof(CascaderExample)),
                 new("parents", "Choosing a level above", "`AllowParents` lets any choice be the value, not only one "
                     + "at the end of a path, so a whole region or trail can be surveyed; choosing one with more "
@@ -16341,7 +16359,7 @@ public static class ExampleCatalog
                     { When = "In the grid" },
                 new(["Shift+Page Up", "Shift+Page Down"], "Changes the year.") { When = "In the days view" },
                 new(["Enter", "Space"], "Picks the day, or opens the month or year; with `Pick`, picks the month "
-                    + "or year.") { When = "In the grid" },
+                    + "or year. Holding Enter does so once.") { When = "In the grid" },
                 new(["Enter", "Space"], "Picks the start, and then the end; moving after the start shows the range "
                     + "it would make.") { When = "In a `TbRangeCalendar`'s days" },
                 new(["Escape"], "Drops the start, and the range from before stays.")
@@ -17433,7 +17451,8 @@ public static class ExampleCatalog
                 new(["Home", "End"], "Goes to the start or end of the week.") { When = "In the calendar" },
                 new(["Page Up", "Page Down"], "Changes the month.") { When = "In the calendar" },
                 new(["Shift+Page Up", "Shift+Page Down"], "Changes the year.") { When = "In the calendar" },
-                new(["Enter", "Space"], "Picks the day.") { When = "In the calendar" },
+                new(["Enter", "Space"], "Picks the day. Holding Enter picks only the start.")
+                    { When = "In the calendar" },
                 new(["Enter", "Space"], "Shows the months of its year and moves focus to them. The keys there work as "
                     + "in a [calendar](components/calendar#accessibility).") { When = "On a month's title" },
                 new(["Escape"], "Closes the calendar and returns focus to the button.") { When = "In the calendar" },

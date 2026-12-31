@@ -1,6 +1,6 @@
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
-import { announceMatches, filterOptions } from './option-filter.js';
+import { announceMatches, filterOptions, optionChanges } from './option-filter.js';
 import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
 import { movableOptions } from './option-reasons.js';
@@ -30,7 +30,7 @@ export function attachListBox(listbox, events) {
 
         applyFilter();
     });
-    removals.observe(listbox, { childList: true, subtree: true });
+    removals.observe(listbox, optionChanges);
     const label = listbox.ownerDocument.getElementById(listbox.getAttribute('aria-labelledby'));
     let active = null;
     // Where a range from a Shift+click starts.

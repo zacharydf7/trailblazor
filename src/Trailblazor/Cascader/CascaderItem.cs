@@ -10,6 +10,10 @@ public sealed record CascaderItem<TValue>(string Text, TValue Value)
     /// </summary>
     public IReadOnlyList<CascaderItem<TValue>> Children { get; init; } = [];
 
+    /// <summary>Other words that find the choice and the choices under it when typed in the field, such as a code or an
+    /// old name. They match as its text does, but aren't shown.</summary>
+    public IEnumerable<string> Keywords { get; init; } = [];
+
     /// <summary>Shows the choice but keeps it from being opened or chosen.</summary>
     public bool Disabled { get; init; }
 }

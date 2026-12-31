@@ -213,6 +213,29 @@ public class SelectExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Filter_ShouldRunAgain_WhenAnOptionsKeywordsChange(string browser)
+    {
+        var page = await OpenAsync(browser, "/select-extras");
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Park", Exact = true }).ClickAsync();
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Park", Exact = true });
+        var eagle = await list.GetByRole(AriaRole.Option, new() { Name = "Eagle Ridge" }).ElementHandleAsync();
+        await page.Keyboard.TypeAsync("hollow");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Pine Hollow"]);
+
+        // Stands in for the app giving the option other keywords while the list is open.
+        await eagle.EvaluateAsync("option => option.dataset.keywords = 'Aspen Hollow'");
+
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Pine Hollow", "Eagle Ridge"]);
+
+        // The first match is active until it no longer matches, so Enter then chooses nothing the user can't see.
+        await list.GetByRole(AriaRole.Option, new() { Name = "Pine Hollow" })
+            .EvaluateAsync("option => option.dataset.text = 'Pine Grove'");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge"]);
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByTestId("park")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Filter_ShouldHideEmptyGroupsSayNoMatchesAndClearOnClose_WhenNothingMatches(string browser)
     {
         var page = await OpenExtrasAsync(browser);

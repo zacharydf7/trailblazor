@@ -129,6 +129,27 @@ public class TbCascaderTests : BunitContext
         Assert.Empty(cut.FindAll("[data-part=results]"));
     }
 
+    [Theory]
+    [InlineData("EDO", "Japan / Kyoto|Japan / Osaka")]
+    [InlineData("naniwa", "Japan / Osaka")]
+    public void Typing_ShouldFindAChoiceAndThoseUnderItByTheirKeywords_WhenTheUserTypes(string typed, string found)
+    {
+        var cut = RenderPlaces(items:
+        [
+            new("Japan", "jp")
+            {
+                Keywords = ["Édo"],
+                Children = [new("Kyoto", "kyo"), new("Osaka", "osa") { Keywords = ["Settsu", "Naniwa"] }],
+            },
+            new("Iceland", "is"),
+        ]);
+
+        cut.Find("input").Input(typed);
+
+        Assert.Equal(found, string.Join("|", cut.FindAll("[data-part=results] [role=option]")
+            .Select(option => option.TextContent.Trim())));
+    }
+
     [Fact]
     public void Typing_ShouldSayNothingMatches_WhenNoPathHasTheText()
     {

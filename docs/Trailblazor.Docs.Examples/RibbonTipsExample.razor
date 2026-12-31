@@ -18,6 +18,13 @@
                                 OnClick="@(() => { _stops = 0; _last = "Clear the stops"; })" />
             </TbRibbonGroup>
         </TbRibbonTab>
+        <TbRibbonTab Title="Elevation" Disabled="_stops < 2"
+                     DisabledReason="Shows the climb once the route has two stops.">
+            <TbRibbonGroup Label="Profile">
+                <TbRibbonButton Large Label="Show the climb" Icon="ExampleIcons.Trail"
+                                OnClick="@(() => _last = "Show the climb")" />
+            </TbRibbonGroup>
+        </TbRibbonTab>
     </TbRibbon>
     <TbText>Stops: @_stops. Last route command: @(_last ?? "none").</TbText>
 </TbStack>

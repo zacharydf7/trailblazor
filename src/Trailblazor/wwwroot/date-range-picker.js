@@ -75,6 +75,11 @@ export function createDateRangePicker(panel, events) {
             return;
         }
 
+        // Held, Enter would go on to pick the same day as the range's end.
+        if (event.key === 'Enter') {
+            ignoreHeldKey(panel.ownerDocument);
+        }
+
         // The button's own click would pick the day it now shows, so the server is told the day the keys moved to.
         if ((event.key === 'Enter' || event.key === ' ') && intended && intended !== button.dataset.date) {
             event.preventDefault();
@@ -89,7 +94,8 @@ export function createDateRangePicker(panel, events) {
         // The first day of the week is read now, since the app can change it after the panel attaches.
         const next = dayTarget(key, event.shiftKey, toDate(intended ?? button.dataset.date),
             Number(panel.dataset.firstDay));
-        if (!next) {
+        // A date can't have a year before 1 or after 9999.
+        if (!next || next.getUTCFullYear() < 1 || next.getUTCFullYear() > 9999) {
             return;
         }
 

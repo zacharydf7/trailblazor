@@ -94,7 +94,6 @@ public partial class ExampleParameterTests
         ["TbPopconfirm.Size"] = Plain,
         ["TbProgress.Min"] = Plain,
         ["TbPropertyGrid.ReadOnly"] = Plain,
-        ["TbRibbonTab.Disabled"] = Plain,
         ["TbRibbonTab.Icon"] = Plain,
         ["TbScheduler.Resizable"] = Plain,
         ["TbSmartPaste.Disabled"] = Plain,

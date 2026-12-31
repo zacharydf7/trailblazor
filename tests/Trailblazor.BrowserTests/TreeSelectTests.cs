@@ -243,18 +243,20 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/tree-select");
         var field = await OpenFieldAsync(page);
+        var clear = page.Locator(".tb-field", new() { Has = field })
+            .GetByRole(AriaRole.Button, new() { Name = "Clear" });
         await field.ClickAsync();
         await page.GetByRole(AriaRole.Treeitem, new() { Name = "North ridge" }).Locator("[data-part=toggle]")
             .ClickAsync();
         await page.GetByRole(AriaRole.Treeitem, new() { Name = "Pine Hollow loop" }).ClickAsync();
         await Expect(page.GetByLabel("Chosen trail")).ToHaveTextAsync("Chosen: pine.");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Clear" }).ClickAsync();
+        await clear.ClickAsync();
 
         await Expect(page.GetByLabel("Chosen trail")).ToHaveTextAsync("No trail chosen.");
         await Expect(field).ToContainTextAsync("Choose a trail");
         await Expect(field).ToBeFocusedAsync();
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Clear" })).ToHaveCountAsync(0);
+        await Expect(clear).ToHaveCountAsync(0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
