@@ -10,7 +10,8 @@
 
     private async Task LoadAsync(CancellationToken token)
     {
-        await Task.Delay(300, token);
+        // Long enough for a slow machine to see the button busy, which it shows only after a delay.
+        await Task.Delay(1500, token);
         if (++_tries < 3)
         {
             throw new HttpRequestException("Offline");
