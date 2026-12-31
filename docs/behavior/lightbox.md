@@ -17,6 +17,7 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 
 - [x] A double click zooms to twice the fitted size and back. `TbLightboxTests.DoubleClick_ShouldZoomToTwiceTheFittedSizeAndBack_WhenOnTheStage`
 - [x] Dragging a zoomed image pans it. `LightboxTests.Lightbox_ShouldPanAZoomedImage_WhenDraggedWithTheMouse`
+- [x] A finger that touches a zoomed image while the mouse is dragging it doesn't move it or end the drag. `SecondFingerTests.Lightbox_ShouldGoOnPanning_WhenAFingerTapsTheZoomedImageDuringAMouseDrag`
 - [x] Each image fits the window at its own shape, never past its own size, including after a quarter turn. `LightboxTests.Lightbox_ShouldFitTheImageToTheWindow_WhenShownOrTurned`
 
 ## Touch

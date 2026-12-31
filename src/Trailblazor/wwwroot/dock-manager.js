@@ -580,6 +580,12 @@ export function attachDock(root, reporter) {
     let windowDrag = null;
     const grips = createGripDrag(root);
     const onPointerDown = event => {
+        // Only the pointer that started a drag moves or ends it, and another press meanwhile doesn't start one.
+        const running = windowDrag ?? drag;
+        if (running?.captured.hasPointerCapture(running.pointer)) {
+            return;
+        }
+
         grips.pressed();
         const lifted = event.button === 0 ? windowPress(event) : null;
         if (lifted) {
@@ -596,9 +602,11 @@ export function attachDock(root, reporter) {
             }
 
             // Captured where it was pressed, inside the tab menu's area, so that menu still hears the press end.
-            (lifted.handle ?? event.target).setPointerCapture(event.pointerId);
-            windowDrag = { ...lifted, x: event.clientX, y: event.clientY, stored: boxOf(lifted.row),
-                start: lifted.edge ? boxOf(lifted.row) : drawn(boxOf(lifted.row)), box: null, dragged: false };
+            const captured = lifted.handle ?? event.target;
+            captured.setPointerCapture(event.pointerId);
+            windowDrag = { ...lifted, pointer: event.pointerId, captured, x: event.clientX, y: event.clientY,
+                stored: boxOf(lifted.row), start: lifted.edge ? boxOf(lifted.row) : drawn(boxOf(lifted.row)),
+                box: null, dragged: false };
             return;
         }
 
@@ -615,12 +623,14 @@ export function attachDock(root, reporter) {
             separator.focus();
         }
 
-        (grip ?? separator).setPointerCapture(event.pointerId);
-        drag = { separator, grip, grab: along(separator, event) - edgeOf(separator), share: null,
+        const captured = grip ?? separator;
+        captured.setPointerCapture(event.pointerId);
+        drag = { pointer: event.pointerId, captured, separator, grip,
+            grab: along(separator, event) - edgeOf(separator), share: null,
             start: vertical(separator) ? event.clientY : event.clientX, dragged: false };
     };
     const onPointerMove = event => {
-        if (windowDrag) {
+        if (event.pointerId === windowDrag?.pointer) {
             const [dx, dy] = [event.clientX - windowDrag.x, event.clientY - windowDrag.y];
             windowDrag.dragged ||= windowDrag.atOnce || grips.isDrag(Math.hypot(dx, dy), event);
             if (windowDrag.dragged && windowDrag.row.isConnected) {
@@ -637,7 +647,7 @@ export function attachDock(root, reporter) {
             return;
         }
 
-        if (!drag) {
+        if (event.pointerId !== drag?.pointer) {
             return;
         }
 
@@ -649,8 +659,8 @@ export function attachDock(root, reporter) {
             drag.share = moveTo(drag.separator, along(drag.separator, event) - drag.grab) ?? drag.share;
         }
     };
-    const onPointerUp = () => {
-        if (windowDrag) {
+    const onPointerUp = event => {
+        if (event.pointerId === windowDrag?.pointer) {
             const { row, handle, box, resize, dragged, edge } = windowDrag;
             windowDrag = null;
             grips.released(dragged ? handle : null);
@@ -661,7 +671,7 @@ export function attachDock(root, reporter) {
             }
         }
 
-        if (drag) {
+        if (event.pointerId === drag?.pointer) {
             grips.released(drag.dragged ? drag.grip : null);
             delete root.dataset.resizing;
             report(drag.separator, drag.share);

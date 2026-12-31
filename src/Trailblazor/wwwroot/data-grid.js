@@ -614,23 +614,25 @@ export function createDataGrid(table, waitForReorder) {
     };
 
     // A drag fixes every column at its width as it first moves, so only the dragged edge moves while it lasts, and a
-    // press that doesn't move, as in a double-click, changes nothing.
+    // press that doesn't move, as in a double-click, changes nothing. Only the pointer that started a drag moves or
+    // ends it, and another press meanwhile doesn't start one.
     let drag = null;
     const startResize = event => {
         const edge = edgeOf(event);
-        if (!edge || event.button !== 0) {
+        if (!edge || event.button !== 0 || drag?.edge.hasPointerCapture(drag.pointer)) {
             return;
         }
 
         event.preventDefault();
         const cell = edge.closest('th');
         const rtl = getComputedStyle(table).direction === 'rtl';
-        drag = { cell, edge, x: event.clientX, width: cell.getBoundingClientRect().width, rtl, moved: false };
+        drag = { pointer: event.pointerId, cell, edge, x: event.clientX, width: cell.getBoundingClientRect().width, rtl,
+            moved: false };
         edge.setPointerCapture(event.pointerId);
         edge.setAttribute('data-dragging', '');
     };
     const moveResize = event => {
-        if (!drag || !drag.moved && event.clientX === drag.x) {
+        if (event.pointerId !== drag?.pointer || !drag.moved && event.clientX === drag.x) {
             return;
         }
 
@@ -644,8 +646,8 @@ export function createDataGrid(table, waitForReorder) {
         const delta = (event.clientX - drag.x) * (drag.rtl ? -1 : 1);
         setWidth(drag.cell, `${Math.max(drag.width + delta, minWidth(drag.cell))}px`);
     };
-    const endResize = () => {
-        if (drag) {
+    const endResize = event => {
+        if (event.pointerId === drag?.pointer) {
             const { cell, edge, moved } = drag;
             drag = null;
             edge.removeAttribute('data-dragging');

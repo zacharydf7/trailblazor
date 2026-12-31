@@ -220,7 +220,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In stacked rows, a pinned column doesn't stick: its cell takes its place in the card, and its column menu still pins and unpins it. A dragged row's drop line runs along the card, and with `GridLines.Vertical` or `Both` the cards draw no lines between their cells. `GridStackTests.Grid_ShouldStackItsRowsAndKeepTheirRoles_WhenNarrowerThanStackBelow`, `GridStackTests.Grid_ShouldSortSelectMoveByKeysEditAndOpenMenus_WhenItsRowsAreStacked`
 - [x] While stacked, column widths stop applying, the resize edges and column groups' headings hide, and the header, pinned rows and totals scroll with the cards, until the grid is wide again. `trailblazor.css`, `data-grid.css`
 - [x] A double tap opens a cell's edit, which touch has no other way to do, in Chromium. `TouchTests.Grid_ShouldOpenACellsEdit_WhenItIsDoubleTapped`
-- [ ] A finger drags a column's edge too, since the edge takes pointer events and turns off touch scrolling. #332
+- [x] A finger drags a column's edge too, in Chromium, and another finger doesn't move or end a drag already running, a finger's or a mouse's. `SecondFingerTests.GridColumn_ShouldFollowOnlyWhatStartedTheDrag_WhenAFingerLandsMeanwhile`
 - [x] A touch screen, which has no hover, shows no hint on a cell that can start an edit. `data-grid.css`
 - [x] A tap on cut-off text shows its tooltip, or a finger held for half a second where a tap selects the cell or belongs to the row. `GridCutTextTests.Cell_ShouldShowItsTooltipForAHeldFinger_WhenTheTapIsTheCells`, `tooltip.js`
 

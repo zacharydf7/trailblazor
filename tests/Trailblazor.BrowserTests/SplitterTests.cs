@@ -466,7 +466,7 @@ public class SplitterDragTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // The fingers on the screen after the event.
-    private static Task FingersAsync(ICDPSession touch, string type, params (int Id, float X, float Y)[] fingers) =>
+    internal static Task FingersAsync(ICDPSession touch, string type, params (int Id, float X, float Y)[] fingers) =>
         touch.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
         {
             ["type"] = type,

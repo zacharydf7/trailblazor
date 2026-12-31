@@ -4,7 +4,8 @@ export { toPng } from './svg-to-png.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
-// A press on the pad draws a stroke until it lifts, in the space its viewBox gives, whatever size it's shown at. The
+// A press on the pad draws a stroke until it lifts, in the space its viewBox gives, whatever size it's shown at.
+// Another press meanwhile draws nothing, except that a pen takes over from a palm that touched the pad first. The
 // stroke stays in the draft layer until the server draws it with the rest.
 export function createSignaturePad(surface) {
     if (!surface) {
@@ -16,6 +17,7 @@ export function createSignaturePad(surface) {
     const ink = surface.querySelector('svg:not([data-part=draft])');
     let points = null;
     let path = null;
+    let drawing = null;
     // Strokes sent but not yet drawn by the server, oldest first; each stroke it draws takes the oldest away.
     const sent = [];
 
@@ -27,11 +29,17 @@ export function createSignaturePad(surface) {
     };
     const draw = () => path.setAttribute('d', `M${points.map(point => point.join(' ')).join(' L')}`);
     const start = event => {
-        if (event.button !== 0 || surface.hasAttribute('data-locked')) {
+        const takesOver = event.pointerType === 'pen' && drawing?.pointerType === 'touch';
+        if (event.button !== 0 || points && !takesOver || surface.hasAttribute('data-locked')) {
             return;
         }
 
+        if (points) {
+            path.remove();
+        }
+
         event.preventDefault();
+        drawing = event;
         surface.setPointerCapture(event.pointerId);
         points = [pointOf(event)];
         path = document.createElementNS(svgNamespace, 'path');
@@ -39,7 +47,7 @@ export function createSignaturePad(surface) {
         draw();
     };
     const move = event => {
-        if (!points) {
+        if (!points || event.pointerId !== drawing.pointerId) {
             return;
         }
 
@@ -56,8 +64,8 @@ export function createSignaturePad(surface) {
         draw();
     };
     // A tap sends a lone point, which the pad draws as a dot.
-    const end = () => {
-        if (!points) {
+    const end = event => {
+        if (!points || event.pointerId !== drawing.pointerId) {
             return;
         }
 

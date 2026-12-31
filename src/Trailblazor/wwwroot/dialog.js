@@ -489,6 +489,11 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
     // The header moves the dialog, except from its actions, an open Move menu, a control or a button other than Move;
     // the grip resizes it.
     const onDragStart = event => {
+        // Only the pointer that started a drag moves or ends it, and another press meanwhile doesn't start one.
+        if (drag?.captured.hasPointerCapture(drag.pointer)) {
+            return;
+        }
+
         draggedHandle = null;
         // A dialog written inside this one drags itself by its own header, Move button and grip.
         if (event.target.closest('dialog') !== dialog) {
@@ -510,11 +515,13 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         // Stops the browser starting a drag of its own, which WebKit would take the rest of the pointer's moves for.
         event.preventDefault();
         // Capturing on the pressed button, not the dialog, keeps its click there, so a click still opens the menu.
-        (handle ? button : header).setPointerCapture(event.pointerId);
-        drag = { x: event.clientX, y: event.clientY, resize: grip, start: null, handle };
+        const captured = handle ? button : header;
+        captured.setPointerCapture(event.pointerId);
+        drag = { pointer: event.pointerId, captured, x: event.clientX, y: event.clientY, resize: grip, start: null,
+            handle };
     };
     const onDragMove = event => {
-        if (!drag) {
+        if (event.pointerId !== drag?.pointer) {
             return;
         }
 
@@ -531,8 +538,10 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         (drag.resize ? resizeBy : moveBy)(drag.start, dx, dy);
     };
     const onDragEnd = event => {
-        draggedHandle = event.type === 'pointerup' && drag?.start ? drag.handle : null;
-        drag = null;
+        if (event.pointerId === drag?.pointer) {
+            draggedHandle = event.type === 'pointerup' && drag.start ? drag.handle : null;
+            drag = null;
+        }
     };
     const onClickAfterDrag = event => {
         if (draggedHandle?.contains(event.target)) {

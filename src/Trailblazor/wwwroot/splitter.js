@@ -149,11 +149,11 @@ export function attachSplitter(root, reporter) {
         return bar?.parentElement === root ? bar.querySelector(':scope > [data-part="separator"]') : null;
     };
 
-    // Only the pointer that started a drag moves or ends it, and a second finger doesn't start one.
+    // Only the pointer that started a drag moves or ends it, and another press meanwhile doesn't start one.
     let drag = null;
     const grips = createGripDrag(root);
     const onPointerDown = event => {
-        if (!event.isPrimary) {
+        if (drag?.captured.hasPointerCapture(drag.pointer)) {
             return;
         }
 
@@ -173,8 +173,8 @@ export function attachSplitter(root, reporter) {
 
         pressed.setPointerCapture(event.pointerId);
         const start = vertical() ? event.clientY : event.clientX;
-        drag = { pointer: event.pointerId, separator, grip: pressed === separator ? null : pressed, from: shares(),
-            start, sizes: null, dragged: false };
+        drag = { pointer: event.pointerId, captured: pressed, separator, grip: pressed === separator ? null : pressed,
+            from: shares(), start, sizes: null, dragged: false };
     };
     const onPointerMove = event => {
         if (event.pointerId !== drag?.pointer) {

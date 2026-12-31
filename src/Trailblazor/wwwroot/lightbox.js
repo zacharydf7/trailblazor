@@ -60,13 +60,21 @@ document.addEventListener('pointerdown', event => {
         // Keeps the browser from selecting or dragging the image while it pans.
         event.preventDefault();
         const move = moved => {
-            stage.scrollLeft = start.left - (moved.clientX - start.x);
-            stage.scrollTop = start.top - (moved.clientY - start.y);
+            if (moved.pointerId === event.pointerId) {
+                stage.scrollLeft = start.left - (moved.clientX - start.x);
+                stage.scrollTop = start.top - (moved.clientY - start.y);
+            }
         };
         stage.setPointerCapture(event.pointerId);
         stage.addEventListener('pointermove', move);
-        stage.addEventListener('lostpointercapture', () => stage.removeEventListener('pointermove', move),
-            { once: true });
+        // A finger's release bubbles here too.
+        const release = lost => {
+            if (lost.pointerId === event.pointerId) {
+                stage.removeEventListener('pointermove', move);
+                stage.removeEventListener('lostpointercapture', release);
+            }
+        };
+        stage.addEventListener('lostpointercapture', release);
         return;
     }
 

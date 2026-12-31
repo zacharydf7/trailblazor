@@ -28,6 +28,8 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 ## Touch
 
 - [x] A press on the pad draws rather than scrolling the page. `trailblazor.css`
+- [x] A second finger or a palm that lands during a stroke draws nothing and doesn't end it. `SecondFingerTests.SignaturePad_ShouldDrawOnlyTheFirstFingersStroke_WhenASecondOneLandsDuringIt`
+- [x] A pen draws even while a palm that touched the pad first rests on it, and the palm's own mark goes. `SecondFingerTests.SignaturePad_ShouldDrawThePensStroke_WhenAPalmTouchedItFirst`
 
 ## Focus
 

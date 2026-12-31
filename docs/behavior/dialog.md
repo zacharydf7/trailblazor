@@ -105,6 +105,7 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 ## Touch
 
 - [x] A touch drag moves the dialog, through pointer events and `touch-action: none` on the header. `DialogMoveAndResizeTests.MoveMenu_ShouldOpenWithEnter_WhenATouchDragOnTheMoveButtonEndedWithoutAClick`
+- [x] Another finger doesn't move or end a drag already running on the header or the resize grip, a finger's or a mouse's. `SecondFingerTests.Dialog_ShouldFollowOnlyWhatStartedTheDrag_WhenAFingerLandsMeanwhile`
 - [x] A tap on the backdrop cancels a modal, as a click does. `dialog.js`
 - [ ] A back gesture on a phone cancels the dialog as Escape does, asking first if the dialog asks on Escape. UNCONFIRMED
 - [x] The page behind a modal doesn't scroll under a finger, in Chromium. `TouchTests.Page_ShouldHoldStill_WhenAFingerSwipesOnWhatLocksIt`

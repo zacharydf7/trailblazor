@@ -97,6 +97,8 @@ Familiar apps: VS Code's editor groups and panel, Visual Studio's tool windows, 
 
 - [x] Tapping a tab selects it, since selection listens for the click. `TbDockManager.razor`
 - [x] A finger drags a separator, through pointer events, without scrolling the page. `dock-manager.js`
+- [x] Another finger doesn't move or end a drag already running on a separator or a floating window, a finger's or a mouse's. `SecondFingerTests.DockSeparator_ShouldFollowOnlyWhatStartedTheDrag_WhenAFingerLandsMeanwhile`, `SecondFingerTests.DockWindow_ShouldFollowOnlyWhatStartedTheDrag_WhenAFingerLandsMeanwhile`
+- [x] A finger drags a separator while another one already rests elsewhere on the page. `SecondFingerTests.DockSeparator_ShouldFollowAFinger_WhenAnotherOneAlreadyRestsElsewhere`
 - [x] A finger that holds a tab still for a moment picks it up, and one that moves at once carries nothing. `DockManagerTabDragTests.Dock_ShouldMoveAPanelAfterAHold_WhenAFingerDragsItsTab`, `DockManagerTabDragTests.Dock_ShouldLeaveATabAlone_WhenAFingerSwipesAcrossIt`
 - [x] A page that binds `ActivePanel` and renders again while a finger holds or carries a tab, as the press that makes a group active brings about, leaves the drag going. `DockManagerTabDragTests.Dock_ShouldMoveAPanelAfterAHold_WhenThePageThatBindsActivePanelRendersDuringTheHold`, `DockManagerTabDragTests.Dock_ShouldMoveAPanelOnTheDrop_WhenThePageThatBindsActivePanelRendersDuringTheDrag`
 - [x] A swipe along a row of tabs scrolls it: a finger that moves at once never picks a tab up, and the tabs set no `touch-action`, so the row takes the pan. `pointer-drag.js`, `dock-manager.css`

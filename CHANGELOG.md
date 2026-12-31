@@ -194,6 +194,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2027-01-03
+
+- Another finger, or a palm, no longer takes over a drag already running: moving or resizing a `TbDialog`, dragging a separator or a floating window of a `TbDockManager`, resizing a `TbDataGrid` column, dragging on a `TbColorPicker`'s color area, or moving a zoomed `TbLightbox` image with the mouse. On a `TbSignaturePad`, one that lands during a stroke no longer draws or ends the stroke, which used to lose the part drawn before it.
+
 #### 2027-01-02
 
 - With the draw tool on in `TbPdfViewer`, the keys on a region work as with the select tool: Enter or Space selects it, Escape clears the selection, Delete deletes it or raises `OnDeleteRequested`, and `SelectOnFocus` selects as focus moves. They used to do nothing there, so an app that handled one of them itself no longer gets it; with `KeyboardEditing` off, it still gets Escape and Delete. With either tool, Escape on a region now reaches the app when nothing is selected, where the select tool used to keep it. A key pressed after a click set a rectangle's first corner no longer drops the drawing. In the testing kits, `SimulateSelectKeyAsync` and `PressSelectKeyAsync` select a region from the keyboard, and the fake's `SimulateDeleteKeyAsync` and a nudge with `SimulateEditAsync` no longer throw with the draw tool (#1252).

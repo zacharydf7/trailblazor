@@ -14,7 +14,8 @@ export function createColorPad(pad, events) {
     const thumb = pad.querySelector('.tb-color-picker__pad-thumb');
     let timer = 0;
     let reportedAt = -Infinity;
-    let dragging = false;
+    // The pointer that is dragging, or null. Any other is ignored until the drag ends.
+    let pointer = null;
     let latest = null;
 
     const report = (done = false) => {
@@ -23,6 +24,10 @@ export function createColorPad(pad, events) {
         return callDotNet(events, 'OnPad', latest.x, 1 - latest.y, done);
     };
     const move = event => {
+        if (event.pointerId !== pointer) {
+            return;
+        }
+
         const box = pad.getBoundingClientRect();
         const clamp = value => Math.min(Math.max(value, 0), 1);
         latest = {
@@ -34,27 +39,27 @@ export function createColorPad(pad, events) {
         timer ||= setTimeout(report, Math.max(0, reportedAt + reportEvery - performance.now()));
     };
     const onPointerDown = event => {
-        if (event.button !== 0) {
+        if (event.button !== 0 || pointer !== null) {
             return;
         }
 
-        dragging = true;
+        pointer = event.pointerId;
         pad.setPointerCapture(event.pointerId);
         pad.addEventListener('pointermove', move);
         move(event);
     };
     // Only the end of a drag reports; a right-click or a pointer from elsewhere coming up here mustn't.
     const onPointerUp = event => {
-        if (!dragging) {
+        if (event.pointerId !== pointer) {
             return;
         }
 
-        dragging = false;
+        pointer = null;
         pad.releasePointerCapture(event.pointerId);
         pad.removeEventListener('pointermove', move);
         clearTimeout(timer);
         report(true).finally(() => {
-            if (!dragging) {
+            if (pointer === null) {
                 thumb.style.removeProperty('--_tb-color-picker-x');
                 thumb.style.removeProperty('--_tb-color-picker-y');
             }
