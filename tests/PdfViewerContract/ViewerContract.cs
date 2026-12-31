@@ -29,6 +29,9 @@ public interface IViewerDriver
     /// <summary>Focuses a region and presses Delete.</summary>
     Task PressDeleteAsync(string id);
 
+    /// <summary>Focuses a region and presses Enter.</summary>
+    Task PressSelectAsync(string id);
+
     /// <summary>Waits until one of the test host's controls shows this text.</summary>
     Task ExpectTextAsync(string testId, string text);
 
@@ -108,6 +111,19 @@ public static class ViewerContract
             await driver.ExpectTextAsync("confirm-delete", "Delete code-1");
             await driver.ExpectCountsAsync(regions: 1, drafts: 0);
             await driver.ClickAsync("confirm-delete");
+            await driver.ExpectCountsAsync(regions: 0, drafts: 0);
+        },
+        ["KeysSelectAndDeleteWithDrawTool"] = async driver =>
+        {
+            await driver.OpenAsync();
+            await driver.ClickAsync("add-region");
+            await driver.ExpectTextAsync("last-change", "Added Api code-1");
+            await ChooseDrawToolAsync(driver);
+            await driver.PressSelectAsync("code-1");
+            await driver.ExpectTextAsync("selected-region", "code-1");
+            await driver.PressDeleteAsync("code-1");
+            await driver.ExpectTextAsync("last-change", "Removed User code-1");
+            await driver.ExpectTextAsync("selected-region", "none");
             await driver.ExpectCountsAsync(regions: 0, drafts: 0);
         },
         ["NudgeFromCodeIsUserChange"] = async driver =>

@@ -4203,7 +4203,8 @@ public static class ExampleCatalog
                     { When = "With KeyboardEditing on, as by default" },
                 new(["Delete"], "Deletes the focused region, or asks the app through `OnDeleteRequested`.")
                     { When = "With KeyboardEditing on, as by default" },
-                new(["Escape"], "Clears the selection.") { When = "With KeyboardEditing on, as by default" },
+                new(["Escape"], "On a region, clears the selection. With nothing selected, the app gets the key.")
+                    { When = "With KeyboardEditing on, as by default" },
                 new(["Escape"], "Cancels a drag or a drawing, or lets go of what a click picked up."),
                 new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off. Two fingers pinching on a "
                     + "touch screen zoom the same way."),

@@ -338,8 +338,20 @@ describe("keyboard", () => {
     expect(tool.keyDown(stepRight)).toBe(false);
   });
 
-  it("keyDown_ShouldLeaveKeyAlone_WhenKeySelectsOrDeletes", () => {
+  it("keyDown_ShouldSelectClearAndRequestDelete_WhenNothingIsBeingDrawn", () => {
+    const { tool, store, record } = setupWithRegion();
+
+    expect(tool.keyDown(key({ kind: "select" }))).toBe(true);
+    expect(store.selectedIds).toEqual(["a"]);
+    expect(tool.keyDown(key({ kind: "clear" }))).toBe(true);
+    expect(store.selectedIds).toEqual([]);
+    expect(tool.keyDown(key({ kind: "delete" }))).toBe(true);
+    expect(record.deleteRequests).toEqual(["a"]);
+  });
+
+  it("keyDown_ShouldLeaveKeyAlone_WhenDrawingFromTheKeyboard", () => {
     const { tool, record } = setupWithRegion();
+    tool.startKeyDraw(1, geometry(), rect);
 
     expect(tool.keyDown(key({ kind: "select" }))).toBe(false);
     expect(tool.keyDown(key({ kind: "delete" }))).toBe(false);

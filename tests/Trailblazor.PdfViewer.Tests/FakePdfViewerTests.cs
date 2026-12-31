@@ -418,6 +418,32 @@ public class FakePdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SimulateKeys_ShouldActOnTheRegion_WhenDrawToolDrawsOverRegions()
+    {
+        var page = await OpenAsync(parameters => parameters.Add(p => p.Options, new() { DrawOverRegions = true }),
+            Region);
+        await DrawHeadingsAsync(page);
+
+        await Viewer.SimulateSelectKeyAsync("region");
+        Assert.Equal(["region"], Viewer.SelectedRegionIds);
+        Assert.Equal(ChangeOrigin.User, page.Instance.Events.OfType<SelectionChangedArgs>().Last().Origin);
+        await Viewer.SimulateEditAsync("region", new PageRect(51, 50, 150, 80), EditGesture.Nudge);
+        Assert.Equal(new PageRect(51, 50, 150, 80), Viewer.Regions.Single().Rect);
+        await Viewer.SimulateDeleteKeyAsync("region");
+        Assert.Empty(Viewer.Regions);
+    }
+
+    [Fact]
+    public async Task SimulateKeys_ShouldThrow_WhenToolIsNone()
+    {
+        var page = await OpenAsync(regions: Region);
+        await page.Instance.Controller.SetToolAsync(PdfTool.None);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Viewer.SimulateSelectKeyAsync("region"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Viewer.SimulateDeleteKeyAsync("region"));
+    }
+
+    [Fact]
     public async Task SimulatePressOutsideAsync_ShouldClearSelection_WhenClearSelectionOnOutsidePressIsOn()
     {
         var page = await OpenAsync(parameters => parameters.Add(p => p.Options,

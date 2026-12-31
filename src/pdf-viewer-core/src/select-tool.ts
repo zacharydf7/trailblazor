@@ -53,11 +53,6 @@ export class SelectTool implements Tool {
     this.#keys = new KeyEditor(context, readOnly);
   }
 
-  /** Whether a drag is under way, or a region or handle is carried. */
-  get dragging(): boolean {
-    return this.#drag !== undefined;
-  }
-
   get carrying(): boolean {
     return this.#drag?.carried === true;
   }
@@ -192,11 +187,14 @@ export class SelectTool implements Tool {
 
   /**
    * Selects, clears or deletes, and leaves edits to KeyEditor. A locked region can be selected, but not deleted or
-   * edited.
+   * edited. With nothing selected there's nothing to clear, so the key goes on to the host, such as to close a dialog.
    */
   keyDown({ id, geometry, action }: RegionKeyPress): boolean {
     const region = this.#store.get(id);
     if (this.#drag !== undefined || region === undefined || region.hidden || !respondsToUser(region, this.#readOnly)) {
+      return false;
+    }
+    if (action.kind === "clear" && this.#store.selectedIds.length === 0) {
       return false;
     }
     if (action.kind === "select" || action.kind === "clear") {

@@ -84,6 +84,8 @@ public sealed class ViewerContractTests(TestHostFixture app) : IAsyncDisposable,
 
     Task IViewerDriver.PressDeleteAsync(string id) => _viewer.PressDeleteKeyAsync(id);
 
+    Task IViewerDriver.PressSelectAsync(string id) => _viewer.PressSelectKeyAsync(id);
+
     Task IViewerDriver.ExpectTextAsync(string testId, string text) =>
         Expect(_page.GetByTestId(testId)).ToHaveTextAsync(text);
 

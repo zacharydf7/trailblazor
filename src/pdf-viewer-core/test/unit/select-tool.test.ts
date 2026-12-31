@@ -473,6 +473,13 @@ describe("keyboard", () => {
     expect(store.selectedIds).toEqual([]);
   });
 
+  it("keyDown_ShouldLeaveKeyToHost_WhenGivenClearWithNothingSelected", () => {
+    const { tool, record } = setup();
+
+    expect(tool.keyDown(key({ kind: "clear" }))).toBe(false);
+    expect(record.selections).toEqual([]);
+  });
+
   it.each([["Delete", key({ kind: "delete" })], ["Edit", editKey()]] as const)(
     "keyDown_ShouldLeaveKeyToHost_WhenRegionIsLockedAndGiven%s", (_, press) => {
       const { tool, store, record } = setup({}, { locked: true });

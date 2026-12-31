@@ -1,1 +1,2 @@
 #nullable enable
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateSelectKeyAsync(string! id) -> System.Threading.Tasks.Task!

@@ -61,7 +61,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
 | `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-page-colors` | `dark` while the pages show as light text on dark paper, otherwise `original`. When the pages follow the theme, it changes with the CSS `color-scheme` around the viewer. The element's `pageColors` property sets which colors the pages show in: `original`, `dark` or `theme`. A page being repainted keeps `data-page-state` at `rendering` until it shows the new colors |
-| `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
+| `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. The keys on regions work whether the option is on or off. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
 | `data-region-hit-area` | `fill`, or `border` when only an unselected region's edges catch the pointer |
@@ -180,15 +180,15 @@ focus, and when something in that element has canceled the key's default action.
 keys itself, such as a text box, are left alone, and so is a key the application stops from propagating before it
 reaches that element, or before it reaches the document for a key pressed while nothing has focus. Keys pressed in a
 viewer belong to it, even inside another viewer's scope, and when several viewers could act on one key, one of them does
-and the others don't. The keys that move and resize work with both the select and draw tools, but with the draw tool,
-the keys that select, clear the selection or delete are left alone. When a key moves or resizes a region,
-`.tb-pdf-announcer`, a polite ARIA live region, gives its new position or size, for example "Heading moved to 101, 100"
-or "Heading resized to 200 by 101". `announce(message)` puts the application's own message there, such as one for an
-undo. The region moves on the page at once, but `data-page-rect` and the store change only when the run of keys ends,
-which reports the run as one `tb-pdf-regions-changed` event. A run ends when the move modifier is released, a key other
-than an arrow or modifier key is pressed, the pointer is pressed, the window loses focus, or the tool or read-only mode
-changes. An arrow key that switches between moving and resizing, or that edits another region, ends the run and starts
-another.
+and the others don't. All the keys on regions work with both the select and draw tools. While a rectangle is being
+drawn, from its first corner on, they leave the regions alone, though arrow keys still move focus. Escape on a region
+with nothing selected is left to the application. When a key moves or resizes a region, `.tb-pdf-announcer`, a polite
+ARIA live region, gives its new position or size, for example "Heading moved to 101, 100" or "Heading resized to 200 by
+101". `announce(message)` puts the application's own message there, such as one for an undo. The region moves on the
+page at once, but `data-page-rect` and the store change only when the run of keys ends, which reports the run as one
+`tb-pdf-regions-changed` event. A run ends when the move modifier is released, a key other than an arrow or modifier key
+is pressed, the pointer is pressed, the window loses focus, or the tool or read-only mode changes. An arrow key that
+switches between moving and resizing, or that edits another region, ends the run and starts another.
 
 ## Search: `[data-match-index]`
 
@@ -323,8 +323,9 @@ selection, so it tells which of two events is newer.
 - **Clicks pick things up.** Unless the `clickEditing` option is off, a click without a drag, which may move up to 2
   page units, on a selected region or one of its handles picks it up, and with the draw tool a click on the page sets a
   rectangle's first corner. What it picked up follows the pointer, but `data-page-rect` stays as it was and no event is
-  raised until the release of the next press on the same page puts it down. Escape, a press outside the pages, on
-  another page or, for a carried region, on another region, a turn of the pages, or a key the viewer acts on lets it go.
+  raised until the release of the next press on the same page puts it down. Escape, a press outside the pages or on
+  another page, or a turn of the pages lets it go. So does a press on another region or a key the viewer acts on, for
+  a carried region.
 - **Don't retry.** The viewer's own suites run without test-level retries, and yours can too if they wait on the
   attributes above.
 - **Bring a page in before acting on it.** In the continuous layout, a page far from the view has no canvas, text or

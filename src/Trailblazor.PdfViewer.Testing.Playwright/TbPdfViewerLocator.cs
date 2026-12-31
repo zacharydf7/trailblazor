@@ -258,6 +258,17 @@ public sealed class TbPdfViewerLocator
     }
 
     /// <summary>
+    /// Focuses a region and presses Enter, which selects it, as a keyboard user does. It works with the draw tool too,
+    /// even while <see cref="PdfViewerOptions.DrawOverRegions"/> keeps a click from selecting. Throws at once if the
+    /// region's page isn't mounted.
+    /// </summary>
+    public async Task PressSelectKeyAsync(string id)
+    {
+        await PageOfRegionAsync(id);
+        await Region(id).PressAsync("Enter");
+    }
+
+    /// <summary>
     /// Scrolls the viewer, as the user does, until a page's top is at the top of the view, then waits until the page
     /// is current and ready. Throws at once in the single-page layout, which doesn't scroll between pages, and when the
     /// page's top can't reach the top of the view, as for the last page when two pages fit in it.

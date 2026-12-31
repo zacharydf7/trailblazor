@@ -32,6 +32,7 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 | `DragRegionByAsync(id, x, y)` | Drags a region on a mounted page with the real mouse so that its rectangle moves by that much |
 | `ClickRegionAsync(id)` | Clicks a region where it catches the pointer, including with the border hit area |
 | `ResizeRegionAsync(id, rect)` | Drags the selected region's handles with the real mouse until it has that rectangle |
+| `PressSelectKeyAsync(id)` | Focuses a region and presses Enter, which selects it, even where a click would draw, as with the draw tool while `DrawOverRegions` is on |
 | `PressDeleteKeyAsync(id)` | Focuses a region and presses Delete |
 | `ScrollToPageAsync(page)` | Scrolls the continuous layout until a page is current and ready |
 | `WaitForPointerTargetAsync(target, x, y)` | Waits until a point is over an element, for a gesture the kit has no method for |
@@ -73,9 +74,10 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   what a click picked up. `ClickEditing = false` turns this off. The bUnit fake doesn't model any of this.
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
-  Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
-  a region and presses Delete. To draw from the keyboard, choose the draw tool, focus the viewer and press `D`, then
-  arrow keys and `Enter`.
+  Space or Enter selects. `data-page-rect` changes at once, and .NET hears of it shortly after.
+  `PressSelectKeyAsync(id)` focuses a region and presses Enter, and `PressDeleteKeyAsync(id)` presses Delete on it. All
+  of these work with the select and draw tools. To draw from the keyboard, choose the draw tool, focus the viewer and
+  press `D`, then arrow keys and `Enter`.
 - **Tagged documents.** A tagged PDF's headings, lists, tables and figures are in the accessibility tree, so find them
   by role: `page.GetByRole(AriaRole.Heading, new() { Level = 1, Name = "Trail guide" })` or
   `page.GetByRole(AriaRole.Rowheader, new() { Name = "Ridge" })`. Only mounted pages have them.
@@ -149,9 +151,9 @@ Assert.Single(page.Instance.Regions);
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.
 - **The user.** `SimulateDrawAsync`, `SimulateClickAsync`, `SimulateEditAsync` (a move, resize or nudge),
-  `SimulateDragRegionByAsync` and `SimulateDeleteKeyAsync` act as the user does. Each completes once your component
-  has handled what it caused, including an `OnRegionDrawn` handler that waits on a dialog. When the test has to close
-  that dialog, start the draw without awaiting it.
+  `SimulateDragRegionByAsync`, `SimulateSelectKeyAsync` and `SimulateDeleteKeyAsync` act as the user does. Each
+  completes once your component has handled what it caused, including an `OnRegionDrawn` handler that waits on a dialog.
+  When the test has to close that dialog, start the draw without awaiting it.
 - **What can't happen.** The `Simulate` methods throw when the user couldn't do what they ask, such as moving a locked
   region, drawing while the viewer is read-only, or resizing a region that isn't the one selected.
 - **Failing handlers.** When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws
@@ -215,7 +217,9 @@ acting on its regions, since the turn may not have started when the next gesture
 | Move a region by a distance | `SimulateDragRegionByAsync(id, x, y)` | `DragRegionByAsync(id, x, y)` |
 | Resize the selected region | `SimulateEditAsync(id, rect, EditGesture.Resize)` | `ResizeRegionAsync(id, rect)` |
 | Nudge a region with the keyboard | `SimulateEditAsync(id, rect, EditGesture.Nudge)` | Focus it, then press `Alt+Arrow` keys |
+| Select a region with the keyboard | `SimulateSelectKeyAsync(id)` | `PressSelectKeyAsync(id)` |
 | Press Delete on a region | `SimulateDeleteKeyAsync(id)` | `PressDeleteKeyAsync(id)` |
+| Clear the selection with Escape | `SimulateClickAsync(null)`, which clears it the same way unless the viewer is read-only | Focus a region, then press `Escape` |
 | Scroll to a page | `SimulateScrollToPageAsync(page)` | `ScrollToPageAsync(page)` |
 | Press outside the viewer | `SimulatePressOutsideAsync()` | An ordinary click elsewhere on the page |
 | Find text on a page | `PageText`, which you set to each page's text | `TextRectAsync(text, page)`, which returns where the text is drawn |

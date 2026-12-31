@@ -80,6 +80,8 @@ public class ViewerContractTests : BunitContext, IViewerDriver
 
     Task IViewerDriver.PressDeleteAsync(string id) => Viewer.SimulateDeleteKeyAsync(id);
 
+    Task IViewerDriver.PressSelectAsync(string id) => Viewer.SimulateSelectKeyAsync(id);
+
     /// <summary>Compares the text with whitespace collapsed and trimmed, as Playwright's text assertions do.</summary>
     Task IViewerDriver.ExpectTextAsync(string testId, string text)
     {

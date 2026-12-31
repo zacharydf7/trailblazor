@@ -321,7 +321,11 @@ public enum PdfTool
     /// <summary>Selects, moves and resizes regions, and selects text.</summary>
     [JsonStringEnumMemberName("select")] Select,
 
-    /// <summary>Draws a new rectangle with a drag, and selects and moves regions as the select tool does.</summary>
+    /// <summary>
+    /// Draws a new rectangle with a drag, and selects and moves regions as the select tool does, but shows no resize
+    /// handles. With <see cref="PdfViewerOptions.DrawOverRegions"/> on, a press on a region draws instead. The keys on
+    /// a focused region, including those that resize it, work either way.
+    /// </summary>
     [JsonStringEnumMemberName("draw-rect")] DrawRectangle,
 
     /// <summary>Does nothing to regions, which the pointer passes through.</summary>
@@ -456,9 +460,9 @@ public sealed record PdfViewerOptions
 
     /// <summary>
     /// Whether keys edit regions: <see cref="KeyboardMoveModifier"/> with an arrow key moves the focused region and
-    /// with Shift resizes it, Delete asks to delete it, and Escape clears the selection. Arrow keys, Home and End
-    /// move focus between regions, and Space and Enter select, either way. On by default; turn this off if your
-    /// application handles the editing keys itself.
+    /// with Shift resizes it, Delete asks to delete it, and Escape clears the selection, or reaches your application
+    /// when nothing is selected. Arrow keys, Home and End move focus between regions, and Space and Enter select,
+    /// either way. On by default; turn this off if your application handles the editing keys itself.
     /// </summary>
     public bool KeyboardEditing { get; init; } = true;
 
@@ -507,7 +511,7 @@ public sealed record PdfViewerOptions
 
     /// <summary>
     /// Whether the draw tool draws over regions. When off, a press on a region selects it and a drag moves it, as with
-    /// the select tool, so only a press elsewhere on the page draws.
+    /// the select tool, so only a press elsewhere on the page draws. The keys on a focused region work either way.
     /// </summary>
     public bool DrawOverRegions { get; init; }
 

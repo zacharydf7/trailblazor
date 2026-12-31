@@ -127,6 +127,8 @@ export interface Tool {
    * next press on the same page puts it down.
    */
   readonly carrying?: boolean;
+  /** Whether a rectangle is being drawn, during which keys and focus leave the regions alone. */
+  readonly drawing?: boolean;
   /**
    * Drops the press under way, as when the browser takes the pointer to scroll, and keeps what a click carries.
    * Returns whether something is still carried; when nothing was, the controller cancels the gesture as usual.

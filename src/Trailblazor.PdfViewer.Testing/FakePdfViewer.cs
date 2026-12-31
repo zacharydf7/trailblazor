@@ -223,6 +223,12 @@ public sealed class FakePdfViewer
     public Task SimulateDeleteKeyAsync(string id) => Backend.SimulateDeleteKeyAsync(id);
 
     /// <summary>
+    /// Focuses a region and presses Enter, which selects it, locked or not. It works with the draw tool too, even while
+    /// <see cref="PdfViewerOptions.DrawOverRegions"/> keeps a click from selecting.
+    /// </summary>
+    public Task SimulateSelectKeyAsync(string id) => Backend.SimulateSelectKeyAsync(id);
+
+    /// <summary>
     /// Reports a zoom with Ctrl and the wheel or a pinch, as the browser does once the wheel rests or a pinch that
     /// zoomed ends. It only tells the component, which counts it under a <c>TelemetryName</c>, and leaves the fake's
     /// zoom as it is. Throws while <see cref="PdfViewerOptions.WheelZoom"/> is off, since neither the wheel nor a pinch

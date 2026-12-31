@@ -1,6 +1,5 @@
 import type { PageGeometry, Point, Rect } from "./geometry.js";
 import { clampPoint, moveRect, rectFromCorners } from "./geometry.js";
-import { KeyEditor } from "./key-editor.js";
 import type { KeyPress } from "./keyboard-editing.js";
 import { keyAction, rectAfterEdit } from "./keyboard-editing.js";
 import type { RegionStore } from "./region-store.js";
@@ -25,8 +24,8 @@ export type KeyDrawStep = "moved" | "resized" | "kept" | "canceled";
  * Unless the drawOverRegions option is on, a press on a region selects it and a drag moves it, as with the select
  * tool, so only a press elsewhere on the page draws. A click there, too small to draw anything, clears the selection.
  * It shows no resize handles, which would reach past a selected region's corners and edges and keep the user from
- * drawing right beside it. Keys still move and resize regions while it's active, so the user can adjust what they just
- * drew, but the keys that select, clear the selection or delete are left alone.
+ * drawing right beside it. While nothing is being drawn, the select tool handles focus and keys on regions, whether or
+ * not drawOverRegions is on.
  */
 export class DrawRectTool implements Tool {
   readonly #store: RegionStore;
@@ -34,8 +33,7 @@ export class DrawRectTool implements Tool {
   /** Kept for its options, which are read at each use because they can change. */
   readonly #context: ToolContext;
   readonly #defaults: DrawDefaults;
-  readonly #keys: KeyEditor;
-  /** Handles presses on regions. */
+  /** Handles presses, focus and keys on regions. */
   readonly #select: SelectTool;
   /**
    * A rectangle being drawn by a drag or, with the clickEditing option on, from the first corner a click left (carried
@@ -51,7 +49,6 @@ export class DrawRectTool implements Tool {
     this.#show = context.show;
     this.#context = context;
     this.#defaults = defaults;
-    this.#keys = new KeyEditor(context, false);
     this.#select = new SelectTool(context);
   }
 
@@ -62,6 +59,10 @@ export class DrawRectTool implements Tool {
 
   get carrying(): boolean {
     return this.#draw?.carried === true || this.#draw?.corner !== undefined || this.#select.carrying;
+  }
+
+  get drawing(): boolean {
+    return this.#draw !== undefined || this.#keyDraw !== undefined;
   }
 
   pointerDown(input: PointerPress): PressResult {
@@ -123,7 +124,7 @@ export class DrawRectTool implements Tool {
 
   cancel(): boolean {
     const dragging = this.#select.cancel();
-    const drawing = this.#draw !== undefined || this.#keyDraw !== undefined;
+    const { drawing } = this;
     this.#draw = undefined;
     this.#keyDraw = undefined;
     if (drawing) {
@@ -177,18 +178,22 @@ export class DrawRectTool implements Tool {
     return { step: action.resize ? "resized" : "moved", rect: draw.rect };
   }
 
-  keyDown({ id, geometry, action }: RegionKeyPress): boolean {
-    return this.#draw === undefined && !this.#select.dragging && action.kind === "edit"
-      && this.#keys.edit(id, geometry, action);
+  focus(id: string): void {
+    if (!this.drawing) {
+      this.#select.focus(id);
+    }
+  }
+
+  keyDown(press: RegionKeyPress): boolean {
+    return !this.drawing && this.#select.keyDown(press);
   }
 
   endKeyEdit(): void {
-    this.#keys.end();
+    this.#select.endKeyEdit();
   }
 
   regionsChanged(): void {
     this.#select.regionsChanged();
-    this.#keys.regionsChanged();
   }
 
   /** Shows the rectangle from the first corner a click left, if any, until the press drags; then the drag's. */

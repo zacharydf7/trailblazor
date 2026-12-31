@@ -1,1 +1,2 @@
 #nullable enable
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.PressSelectKeyAsync(string! id) -> System.Threading.Tasks.Task!

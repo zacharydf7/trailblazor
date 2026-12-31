@@ -214,10 +214,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         RequireDocument();
         if (id is null)
         {
-            if (Tool != PdfTool.DrawRectangle)
-            {
-                RequirePointerTool();
-            }
+            RequireSelectOrDrawTool();
             if (!ReadOnly)
             {
                 Select([], ChangeOrigin.User);
@@ -244,13 +241,17 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     public Task SimulateEditAsync(string id, PageRect rect, EditGesture gesture) => ActAsync(async notifications =>
     {
         RequireDocument();
-        if (gesture == EditGesture.Move)
+        switch (gesture)
         {
-            RequireRegionPressTool();
-        }
-        else
-        {
-            RequirePointerTool();
+            case EditGesture.Move:
+                RequireRegionPressTool();
+                break;
+            case EditGesture.Nudge:
+                RequireSelectOrDrawTool();
+                break;
+            default:
+                RequirePointerTool();
+                break;
         }
         var target = RequireReachable(id);
         if (target.Locked)
@@ -300,10 +301,19 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         return SimulateEditAsync(id, rect with { X = x, Y = y }, EditGesture.Move);
     }
 
+    public Task SimulateSelectKeyAsync(string id) => ActAsync(async notifications =>
+    {
+        RequireDocument();
+        RequireSelectOrDrawTool();
+        RequireReachable(id);
+        Select([id], ChangeOrigin.User);
+        await SendPendingAsync(notifications);
+    });
+
     public Task SimulateDeleteKeyAsync(string id) => ActAsync(async notifications =>
     {
         RequireDocument();
-        RequirePointerTool();
+        RequireSelectOrDrawTool();
         var target = RequireReachable(id);
         if (!Options.KeyboardEditing)
         {
@@ -1090,16 +1100,24 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
             : throw new InvalidOperationException($"Region \"{id}\" {reason}, so the user can't reach it.");
     }
 
-    /// <summary>
-    /// A resize, a nudge, Delete and, unless the draw tool is chosen, a click on empty page area need the select tool,
-    /// which read-only mode also gives.
-    /// </summary>
+    /// <summary>A resize with a handle needs the select tool, which read-only mode also gives.</summary>
     private void RequirePointerTool()
     {
         if (!ReadOnly && Tool != PdfTool.Select)
         {
             throw new InvalidOperationException(
                 $"The user acts on regions with the select tool, but the tool is {Tool}.");
+        }
+    }
+
+    /// <summary>
+    /// A key on a region and a click on empty page area need the select or draw tool, or read-only mode.
+    /// </summary>
+    private void RequireSelectOrDrawTool()
+    {
+        if (Tool != PdfTool.DrawRectangle)
+        {
+            RequirePointerTool();
         }
     }
 

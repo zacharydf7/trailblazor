@@ -75,6 +75,24 @@ test("keyboardDraw_ShouldDrawTheRegion_WhenEnterIsPressed", async ({ page }) => 
   await expect(announcer(page)).toHaveText("Region drawn");
 });
 
+test("keyboardDraw_ShouldGoOn_WhenEnterIsStillHeldFromTheButtonThatStartedIt", async ({ page }) => {
+  const viewer = await openForDrawing(page);
+  await viewer.host.evaluate((element: PdfViewerElement) => {
+    const button = document.createElement("button");
+    button.addEventListener("click", () => element.startKeyboardDraw());
+    element.before(button);
+    button.focus();
+  });
+
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+
+  await expect(page.locator("[data-draft]")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-region-id]")).toHaveCount(1);
+});
+
 test("keyboardDraw_ShouldDrawNothing_WhenEscapeIsPressed", async ({ page }) => {
   const viewer = await openForDrawing(page);
   const added = await viewer.recordAdded();

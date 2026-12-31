@@ -174,6 +174,12 @@ export class InteractionController {
     };
     this.#keyDraw = { page, listener, cancel };
     windowOf(this.#root).addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.repeat) {
+        // Still held from the button that started the drawing, so it mustn't keep the rectangle at once.
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       // The page's geometry as it is now, since the page may have been rotated meanwhile.
       const result = tool.keyDrawKey(event, page.regions.geometry);
       if (result === undefined) {
@@ -302,9 +308,9 @@ export class InteractionController {
     this.#announcePlacing();
   }
 
-  /** A key the viewer acts on lets go of what a click carries first, and then acts as it would. */
+  /** A key the viewer acts on lets go of the region a click carries first, and then acts as it would. */
   #letGoForKey(): void {
-    if (this.#carry !== undefined && this.#gesture === undefined) {
+    if (this.#carry !== undefined && this.#gesture === undefined && !this.#tool?.drawing) {
       this.#cancelGesture();
     }
   }
@@ -380,6 +386,8 @@ export class InteractionController {
     this.#letGoForKey();
     if (action.kind === "focus") {
       page!.regions.moveFocus(target!.id, action.to);
+    } else if (event.repeat && (action.kind === "select" || action.kind === "clear")) {
+      // A held Enter or Escape keeps repeating after it ends a drawing or a drag, and mustn't then select or clear.
     } else if (this.#tool?.keyDown?.({ id: target!.id, geometry: page!.regions.geometry, action })) {
       this.#startKeyEdit(action.kind);
     } else {

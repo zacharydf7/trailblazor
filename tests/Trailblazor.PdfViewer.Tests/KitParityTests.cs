@@ -23,6 +23,7 @@ public class KitParityTests
         [nameof(FakePdfViewer.SimulateDragRegionByAsync)] = nameof(TbPdfViewerLocator.DragRegionByAsync),
         [nameof(FakePdfViewer.SimulateEditAsync)] = nameof(TbPdfViewerLocator.ResizeRegionAsync),
         [nameof(FakePdfViewer.SimulateDeleteKeyAsync)] = nameof(TbPdfViewerLocator.PressDeleteKeyAsync),
+        [nameof(FakePdfViewer.SimulateSelectKeyAsync)] = nameof(TbPdfViewerLocator.PressSelectKeyAsync),
         [nameof(FakePdfViewer.SimulateScrollToPageAsync)] = nameof(TbPdfViewerLocator.ScrollToPageAsync),
         [nameof(FakePdfViewer.Regions)] = nameof(TbPdfViewerLocator.Regions),
         [nameof(FakePdfViewer.Drafts)] = nameof(TbPdfViewerLocator.Drafts),
