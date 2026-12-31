@@ -608,42 +608,66 @@ export function createDataGrid(table, waitForReorder) {
         column?.style.setProperty('width', width);
     };
 
-    // A drag fixes every column at its width first, so only the dragged edge moves while it lasts.
+    const edgeOf = event => {
+        const edge = event.target.closest?.('[data-part=resize]');
+        return edge?.closest('table') === table ? edge : null;
+    };
+
+    // A drag fixes every column at its width as it first moves, so only the dragged edge moves while it lasts, and a
+    // press that doesn't move, as in a double-click, changes nothing.
     let drag = null;
     const startResize = event => {
-        const edge = event.target.closest?.('[data-part=resize]');
-        if (!edge || event.button !== 0 || edge.closest('table') !== table) {
+        const edge = edgeOf(event);
+        if (!edge || event.button !== 0) {
             return;
         }
 
         event.preventDefault();
         const cell = edge.closest('th');
-        const widths = columnHeaders().map(other => [other, other.getBoundingClientRect().width]);
-        widths.forEach(([other, width]) => setWidth(other, `${width}px`));
-        table.classList.add('tb-data-grid__table--fixed');
         const rtl = getComputedStyle(table).direction === 'rtl';
-        drag = { cell, edge, x: event.clientX, width: cell.getBoundingClientRect().width, rtl };
+        drag = { cell, edge, x: event.clientX, width: cell.getBoundingClientRect().width, rtl, moved: false };
         edge.setPointerCapture(event.pointerId);
         edge.setAttribute('data-dragging', '');
     };
     const moveResize = event => {
-        if (drag) {
-            const delta = (event.clientX - drag.x) * (drag.rtl ? -1 : 1);
-            setWidth(drag.cell, `${Math.max(drag.width + delta, minWidth(drag.cell))}px`);
+        if (!drag || !drag.moved && event.clientX === drag.x) {
+            return;
         }
+
+        if (!drag.moved) {
+            drag.moved = true;
+            const widths = columnHeaders().map(other => [other, other.getBoundingClientRect().width]);
+            widths.forEach(([other, width]) => setWidth(other, `${width}px`));
+            table.classList.add('tb-data-grid__table--fixed');
+        }
+
+        const delta = (event.clientX - drag.x) * (drag.rtl ? -1 : 1);
+        setWidth(drag.cell, `${Math.max(drag.width + delta, minWidth(drag.cell))}px`);
     };
     const endResize = () => {
         if (drag) {
-            const { cell, edge } = drag;
+            const { cell, edge, moved } = drag;
             drag = null;
             edge.removeAttribute('data-dragging');
-            reportWidths(cell, cell.getBoundingClientRect().width);
+            if (moved) reportWidths(cell, cell.getBoundingClientRect().width);
         }
+    };
+    // Fits the column to its header and the cells drawn now, pinned rows and totals included, each on one line.
+    const fitWidth = header => {
+        const column = `td[data-column="${CSS.escape(header.dataset.column)}"]`;
+        const cells = table.querySelectorAll(`:scope > :is(tbody, tfoot) > tr > ${column}, `
+            + `:scope > thead > tr[data-part=pinned-row] > ${column}`);
+        reportWidths(header, widestOnOneLine([header, ...cells]));
+    };
+    const fitAtEdge = event => {
+        const edge = edgeOf(event);
+        if (edge) fitWidth(edge.closest('th'));
     };
     table.addEventListener('pointerdown', startResize);
     table.addEventListener('pointermove', moveResize);
     table.addEventListener('pointerup', endResize);
     table.addEventListener('pointercancel', endResize);
+    table.addEventListener('dblclick', fitAtEdge);
 
     // Alt+R on a resizable header resizes its column with the arrows; the server holds the widths and reads them out.
     let keyResized = null;
@@ -949,15 +973,9 @@ export function createDataGrid(table, waitForReorder) {
 
             return cell !== undefined;
         },
-        // Fits the column to its header and the cells drawn now, pinned rows and totals included, each on one line.
         fitColumn(key) {
             const header = columnHeaders().find(other => other.dataset.column === key);
-            if (header) {
-                const column = `td[data-column="${CSS.escape(key)}"]`;
-                const cells = table.querySelectorAll(`:scope > :is(tbody, tfoot) > tr > ${column}, `
-                    + `:scope > thead > tr[data-part=pinned-row] > ${column}`);
-                reportWidths(header, widestOnOneLine([header, ...cells]));
-            }
+            if (header) fitWidth(header);
         },
         dispose() {
             scrolls++;
@@ -965,6 +983,7 @@ export function createDataGrid(table, waitForReorder) {
             table.removeEventListener('pointermove', moveResize);
             table.removeEventListener('pointerup', endResize);
             table.removeEventListener('pointercancel', endResize);
+            table.removeEventListener('dblclick', fitAtEdge);
             table.removeEventListener('keydown', onResizeKey, { capture: true });
             table.removeEventListener('focusout', leaveKeyResize);
             table.removeEventListener('pointerdown', keepBeforeDrag, { capture: true });

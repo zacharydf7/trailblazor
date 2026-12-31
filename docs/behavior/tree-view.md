@@ -71,6 +71,7 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 - [x] Whether the tree is built from `ChildrenSelector`, a flat list or `LoadChildren`, `HasChildren` makes a row with no children a parent with a toggle; without it, such a row is a leaf whose slot adds after it. A lazy row becomes a leaf when it loads none, even with `HasChildren`, and a row whose children the app gives as an empty list never loads. `TreeReorderTests.Render_ShouldKeepAnEmptyRowALeafWithItsSlotAfterIt_WhenHasChildrenIsNotSet`, `TbTreeViewTests.Render_ShouldGiveAnEmptyParentAToggle_WhenHasChildrenNamesItInAFlatList`, `TreeReorderTests.Toggle_ShouldTurnTheRowIntoALeaf_WhenItsChildrenLoadEmpty`, `TreeReorderTests.Toggle_ShouldOpenAnEmptyParentWithoutLoading_WhenTheAppGivesItNoChildren`
 - [x] While a row's children load, or after they fail to, the slot below it adds after it, since their places aren't known yet. `TreeReorderTests.Render_ShouldPutTheSlotAfterTheRow_WhenItsChildrenAreLoading`, `TreeReorderTests.Render_ShouldPutTheSlotAfterTheRow_WhenItsChildrenFailedToLoad`
 - [x] A row's hover fill fades in over the fast motion token, and changes at once with reduced motion; its press and selection fills do the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `trailblazor.css`
+- [x] `@bind-SelectedKey` holds the one selected row's key: the app's key selects a row, a click reports the next one, and the key type's default selects none. `TbTreeViewTests.SelectedKey_ShouldSelectTheRowAndReportTheNextOne_WhenBound`, `TbTreeViewTests.SelectedKey_ShouldFollowTheApp_WhenItChangesOrClearsTheKey`, `TbTreeViewTests.SelectedKey_ShouldLeaveTheUsersChoice_WhenTheParentRendersAgainWithTheSameKey`, `TbTreeViewTests.SelectedKey_ShouldDoNothing_WhenTheTreeTakesSeveral`
 
 ## Touch
 
@@ -107,6 +108,7 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 - [x] In a virtualized tree, the focused row stays rendered when scrolled away. `TreeVirtualizeTests.Tree_ShouldKeepTheFocusedRowAndMoveOnFromIt_WhenTheTreeIsScrolledAway`
 - [x] A leaf row's toggle place is `data-part="toggle-space"`, so `toggle` marks only rows that can open. `TbTreeViewTests.Render_ShouldNameALeafsToggleSpaceApartFromAParentsToggle_WhenCalled`
 - [x] A virtualized tree without an `ItemSize` gives each row the density's item height, a compact region's included, and scrolls by that height. `TreeVirtualizeTests.Tree_ShouldTakeTheDensitysRowHeight_WhenItHasNoItemSize`, `TreeVirtualizeTests.Render_ShouldLeaveTheRowHeightToTheDensity_WhenItemSizeIsNotGiven`
+- [x] `Size` sets the rows' height and text size, at either density, in a virtualized tree too. `TreeVirtualizeTests.Tree_ShouldGiveItsRowsTheHeightOfItsSize_WhenScrolledFarDown`, `trailblazor.css`
 - [x] A tab stop stays in the tree when a loading row goes away. `TreeViewTests.Keyboard_ShouldKeepATabStopInTheTree_WhenFocusLeavesALoadingRowBeforeItGoes`
 - [x] A focused row shows a focus ring. `trailblazor.css`
 - [x] A disabled row's checkbox fades, as its text does. `TreeViewTests.Check_ShouldFadeWithItsText_WhenItsRowIsDisabled`

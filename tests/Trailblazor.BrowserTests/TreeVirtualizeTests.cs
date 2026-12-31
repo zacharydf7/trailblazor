@@ -121,6 +121,70 @@ public class TreeVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.InRange(await tree.Locator("[role=treeitem]").CountAsync(), 7, 60);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldGiveItsRowsTheHeightOfItsSize_WhenScrolledFarDown(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+
+        foreach (var (size, height) in new[] { ("Small", 28), ("Medium", 32), ("Large", 40) })
+        {
+            var tree = page.GetByRole(AriaRole.Tree, new() { Name = $"{size} rows" });
+            await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+            await tree.ScrollIntoViewIfNeededAsync();
+            await tree.EvaluateAsync($"tree => tree.scrollTop = 1000 * {height}");
+            var far = tree.Locator("[role=treeitem][data-text='Number 1001']");
+            await Expect(far).ToBeInViewportAsync();
+            var box = await far.EvaluateAsync<double[]>("""
+                row => {
+                    const own = row.getBoundingClientRect();
+                    return [own.height, own.top - row.parentElement.getBoundingClientRect().top];
+                }
+                """);
+            Assert.Equal(height, box[0], 0.5);
+            Assert.InRange(box[1], -2, 2);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldOpenAtItsChoiceAndReachTheOthers_WhenItsTreeIsVirtualized(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Number ") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        await Expect(field).ToHaveTextAsync("Number 1500");
+        var tree = page.GetByRole(AriaRole.Dialog, new() { Name = "Number", Exact = true }).GetByRole(AriaRole.Tree);
+        ILocator Number(int number) => tree.Locator($"[role=treeitem][data-text='Number {number}']");
+
+        var filter = page.GetByRole(AriaRole.Searchbox, new() { Name = "Filter" });
+        // From code, then by its button: the filter box keeps focus and stays above the rows.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open the numbers" }).ClickAsync();
+        await Expect(Number(1500)).ToBeInViewportAsync(new() { Ratio = 1 });
+        await Expect(filter).ToBeFocusedAsync();
+        await Expect(filter).ToBeInViewportAsync(new() { Ratio = 1 });
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(tree).ToBeHiddenAsync();
+
+        await field.ClickAsync();
+        await Expect(filter).ToBeFocusedAsync();
+        await Expect(Number(1500)).ToBeInViewportAsync(new() { Ratio = 1 });
+        await Expect(filter).ToBeInViewportAsync(new() { Ratio = 1 });
+        var (box, row) = ((await filter.BoundingBoxAsync())!, (await Number(1500).BoundingBoxAsync())!);
+        Assert.True(row.Y >= box.Y + box.Height - 1,
+            $"The row at {row.Y} is under the filter box, which ends at {box.Y + box.Height}.");
+        Assert.InRange(await tree.GetByRole(AriaRole.Treeitem).CountAsync(), 5, 80);
+
+        await Number(1500).FocusAsync();
+        await page.Keyboard.PressAsync("End");
+        await Expect(Number(2000)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByLabel("Picked")).ToHaveTextAsync("2000");
+
+        await page.Tb().TreeSelect("Number").FilterAsync("1234");
+        await Expect(tree.GetByRole(AriaRole.Treeitem)).ToHaveTextAsync(["Number 1234"]);
+        await Number(1234).ClickAsync();
+        await Expect(page.GetByLabel("Picked")).ToHaveTextAsync("1234");
+    }
+
     private static ILocator Tree(IPage page) => page.GetByRole(AriaRole.Tree, new() { Name = Atlas });
 
     private static ILocator Row(IPage page, string text) =>

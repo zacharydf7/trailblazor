@@ -15,7 +15,23 @@
 <TbTreeView TItem="int" TKey="int" AriaLabel="Late rows" Items="_late" ItemText="@(number => $"Number {number}")"
             Virtualize Style="block-size: 12rem" />
 
+@* Each size's rows, which a virtualized tree has to know the height of. *@
+@foreach (var size in Enum.GetValues<Size>())
+{
+    <TbTreeView TItem="int" TKey="int" AriaLabel="@($"{size} rows")" Items="Many" Size="size" Virtualize
+                ItemText="@(number => $"Number {number}")" Style="block-size: 12rem" />
+}
+
+@* A field that opens at a row far down a long tree. *@
+<TbButton OnClick="() => _open = true">Open the numbers</TbButton>
+<TbTreeSelect TItem="int" TKey="int?" Label="Number" Items="Many" KeySelector="number => number"
+              ItemText="@(number => $"Number {number}")" Virtualize Filterable @bind-Value="_picked"
+              @bind-Open="_open" />
+<output aria-label="Picked">@_picked</output>
+
 @code {
+    private int? _picked = 1500;
+    private bool _open;
     private static readonly List<int> Many = [.. Enumerable.Range(1, 2000)];
 
     private List<int> _numbers = [1, 2, 3];

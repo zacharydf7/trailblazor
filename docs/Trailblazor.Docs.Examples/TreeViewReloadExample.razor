@@ -1,7 +1,7 @@
 <TbStack Gap="3" Style="max-inline-size: 26rem">
     <TbTreeView TItem="Folder" TKey="int" AriaLabel="Shared folders" Items="_folders" KeySelector="folder => folder.Id"
                 ChildrenSelector="folder => folder.Children" ItemText="folder => folder.Name"
-                @bind-SelectedKeys="_selected" />
+                @bind-SelectedKey="_selected" />
     <TbStack Gap="3" Align="Align.Start">
         <TbButton OnClick="Load">Reload</TbButton>
         <output aria-label="Loads">Loaded @_loads @(_loads == 1 ? "time" : "times").</output>
@@ -10,7 +10,7 @@
 
 @code {
     private Folder[] _folders = [];
-    private IReadOnlyCollection<int> _selected = [];
+    private int _selected;
     private int _loads;
 
     protected override void OnInitialized() => Load();

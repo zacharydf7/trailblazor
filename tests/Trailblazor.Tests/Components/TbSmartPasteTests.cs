@@ -461,6 +461,19 @@ public class TbSmartPasteTests : BunitContext
     private static readonly (string Name, object? Value)[] Hikers =
         [("Items", new[] { "Ana", "Bo", "Cy", "Di" }), ("ItemText", (Func<string, string>)(hiker => $"{hiker} V."))];
 
+    [Fact]
+    public async Task PasteAsync_ShouldLeaveATransferListsDisabledItemsWhereTheyAre_WhenTheTextNamesThem()
+    {
+        Finds(new() { ["Hikers"] = "Ana V.\nCy V." });
+        var cut = RenderForm(builder => Field<TbTransferList<string>, IReadOnlyList<string>>(builder, "Hikers",
+            [.. Hikers, ("Value", new[] { "Di" }),
+                ("ItemDisabled", (Func<string, bool>)(hiker => hiker is "Ana" or "Di"))]));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal(["Cy", "Di"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Hikers"]));
+    }
+
     private static Task<IEnumerable<string>> FindNothing(string text, CancellationToken token) =>
         Task.FromResult<IEnumerable<string>>([]);
 

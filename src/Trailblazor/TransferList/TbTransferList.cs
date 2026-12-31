@@ -41,6 +41,23 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     [Parameter]
     public Func<TItem, IEnumerable<string>>? ItemKeywords { get; set; }
 
+    /// <summary>Shows an item in place of its text, in both lists. The text still names the item for screen readers,
+    /// type-ahead and the filter boxes. Give the text any words the template adds, such as a count, so screen reader
+    /// and voice control users get them too.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Whether an item has to stay in the list it's in. Buttons, a double-click and pasted text leave it
+    /// there.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Why an item can't be moved, shown under it and read as its description. The arrow keys then stop on
+    /// the item, though they skip a disabled one with no reason. It applies only while <see cref="ItemDisabled"/> says
+    /// the item is off.</summary>
+    [Parameter]
+    public Func<TItem, string?>? ItemDisabledReason { get; set; }
+
     /// <summary>Decides whether two items are the same, such as entities matched by id, so a chosen item loaded again
     /// still matches its item. Defaults to the items' own equality.</summary>
     [Parameter]
@@ -115,6 +132,10 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private bool IsChosen(TItem item) => Value?.Any(chosen => Same(chosen, item)) ?? false;
 
+    private bool IsOff(TItem item) => ItemDisabled?.Invoke(item) ?? false;
+
+    private string? ReasonFor(TItem item) => IsOff(item) ? ItemDisabledReason?.Invoke(item) : null;
+
     private bool Same(TItem one, TItem other) => (Comparer ?? EqualityComparer<TItem>.Default).Equals(one, other);
 
     private string TextOf(TItem item) => ItemText?.Invoke(item) ?? Convert.ToString(item, CultureInfo.CurrentCulture)
@@ -127,12 +148,12 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     private static string Format(string format, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, format, args);
 
-    // Marked items that a filter hides or a move takes away aren't moved again.
+    // Marked items that a filter hides, a move takes away or the app has since turned off aren't moved.
     private IReadOnlyList<TItem> Shown(IReadOnlyList<TItem> marked, IEnumerable<TItem> shown) =>
-        [.. marked.Where(item => shown.Any(other => Same(other, item)))];
+        [.. marked.Where(item => !IsOff(item) && shown.Any(other => Same(other, item)))];
 
     private protected override IEnumerable<(string? Text, object? Value)> PasteChoices =>
-        Items.Select(item => ((string?)TextOf(item), (object?)item));
+        Items.Where(item => !IsOff(item)).Select(item => ((string?)TextOf(item), (object?)item));
 
     private protected override bool PastesSeveral => true;
 
@@ -151,7 +172,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private async Task MoveAsync(IEnumerable<TItem> moving, bool toChosen)
     {
-        var moved = moving.ToList();
+        var moved = moving.Where(item => !IsOff(item)).ToList();
         if (!Editable || moved.Count == 0)
         {
             return;

@@ -564,10 +564,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<GridState> StateChanged { get; set; }
 
-    /// <summary>Lets the user resize the columns: by dragging a header's edge, or from its column menu, which the keys
-    /// and a single click or tap reach. The first resize fixes every column at the width it has, so the others don't
-    /// move; the widths are kept in <see cref="State"/>. A column opts out with
-    /// <see cref="TbColumnBase{TItem}.Resizable"/>.</summary>
+    /// <summary>Lets the user resize the columns: by dragging a header's edge, by double-clicking it to fit the column
+    /// to its content, or from its column menu, which the keys and a single click or tap reach. The first resize fixes
+    /// every column at the width it has, so the others don't move; the widths are kept in <see cref="State"/>. A column
+    /// opts out with <see cref="TbColumnBase{TItem}.Resizable"/>.</summary>
     [Parameter]
     public bool ResizableColumns { get; set; }
 

@@ -8,7 +8,7 @@
                 ChildrenSelector="place => place.Children" ItemText="place => place.Name"
                 ItemIcon="place => place.Children is null ? ExampleIcons.Trail : ExampleIcons.Folder"
                 ItemSelectable="place => place.Children is null" InitialExpandDepth="1"
-                Filter="@(string.IsNullOrWhiteSpace(_search) ? null : Matches)" @bind-SelectedKeys="_selected"
+                Filter="@(string.IsNullOrWhiteSpace(_search) ? null : Matches)" @bind-SelectedKey="_selected"
                 OnActivate="Open">
         <ItemEndTemplate>
             @if (context.Item.Children is { } trails)
@@ -28,7 +28,7 @@
     ];
 
     private string? _search;
-    private IReadOnlyCollection<int> _selected = [];
+    private int _selected;
     private string? _opened;
 
     // A region opens and closes in place, so only a trail counts as opened.

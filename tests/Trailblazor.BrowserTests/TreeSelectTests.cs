@@ -52,6 +52,27 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldFocusItsChoice_WhenItOpensWithoutAFilterBox(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-select-states");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Picked trail") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        var choice = page.GetByRole(AriaRole.Treeitem, new() { Name = "Pine Hollow" });
+
+        // The choice is inside a closed region the first time, and focus was on another row the second.
+        await field.ClickAsync();
+        await Expect(choice).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(page.GetByRole(AriaRole.Treeitem, new() { Name = "North ridge" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(field).ToBeFocusedAsync();
+        await Expect(field).Not.ToHaveAttributeAsync("data-open", "");
+
+        await field.ClickAsync();
+        await Expect(choice).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelectLocator_ShouldUncheckEveryRow_WhenTheRegionIsPartlyChecked(string browser)
     {
         var page = await OpenAsync(browser, "/tree-select-states");

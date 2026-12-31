@@ -1,0 +1,24 @@
+<TbStack Gap="3">
+    <TbTransferList TItem="Gear" Label="Packing list" Items="AllGear"
+                    ItemText="@(gear => $"{gear.Name}, {gear.Grams} g")"
+                    Labels="@(new() { Available = "At home", Chosen = "In the pack" })" @bind-Value="_packed">
+        <ItemTemplate>
+            <TbStack Row Gap="3" Justify="Justify.SpaceBetween" Align="Align.Baseline">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.Grams g</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbTransferList>
+    <output aria-label="Pack weight">The pack weighs @_packed.Sum(gear => gear.Grams) g.</output>
+</TbStack>
+
+@code {
+    private static readonly Gear[] AllGear =
+    [
+        new("Tent", 1200), new("Sleeping bag", 890), new("Stove", 95), new("Water filter", 85), new("Headlamp", 80),
+    ];
+
+    private IReadOnlyList<Gear> _packed = [AllGear[0]];
+
+    private sealed record Gear(string Name, int Grams);
+}

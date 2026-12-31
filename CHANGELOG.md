@@ -296,6 +296,12 @@ from both.
 - `TbTreeSelect` binds a nullable key, such as a category's `int? ParentId`. Clearing it gives null, and a key of 0 can be chosen (#1198).
 - `page.Tb().SettleAsync()` and `ScreenshotAsync` no longer time out when Firefox keeps an element hovered after the pointer has left the page. They move the pointer over the page and off it again (#1117).
 - A PDF viewer with `PdfPageColors.Theme` takes the new theme's colors when an app hides it, changes the theme and shows it again within one frame (#1145).
+- Double-clicking the edge of a resizable column's header in `TbDataGrid` fits the column to its content, as its menu does. A press on the edge that doesn't drag it no longer fixes every column's width, so it raises no `StateChanged`. The Playwright helper `FitColumnAsync` double-clicks the edge, and `ResizeColumnAsync` returns at once when the column is already that wide (#1245).
+- `TbToolbarButton` takes a `Tone`, such as `Tone.Danger` for a delete, which also colors its item in the overflow menu (#1245).
+- `TbTransferList` takes `ItemTemplate`, which draws its items, and `ItemDisabled` and `ItemDisabledReason`, which keep an item in the list it's in and say why (#1245).
+- `TbTreeView` takes `SelectedKey` for a tree that selects one row, to bind the key itself instead of a collection, and `Size`, which sets the rows' height and text size (#1245).
+- `TbTreeSelect` and `TbMultiTreeSelect` take `Virtualize`, which renders only the rows in view, for a tree of thousands of rows (#1245).
+- `TbTreeSelect` opens its tree at the chosen item, as a select opens its list: the branches above the item open, and the tree scrolls to it. It used to open at the top, or at the row that last had focus. The filter box stays in view above a long tree that scrolls (#1245).
 
 #### 2027-01-01
 

@@ -51,7 +51,7 @@
                                 InitialExpandDepth="InitialExpandDepth" AriaLabel="@ShownLabel" Filter="FilterMatch"
                                 FilterKeepsDescendants SelectedKeys="SelectedKeys" Checkable="ChecksRows"
                                 CheckedKeys="CheckedKeys" CheckedKeysChanged="CheckedAsync"
-                                CascadeChecks="CascadesChecks"
+                                CascadeChecks="CascadesChecks" Virtualize="Virtualize"
                                 EmptyContent="@(FilterMatch is null ? null : NoMatches)"
                                 Labels="@(Labels.Tree ?? new())" Class="tb-tree-select__tree" />
                 </CascadingValue>
@@ -76,6 +76,7 @@
     private protected TbTreeView<TItem, TKey>? Tree => _tree;
     private bool _open;
     private bool _lastOpen;
+    private bool _openedAtChoice;
     private string? _filter;
     private int? _announcedMatches;
 
@@ -152,6 +153,11 @@
     /// <see cref="LoadChildren"/> it skips branches that haven't been opened.</summary>
     [Parameter]
     public bool Filterable { get; set; }
+
+    /// <summary>Renders only the rows in view, and a few either side, so a tree of thousands of rows opens quickly.
+    /// Every row is then one height, with its text on one line.</summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
 
     /// <summary>The words the field shows and says to screen readers, such as the filter box's name. Each one left
     /// null uses the app's text.</summary>
@@ -376,6 +382,33 @@
         if (open != Open)
         {
             await OpenChanged.InvokeAsync(open);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_open == _openedAtChoice)
+        {
+            return;
+        }
+
+        _openedAtChoice = _open;
+        // With no one choice, as in a multi tree select, the tree opens where it was left.
+        if (_tree is null || SelectedKeys is not { Count: > 0 } chosen)
+        {
+            return;
+        }
+
+        if (_open)
+        {
+            // With a filter box, focus stays there, and only the popup's scroll moves.
+            await _tree.OpenAtAsync(chosen.First(), focus: !Filterable);
+        }
+        else
+        {
+            _tree.ForgetFocus();
         }
     }
 

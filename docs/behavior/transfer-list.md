@@ -21,6 +21,7 @@ Familiar apps: the "Customize toolbar" and "Choose columns" dialogs in desktop a
 - [x] With `Reorderable`, Move up and Move down make each marked item change places with the one shown beside it. Items marked next to each other move together, those already at that end stay, and an item a filter hides keeps its place. `TbTransferListTests.Reorder_ShouldMoveEachMarkedItemPastItsNeighbor_WhenGivenMarks`, `TbTransferListTests.Reorder_ShouldLeaveHiddenItemsInPlace_WhenTheListIsFiltered`, `TransferListTests.MoveUpAsync_ShouldMoveOnlyTheItemsNamedAndWaitForThem_WhenCalled`
 - [x] With `Reorderable`, the chosen list shows the order of `Value`, and an item moved to it goes to its end, even one that was chosen before. `TbTransferListTests.MoveAsync_ShouldPutItemsAtTheEnd_WhenReorderable`, `TbTransferListTests.Value_ShouldShowInItsOwnOrder_WhenTheAppReordersIt`
 - [x] Its label and helper text are the size of a text field's. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`
+- [x] An item that `ItemDisabled` keeps in its list stays there on a double-click, a move button, Move all and a smart paste, even when it was marked before the app turned it off, and Move all is off when every item is kept. `TbTransferListTests.Item_ShouldStayInItsListWithItsReason_WhenItIsDisabled`, `TbTransferListTests.MoveAll_ShouldLeaveTheDisabledItemsBehind_WhenBothListsHaveOne`, `TbTransferListTests.MoveAll_ShouldBeOff_WhenEveryItemOfTheListIsDisabled`, `TbTransferListTests.Move_ShouldLeaveAMarkedItemBehind_WhenTheAppTurnsItOffAfterItWasMarked`, `TbSmartPasteTests.PasteAsync_ShouldLeaveATransferListsDisabledItemsWhereTheyAre_WhenTheTextNamesThem`
 
 ## Touch
 
@@ -39,6 +40,7 @@ Familiar apps: the "Customize toolbar" and "Choose columns" dialogs in desktop a
 - [x] `Labels` replaces the titles, an empty list's text, the filter boxes' labels, the move buttons' names and the announcements after a move. `TbTransferListTests.Labels_ShouldWordTheTitlesFiltersMovesAndAnnouncement_WhenGiven`
 - [x] A move is read out with how many items moved and to which list. `TbTransferListTests.MoveAsync_ShouldMoveTheMarkedItemsKeepingTheItemsOrderAndSaySo_WhenCalled`
 - [x] After Move up or Move down, each item that moved is read out with its new position. `TbTransferListTests.Reorder_ShouldSayWhereEachItemIsNow_WhenSeveralMove`
+- [x] An item drawn by an `ItemTemplate` is still named by its text. `TbTransferListTests.Options_ShouldShowTheTemplateAndKeepTheTextAsTheirName_WhenItemTemplateIsSet`
 
 ## States
 

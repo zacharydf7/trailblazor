@@ -135,6 +135,72 @@ public class TbTransferListTests : BunitContext
     }
 
     [Fact]
+    public void Options_ShouldShowTheTemplateAndKeepTheTextAsTheirName_WhenItemTemplateIsSet()
+    {
+        var cut = RenderCrew([Hikers[2]], parameters => parameters.Add(list => list.ItemTemplate,
+            hiker => builder => builder.AddMarkupContent(0, $"<b>{hiker.Name}</b> no. {hiker.Id}")));
+
+        Assert.Equal(["Avery no. 1", "Blake no. 2", "Devon no. 4", "Casey no. 3"],
+            cut.FindAll("[role=option]").Select(option => option.TextContent.Trim()));
+        Assert.Equal(["Avery", "Blake", "Devon", "Casey"],
+            cut.FindAll("[role=option]").Select(option => option.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public async Task Item_ShouldStayInItsListWithItsReason_WhenItIsDisabled()
+    {
+        var cut = RenderCrew([Hikers[2], Hikers[3]], parameters => parameters
+            .Add(list => list.ItemDisabled, hiker => hiker.Id is 1 or 3)
+            .Add(list => list.ItemDisabledReason, hiker => hiker.Id == 1 ? "On leave" : null));
+        AngleSharp.Dom.IElement Option(string name) =>
+            cut.FindAll("[role=option]").Single(option => option.TextContent.Contains(name, StringComparison.Ordinal));
+
+        await Option("Avery").DoubleClickAsync(new());
+        await Option("Casey").DoubleClickAsync(new());
+
+        Assert.Empty(Changes);
+        Assert.Equal(["true", "true"], [Option("Avery").GetAttribute("aria-disabled"),
+            Option("Casey").GetAttribute("aria-disabled")]);
+        Assert.Contains("On leave", Option("Avery").TextContent);
+    }
+
+    [Fact]
+    public async Task MoveAll_ShouldLeaveTheDisabledItemsBehind_WhenBothListsHaveOne()
+    {
+        var cut = RenderCrew([Hikers[2], Hikers[3]], parameters => parameters
+            .Add(list => list.ItemDisabled, hiker => hiker.Id is 1 or 3));
+
+        await cut.Find("[data-part=move-all-chosen]").ClickAsync(new());
+        cut.Render(parameters => parameters.Add(list => list.Value, Changes[^1]));
+        await cut.Find("[data-part=move-all-available]").ClickAsync(new());
+
+        Assert.Equal([["Blake", "Casey", "Devon"], ["Casey"]], Changes.Select(Names));
+    }
+
+    [Fact]
+    public void MoveAll_ShouldBeOff_WhenEveryItemOfTheListIsDisabled()
+    {
+        var cut = RenderCrew([Hikers[2]], parameters => parameters
+            .Add(list => list.ItemDisabled, hiker => hiker.Id == 3));
+
+        Assert.Equal("true", cut.Find("[data-part=move-all-available]").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find("[data-part=move-all-chosen]").GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public async Task Move_ShouldLeaveAMarkedItemBehind_WhenTheAppTurnsItOffAfterItWasMarked()
+    {
+        var cut = RenderCrew([]);
+        await cut.FindAll("[role=option]")[0].ClickAsync(new());
+        await cut.FindAll("[role=option]")[1].ClickAsync(new());
+
+        cut.Render(parameters => parameters.Add(list => list.ItemDisabled, hiker => hiker.Id == 1));
+        await cut.Find("[data-part=move-chosen]").ClickAsync(new());
+
+        Assert.Equal(["Blake"], Names(Changes.Single()));
+    }
+
+    [Fact]
     public async Task MoveAll_ShouldMoveOnlyTheItemsTheFilterShows_WhenTheListIsFiltered()
     {
         var cut = RenderCrew([], parameters => parameters.Add(list => list.Filterable, true));

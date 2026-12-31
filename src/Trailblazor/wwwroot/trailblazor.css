@@ -9066,6 +9066,20 @@
         font-size: var(--tb-font-size-sm);
     }
 
+    /* A tree select's popup scrolls as one, so its filter box sticks to the top, and scroll padding as tall as the box
+       keeps it from covering the row the popup opens at. */
+    .tb-tree-select__filter {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        background: var(--tb-color-surface-raised);
+    }
+
+    .tb-tree-select__popover .tb-popover__panel:has(> .tb-tree-select__filter) {
+        scroll-padding-block-start: calc(2 * var(--tb-space-2) + var(--tb-font-size-sm) * var(--tb-line-height-tight)
+            + 1px);
+    }
+
     .tb-select__filter:focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: calc(-1 * var(--tb-focus-ring-width));
@@ -10964,12 +10978,26 @@
     .tb-tree {
         --tb-tree-indent: 1.25rem;
         --_tb-tree-toggle: 1.5rem;
+        /* A tree inside a row of a sized one takes its own size. */
+        --_tb-tree-size-height: initial;
         position: relative;
         display: flex;
         flex-direction: column;
         color: var(--tb-color-text);
         font-family: inherit;
         font-size: var(--tb-font-size-sm);
+    }
+
+    /* The steps are a list box's, and follow the density. They win over --tb-tree-item-height, which sets only a
+       medium tree's rows. */
+    .tb-tree--small {
+        --_tb-tree-size-height: max(24px, calc(var(--tb-item-height) - 4px));
+        font-size: var(--tb-font-size-xs);
+    }
+
+    .tb-tree--large {
+        --_tb-tree-size-height: calc(var(--tb-item-height) + 8px);
+        font-size: var(--tb-font-size-md);
     }
 
     /* Narrow panels keep deep rows readable by indenting less. */
@@ -11013,7 +11041,7 @@
         display: flex;
         align-items: center;
         gap: var(--tb-space-1);
-        min-block-size: var(--tb-tree-item-height, var(--tb-item-height));
+        min-block-size: var(--_tb-tree-size-height, var(--tb-tree-item-height, var(--tb-item-height)));
         padding-inline: calc(var(--_tb-tree-level) * var(--tb-tree-indent)) var(--tb-space-2);
         border-radius: var(--tb-tree-item-radius, var(--tb-radius-sm));
         cursor: default;
@@ -11026,7 +11054,7 @@
 
     /* Every row of a virtualized tree is one size, so a spacer can stand in for the rows it leaves out. */
     .tb-tree--virtual {
-        --_tb-tree-row-size: var(--tb-tree-item-height, var(--tb-item-height));
+        --_tb-tree-row-size: var(--_tb-tree-size-height, var(--tb-tree-item-height, var(--tb-item-height)));
         overflow-y: auto;
     }
 

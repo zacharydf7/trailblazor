@@ -1,0 +1,15 @@
+@* The trip's leader has to stay on it, and Tariq can't join while an earlier trip is still under way. *@
+<TbTransferList TItem="Hiker" Label="Weekend trip" Items="Hikers" ItemText="hiker => hiker.Name"
+                ItemDisabled="hiker => hiker.Reason is not null" ItemDisabledReason="hiker => hiker.Reason"
+                Labels="@(new() { Available = "Free that weekend", Chosen = "On the trip" })" @bind-Value="_going" />
+
+@code {
+    private static readonly Hiker[] Hikers =
+    [
+        new("Avery", "Leads this trip."), new("Jun"), new("Mara"), new("Priya"), new("Tariq", "On another trip."),
+    ];
+
+    private IReadOnlyList<Hiker> _going = [Hikers[0], Hikers[2]];
+
+    private sealed record Hiker(string Name, string? Reason = null);
+}

@@ -6862,11 +6862,14 @@ public static class ExampleCatalog
             Sections =
             [
                 new("overflow", "Buttons that move into a menu", "A `TbToolbarButton` with no room moves into a menu "
-                    + "at the toolbar's end, keeping its text and action. A `TbToolbarSeparator` draws a line between "
-                    + "groups of buttons, and becomes a line in the menu when buttons on both sides of it move. Other "
-                    + "content, such as a toggle group, never moves. Drag the frame's corner here to see it happen. "
-                    + "A disabled icon button with a `DisabledReason`, such as the Share notes button here, shows its "
-                    + "name and the reason in one tooltip, and in the menu the reason is its item's description.",
+                    + "at the toolbar's end, keeping its text and action. Other content, such as a toggle group, "
+                    + "never moves. Drag the frame's corner here to see it happen.\n\n"
+                    + "- A `TbToolbarSeparator` draws a line between groups of buttons, and becomes a line in the menu "
+                    + "when buttons on both sides of it move.\n"
+                    + "- `Tone` colors a button and its item in the menu, as on the red Delete note here. A toggle's "
+                    + "item keeps the menu's own color.\n"
+                    + "- A disabled icon button with a `DisabledReason`, such as the Share notes button here, shows "
+                    + "its name and the reason in one tooltip, and in the menu the reason is its item's description.",
                     typeof(ToolbarExample)),
                 new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a "
                     + "`TbToolbarButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside "
@@ -15146,8 +15149,9 @@ public static class ExampleCatalog
                 new("choose-one", "Choosing one item", "`Items`, `KeySelector`, `ItemText` and `ChildrenSelector` "
                     + "build the tree as they do for a tree view, and `@bind-Value` holds the chosen item's key. "
                     + "Choosing an item, by click, Enter or Space, closes the tree and shows its text in the field; "
-                    + "choosing the item already chosen just closes it. The key type's default, such as 0 for an "
-                    + "`int`, means nothing is chosen.\n\n"
+                    + "choosing the item already chosen just closes it. The tree opens at the chosen item, with the "
+                    + "branches above it open. The key type's default, such as 0 for an `int`, means nothing is "
+                    + "chosen.\n\n"
                     + "- `ItemSelectable` lets headings such as a region open without being chosen.\n"
                     + "- `ItemIcon` puts an icon before an item's text, and `ItemDisabled` shows an item that can't be "
                     + "chosen, here the closed Summit Gate.\n"
@@ -15173,7 +15177,8 @@ public static class ExampleCatalog
                     + "then. A branch that loads no items becomes a plain item. With `ChildrenSelector`, `HasChildren` "
                     + "makes a heading with no items openable. The filter covers only the branches loaded so far. "
                     + "`UnmatchedText` names a value whose item hasn't loaded, such as the saved Cedar Flats here, in "
-                    + "a region not yet opened.\n\nIf a load fails, a row in the tree offers to try again, and "
+                    + "a region not yet opened. The tree then opens at its first item, since it can't tell which "
+                    + "region holds the saved one.\n\nIf a load fails, a row in the tree offers to try again, and "
                     + "`OnLoadFailed` gets the exception. Check the box, then open a region.",
                     typeof(TreeSelectLoadExample)),
                 new("choose-several", "Choosing several items", "`TbMultiTreeSelect` binds a list of keys. Its tree "
@@ -15188,7 +15193,7 @@ public static class ExampleCatalog
                     + "part of the value.\n"
                     + "- The value lists keys in tree order, except that with `LoadChildren` the keys of loaded items "
                     + "come after the rest.\n"
-                    + "- The filter, `LoadChildren` and `UnmatchedText` work as they do for one item.",
+                    + "- The filter, `LoadChildren`, `UnmatchedText` and `Virtualize` work as they do for one item.",
                     typeof(MultiTreeSelectExample)),
                 new("limit", "A limit on choices", "`MaxSelected` caps how many items a `TbMultiTreeSelect` takes. "
                     + "Each item whose check would pass the limit is disabled until another is unchecked.\n\n"
@@ -15207,6 +15212,10 @@ public static class ExampleCatalog
                     + "- A value the app sets isn't held to the limit, so check the limit on the server too.\n\n"
                     + "`InitialExpandDepth` sets how many levels start open, here one.",
                     typeof(MultiTreeSelectLimitExample)),
+                new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so a tree of thousands "
+                    + "of rows opens quickly, here ten thousand weather stations with the chosen one in view. The keys, "
+                    + "typing and the filter reach every row. Each row is the same height, with its text on one line.",
+                    typeof(TreeSelectVirtualExample)),
                 new("required", "Required", "`Required` shows a marker, and screen readers hear the field as "
                     + "required. Once the field is changed or its form validates, a message shows while nothing is "
                     + "chosen.", typeof(TreeSelectRequiredExample)),
@@ -18007,6 +18016,13 @@ public static class ExampleCatalog
                     + "`Filterable` adds a filter box above each list, which then shows only the items whose text "
                     + "contains what's typed, ignoring case and accents. `ItemKeywords` adds other words that find an "
                     + "item, here each hiker's trail name: type \"moss\" to find Avery.", typeof(TransferListExample)),
+                new("templates", "Templates", "`ItemTemplate` draws each item, in both lists. Screen readers, typing "
+                    + "and the filter boxes go by `ItemText`, so it needs any words the template adds, here the "
+                    + "weight.", typeof(TransferListTemplateExample)),
+                new("items-that-stay", "Items that stay", "`ItemDisabled` keeps an item in the list it's in, and "
+                    + "`ItemDisabledReason` says why. The buttons, a double-click and a `TbSmartPaste` all leave it "
+                    + "there. With `Reorderable`, it can't be marked to change its place, though other items still "
+                    + "move past it.", typeof(TransferListStayExample)),
                 new("order", "Putting the chosen items in order", "With `Reorderable`, the chosen list shows the order "
                     + "of `Value`, and people can change it. Mark items, then press Move up or Move down beside the "
                     + "list, or Alt+Up or Alt+Down in the list, to move them one place.\n\n"
@@ -18023,9 +18039,11 @@ public static class ExampleCatalog
             Api = [typeof(TbTransferList<>), typeof(TransferListLabels), typeof(FieldClasses)],
             Keyboard =
             [
-                new(["Down", "Up"], "Moves through a list's items.") { When = "In a list" },
+                new(["Down", "Up"], "Moves through a list's items, skipping a disabled one that gives no reason.")
+                    { When = "In a list" },
                 new(["Space"], "Marks or unmarks the active item.") { When = "In a list" },
-                new(["Ctrl+A", "Cmd+A"], "Marks every item in the list.") { When = "In a list" },
+                new(["Ctrl+A", "Cmd+A"], "Marks every item in the list that isn't disabled and that a filter doesn't "
+                    + "hide.") { When = "In a list" },
                 new(["Tab"], "Moves from a list to the move buttons, then to the other list. With `Reorderable`, Move "
                     + "up and Move down come after the chosen list."),
                 new(["Enter", "Space"], "Moves the marked items, or every item, to the other list.")
@@ -18055,6 +18073,8 @@ public static class ExampleCatalog
             [
                 "A move button is turned off while it has nothing to move, but stays in the tab order, so focus stays "
                     + "on it after a move. Each shows its name as a tooltip.",
+                "An item that `ItemDisabled` keeps in its list is marked `aria-disabled`, and its reason is its "
+                    + "description. The arrow keys stop on it when it has a reason, and skip it when it has none.",
                 "Move up and Move down keep the marks, so pressing one again moves the same items further. Each turns "
                     + "off the same way while nothing is marked, or once the marked items are all at that end.",
                 "Below about 30rem wide, the lists stack, with the buttons in a row between them, and Move up and Move "
@@ -18064,6 +18084,8 @@ public static class ExampleCatalog
             [
                 "Both lists render with their items. Moving items starts working once the page is interactive, and "
                     + "a static form posts nothing for it.",
+                "An item with an `ItemTemplate` shows its `ItemText` until then, and a disabled item's reason follows "
+                    + "its text in parentheses.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             Ready = new("[role=listbox]", "each list"),
@@ -21990,8 +22012,10 @@ public static class ExampleCatalog
                 },
                 new("filter-and-select", "Filter, select and open", "Rows come from `Items`. Typing in the field "
                     + "filters them and keeps each match's parents. Only trails can be selected, so a click on a region "
-                    + "opens or closes it. Double-clicking a trail or pressing Enter on it opens it. "
-                    + "`ItemEndTemplate`, or a `TbTreeItem`'s `End`, holds what sits at the end of a row, such as a "
+                    + "opens or closes it. Double-clicking a trail or pressing Enter on it opens it.\n\n"
+                    + "- `@bind-SelectedKey` holds the selected row's key. The key type's default, here 0, means no "
+                    + "row is selected.\n"
+                    + "- `ItemEndTemplate`, or a `TbTreeItem`'s `End`, holds what sits at the end of a row, such as a "
                     + "count or a button. Clicks and keys there never select, open or activate the row. A toggle "
                     + "there, such as a watch toggle, reads best with `PressedLook.Quiet`, whose pressed mark still "
                     + "shows on a selected row; see the [icon button](components/icon-button#quiet) page.",
@@ -22182,9 +22206,12 @@ public static class ExampleCatalog
                     + "item up yourself. A `TbTreeItem` with no `Value` has no key unless you put a "
                     + "`data-context-key` on it.",
                     typeof(TreeViewContextMenuExample)),
+                new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the rows' height and text "
+                    + "size, as on a list box. Each size also follows the page's density.",
+                    typeof(TreeViewSizesExample)),
                 new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so ten thousand rows "
-                    + "scroll smoothly. Every row is the same height: the density's item height, or `ItemSize` pixels "
-                    + "when set. The rows scroll in a tree given a height or in the page's own scroll. Here "
+                    + "scroll smoothly. Every row is the same height, set by `Size`, or by `ItemSize` in pixels. "
+                    + "The rows scroll in a tree given a height or in the page's own scroll. Here "
                     + "`SelectionFollowsFocus`, which applies to single selection, selects each row the arrows, Home, "
                     + "End or typing move to. `Virtualize` needs `Items`.",
                     typeof(TreeViewVirtualExample)),
@@ -22973,8 +23000,9 @@ public static class ExampleCatalog
                     + "a column by dragging its header's edge, or from its column menu, which the keys and a single "
                     + "click reach. The first resize fixes every column at its width, so the others hold still.\n\n"
                     + "Resizing:\n"
-                    + "- The menu's \"Fit Surface to its content\" item sizes the column to its heading, the rows "
-                    + "drawn and its totals, each on one line, and reads the change out. With `Virtualize`, only the "
+                    + "- Double-clicking a header's edge, or the menu's \"Fit Surface to its content\" item, sizes "
+                    + "the column to its heading, the rows drawn and its totals, each on one line. The menu's item "
+                    + "also reads the change out. With `Virtualize`, only the "
                     + "rows drawn near the view count, and block content in a `CellTemplate` keeps its own lines.\n"
                     + "- Alt+R on a resizable column's header, or the menu's Resize item, resizes it with the keys: "
                     + "Left and Right change the width by 16 pixels, or 64 with Shift.\n"
@@ -23947,7 +23975,8 @@ public static class ExampleCatalog
                 new("filter", "One column's cell in the row of filter fields."),
                 new("filter-menu", "A column's filter menu: its button in the header and the popup of conditions."),
                 new("column-menu", "A column's menu, in its header, that sorts, groups, resizes, moves or hides it."),
-                new("resize", "The edge of a resizable column's header, which a drag moves."),
+                new("resize", "The edge of a resizable column's header, which a drag moves and a double-click fits to "
+                    + "the column's content."),
                 new("filter-apply", "The filter menu's Apply button."),
                 new("filter-clear", "The filter menu's Clear button."),
                 new("filter-condition", "A condition and its value in the filter menu."),
@@ -24203,9 +24232,12 @@ public static class ExampleCatalog
                     + "Region\")` or `ChooseAsync(\"Sort Region descending\")`, and the same in bUnit with `cut.Tb()`.",
                 "Pin a column from its menu the same way: `ChooseAsync(\"Pin Region to the start\")`, `\"Pin Region to "
                     + "the end\"` or `\"Unpin Region\"`.",
-                "Fit a column with `ChooseAsync(\"Fit Region to its content\")`. bUnit has no layout, so the width "
-                    + "changes only in Playwright, and arrives after the menu closes: wait for the header's "
-                    + "`data-width` to change before reading it.",
+                "In Playwright, `FitColumnAsync(\"Region\")` double-clicks the header's edge, which fits the column to "
+                    + "its content, and waits for the width. bUnit has no layout to measure, so it has no such "
+                    + "helper.",
+                "In Playwright, choosing `\"Fit Region to its content\"` from the column's menu fits the column too, "
+                    + "but the width arrives after the menu closes: wait for the header's `data-width` to change "
+                    + "before reading it. In bUnit the choice changes no width.",
                 "In bUnit, `Columns` reads the column titles in the order they show; in Playwright, use `await "
                     + "ColumnsAsync()`.",
                 "Hide or show a column from the Columns menu: `cut.Tb().Menu(\"Columns\").ChooseAsync(\"Region\")`, "

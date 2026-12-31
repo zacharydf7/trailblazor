@@ -21,7 +21,7 @@
      data-group="@MoveGroup" data-list-id="@MoveListId"
      data-follows-focus="@(FollowsFocus ? "" : null)" data-no-typeahead="@(TypeAhead ? null : "")"
      style="@(Virtualize && ItemSize is { } size ? Styles.Join($"--_tb-tree-row-size: {Px(size)}", Style) : Style)"
-     class="@ClassNames.Join("tb-tree", Disabled ? "tb-tree--disabled" : null,
+     class="@ClassNames.Join("tb-tree", ClassNames.Modifier("tb-tree", Size), Disabled ? "tb-tree--disabled" : null,
                 Virtualize ? "tb-tree--virtual" : null, InsertTemplate is null ? null : "tb-tree--inserts", Class)">
     @ChildContent
     @if (ShowEmpty && IsEmpty)

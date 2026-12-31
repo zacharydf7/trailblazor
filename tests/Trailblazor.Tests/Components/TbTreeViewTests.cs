@@ -1371,6 +1371,54 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public void SelectedKey_ShouldSelectTheRowAndReportTheNextOne_WhenBound()
+    {
+        var reported = new List<int>();
+        var cut = RenderPlaces(Nested, parameters => parameters.Bind(tree => tree.SelectedKey, 4, reported.Add));
+
+        Assert.Equal("true", Row(cut, "4").GetAttribute("aria-selected"));
+        Row(cut, "1").Click();
+
+        Assert.Equal([1], reported);
+        Assert.Equal([[1]], _selectedChanges);
+        Assert.Equal("false", Row(cut, "4").GetAttribute("aria-selected"));
+    }
+
+    [Fact]
+    public void SelectedKey_ShouldFollowTheApp_WhenItChangesOrClearsTheKey()
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectedKey, 4));
+
+        cut.Render(parameters => parameters.Add(tree => tree.SelectedKey, 1));
+        var moved = cut.FindAll("[role=treeitem][aria-selected=true]").Select(row => row.GetAttribute("data-key"));
+        Assert.Equal(["1"], moved);
+
+        cut.Render(parameters => parameters.Add(tree => tree.SelectedKey, 0));
+        Assert.Empty(cut.FindAll("[role=treeitem][aria-selected=true]"));
+    }
+
+    [Fact]
+    public void SelectedKey_ShouldLeaveTheUsersChoice_WhenTheParentRendersAgainWithTheSameKey()
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectedKey, 4));
+        Row(cut, "1").Click();
+
+        cut.Render(parameters => parameters.Add(tree => tree.SelectedKey, 4));
+
+        Assert.Equal("true", Row(cut, "1").GetAttribute("aria-selected"));
+    }
+
+    [Fact]
+    public void SelectedKey_ShouldDoNothing_WhenTheTreeTakesSeveral()
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode, SelectionMode.Multiple)
+            .Add(tree => tree.SelectedKeys, [1]).Add(tree => tree.SelectedKey, 4));
+
+        Assert.Equal(["1"],
+            cut.FindAll("[role=treeitem][aria-selected=true]").Select(row => row.GetAttribute("data-key")));
+    }
+
+    [Fact]
     public async Task SelectAsync_ShouldChangeNothing_WhenTheRowCantBeSelectedOrNoRowHasTheKey()
     {
         var cut = RenderPlaces(Nested,

@@ -8,6 +8,7 @@ Trailblazor.Testing.Playwright.TbCardLocator.TbCardLocator(Microsoft.Playwright.
 Trailblazor.Testing.Playwright.TbDatePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDateRangePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDateTimePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.FitColumnAsync(string! column) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbPaginationLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveUpAsync(params string![]! items) -> System.Threading.Tasks.Task!

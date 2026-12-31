@@ -3,7 +3,7 @@
         <TbTreeView TItem="Place" TKey="int" AriaLabel="Trails by region" Items="Regions" KeySelector="place => place.Id"
                     ChildrenSelector="place => place.Children" ItemText="place => place.Name"
                     ItemSelectable="place => place.Children is null" InitialExpandDepth="1"
-                    SelectionMode="SelectionMode.Single" SelectionFollowsFocus @bind-SelectedKeys="_selected" />
+                    SelectionMode="SelectionMode.Single" SelectionFollowsFocus @bind-SelectedKey="_selected" />
     </TbGridItem>
     <TbGridItem SpanMd="6">
         <TbSurface As="LayoutElement.Section" Outlined class="tb-p-4" aria-label="Trail details" aria-live="polite">
@@ -27,10 +27,10 @@
         new(4, "River valley", 0, [new(5, "Cedar Flats", 4), new(6, "Fern Gully", 7)]),
     ];
 
-    private IReadOnlyCollection<int>? _selected;
+    private int _selected;
 
     private Place? Selected => Regions.SelectMany(region => region.Children!)
-        .FirstOrDefault(trail => _selected?.Contains(trail.Id) == true);
+        .FirstOrDefault(trail => trail.Id == _selected);
 
     private sealed record Place(int Id, string Name, int Kilometers, Place[]? Children = null);
 }

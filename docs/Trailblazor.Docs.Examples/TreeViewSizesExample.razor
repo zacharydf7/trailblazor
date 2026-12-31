@@ -1,0 +1,16 @@
+<TbStack Row Wrap Gap="8" Align="Align.Start">
+    @foreach (var size in Enum.GetValues<Size>())
+    {
+        <TbTreeView TItem="Folder" TKey="string" AriaLabel="@($"{size} folders")" Items="Folders" Size="size"
+                    KeySelector="folder => folder.Name" ItemText="folder => folder.Name"
+                    ChildrenSelector="folder => folder.Folders" ItemIcon="_ => ExampleIcons.Folder"
+                    InitialExpandDepth="1" />
+    }
+</TbStack>
+
+@code {
+    private static readonly Folder[] Folders =
+        [new("Maps", [new("Ridge"), new("Lake")]), new("Permits", [new("Fishing")])];
+
+    private sealed record Folder(string Name, Folder[]? Folders = null);
+}

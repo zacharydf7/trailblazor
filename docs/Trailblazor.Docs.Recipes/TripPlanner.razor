@@ -34,7 +34,7 @@
         <TbTab Text="Route">North along the ridge, back by the lake.</TbTab>
     </TbTabs>
 
-    <TbTreeView TItem="string" TKey="string" AriaLabel="Stops by region" @bind-SelectedKeys="_stop">
+    <TbTreeView TItem="string" TKey="string" AriaLabel="Stops by region" @bind-SelectedKey="_stop">
         <TbTreeItem Value="@("north")" Text="North">
             <TbTreeItem Value="@("ridge")" Text="Ridge loop" />
             <TbTreeItem Value="@("lake")" Text="Lake path" />
@@ -56,7 +56,7 @@
 
     private readonly Trip _trip = new();
     private IReadOnlyList<IBrowserFile>? _map;
-    private IReadOnlyCollection<string> _stop = [];
+    private string? _stop;
     private Hike? _hike;
     private int _stops;
     private string _deleted = "no";

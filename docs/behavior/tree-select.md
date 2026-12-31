@@ -7,6 +7,7 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 ## Keyboard
 
 - [x] Enter or Space on the field opens the tree, with focus in its filter box when it has one, and Tab moves from the filter box into the tree. `TreeSelectTests.TreeSelect_ShouldChooseFromTheKeyboardAndReturnToTheField_WhenOpened`
+- [x] The tree opens at the chosen item, wherever focus was when it last closed: the branches above the item open, the item scrolls into view, and it has focus when there's no filter box. A multi tree select opens where it was left. `TbTreeSelectTests.Open_ShouldScrollToTheChosenItemAndOpenTheBranchesAboveIt_WhenItHasAValue`, `TbTreeSelectTests.Close_ShouldMakeTheChosenItemTheTabStopAgain_WhenAnotherRowHadFocus`, `TbMultiTreeSelectTests.Close_ShouldKeepTheTabStopWhereItWas_WhenRowsAreChecked`, `TreeSelectTests.TreeSelect_ShouldFocusItsChoice_WhenItOpensWithoutAFilterBox`, `TreeVirtualizeTests.TreeSelect_ShouldOpenAtItsChoiceAndReachTheOthers_WhenItsTreeIsVirtualized`
 - [x] The tree takes its own keys: the arrows move and open or close branches. `TreeSelectTests.TreeSelect_ShouldChooseFromTheKeyboardAndReturnToTheField_WhenOpened`
 - [x] Enter on an item chooses it, closes the tree and returns focus to the field. `TreeSelectTests.TreeSelect_ShouldChooseFromTheKeyboardAndReturnToTheField_WhenOpened`
 - [x] Escape closes the tree without choosing and returns focus to the field. `TreeSelectTests.TreeSelect_ShouldCloseWithoutChoosing_WhenEscapeIsPressed`
@@ -48,10 +49,12 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] `@bind-Open` opens and closes the tree from code and reports each open and close by the user, including a choice that closes it; a disabled or read-only field stays closed and reports `false` back to the parent. `TbTreeSelectTests.Open_ShouldOpenTheTree_WhenTheParentSetsIt`, `TbTreeSelectTests.Open_ShouldCloseTheTreeAndItsFilter_WhenTheParentClearsIt`, `TbTreeSelectTests.Open_ShouldStayClosedAndSaySo_WhenTheFieldCantChange`, `TbTreeSelectTests.OpenChanged_ShouldReportEachToggle_WhenTheUserOpensAndChooses`
 - [x] The tree opens 4px from the field's box, level with its start in either text direction, as a select's list does. `FieldSizeTests.Popup_ShouldOpenUnderTheFieldsBoxLevelWithItsStart_WhenOpened`
 - [x] At every `Size`, the field's height, text, chevron and padding match a select's. `FieldSizeTests.TreeSelect_ShouldLookLikeASelect_WhenTheyHaveTheSameSize`, `FieldSizeTests.Box_ShouldKeepATextFieldsHeight_WhenItHoldsNoChipsOrOneRow`
+- [x] With `Virtualize`, a tree of thousands of rows opens at the chosen one with only the rows near it drawn, and the keys and the filter reach the others. `TreeVirtualizeTests.TreeSelect_ShouldOpenAtItsChoiceAndReachTheOthers_WhenItsTreeIsVirtualized`, `TbTreeSelectTests.Virtualize_ShouldReachTheTree_WhenSet`
 
 ## Touch
 
 - [x] The button fills the field's box, and the tree's rows are the same size as a tree view's. `trailblazor.css`
+- [x] The filter box stays at the top of the popup while the tree scrolls under it. `TreeVirtualizeTests.TreeSelect_ShouldOpenAtItsChoiceAndReachTheOthers_WhenItsTreeIsVirtualized`
 - [x] The tree's rows stand off the popup's edges, as a select's options do. `TreeSelectTests.TreeSelect_ShouldSetItsRowsOffThePopupsEdges_WhenOpened`
 
 ## Focus

@@ -14,7 +14,8 @@
         <TbToolbarButton AriaLabel="Set an alert" Icon="ExampleIcons.Bell" OnClick="@(() => _last = "Set an alert")" />
         <TbToolbarSeparator />
         <TbToolbarButton AriaLabel="Mark as done" Icon="ExampleIcons.Check" OnClick="@(() => _last = "Mark as done")" />
-        <TbToolbarButton AriaLabel="Delete note" Icon="ExampleIcons.Trash" OnClick="@(() => _last = "Delete note")" />
+        <TbToolbarButton AriaLabel="Delete note" Icon="ExampleIcons.Trash" Tone="Tone.Danger"
+                         OnClick="@(() => _last = "Delete note")" />
         <TbToolbarButton AriaLabel="Share notes" Icon="ExampleIcons.Trail" Disabled
                          DisabledReason="Mark a note as done first" />
     </TbToolbar>

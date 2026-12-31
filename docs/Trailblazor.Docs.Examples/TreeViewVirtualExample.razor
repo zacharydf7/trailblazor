@@ -2,10 +2,9 @@
 <TbStack Gap="3" Style="inline-size: min(100%, 26rem)">
     <TbTreeView TItem="Place" TKey="int" AriaLabel="Trail atlas" Items="Atlas" KeySelector="place => place.Id"
                 ChildrenSelector="place => place.Children" ItemText="place => place.Name" InitialExpandDepth="1"
-                Virtualize Style="block-size: 20rem" SelectionFollowsFocus @bind-SelectedKeys="_atlasSelected" />
+                Virtualize Style="block-size: 20rem" SelectionFollowsFocus @bind-SelectedKey="_place" />
     <TbText>
-        @(_atlasSelected.Count == 0 ? "Move through the atlas with the arrow keys."
-            : $"Showing {AtlasNames[_atlasSelected.Single()]}.")
+        @(_place == 0 ? "Move through the atlas with the arrow keys." : $"Showing {AtlasNames[_place]}.")
     </TbText>
 </TbStack>
 
@@ -18,7 +17,7 @@
     private static readonly Dictionary<int, string> AtlasNames = Atlas
         .Concat(Atlas.SelectMany(region => region.Children!)).ToDictionary(place => place.Id, place => place.Name);
 
-    private IReadOnlyCollection<int> _atlasSelected = [];
+    private int _place;
 
     private sealed record Place(int Id, string Name, Place[]? Children = null);
 }

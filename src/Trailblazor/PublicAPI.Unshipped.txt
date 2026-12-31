@@ -37,8 +37,24 @@ Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.get -> Microsoft.AspNetCore.Com
 Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.set -> void
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.get -> bool?
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.set -> void
+Trailblazor.TbToolbarButton.Tone.get -> Trailblazor.Tone?
+Trailblazor.TbToolbarButton.Tone.set -> void
+Trailblazor.TbTransferList<TItem>.ItemDisabled.get -> System.Func<TItem, bool>?
+Trailblazor.TbTransferList<TItem>.ItemDisabled.set -> void
+Trailblazor.TbTransferList<TItem>.ItemDisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbTransferList<TItem>.ItemDisabledReason.set -> void
+Trailblazor.TbTransferList<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Trailblazor.TbTransferList<TItem>.ItemTemplate.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Virtualize.get -> bool
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Virtualize.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.SelectedKey.get -> TKey?
+Trailblazor.TbTreeView<TItem, TKey>.SelectedKey.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.SelectedKeyChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TKey?>
+Trailblazor.TbTreeView<TItem, TKey>.SelectedKeyChanged.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.Size.get -> Trailblazor.Size
+Trailblazor.TbTreeView<TItem, TKey>.Size.set -> void
 const Trailblazor.TbStrings.DataGridFilterNotBlank = "DataGrid.FilterNotBlank" -> string!
 const Trailblazor.TbStrings.FieldCheckFailed = "Field.CheckFailed" -> string!
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
@@ -58,6 +74,7 @@ override Trailblazor.RecurrenceJsonConverter.Read(ref System.Text.Json.Utf8JsonR
 override Trailblazor.RecurrenceJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Trailblazor.Recurrence! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Trailblazor.TbInPlaceEditor<TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
+override Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TimeZoneJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.TimeZoneInfo!
 override Trailblazor.TimeZoneJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, System.TimeZoneInfo! value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Trailblazor.DatePreset<TDate>.operator !=(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool

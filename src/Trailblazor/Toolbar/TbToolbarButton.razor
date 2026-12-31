@@ -12,15 +12,16 @@
             @if (Icon is Icon icon)
             {
                 <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@AriaLabel" Variant="Variant"
-                              Size="ShownSize" Disabled="Disabled" DisabledReason="@DisabledReason"
+                              Tone="ShownTone" Size="ShownSize" Disabled="Disabled" DisabledReason="@DisabledReason"
                               BusyWhileRunning="BusyWhileRunning" Pressed="Pressed" PressedChanged="PressedChanged"
                               OnClick="OnClick" TelemetryName="@TelemetryName" Class="@Class" Style="@Style"
                               aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts" />
             }
             else
             {
-                <TbButton @attributes="AdditionalAttributes" Variant="Variant" Size="ShownSize" Disabled="Disabled"
-                          DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
+                <TbButton @attributes="AdditionalAttributes" Variant="Variant" Tone="ShownTone" Size="ShownSize"
+                          Disabled="Disabled" DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning"
+                          Pressed="Pressed"
                           PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName"
                           Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
                           aria-keyshortcuts="@KeyShortcuts">
@@ -36,8 +37,8 @@
 }
 else
 {
-    <TbButton @attributes="AdditionalAttributes" Variant="Variant" Size="ShownSize" Disabled="Disabled"
-              DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
+    <TbButton @attributes="AdditionalAttributes" Variant="Variant" Tone="ShownTone" Size="ShownSize"
+              Disabled="Disabled" DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
               PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName" data-toolbar-item="@Id"
               Class="@Class" Style="@Style">
         @Label
@@ -64,6 +65,12 @@ else
     /// <summary>How strongly the button is drawn. Defaults to <see cref="Trailblazor.Variant.Text"/>.</summary>
     [Parameter]
     public Variant Variant { get; set; } = Variant.Text;
+
+    /// <summary>Colors the button, such as <see cref="Tone.Danger"/> for a delete, and its item in the overflow menu,
+    /// though not a toggle's. By default the button looks as a <see cref="TbButton"/> without a tone does, or as the
+    /// <see cref="TbButtonGroup"/> around it says, and the item has the menu's own text color.</summary>
+    [Parameter]
+    public Tone? Tone { get; set; }
 
     /// <summary>The height of the button and the size of its text. Defaults to the toolbar's
     /// <see cref="TbToolbar.Size"/>.</summary>
@@ -104,6 +111,12 @@ else
 
     private RenderFragment? TipContent => ShowsReason || HasTip
         ? TbButtonBase.TipLines(Name, ShowsReason ? DisabledReason : Description, Shortcut) : null;
+
+    [CascadingParameter]
+    private TbButtonGroup? Group { get; set; }
+
+    // An icon button is neutral unless the button or its group sets a tone.
+    private Tone ShownTone => Tone ?? Group?.Tone ?? (Icon is null ? default : Trailblazor.Tone.Neutral);
 
     private string DescriptionId => $"{Id}-description";
 

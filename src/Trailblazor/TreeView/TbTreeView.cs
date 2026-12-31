@@ -56,6 +56,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private HashSet<object> _checked = [];
     private IReadOnlyCollection<TKey>? _expandedFromParent;
     private IReadOnlyCollection<TKey>? _selectedFromParent;
+    private TKey? _selectedKeyFromParent;
     private IReadOnlyCollection<TKey>? _checkedFromParent;
     private object? _anchor;
     private string? _focusId;
@@ -244,13 +245,25 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public bool TypeAhead { get; set; } = true;
 
-    /// <summary>The keys of the selected rows. Bind it with <c>@bind-SelectedKeys</c>.</summary>
+    /// <summary>The keys of the selected rows. Bind it with <c>@bind-SelectedKeys</c>, or a
+    /// <see cref="SelectionMode.Single"/> tree's one key with <c>@bind-SelectedKey</c>.</summary>
     [Parameter]
     public IReadOnlyCollection<TKey>? SelectedKeys { get; set; }
 
     /// <summary>Raised when the selection changes.</summary>
     [Parameter]
     public EventCallback<IReadOnlyCollection<TKey>> SelectedKeysChanged { get; set; }
+
+    /// <summary>The key of the selected row of a <see cref="SelectionMode.Single"/> tree. Bind it with
+    /// <c>@bind-SelectedKey</c>. The key type's default, such as null for a string or 0 for an <c>int</c>, means no row
+    /// is selected, so a tree with a row whose key is 0 binds <see cref="SelectedKeys"/> instead.</summary>
+    [Parameter]
+    public TKey? SelectedKey { get; set; }
+
+    /// <summary>Raised when the selected row of a <see cref="SelectionMode.Single"/> tree changes, with the key type's
+    /// default once none is selected.</summary>
+    [Parameter]
+    public EventCallback<TKey?> SelectedKeyChanged { get; set; }
 
     /// <summary>Raised when a row is activated with Enter or a double-click. With a handler, neither one opens or
     /// closes a row that can be selected, so the handler can wait for the user, such as in a dialog. Without one,
@@ -399,16 +412,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public RenderFragment<TreeInsertContext<TItem>>? InsertTemplate { get; set; }
 
+    /// <summary>The height of the rows and the size of their text. Defaults to <see cref="Trailblazor.Size.Medium"/>,
+    /// whose height <c>--tb-tree-item-height</c> can change.</summary>
+    [Parameter]
+    public Size Size { get; set; } = Size.Medium;
+
     /// <summary>Renders only the rows in view, and a few either side, so a tree of tens of thousands of rows stays
-    /// quick. Every row is then one height: the density's, or <see cref="ItemSize"/> when set. Give the tree a height
-    /// to scroll in, or let the page scroll it. It needs <see cref="Items"/>, since <see cref="TbTreeItem{TItem}"/>s
-    /// draw their rows where they are written.</summary>
+    /// quick. Every row is then one height: the one its <see cref="Size"/> gives, or <see cref="ItemSize"/> when set.
+    /// Give the tree a height to scroll in, or let the page scroll it. It needs <see cref="Items"/>, since
+    /// <see cref="TbTreeItem{TItem}"/>s draw their rows where they are written.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
     /// <summary>The height of every row, in pixels, when <see cref="Virtualize"/> is on. When null, the default, rows
-    /// take <c>--tb-tree-item-height</c> when it is set, or else the density's item height: 32 comfortable, 28
-    /// compact.</summary>
+    /// are as tall as their <see cref="Size"/> makes them: 32 comfortable and 28 compact for a medium tree.</summary>
     [Parameter]
     public float? ItemSize { get; set; }
 
@@ -514,6 +531,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             _expandAllDepth = null;
         }
         _selected = TakeFromParent(SelectedKeys, ref _selectedFromParent, _selected);
+        if (SelectionMode == SelectionMode.Single
+            && !EqualityComparer<TKey?>.Default.Equals(SelectedKey, _selectedKeyFromParent))
+        {
+            _selectedKeyFromParent = SelectedKey;
+            _selected = EqualityComparer<TKey?>.Default.Equals(SelectedKey, default) ? [] : [SelectedKey!];
+        }
+
         _checked = TakeFromParent(CheckedKeys, ref _checkedFromParent, _checked);
         // A parent render builds or lays out the rows again only when what they come from changed.
         if (!BuiltFor.Equals(_builtFor))
@@ -888,9 +912,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         await SetExpandedAsync(_expanded.Where(other => !Equals(other, key)), asking);
     }
 
-    /// <summary>Makes the row with this key the only selected row, and raises <see cref="SelectedKeysChanged"/> if
-    /// that changes the selection. Focus stays where it is. A key no row has, or a row that can't be selected,
-    /// changes nothing.</summary>
+    /// <summary>Makes the row with this key the only selected row, and raises <see cref="SelectedKeysChanged"/>, and
+    /// in a single-selection tree <see cref="SelectedKeyChanged"/>, if that changes the selection. Focus stays where it
+    /// is. A key no row has, or a row that can't be selected, changes nothing.</summary>
     public async Task SelectAsync(TKey key)
     {
         if (_nodes.TryGetValue(key, out var node) && CanSelect(node))
@@ -933,6 +957,19 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
         await SetExpandedAsync(_expanded.Union(node.Ancestors().Select(ancestor => ancestor.Key)));
         await ScrollAfterRenderAsync(node, focus);
+    }
+
+    // A tree select's popup opens at its choice. Without a filter box, the popup has already focused the tree's tab
+    // stop. That is the choice unless a closed row hid it, so only then does focus move. A scroll the user asked for
+    // meanwhile, with Down in the filter box, stands.
+    internal Task OpenAtAsync(TKey key, bool focus) => _scrollAfterRender is not null ? Task.CompletedTask
+        : ScrollToAsync(key, focus && !_rowIndex.ContainsKey(key));
+
+    // A closed tree select's next opening starts at its choice, not at the row that had focus last.
+    internal void ForgetFocus()
+    {
+        _focusId = null;
+        StateHasChanged();
     }
 
     // Focus from outside, such as a tree select's filter box, goes to the first shown match or else the tab-stop row.
@@ -2126,7 +2163,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
 
         _selected = selected;
-        await SelectedKeysChanged.InvokeAsync(Reported(_selected));
+        var reported = Reported(_selected);
+        await SelectedKeysChanged.InvokeAsync(reported);
+        if (SelectionMode == SelectionMode.Single)
+        {
+            await SelectedKeyChanged.InvokeAsync(reported.FirstOrDefault());
+        }
     }
 
     private async Task LoadIfNeededAsync(TreeNode<TItem> node)

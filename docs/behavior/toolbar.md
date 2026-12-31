@@ -36,6 +36,7 @@ Familiar apps: Google Docs' toolbar and its overflow menu, the editor actions in
 - [x] A moved button's menu item follows its text. `TbToolbarTests.Overflow_ShouldFollowAMovedButtonsText_WhenTheButtonRendersOnItsOwn`
 - [x] A `TbToolbarSeparator` that moves becomes a menu line, but only between two items. `TbToolbarTests.Overflow_ShouldTurnSeparatorsIntoMenuLinesBetweenItems_WhenTheyMoveWithTheButtons`
 - [x] Resting on an icon button shows its text in a tooltip, and a click doesn't leave it open. `tooltip.js`
+- [x] A button's `Tone` colors it and its item in the More menu, and takes the place of the tone of a button group around it. `TbToolbarTests.Tone_ShouldColorTheButtonAndItsMenuItem_WhenSet`, `TbToolbarTests.Tone_ShouldTakeThePlaceOfTheGroups_WhenTheButtonHasItsOwn`
 
 ## Touch
 

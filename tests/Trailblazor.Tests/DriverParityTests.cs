@@ -149,6 +149,7 @@ public class DriverParityTests
         ["TrailblazorPage.SetTime(DateTimeOffset, String)"] = OwnClock,
         ["TbGridLocator.Copy()"] = "pressing Ctrl+C needs the browser's copy event; bUnit reads the same text with "
             + "SelectedCells",
+        ["TbGridLocator.FitColumn(String)"] = "bUnit has no layout to measure the column's text by",
         ["TbDockDriver.Narrow(Boolean)"] = "bUnit has no widths, so the test says the dock is narrow; on a page the dock's "
             + "own width decides",
         ["TbFileUploadLocator.Choose(FilePayload[])"] = InTestFile,

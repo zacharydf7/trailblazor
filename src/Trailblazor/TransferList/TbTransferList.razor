@@ -42,9 +42,9 @@
                                     Value="markedAvailable" ValueChanged="marked => _markedAvailable = marked">
                         @foreach (var item in available)
                         {
-                            <TbOption @key="item" Value="item" @ondblclick="_moveToChosen.For(item)">
-                                @TextOf(item)
-                            </TbOption>
+                            <TbOption @key="item" Value="item" Text="@TextOf(item)" Disabled="IsOff(item)"
+                                      DisabledReason="@ReasonFor(item)"
+                                      ChildContent="ItemTemplate?.Invoke(item)" @ondblclick="_moveToChosen.For(item)" />
                         }
                     </TbMultiListBox>
                 </div>
@@ -57,7 +57,7 @@
                     <TbIconButton Icon="BuiltInIcons.PageLast" Size="Size" data-part="move-all-chosen"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveAllLabel, ChosenTitle)"
-                                  Disabled="!Editable || available.Count == 0"
+                                  Disabled="!Editable || available.All(IsOff)"
                                   OnClick="() => MoveToChosenAsync(available)" />
                     <TbIconButton Icon="BuiltInIcons.ChevronStart" Size="Size" data-part="move-available"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
@@ -67,7 +67,7 @@
                     <TbIconButton Icon="BuiltInIcons.PageFirst" Size="Size" data-part="move-all-available"
                                   ShowTooltip FocusableWhenDisabled="!Disabled"
                                   AriaLabel="@Format(MoveAllLabel, AvailableTitle)"
-                                  Disabled="!Editable || chosen.Count == 0"
+                                  Disabled="!Editable || chosen.All(IsOff)"
                                   OnClick="() => MoveToAvailableAsync(chosen)" />
                 </div>
                 <div data-part="chosen" class="tb-transfer-list__pane">
@@ -83,9 +83,10 @@
                                     ValueChanged="marked => _markedChosen = marked">
                         @foreach (var item in chosen)
                         {
-                            <TbOption @key="item" Value="item" @ondblclick="_moveToAvailable.For(item)">
-                                @TextOf(item)
-                            </TbOption>
+                            <TbOption @key="item" Value="item" Text="@TextOf(item)" Disabled="IsOff(item)"
+                                      DisabledReason="@ReasonFor(item)"
+                                      ChildContent="ItemTemplate?.Invoke(item)"
+                                      @ondblclick="_moveToAvailable.For(item)" />
                         }
                     </TbMultiListBox>
                 </div>

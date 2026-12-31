@@ -47,6 +47,21 @@ public class TbMultiTreeSelectTests : BunitContext
             == name);
 
     [Fact]
+    public async Task Close_ShouldKeepTheTabStopWhereItWas_WhenRowsAreChecked()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Value, ["cedar"]));
+        var field = cut.Tb().TreeSelect("Trails");
+        await field.OpenAsync();
+        var tree = cut.FindComponent<TbTreeView<Place, string>>();
+        await cut.InvokeAsync(() => tree.Instance.ScrollToAsync("pine", focus: true));
+
+        await field.CloseAsync();
+        await field.OpenAsync();
+
+        Assert.Equal("0", Item(cut, "Pine Hollow").GetAttribute("tabindex"));
+    }
+
+    [Fact]
     public void Click_ShouldCheckTheItemAndAddItToTheValue_WhenARowIsClicked()
     {
         var cut = RenderPlaces();

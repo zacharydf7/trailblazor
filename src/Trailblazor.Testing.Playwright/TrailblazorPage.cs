@@ -2485,9 +2485,8 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
 
     private ILocator Root => root.And(scope.Locator("fieldset.tb-transfer-list"));
 
-    /// <summary>The chosen items' text, in order.</summary>
-    public Task<IReadOnlyList<string>> ChosenAsync() =>
-        OnceFoundAsync(() => Root.Locator("[data-part=chosen] [role=option]").AllInnerTextsAsync());
+    /// <summary>The chosen items' text, in order, even when an <c>ItemTemplate</c> draws them.</summary>
+    public Task<IReadOnlyList<string>> ChosenAsync() => OnceFoundAsync(() => ListOf("chosen").OptionsAsync());
 
     /// <summary>Marks the available items with this text, and no others, moves them to the chosen list with its
     /// button, and waits until the app has them.</summary>
@@ -2507,11 +2506,14 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
     /// when the items are at the bottom already.</summary>
     public Task MoveDownAsync(params string[] items) => MoveAsync("chosen", "move-down", items);
 
+    private TbListBoxLocator ListOf(string side) =>
+        new(Root, Root.Locator($"[data-part={side}]").Locator("[role=listbox], select"));
+
     private async Task MoveAsync(string from, string button, string[] items)
     {
         ArgumentOutOfRangeException.ThrowIfZero(items.Length, nameof(items));
         await FoundAsync();
-        var list = new TbListBoxLocator(Root, Root.Locator($"[data-part={from}] [role=listbox]"));
+        var list = ListOf(from);
         // Items moved up or down stay marked, so the others are unmarked first.
         if ((await list.SelectedAsync()).Except(items).ToArray() is { Length: > 0 } others)
         {
@@ -3928,8 +3930,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     }
 
     /// <summary>Resizes the column with this title to this many pixels by dragging its header's edge, and waits until
-    /// the grid keeps the width and the app's <c>StateChanged</c> has run. The column stops at its <c>MinWidth</c>.
-    /// </summary>
+    /// the grid keeps the width and the app's <c>StateChanged</c> has run. The column stops at its <c>MinWidth</c>. A
+    /// column that is already this wide stays as it is.</summary>
     public async Task ResizeColumnAsync(string column, double width)
     {
         var header = await ResizableHeaderAsync(column);
@@ -3937,6 +3939,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await header.ScrollIntoViewIfNeededAsync();
         var box = (await edge.BoundingBoxAsync())!;
         var by = width - (await header.BoundingBoxAsync())!.Width;
+        // A drag of less than a pixel moves nothing, so the grid would have no change to answer.
+        if (Math.Abs(by) < 1)
+        {
+            return;
+        }
+
         var rtl = await RightToLeftAsync(header);
         var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
         // The render that counts the change also carries the width the grid keeps.
@@ -3947,6 +3955,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             await scope.Page.Mouse.MoveAsync(x + (float)(rtl ? -by : by), y, new() { Steps = 5 });
             await scope.Page.Mouse.UpAsync();
         });
+    }
+
+    /// <summary>Fits the column with this title to its heading, the rows drawn and its totals, by double-clicking its
+    /// header's edge, and waits until the grid keeps the width and the app's <c>StateChanged</c> has run.</summary>
+    public async Task FitColumnAsync(string column)
+    {
+        var header = await ResizableHeaderAsync(column);
+        await AnsweredAsync(() => header.Locator("[data-part=resize]").DblClickAsync());
     }
 
     /// <summary>Resizes the column with this title with the keys: Alt+R on its header, then the key that widens it

@@ -138,6 +138,60 @@ public class TbToolbarTests : BunitContext
     }
 
     [Fact]
+    public async Task Tone_ShouldColorTheButtonAndItsMenuItem_WhenSet()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/toolbar.js");
+        module.SetupModule("attachToolbar", _ => true);
+        var cut = Render<TbToolbar>(parameters => parameters.Add(toolbar => toolbar.AriaLabel, "Notes")
+            .AddChildContent<TbToolbarButton>(button => button.Add(b => b.Label, "Delete note")
+                .Add(b => b.Tone, Tone.Danger))
+            .AddChildContent<TbToolbarButton>(button => button.Add(b => b.AriaLabel, "Discard")
+                .Add(b => b.Icon, Square).Add(b => b.Tone, Tone.Danger))
+            .AddChildContent<TbToolbarButton>(button => button.Add(b => b.Label, "Add a note")));
+        var overflow =
+            (DotNetObjectReference<ToolbarOverflow>)module.Invocations["attachToolbar"].Single().Arguments[2]!;
+        Assert.Equal([true, true, false], cut.FindComponents<TbToolbarButton>()
+            .Select(button => button.Find("button").ClassList.Contains("tb-button--danger")));
+        var ids = cut.FindAll("[data-toolbar-item]").Select(item => item.GetAttribute("data-toolbar-item")!).ToArray();
+
+        await cut.InvokeAsync(() => overflow.Value.OnOverflow(ids));
+
+        Assert.Equal([true, true, false],
+            cut.FindAll("[role=menuitem]").Select(item => item.ClassList.Contains("tb-menu__item--danger")));
+    }
+
+    [Theory]
+    [InlineData(false, "tb-button--primary")]
+    [InlineData(true, "tb-button--neutral")]
+    public void Tone_ShouldGoBackToTheButtonsUsualOne_WhenCleared(bool icon, string usual)
+    {
+        var cut = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Label, "Delete")
+            .Add(button => button.AriaLabel, "Delete").Add(button => button.Icon, icon ? Square : null)
+            .Add(button => button.Tone, Tone.Danger));
+        Assert.Contains("tb-button--danger", cut.Find("button").ClassList);
+
+        cut.Render(parameters => parameters.Add(button => button.Tone, null));
+
+        Assert.Contains(usual, cut.Find("button").ClassList);
+        Assert.DoesNotContain("tb-button--danger", cut.Find("button").ClassList);
+    }
+
+    [Fact]
+    public void Tone_ShouldTakeThePlaceOfTheGroups_WhenTheButtonHasItsOwn()
+    {
+        var cut = Render<TbToolbar>(parameters => parameters.Add(toolbar => toolbar.AriaLabel, "Notes")
+            .AddChildContent<TbButtonGroup>(group => group.AddUnmatched("aria-label", "Edit")
+                .Add(g => g.Tone, Tone.Primary)
+                .AddChildContent<TbToolbarButton>(button => button.Add(b => b.Label, "Add"))
+                .AddChildContent<TbToolbarButton>(button => button.Add(b => b.Label, "Delete")
+                    .Add(b => b.Tone, Tone.Danger))));
+
+        var classes = cut.FindAll("[data-toolbar-item]").Select(item => item.ClassList).ToList();
+        Assert.Contains("tb-button--primary", classes[0]);
+        Assert.Contains("tb-button--danger", classes[1]);
+    }
+
+    [Fact]
     public void Render_ShouldShowTheKeysAndDescriptionInTheTooltipAndTellScreenReaders_WhenAButtonHasThem()
     {
         var cut = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Icon, Square)

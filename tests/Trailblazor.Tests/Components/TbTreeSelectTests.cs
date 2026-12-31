@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor.Tests.Components;
 
@@ -49,6 +50,48 @@ public class TbTreeSelectTests : BunitContext
 
     private static string ItemName(AngleSharp.Dom.IElement item) =>
         item.QuerySelector("[data-part=content]")!.TextContent.Trim();
+
+    [Fact]
+    public async Task Virtualize_ShouldReachTheTree_WhenSet()
+    {
+        var cut = RenderInMemory(parameters => parameters.Add(select => select.Virtualize, true));
+
+        await cut.Tb().TreeSelect("Trail").OpenAsync();
+
+        Assert.True(cut.FindComponent<TbTreeView<Place, string>>().Instance.Virtualize);
+    }
+
+    [Fact]
+    public async Task Open_ShouldScrollToTheChosenItemAndOpenTheBranchesAboveIt_WhenItHasAValue()
+    {
+        var browser = Services.GetRequiredService<FakeBrowserService>();
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.ChildrenSelector, place => place.Children)
+            .Add(select => select.Value, "cedar"));
+        Assert.Equal(["North ridge", "River valley"], cut.FindAll("[role=treeitem]").Select(ItemName));
+
+        await cut.Tb().TreeSelect("Trail").OpenAsync();
+
+        cut.WaitForAssertion(() => Assert.Single(browser.ScrolledTo));
+        Assert.Equal(["North ridge", "River valley", "Cedar Flats"],
+            cut.FindAll("[role=treeitem]").Select(ItemName));
+        Assert.Equal("0", Item(cut, "Cedar Flats").GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public async Task Close_ShouldMakeTheChosenItemTheTabStopAgain_WhenAnotherRowHadFocus()
+    {
+        var cut = RenderInMemory(parameters => parameters.Add(select => select.Value, "cedar"));
+        var field = cut.Tb().TreeSelect("Trail");
+        await field.OpenAsync();
+        var tree = cut.FindComponent<TbTreeView<Place, string>>();
+        await cut.InvokeAsync(() => tree.Instance.ScrollToAsync("pine", focus: true));
+        Assert.Equal("0", Item(cut, "Pine Hollow").GetAttribute("tabindex"));
+
+        await field.CloseAsync();
+
+        Assert.Equal("0", Item(cut, "Cedar Flats").GetAttribute("tabindex"));
+        Assert.Equal("-1", Item(cut, "Pine Hollow").GetAttribute("tabindex"));
+    }
 
     [Fact]
     public void Render_ShouldUseEachItemAsItsKey_WhenItsItemsAreItsKeysAndItHasNoKeySelector()

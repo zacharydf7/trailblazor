@@ -35,7 +35,7 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     // Whether the text in each of the column's cells, header first, shows whole on one line: neither wrapped nor
     // cut short by a clip.
-    private static Task<bool[]> OnOneLineAsync(IPage page, string column) => Table(page)
+    internal static Task<bool[]> OnOneLineAsync(IPage page, string column) => Table(page)
         .Locator($"th[data-column={column}], tbody td[data-column={column}]").EvaluateAllAsync<bool[]>("""
             cells => cells.map(cell => {
                 const tops = new Set();
@@ -57,7 +57,7 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
             })
             """);
 
-    private static async Task FitAsync(IPage page, string column)
+    internal static async Task FitAsync(IPage page, string column)
     {
         var header = Header(page, column);
         var before = await header.GetAttributeAsync("style");
@@ -494,6 +494,39 @@ public class GridResizeDragTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().Grid("Trail widths").ResizeColumnAsync("Region", before + 40);
 
         Assert.InRange(double.Parse((await region.GetAttributeAsync("data-width"))!), before + 38, before + 42);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldFitTheColumnToItsLongestText_WhenItsHeadersEdgeIsDoubleClicked(string browser)
+    {
+        var page = await GridResizeTests.ReadyAsync(await OpenAsync(browser, "/examples/data-grid"));
+        var grid = page.Tb().Grid("Trail widths");
+        await grid.ResizeColumnAsync("Surface", 600);
+
+        await grid.FitColumnAsync("Surface");
+
+        var fitted = await GridResizeTests.WidthAsync(GridResizeTests.Header(page, "Surface"));
+        Assert.All(await GridResizeTests.OnOneLineAsync(page, "Surface"), Assert.True);
+        // As the column menu's item does, which measures the same text.
+        await GridResizeTests.Grid(page).Tb().Menu("Options for Surface").ChooseAsync("Make Surface wider");
+        await GridResizeTests.FitAsync(page, "Surface");
+        var fittedByMenu = await GridResizeTests.WidthAsync(GridResizeTests.Header(page, "Surface"));
+        Assert.InRange(fittedByMenu, fitted - 1, fitted + 1);
+        Assert.InRange(fitted, 128, 599);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldLeaveTheWidthsAlone_WhenAHeadersEdgeIsPressedWithoutADrag(string browser)
+    {
+        var page = await GridResizeTests.ReadyAsync(await OpenAsync(browser, "/examples/data-grid"));
+        var name = GridResizeTests.Header(page, "Name");
+
+        await name.Locator("[data-part=resize]").ClickAsync();
+        // The helper sees that the column is as wide as asked, and drags nothing.
+        await page.Tb().Grid("Trail widths").ResizeColumnAsync("Name", (await name.BoundingBoxAsync())!.Width);
+
+        Assert.Equal("", await name.EvaluateAsync<string>("header => header.style.width"));
+        await Expect(GridResizeTests.Table(page)).Not.ToHaveClassAsync(new Regex("tb-data-grid__table--fixed"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -1,0 +1,18 @@
+@* Ten thousand stations, of which only those in view render, with the tree open at the chosen one. *@
+<TbStack Gap="3">
+    <TbTreeSelect TItem="Site" TKey="int" Label="Weather station" Items="Sites" KeySelector="site => site.Id"
+                  ItemText="site => site.Name" ChildrenSelector="site => site.Stations"
+                  ItemSelectable="site => site.Stations is null" Virtualize Filterable @bind-Value="_station" />
+    <output aria-label="Chosen station">Station number @_station</output>
+</TbStack>
+
+@code {
+    // A hundred valleys with a hundred stations each.
+    private static readonly Site[] Sites = [.. Enumerable.Range(1, 100).Select(valley => new Site(valley * 1000,
+        $"Valley {valley}", [.. Enumerable.Range(1, 100).Select(station =>
+            new Site(valley * 1000 + station, $"Station {valley}.{station}"))]))];
+
+    private int _station = 42_017;
+
+    private sealed record Site(int Id, string Name, Site[]? Stations = null);
+}

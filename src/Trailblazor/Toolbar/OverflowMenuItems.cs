@@ -54,6 +54,7 @@ internal sealed class OverflowMenuItems : ComponentBase
             builder.AddComponentParameter(6, nameof(TbMenuItem.DisabledReason), button.DisabledReason);
             builder.AddComponentParameter(7, nameof(TbMenuItem.Description), button.Description);
             builder.AddComponentParameter(8, nameof(TbMenuItem.Shortcut), button.Shortcut);
+            builder.AddComponentParameter(9, nameof(TbMenuItem.Tone), button.Tone);
             builder.CloseComponent();
         }
     }
