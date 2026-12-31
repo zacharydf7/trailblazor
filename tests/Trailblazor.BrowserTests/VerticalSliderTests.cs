@@ -188,6 +188,49 @@ public class VerticalSliderDragTests(BrowserFixture fixture) : BrowserTest(fixtu
     }
 
     [Fact]
+    public async Task Slider_ShouldFollowAFingerWithoutScrollingThePage_WhenItsVerticalThumbIsDragged()
+    {
+        var page = await OpenTallAsync();
+        var thumb = VerticalSliderTests.Thumb(page, "Volume");
+        await Expect(thumb).ToHaveAttributeAsync("data-ready", "");
+        var (x, y) = await PointAsync(thumb, 50);
+        var (_, to) = await PointAsync(thumb, 20);
+
+        await DialogMoveAndResizeTests.SwipeAsync(page, (x, y), (x, to));
+
+        await Expect(thumb).ToHaveAttributeAsync("aria-valuetext", "20");
+        Assert.Equal(0, await page.EvaluateAsync<double>("() => scrollY"));
+    }
+
+    [Fact]
+    public async Task RangeSlider_ShouldStayPutAndLetThePageScroll_WhenAFingerSlidesSidewaysFromAVerticalTrack()
+    {
+        var page = await OpenTallAsync();
+        var start = VerticalSliderTests.Thumb(page, "Band Minimum");
+        await Expect(start).ToHaveAttributeAsync("data-ready", "");
+        var (x, y) = await PointAsync(start, 50);
+
+        await DialogMoveAndResizeTests.SwipeAsync(page, (x, y), (x - 60, y));
+
+        await page.WaitForFunctionAsync("() => scrollX > 0");
+        await Expect(start).ToHaveAttributeAsync("aria-valuetext", "20");
+        await Expect(VerticalSliderTests.Thumb(page, "Band Maximum")).ToHaveAttributeAsync("aria-valuetext", "80");
+    }
+
+    // The page can scroll both ways.
+    private async Task<IPage> OpenTallAsync()
+    {
+        var page = await OpenAsync("chromium", "/vertical-slider", new() { HasTouch = true });
+        await page.EvaluateAsync("""
+            () => {
+                document.body.style.inlineSize = '3000px';
+                document.body.style.blockSize = '3000px';
+            }
+            """);
+        return page;
+    }
+
+    [Fact]
     public async Task RangeSlider_ShouldFollowAFinger_WhenItSlidesUpAVerticalTrack()
     {
         var page = await OpenAsync("chromium", "/vertical-slider", new() { HasTouch = true });

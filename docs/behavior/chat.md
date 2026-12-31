@@ -39,7 +39,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 
 ## Touch
 
-- [ ] Tapping the box, the buttons and a file's link does what clicking does. UNCONFIRMED
+- [x] Tapping the box and the send button does what clicking does. The other buttons and a file's link are native controls, so a tap on one is a click. `TouchTests.Chat_ShouldSendTheMessage_WhenItsBoxAndSendButtonAreTapped`, `TbChat.razor`
 
 ## Focus
 

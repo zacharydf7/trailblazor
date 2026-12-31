@@ -44,7 +44,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 
 ## Touch
 
-- [ ] A tap on the field's padding focuses the start box. UNCONFIRMED
+- [x] A tap on the field's padding focuses the start box. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsTapped`
 - [x] A tap picks a day through the same click handler. `date-range-picker.js`
 - [x] A press that turns into a scroll leaves no range preview drawn. `DateRangePickerTests.Calendar_ShouldDropThePreview_WhenAPressBecomesAScroll`
 - [x] On a narrow screen the months wrap, and the panel stays within the screen and scrolls. `trailblazor.css`

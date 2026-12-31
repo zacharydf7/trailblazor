@@ -10,8 +10,9 @@ Familiar apps: the unit switch (°C or °F) in a weather app's settings, and the
 - [x] The arrow keys choose the next or previous segment, and focus moves with them. `SegmentedControlTests.SegmentedControl_ShouldMoveTheChoice_WhenAnArrowKeyIsPressed`
 - [x] In a read-only control, the arrow keys move focus without choosing a segment, on a static page too. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [x] The focused segment shows a focus ring around it, since its radio is hidden. `SegmentedControlTests.SegmentedControl_ShouldRingTheFocusedSegment_WhenItHasKeyboardFocus`
-- [ ] In Safari, arrows wrap at the ends of the control too. UNCONFIRMED
-- [ ] In right-to-left text, Left moves to the next segment and Right to the previous one. UNCONFIRMED
+- [x] Arrows wrap at the ends of the control in Chromium and Firefox. `SegmentedControlTests.SegmentedControl_ShouldWrapAround_WhenAnArrowKeyIsPressedAtTheEnd`
+- [ ] In Safari, arrows wrap at the ends of the control too. #1257
+- [x] In right-to-left text, Left moves to the next segment and Right to the previous one in Chromium and Firefox. WebKit's radios keep Left as the previous one (#1257). `SegmentedControlTests.SegmentedControl_ShouldMoveWithLeftToTheNextSegment_WhenTheTextIsRightToLeft`
 
 ## Pointer
 

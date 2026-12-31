@@ -114,7 +114,7 @@ public class ScrollbarTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.WaitForFunctionAsync("wide => innerWidth - document.documentElement.clientWidth < wide", wide);
 
         await page.WaitForFunctionAsync("""
-            () => parseFloat(document.documentElement.style.getPropertyValue('--_tb-page-scrollbar'))
+            () => parseFloat(document.documentElement.style.getPropertyValue('--_tb-page-scrollbar-right'))
                 === innerWidth - document.documentElement.clientWidth
             """);
     }

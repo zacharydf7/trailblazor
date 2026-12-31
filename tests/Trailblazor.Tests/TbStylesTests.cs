@@ -6,7 +6,7 @@ using Trailblazor.Tests.Docs;
 
 namespace Trailblazor.Tests;
 
-public class TbStylesTests : BunitContext
+public partial class TbStylesTests : BunitContext
 {
     [Fact]
     public void Render_ShouldLinkTheStylesheet_WhenCalled()
@@ -40,6 +40,48 @@ public class TbStylesTests : BunitContext
         var expected = string.Concat(new[] { "trailblazor.css" }.Concat(own)
             .Select(name => File.ReadAllText(Path.Combine(folder, name!)).TrimEnd() + Environment.NewLine));
         Assert.Equal(expected, File.ReadAllText(Path.Combine(folder, "trailblazor.bundle.css")));
+    }
+
+    // Hover rules that may apply on a touch screen, where the last control tapped stays hovered.
+    private static readonly string[] HoverAnywhere =
+    [
+        // They keep the look the element has at rest.
+        ".tb-data-grid__row--selected", ".tb-list__item--selected", ".tb-tree__item--selected",
+        // They show a control that is hidden until then.
+        ".tb-dock__separator:hover + ", ".tb-dock__slide-separator:hover + ", ".tb-insert-divider", ".tb-tree__insert",
+        // The menu's script highlights its items by focus once it has started.
+        ":where(.tb-menu:not(:has([data-ready])))", ":where(.tb-speed-dial:not(:has([data-ready])))",
+    ];
+
+    [Fact]
+    public void Stylesheets_ShouldStyleHoverOnlyWhereThePointerHovers_WhenRead()
+    {
+        var hovers = StyleRule.InSource().Where(rule => !OnlyTransitions().IsMatch(rule.Body))
+            .SelectMany(rule => Selectors(rule.Selector).Where(HasHover).Select(selector => (rule, selector))).ToList();
+
+        Assert.NotEmpty(hovers);
+        Assert.Empty(hovers.Where(hover => !hover.rule.Conditions.Contains("@media (hover: hover)")
+            && !HoverAnywhere.Any(hover.selector.StartsWith)).Select(hover => hover.selector));
+    }
+
+    [GeneratedRegex(@"^\s*(transition[^:;]*:[^;]*;\s*)*$")]
+    private static partial Regex OnlyTransitions();
+
+    private static IEnumerable<string> Selectors(string list) =>
+        Regex.Split(list, @",(?![^()]*\))").Select(each => each.Trim());
+
+    // A hover in parentheses comes with other states, as in :is(:hover, :active).
+    private static bool HasHover(string selector) => OutsideParentheses(selector).Contains(":hover");
+
+    private static string OutsideParentheses(string selector)
+    {
+        for (var before = ""; before != selector;)
+        {
+            before = selector;
+            selector = Regex.Replace(selector, @"\([^()]*\)", "");
+        }
+
+        return selector;
     }
 
     // Safari is known to honor only -webkit-user-select.

@@ -40,7 +40,7 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 
 ## Touch
 
-- [ ] A tap on a command runs it through the same click handler. UNCONFIRMED
+- [x] A tap on a command runs it through the same click handler, in Chromium and Firefox. `TouchTests.CommandPalette_ShouldRunACommand_WhenItIsTapped`
 
 ## Focus
 

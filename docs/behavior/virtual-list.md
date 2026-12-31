@@ -23,7 +23,7 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 
 ## Touch
 
-- [ ] Swiping scrolls the list and draws the items coming into view. UNCONFIRMED
+- [x] Swiping scrolls the list and draws the items coming into view, in Chromium. `TouchTests.VirtualList_ShouldDrawTheItemsComingIntoView_WhenAFingerSwipesIt`
 
 ## Focus
 

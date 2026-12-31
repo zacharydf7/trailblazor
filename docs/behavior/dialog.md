@@ -58,8 +58,8 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 - [ ] In Firefox and Safari with classic scrollbars, the page holds still too. UNCONFIRMED
 - [x] An app's own `position: fixed` element holds still if it adds `--tb-scroll-lock-offset` to its right offset. `ScrollLockTests.FixedElement_ShouldHoldStill_WhenItAddsTheLockOffset`
 - [x] Where Firefox draws the scrollbar on the left, on a right-to-left page or in a right-to-left Firefox, the page and its toasts hold still: the lock pads the left edge instead and sets `--tb-scroll-lock-offset` to 0. Tried in headed Firefox with classic scrollbars and `layout.scrollbar.side` set to 3. `ScrollLockTests.Page_ShouldNotMarkALeftScrollbar_WhenARightToLeftPagesScrollbarIsOnTheRight`, `ScrollLockTests.Page_ShouldMeasureItsScrollbarAgain_WhenItsDirectionChanges`, `ScrollLockTests.Page_ShouldMeasureItsScrollbarAgain_WhenItsDirectionChangedWhileAModalWasOpen`, `ScrollLockTests.Modal_ShouldPadTheLeftEdgeAndMoveToastersThere_WhenTheScrollbarWasOnTheLeft`
-- [ ] A page with its own padding, width, minimum width or a both-edges gutter on the root holds still when a modal takes away the scrollbar. UNCONFIRMED
-- [ ] A page whose body scrolls under `html, body { height: 100% }` holds still when a modal takes away the scrollbar. UNCONFIRMED
+- [x] A page with its own padding or a both-edges gutter on the root holds still when a modal takes away the scrollbar. `ScrollLockTests.Lock_ShouldHoldThePageAndAStickyButtonStill_WhenTheAppStylesItsRootOrBody`
+- [x] A page whose body's overflow scrolls the window, such as `overflow-x: hidden`, or `overflow: auto` under `html, body { height: 100% }`, keeps its place and its sticky elements when a modal takes away the scrollbar. `ScrollLockTests.Lock_ShouldHoldThePageAndAStickyButtonStill_WhenTheAppStylesItsRootOrBody`
 - [x] The page stays usable behind a non-modal dialog. `DialogTests.Dialog_ShouldLeaveThePageUsable_WhenNotModal`
 - [x] `BlockedRegions` makes the regions it names inert while the dialog is open and frees them before focus goes back, but leaves a region that holds the dialog or sits inside it usable. `DialogBlockedRegionsTests.Dialog_ShouldBlockItsRegionsUntilItCloses_WhenItHasBlockedRegions`, `DialogBlockedRegionsTests.Dialog_ShouldLeaveRegionsHoldingItOrInsideItUsable_WhenItBlocksThem`
 - [x] Only a modal dims the page, even when a dialog switches between modal and non-modal while open. `DialogStateTests.Dialog_ShouldLeaveThePageUndimmed_WhenOpenedModeless`, `DialogStateTests.Dialog_ShouldSwitchBetweenModalAndModelessAndKeepFocus_WhenItsContentAsks`
@@ -107,7 +107,8 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 - [x] A touch drag moves the dialog, through pointer events and `touch-action: none` on the header. `DialogMoveAndResizeTests.MoveMenu_ShouldOpenWithEnter_WhenATouchDragOnTheMoveButtonEndedWithoutAClick`
 - [x] A tap on the backdrop cancels a modal, as a click does. `dialog.js`
 - [ ] A back gesture on a phone cancels the dialog as Escape does, asking first if the dialog asks on Escape. UNCONFIRMED
-- [ ] The page behind a modal doesn't scroll under a finger. UNCONFIRMED
+- [x] The page behind a modal doesn't scroll under a finger, in Chromium. `TouchTests.Page_ShouldHoldStill_WhenAFingerSwipesOnWhatLocksIt`
+- [ ] The page behind a modal doesn't scroll under a finger in Safari on a phone. UNCONFIRMED
 - [ ] A full-size dialog's bottom, such as its action buttons, stays above a phone browser's toolbars while they show. UNCONFIRMED
 
 ## Focus
@@ -146,6 +147,7 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 
 ## Not applicable
 
+- Holding a page exactly still when its root has a `width` or `min-width` of its own: the padding that makes up for the scrollbar comes out of that width, so the content gets narrower by up to the scrollbar's width while a modal is open.
 - Enter running a default button, as in an OS dialog: that comes from a form in the dialog's content; `PromptAsync`'s field submits on Enter.
 - Tab wrapping strictly inside a modal: it follows the browser's native modal and may leave for the browser's own controls.
 - Moving or resizing a modal: it already blocks the page, so there's nothing to uncover.

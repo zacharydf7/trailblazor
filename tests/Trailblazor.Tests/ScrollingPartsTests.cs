@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Trailblazor.Tests.Docs;
 
 namespace Trailblazor.Tests;
 
@@ -34,17 +33,15 @@ public partial class ScrollingPartsTests
             ".tb-select__placeholder",
         ],
         ["Its base class is positioned."] = [".tb-splitter__pane--collapsed", ".tb-tree--virtual"],
-        ["It's the page itself."] = [":root[data-tb-scroll-lock]"],
+        ["It's the page itself."] = [":root[data-tb-scroll-lock]", "body"],
     };
 
     [Fact]
     public void Stylesheets_ShouldPositionEachPart_WhenItScrollsOrClips()
     {
-        var parts = Directory.EnumerateFiles(Path.Combine(Repository.Root, "src"), "*.css", SearchOption.AllDirectories)
-            .Where(file => file.Contains("wwwroot") && !file.Contains("bundle") && !IsBuilt(file))
-            .SelectMany(file => Rules(File.ReadAllText(file)))
-            .SelectMany(rule => Parts(rule.Selector).Select(part => (Part: part, rule.Body, rule.Conditional)))
-            .ToList();
+        // A rule under a condition such as @media may not hold.
+        var parts = StyleRule.InSource().SelectMany(rule => Parts(rule.Selector)
+            .Select(part => (Part: part, rule.Body, Conditional: rule.Conditions.Count > 0))).ToList();
         var positioned = parts.Where(rule => !rule.Conditional && Positions().IsMatch(rule.Body))
             .SelectMany(rule => Names(rule.Part)).Where(name => name.StartsWith('.')).ToHashSet();
         var loose = parts.Where(rule => Clips().IsMatch(rule.Body) && !Positions().IsMatch(rule.Body)
@@ -53,40 +50,6 @@ public partial class ScrollingPartsTests
 
         // Position a new part in trailblazor.css, beside the others, or say here why it needn't be.
         Assert.Equal(Exempt.Values.SelectMany(names => names).Order(StringComparer.Ordinal), loose);
-    }
-
-    private static bool IsBuilt(string file) => Path.GetRelativePath(Repository.Root, file)
-        .Split(Path.DirectorySeparatorChar).Any(folder => folder is "bin" or "obj");
-
-    // Every rule with its selector list and declarations, and whether it's inside a condition such as @media, which may
-    // not hold.
-    private static IEnumerable<(string Selector, string Body, bool Conditional)> Rules(string css)
-    {
-        var open = new Stack<string>();
-        var start = 0;
-        css = Comments().Replace(css, "");
-        for (var at = 0; at < css.Length; at++)
-        {
-            if (css[at] == '{')
-            {
-                open.Push(Spaces().Replace(css[start..at], " ").Trim());
-            }
-            else if (css[at] == '}')
-            {
-                var selector = open.Pop();
-                if (!selector.StartsWith('@'))
-                {
-                    yield return (selector, css[start..at], open.Any(outer => !outer.StartsWith("@layer",
-                        StringComparison.Ordinal)));
-                }
-            }
-            else if (css[at] != ';' || open.TryPeek(out var inside) && !inside.StartsWith('@'))
-            {
-                continue;
-            }
-
-            start = at + 1;
-        }
     }
 
     // The element each selector in the list styles, which is what follows its last space, `>`, `+` or `~`.
@@ -120,12 +83,6 @@ public partial class ScrollingPartsTests
 
         return [.. pieces.Where(piece => piece.Length > 0)];
     }
-
-    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
-    private static partial Regex Comments();
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex Spaces();
 
     [GeneratedRegex(@"(?:^|[;\s])position:\s*(?:relative|absolute|fixed|sticky)")]
     private static partial Regex Positions();

@@ -63,7 +63,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 
 - [x] A tap on the trigger opens the panel and moves focus in, as a click does. `TbPopover.razor`
 - [x] A tap elsewhere closes it, through the browser's popover handling. `TbPopover.razor`
-- [ ] A long press on an `OpenOnHover` trigger doesn't open a panel that closes again on release: the hover listeners don't check for a mouse. UNCONFIRMED
+- [x] A finger held on an `OpenOnHover` trigger opens nothing, and a tap opens the panel to stay. `TouchTests.Popover_ShouldOpenToStayOnceTheFingerLifts_WhenItsHoverTriggerIsPressed`
 
 ## Focus
 

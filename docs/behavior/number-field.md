@@ -47,7 +47,8 @@ Familiar apps: the browser's number box, the Windows number up-down control, the
 
 ## Touch
 
-- [ ] A tap on the box's padding focuses the input. UNCONFIRMED
+- [x] A tap on the box's padding focuses the input in Chromium and Firefox. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsTapped`
+- [ ] A tap on the box's padding focuses the input in Safari too. Playwright's WebKit gives a tap beside a step button to the button. UNCONFIRMED
 - [x] The step buttons are plain buttons, so a tap is a click. `TbNumberField.razor`
 - [x] A field with a `Format` asks for the decimal keyboard. `TbNumberFieldTests.Render_ShouldBeASpinButtonShowingTheFormattedValue_WhenGivenAFormat`
 - [ ] The on-screen keyboard offers a minus sign when the field allows negative numbers. UNCONFIRMED

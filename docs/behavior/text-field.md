@@ -61,7 +61,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 
 ## Touch
 
-- [ ] A tap on the box's padding focuses the input. UNCONFIRMED
+- [x] A tap on the box's padding focuses the input. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsTapped`
 - [x] A tap focuses the native input and opens the on-screen keyboard, which `Type` chooses. `TbTextField.razor`
 - [ ] A tap on the show-password button keeps the on-screen keyboard open. UNCONFIRMED
 - [x] A mask of digits asks for the number keyboard. `TextFieldMaskTests.Render_ShouldShowTheValueInTheMaskAndHintItsShape_WhenGivenAMask`

@@ -38,7 +38,7 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 
 - [x] A finger drags the separator or the grip, through pointer events, without scrolling the page. `splitter.js`
 - [x] A tap on the grip opens its menu, and a finger gets 10px of wander where a mouse gets 4. `splitter.js`
-- [ ] A second finger on the splitter doesn't move or end a drag already running. UNCONFIRMED
+- [x] A second finger on the splitter doesn't move or end a drag already running, and neither does a finger during a mouse's drag. `SplitterDragTests.Splitter_ShouldFollowOnlyTheFirstFinger_WhenASecondOneLandsDuringADrag`, `SplitterDragTests.Splitter_ShouldFollowOnlyTheMouse_WhenAFingerLandsDuringItsDrag`
 
 ## Narrow widths
 

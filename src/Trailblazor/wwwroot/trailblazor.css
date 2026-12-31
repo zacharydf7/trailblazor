@@ -1290,8 +1290,11 @@
         cursor: pointer;
     }
 
-    .tb-link:hover {
-        text-decoration-thickness: 2px;
+    /* Hover styles go in this query, since on a touch screen the last control tapped stays hovered. */
+    @media (hover: hover) {
+        .tb-link:hover {
+            text-decoration-thickness: 2px;
+        }
     }
 
     .tb-link:focus-visible {
@@ -1922,10 +1925,12 @@
         cursor: pointer;
     }
 
-    button.tb-chip__action:not(:disabled):hover,
-    a.tb-chip__action:hover,
-    .tb-chip__remove:not(:disabled):hover {
-        background: color-mix(in oklch, currentColor 12%, transparent);
+    @media (hover: hover) {
+        button.tb-chip__action:not(:disabled):hover,
+        a.tb-chip__action:hover,
+        .tb-chip__remove:not(:disabled):hover {
+            background: color-mix(in oklch, currentColor 12%, transparent);
+        }
     }
 
     .tb-chip__action:focus-visible,
@@ -2078,8 +2083,10 @@
         cursor: pointer;
     }
 
-    .tb-list__action:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-list__action:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-list__action:active {
@@ -2717,8 +2724,10 @@
         z-index: 2;
     }
 
-    .tb-card--link:hover .tb-card__link {
-        text-decoration: underline;
+    @media (hover: hover) {
+        .tb-card--link:hover .tb-card__link {
+            text-decoration: underline;
+        }
     }
 
     .tb-card__link:focus-visible {
@@ -2900,8 +2909,10 @@
         color: var(--_tb-button-on-fill);
     }
 
-    .tb-button--filled:hover:not(:disabled, [aria-disabled="true"]) {
-        background: var(--_tb-button-fill-hover);
+    @media (hover: hover) {
+        .tb-button--filled:hover:not(:disabled, [aria-disabled="true"]) {
+            background: var(--_tb-button-fill-hover);
+        }
     }
 
     .tb-button--filled:active:not(:disabled, [aria-disabled="true"]) {
@@ -2931,16 +2942,18 @@
         color: var(--_tb-button-text);
     }
 
-    .tb-button--outlined:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
-    .tb-button--text:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
-        background: var(--_tb-button-subtle);
-    }
+    @media (hover: hover) {
+        .tb-button--outlined:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
+        .tb-button--text:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+            background: var(--_tb-button-subtle);
+        }
 
-    /* A soft button's hover and press deepen its fill toward its text, as the filled button's steps do. A mixed
-       toggle's do too, in every variant, outranking a filled button's own. */
-    .tb-button--soft:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
-    .tb-button[aria-pressed="mixed"]:hover:not(:disabled, [aria-disabled="true"]) {
-        background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-text) 10%);
+        /* A soft button's hover and press deepen its fill toward its text, as the filled button's steps do. A mixed
+           toggle's do too, in every variant, outranking a filled button's own. */
+        .tb-button--soft:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
+        .tb-button[aria-pressed="mixed"]:hover:not(:disabled, [aria-disabled="true"]) {
+            background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-text) 10%);
+        }
     }
 
     :is(.tb-button--soft, .tb-button--outlined, .tb-button--text):active:not(:disabled, [aria-disabled="true"],
@@ -2956,8 +2969,11 @@
         color: var(--_tb-button-on-fill);
     }
 
-    .tb-button[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"], .tb-button--text, .tb-button--quiet) {
-        background: var(--_tb-button-fill-hover);
+    @media (hover: hover) {
+        .tb-button[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"], .tb-button--text,
+            .tb-button--quiet) {
+            background: var(--_tb-button-fill-hover);
+        }
     }
 
     /* A filled button is solid when off too, so an inner ring marks it pressed. */
@@ -3095,8 +3111,10 @@
         --_tb-fab-size: 4.5rem;
     }
 
-    .tb-fab:hover:not(:disabled, [aria-disabled="true"]) {
-        box-shadow: var(--tb-shadow-lg);
+    @media (hover: hover) {
+        .tb-fab:hover:not(:disabled, [aria-disabled="true"]) {
+            box-shadow: var(--tb-shadow-lg);
+        }
     }
 
     /* Inline, as at a field's end; without the [hidden] rule, display: inline-flex would override the hidden attribute. */
@@ -3167,8 +3185,10 @@
         cursor: pointer;
     }
 
-    .tb-in-place-editor__display:hover:not(:disabled) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-in-place-editor__display:hover:not(:disabled) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-in-place-editor__display:focus-visible {
@@ -6177,9 +6197,11 @@
         font-weight: var(--tb-font-weight-medium);
     }
 
-    .tb-radio-group--segmented:not([aria-readonly=true])
-        .tb-radio:not(:has(.tb-radio__input:checked, .tb-radio__input:disabled)):hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-radio-group--segmented:not([aria-readonly=true])
+            .tb-radio:not(:has(.tb-radio__input:checked, .tb-radio__input:disabled)):hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     /* The radio stays over its segment, focusable and clickable, with its circle hidden, also in forced colors. */
@@ -6661,27 +6683,37 @@
         }
     }
 
-    /* Native modals don't stop the page behind them from scrolling. Padding makes up for the scrollbar this removes, so
-       the page holds still and a scrim still reaches the window's edge, which a reserved gutter wouldn't let it do.
-       !important because a page's own unlayered styles for its root, such as a reset's padding, would otherwise win. */
+    /* Native modals don't stop the page behind them from scrolling. Padding makes up for the scrollbar this removes, on
+       top of the root's own, so the page holds still and a scrim still reaches the window's edge, which a reserved
+       gutter wouldn't let it do. page-scroll.js measures both, and marks the root once it has: until then, as on a page
+       that opens locked, the root keeps the padding it has. !important because a page's own unlayered styles for its
+       root, such as a reset's padding, would otherwise win. */
     :root[data-tb-scroll-lock],
     :root:has(.tb-overlay--lock-scroll,
         dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving]))) {
-        --tb-scroll-lock-offset: var(--_tb-page-scrollbar, 0px);
-        box-sizing: border-box !important;
+        --tb-scroll-lock-offset: var(--_tb-page-scrollbar-right, 0px);
+        --tb-scroll-lock-offset-left: var(--_tb-page-scrollbar-left, 0px);
         overflow: hidden !important;
-        padding-right: var(--tb-scroll-lock-offset) !important;
         scrollbar-gutter: auto !important;
     }
 
-    /* Firefox can draw the scrollbar on the left, on a right-to-left page or in a right-to-left Firefox, so the padding
-       goes there and the right edge, which doesn't move, needs no offset. */
-    :root[data-tb-scrollbar-left][data-tb-scroll-lock],
-    :root[data-tb-scrollbar-left]:has(.tb-overlay--lock-scroll,
-        dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving]))) {
-        --tb-scroll-lock-offset: 0px;
-        --tb-scroll-lock-offset-left: var(--_tb-page-scrollbar, 0px);
-        padding-left: var(--tb-scroll-lock-offset-left) !important;
+    :root[data-tb-page-scrolls]:is([data-tb-scroll-lock], :has(.tb-overlay--lock-scroll,
+        dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving])))) {
+        box-sizing: border-box !important;
+        padding-right: calc(var(--tb-scroll-lock-offset) + var(--_tb-page-padding-right)) !important;
+        padding-left: calc(var(--tb-scroll-lock-offset-left) + var(--_tb-page-padding-left)) !important;
+    }
+
+    /* While the root's overflow is visible, the body's scrolls the window. Hiding the root's instead would make the
+       body a scroll box of its own, which loses the page's place and its sticky elements. */
+    :root[data-tb-page-scrolls="body"]:is([data-tb-scroll-lock], :has(.tb-overlay--lock-scroll,
+        dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving])))) {
+        overflow: visible !important;
+    }
+
+    :root[data-tb-page-scrolls="body"]:is([data-tb-scroll-lock], :has(.tb-overlay--lock-scroll,
+        dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving])))) > body {
+        overflow: hidden !important;
     }
 
     /* A popover's MaxHeight is its own, so one nested in its content starts without it. */
@@ -8075,8 +8107,10 @@
         cursor: pointer;
     }
 
-    .tb-nav-menu__link:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-nav-menu__link:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-nav-menu__link:active {
@@ -8202,8 +8236,10 @@
         cursor: pointer;
     }
 
-    button.tb-stepper__header:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        button.tb-stepper__header:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     button.tb-stepper__header:active {
@@ -9607,8 +9643,10 @@
         text-decoration: none;
     }
 
-    .tb-table-of-contents__link:hover {
-        color: var(--tb-color-text);
+    @media (hover: hover) {
+        .tb-table-of-contents__link:hover {
+            color: var(--tb-color-text);
+        }
     }
 
     .tb-table-of-contents__link:focus-visible {
@@ -10095,10 +10133,16 @@
         block-size: 1px;
     }
 
-    .tb-splitter__separator:hover::before,
     .tb-splitter__separator:focus-visible:not([data-pointer-focus])::before {
         background: var(--tb-color-primary);
         box-shadow: 0 0 0 1px var(--tb-color-primary);
+    }
+
+    @media (hover: hover) {
+        .tb-splitter__separator:hover::before {
+            background: var(--tb-color-primary);
+            box-shadow: 0 0 0 1px var(--tb-color-primary);
+        }
     }
 
     .tb-splitter__separator:focus-visible {
@@ -10111,10 +10155,16 @@
         }
 
         /* Forced colors drop shadows, so an outline thickens the line. */
-        .tb-splitter__separator:hover::before,
         .tb-splitter__separator:focus-visible:not([data-pointer-focus])::before {
             background: Highlight;
             outline: 1px solid Highlight;
+        }
+
+        @media (hover: hover) {
+            .tb-splitter__separator:hover::before {
+                background: Highlight;
+                outline: 1px solid Highlight;
+            }
         }
     }
 
@@ -10213,8 +10263,10 @@
         cursor: pointer;
     }
 
-    .tb-accordion__trigger:hover:not(:disabled) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-accordion__trigger:hover:not(:disabled) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-accordion__trigger:active:not(:disabled) {
@@ -10537,12 +10589,19 @@
         padding-inline: var(--tb-space-5);
     }
 
-    .tb-field:not(.tb-field--disabled, .tb-field--readonly) > .tb-file-upload__zone:hover,
-    .tb-field:not(.tb-field--disabled, .tb-field--readonly) > .tb-file-upload__button:hover,
     .tb-file-upload__zone[data-dragging] {
         border-color: var(--tb-color-primary);
         background: var(--tb-color-primary-subtle);
         color: var(--tb-color-primary-text);
+    }
+
+    @media (hover: hover) {
+        .tb-field:not(.tb-field--disabled, .tb-field--readonly)
+            > :is(.tb-file-upload__zone, .tb-file-upload__button):hover {
+            border-color: var(--tb-color-primary);
+            background: var(--tb-color-primary-subtle);
+            color: var(--tb-color-primary-text);
+        }
     }
 
     /* An area an app named with DropTarget, while a file is over it. */
@@ -10751,8 +10810,10 @@
         background: var(--_tb-data-grid-row-shade);
     }
 
-    .tb-table--hover tbody tr:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-table--hover tbody tr:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     /* Grid lines, on a grid's own cells only, so a grid inside a row's details keeps its own. The header row keeps
@@ -11122,8 +11183,10 @@
         block-size: calc(var(--_tb-tree-gap) * var(--_tb-tree-row-size));
     }
 
-    .tb-tree__item:hover:not(.tb-tree__item--status, [aria-disabled="true"]) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-tree__item:hover:not(.tb-tree__item--status, [aria-disabled="true"]) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-tree__item:active:not(.tb-tree__item--status, .tb-tree__item--selected, [aria-disabled="true"]) {
@@ -11767,9 +11830,11 @@
     }
 
     /* Days in or previewing the range keep their own colors under the pointer. */
-    .tb-date-range__day:hover:not([aria-disabled="true"], .tb-date-range__day--selected, .tb-date-range__day--start,
-        .tb-date-range__day--end, [data-preview]) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-date-range__day:hover:not([aria-disabled="true"], .tb-date-range__day--selected, .tb-date-range__day--start,
+            .tb-date-range__day--end, [data-preview]) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-date-range__day:focus-visible {
@@ -11851,8 +11916,10 @@
         cursor: pointer;
     }
 
-    .tb-calendar__title:hover:not(:disabled, [aria-disabled="true"]) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-calendar__title:hover:not(:disabled, [aria-disabled="true"]) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-calendar__title[aria-disabled="true"] {
@@ -11926,9 +11993,11 @@
     }
 
     /* Days in or previewing a range keep their own colors under the pointer. */
-    .tb-calendar__cell:hover:not([aria-disabled="true"], :disabled, .tb-calendar__cell--selected,
-        .tb-calendar__cell--in-range, [data-preview]) {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-calendar__cell:hover:not([aria-disabled="true"], :disabled, .tb-calendar__cell--selected,
+            .tb-calendar__cell--in-range, [data-preview]) {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-calendar__cell:focus-visible {

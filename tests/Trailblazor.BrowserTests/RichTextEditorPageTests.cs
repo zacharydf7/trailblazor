@@ -31,6 +31,20 @@ public partial class RichTextEditorPageTests(BrowserFixture fixture) : BrowserTe
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageBreak_ShouldGoInAfterTheTable_WhenTheCaretIsInOneOfItsCells(string browser)
+    {
+        var (page, letter) = await OpenPageAsync(browser);
+        var after = letter.Locator("table ~ hr[data-tb-break=page]");
+        await Expect(after).ToHaveCountAsync(1);
+
+        await letter.GetByText("Water", new() { Exact = true }).ClickAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+Enter");
+
+        await Expect(after).ToHaveCountAsync(2);
+        await Expect(letter.Locator("table hr")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageView_ShouldNarrowWithTheWindowWithoutScrollingSideways_WhenTheWindowIs320PixelsWide(
         string browser)
     {

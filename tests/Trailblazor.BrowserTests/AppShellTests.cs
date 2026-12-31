@@ -279,6 +279,18 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
             .ToHaveCSSAsync("background-color", highlight);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NavMenu_ShouldGrayADisabledLinkAndGroup_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/app-shell/disabled-links",
+            new() { ForcedColors = ForcedColors.Active });
+        var gray = await SystemColorAsync(page, "GrayText");
+
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Reports" })).ToHaveCSSAsync("color", gray);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Admin" })).ToHaveCSSAsync("color", gray);
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Home" })).Not.ToHaveCSSAsync("color", gray);
+    }
+
     [Theory]
     [InlineData("chromium", 767, false)]
     [InlineData("chromium", 768, true)]

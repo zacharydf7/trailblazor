@@ -26,12 +26,12 @@ Familiar apps: the featured stories at the top of a news site, a store's home pa
 - [x] With several slides shown, previous and next move by one slide and wrap after the last place, or stop there without `Loop`; with no more slides than that, all show, with no picker, and the buttons turn nothing. `TbCarouselTests.SlidesPerView_ShouldMoveByOneSlideAndWrapAfterTheLastPlace_WhenNextIsPressed`, `TbCarouselTests.SlidesPerView_ShouldTurnOffNextAtTheLastPlace_WhenItDoesntLoop`, `TbCarouselTests.SlidesPerView_ShouldShowEverySlideWithoutAPickerOrTurns_WhenThereAreNoMoreSlidesThanThat`
 - [x] With several slides shown, a turn slides the row by the slides leaving view, toward the start of the line for next and the end for previous, mirrored in right-to-left text, even with a fade; a wrap slides back along the row. `CarouselMoveTests.Carousel_ShouldShiftTheRowTheWayItTurns_WhenSeveralShowInEitherDirection`, `TbCarouselTests.SlidesPerView_ShouldSlideTheRowByTheSlidesLeavingView_WhenItTurns`, `TbCarouselTests.SlidesPerView_ShouldSlideAlongTheRow_WhenItWrapsAround`
 - [x] `PreviousContent`, `NextContent` and `PickTemplate` replace the chevrons and dots, and the buttons keep their names and turns. `TbCarouselTests.PreviousContentAndNextContent_ShouldReplaceTheChevronsAndKeepTheButtonsWorking_WhenGiven`, `TbCarouselTests.PickTemplate_ShouldDrawEachPickAndKeepItsName_WhenGiven`
-- [ ] A `PickTemplate` button is at least 24 pixels across and is ringed while its slide shows, with the system's highlight in forced-colors mode. UNCONFIRMED
+- [x] A `PickTemplate` button is at least 24 pixels across and is ringed while its slide shows, with the system's highlight in forced-colors mode. `CarouselTests.PickTemplate_ShouldRingTheShownSlidesButtonAndKeepEachEasyToPress_WhenGiven`
 - [x] A mouse drag on the slides doesn't turn them. `CarouselSwipeTests.Carousel_ShouldLeaveTheSlideAndTheScrollToThePage_WhenAFingerDragsUpOrAMouseDragsSideways`
 
 ## Touch
 
-- [ ] Tapping the buttons does what clicking does. UNCONFIRMED
+- [x] Tapping the buttons does what clicking does. `TouchTests.Carousel_ShouldTurn_WhenItsButtonsAreTapped`
 - [x] A finger swiping toward the start of the line shows the next slide, and toward the end the previous one, mirrored in right-to-left text. `CarouselSwipeTests.Carousel_ShouldTurnTheWayTheFingerSwipes_WhenSwipedSideways`, `CarouselSwipeTests.Carousel_ShouldTurnTheOtherWay_WhenSwipedInRightToLeftText`
 - [x] An up or down drag, or a short one, turns nothing and leaves the page to scroll. `CarouselSwipeTests.Carousel_ShouldLeaveTheSlideAndTheScrollToThePage_WhenAFingerDragsUpOrAMouseDragsSideways`
 - [x] A swipe turns the slides at once for someone who asks for reduced motion. `CarouselSwipeTests.Carousel_ShouldTurnWithoutAMove_WhenSwipedWithReducedMotion`

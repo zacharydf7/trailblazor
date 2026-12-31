@@ -52,7 +52,7 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 
 - [x] A tap activates it through the same click a mouse sends. `TbButtonBase.razor`
 - [x] The smallest size keeps a target at least 26px high. `trailblazor.css`
-- [ ] The hover color doesn't stay on after a tap. UNCONFIRMED
+- [x] The hover color doesn't stay on after a tap. `TouchTests.Button_ShouldLookAsBefore_WhenTappedOnAPhone`
 
 ## Focus
 

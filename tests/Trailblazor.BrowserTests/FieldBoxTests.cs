@@ -28,6 +28,26 @@ public class FieldBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Box_ShouldFocusItsInput_WhenItsPaddingIsTapped(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-box", new() { HasTouch = true });
+
+        // WebKit gives a tap beside a button to the button, as in a number box, and one on the color box to nothing.
+        string[] inputs = browser == "webkit" ? ["Notes", "Town"] : ["Notes", "Copies", "Town", "Color"];
+        foreach (var input in inputs)
+        {
+            await Box(page, input).ScrollIntoViewIfNeededAsync();
+            var box = (await Box(page, input).BoundingBoxAsync())!;
+            await page.Touchscreen.TapAsync(box.X + 3, box.Y + box.Height / 2);
+            await Expect(Box(page, input).Locator(".tb-field__input")).ToBeFocusedAsync();
+        }
+
+        var dates = (await page.Locator("[data-part=control]:has([data-part=start-input])").BoundingBoxAsync())!;
+        await page.Touchscreen.TapAsync(dates.X + 3, dates.Y + dates.Height / 2);
+        await Expect(page.Locator("[data-part=start-input]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Box_ShouldFocusItsInput_WhenSomethingAroundTheFieldCanTakeTheFocusToo(string browser)
     {
         var page = await OpenAsync(browser, "/field-box");

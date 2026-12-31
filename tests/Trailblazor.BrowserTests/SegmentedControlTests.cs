@@ -43,6 +43,36 @@ public class SegmentedControlTests(BrowserFixture fixture) : BrowserTest(fixture
         await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Hard" })).ToBeFocusedAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentedControl_ShouldMoveWithLeftToTheNextSegment_WhenTheTextIsRightToLeft(string browser)
+    {
+        Assert.SkipWhen(browser == "webkit", "WebKit's radios keep Left as the previous option (#1257).");
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        await page.EvaluateAsync("() => { document.documentElement.dir = 'rtl'; }");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Moderate" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(page.GetByText("Showing hard trails.")).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(page.GetByText("Showing moderate trails.")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentedControl_ShouldWrapAround_WhenAnArrowKeyIsPressedAtTheEnd(string browser)
+    {
+        Assert.SkipWhen(browser == "webkit", "WebKit's radios stop at the ends (#1257).");
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Moderate" }).FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(page.GetByText("Showing hard trails.")).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(page.GetByText("Showing hard trails.")).ToBeHiddenAsync();
+        await Expect(page.GetByRole(AriaRole.Radio).First).ToBeFocusedAsync();
+    }
+
     // A sliding copy under the chosen segment's fill would keep the fill from dimming with the segment.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SegmentedControl_ShouldDrawNoSlidingFill_WhenTheGroupIsDisabled(string browser)

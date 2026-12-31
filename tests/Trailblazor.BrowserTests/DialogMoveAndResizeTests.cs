@@ -525,6 +525,22 @@ public class DialogMoveAndResizeTests(BrowserFixture fixture) : BrowserTest(fixt
             ["touchPoints"] = x is null ? Array.Empty<object>() : new object[] { new { x, y } },
         });
 
+    // Slides a finger from one point to the other in a few steps, and holds it still before it lifts, so what it
+    // scrolled doesn't run on.
+    internal static async Task SwipeAsync(IPage page, (float X, float Y) from, (float X, float Y) to)
+    {
+        var touch = await page.Context.NewCDPSessionAsync(page);
+        await TouchAsync(touch, "touchStart", from.X, from.Y);
+        for (var step = 1; step <= 10; step++)
+        {
+            await TouchAsync(touch, "touchMove", from.X + (to.X - from.X) * step / 10,
+                from.Y + (to.Y - from.Y) * step / 10);
+        }
+
+        await page.WaitForTimeoutAsync(150);
+        await TouchAsync(touch, "touchEnd", null, null);
+    }
+
     // Presses the middle of the element, moves by the distance in a few steps, and lets go.
     private static async Task DragAsync(IPage page, ILocator handle, double dx, double dy)
     {

@@ -181,9 +181,13 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             panel.hidePopover();
         }
     };
-    const showSoon = () => {
-        cancel();
-        timer = setTimeout(show, showDelay);
+    // A finger can't hover: held on the trigger, it would open the panel, and lifting it would close the panel again.
+    // Its tap is a click, which opens the panel to stay.
+    const showSoon = event => {
+        if (event?.pointerType !== 'touch') {
+            cancel();
+            timer = setTimeout(show, showDelay);
+        }
     };
     const hideSoon = () => {
         cancel();

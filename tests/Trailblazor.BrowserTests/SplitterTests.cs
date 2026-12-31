@@ -411,6 +411,68 @@ public class SplitterDragTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("", await page.EvaluateAsync<string>("() => getSelection().toString()"));
     }
 
+    [Fact]
+    public async Task Splitter_ShouldFollowOnlyTheFirstFinger_WhenASecondOneLandsDuringADrag()
+    {
+        var page = await OpenAsync("chromium", "/examples/splitter", new() { HasTouch = true });
+        await Expect(page.Locator(".tb-splitter").First).ToHaveAttributeAsync("data-ready", "");
+        var trails = page.GetByRole(AriaRole.Separator, new() { Name = "Resize Trails", Exact = true });
+        var box = (await trails.BoundingBoxAsync())!;
+        var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 4);
+        var touch = await page.Context.NewCDPSessionAsync(page);
+
+        await FingersAsync(touch, "touchStart", (1, x, y));
+        await FingersAsync(touch, "touchMove", (1, x + 30, y));
+        var dragged = await XAsync(trails);
+        await FingersAsync(touch, "touchStart", (1, x + 30, y), (2, dragged, y + 30));
+        await FingersAsync(touch, "touchMove", (1, x + 30, y), (2, dragged - 80, y + 30));
+        Assert.Equal(dragged, await XAsync(trails));
+        // The second finger lifts, since it's no longer listed.
+        await FingersAsync(touch, "touchMove", (1, x + 40, y));
+        await FingersAsync(touch, "touchMove", (1, x + 50, y));
+        Assert.Equal(dragged + 20, await XAsync(trails), 1.5);
+        await FingersAsync(touch, "touchEnd");
+    }
+
+    [Fact]
+    public async Task Splitter_ShouldFollowOnlyTheMouse_WhenAFingerLandsDuringItsDrag()
+    {
+        var page = await OpenAsync("chromium", "/examples/splitter", new() { HasTouch = true });
+        await Expect(page.Locator(".tb-splitter").First).ToHaveAttributeAsync("data-ready", "");
+        var trails = page.GetByRole(AriaRole.Separator, new() { Name = "Resize Trails", Exact = true });
+        var box = (await trails.BoundingBoxAsync())!;
+        var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 4);
+        var touch = await page.Context.NewCDPSessionAsync(page);
+
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x + 30, y);
+        var dragged = await XAsync(trails);
+        await FingersAsync(touch, "touchStart", (1, dragged + 60, y + 30));
+        await FingersAsync(touch, "touchMove", (1, dragged + 120, y + 30));
+        await FingersAsync(touch, "touchEnd");
+        Assert.Equal(dragged, await XAsync(trails));
+        await page.Mouse.MoveAsync(x + 50, y);
+
+        Assert.Equal(dragged + 20, await XAsync(trails), 1.5);
+        await page.Mouse.UpAsync();
+    }
+
+    private static async Task<float> XAsync(ILocator separator)
+    {
+        await separator.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))");
+        var box = (await separator.BoundingBoxAsync())!;
+        return box.X + box.Width / 2;
+    }
+
+    // The fingers on the screen after the event.
+    private static Task FingersAsync(ICDPSession touch, string type, params (int Id, float X, float Y)[] fingers) =>
+        touch.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type,
+            ["touchPoints"] = fingers.Select(finger => new { id = finger.Id, x = finger.X, y = finger.Y }).ToArray(),
+        });
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Separator_ShouldShowAHighlightOnlyForKeyboardFocus_WhenPressedThenGivenAKeyOrTabbedBackTo(
         string browser)

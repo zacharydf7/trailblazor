@@ -225,8 +225,10 @@
         cursor: pointer;
     }
 
-    .tb-scheduler__more-button:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-scheduler__more-button:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     .tb-scheduler__more-button:focus-visible {
@@ -285,8 +287,10 @@
         cursor: pointer;
     }
 
-    .tb-scheduler__event:hover {
-        background: color-mix(in srgb, var(--_tb-scheduler-event-fill), var(--tb-color-text) 6%);
+    @media (hover: hover) {
+        .tb-scheduler__event:hover {
+            background: color-mix(in srgb, var(--_tb-scheduler-event-fill), var(--tb-color-text) 6%);
+        }
     }
 
     .tb-scheduler__event--primary {

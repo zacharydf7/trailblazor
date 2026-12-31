@@ -23,7 +23,7 @@ Familiar apps: the date field of a booking or travel form, a due-date field in a
 
 ## Touch
 
-- [ ] Tapping the calendar button and a day does what clicking does. UNCONFIRMED
+- [x] Tapping the calendar button and a day does what clicking does. `TouchTests.DatePicker_ShouldTakeTheDay_WhenItsButtonAndADayAreTapped`
 
 ## Focus
 

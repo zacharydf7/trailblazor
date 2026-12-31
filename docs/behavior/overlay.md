@@ -31,7 +31,8 @@ Familiar apps: loading scrims over a card or a page, the shade behind a lightbox
 ## Touch
 
 - [x] A tap on the scrim works as a click. `TbOverlay.razor`
-- [ ] With `LockScroll`, the page doesn't scroll under a finger. UNCONFIRMED
+- [x] With `LockScroll`, the page doesn't scroll under a finger, in Chromium. `TouchTests.Page_ShouldHoldStill_WhenAFingerSwipesOnWhatLocksIt`
+- [ ] With `LockScroll`, the page doesn't scroll under a finger in Safari on a phone. UNCONFIRMED
 
 ## Focus
 

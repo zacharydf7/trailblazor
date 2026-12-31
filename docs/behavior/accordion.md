@@ -30,7 +30,10 @@ Familiar apps: FAQ pages, settings pages with collapsible sections, the sections
 ## Touch
 
 - [x] Tapping a header opens or closes its item, since it listens for the click. `TbAccordionItem.razor`
-- [ ] Opening an item below a taller open one keeps the tapped header on screen as that one closes. UNCONFIRMED
+- [x] Opening an item below a taller open one keeps the tapped header where it was as that one closes, unless the page can't scroll that far. It does so in a browser without scroll anchoring too, as Safari was before version 27. `TouchTests.Accordion_ShouldKeepTheTappedHeaderWhereItWas_WhenATallerItemAboveItCloses`, `TouchTests.Accordion_ShouldKeepTheTappedHeaderWhereItWas_WhenAnItemAboveTheOpenOneIsInView`
+- [x] That also holds at the very end of the page, and in an accordion with a scrollbar of its own. `TouchTests.Accordion_ShouldKeepTheTappedHeaderWhereItWas_WhenThePageOrTheAccordionIsScrolledToItsEnd`
+- [x] In something that stays put as the page scrolls, such as a fixed sidebar, the header moves up and the page behind it stays where it is. `TouchTests.Accordion_ShouldLeaveThePageWhereItIs_WhenItSitsInASidebarThatStaysPut`
+- [x] Closing an item by its own header keeps that header where it was. `TouchTests.AccordionItem_ShouldKeepItsHeaderWhereItWas_WhenItsHeaderIsTappedToCloseIt`
 
 ## Focus
 

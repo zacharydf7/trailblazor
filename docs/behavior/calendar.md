@@ -42,7 +42,7 @@ Familiar apps: the month view beside a booking form, a phone's calendar app jump
 
 ## Touch
 
-- [ ] Tapping a day, the title or the buttons does what clicking does. UNCONFIRMED
+- [x] Tapping a day, the title or the buttons does what clicking does. `TouchTests.Calendar_ShouldTurnItsMonthAndChooseADay_WhenTapped`
 
 ## Focus
 

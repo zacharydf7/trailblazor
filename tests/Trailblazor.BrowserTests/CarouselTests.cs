@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -181,5 +182,24 @@ public class CarouselTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(await SystemColorAsync(page, "Highlight"), colors[0]);
         Assert.NotEqual(colors[0], colors[1]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PickTemplate_ShouldRingTheShownSlidesButtonAndKeepEachEasyToPress_WhenGiven(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/carousel/templates");
+        var picks = page.Locator("[data-part=pick]");
+
+        await Expect(picks.First).ToHaveCSSAsync("box-shadow", new Regex("0px 0px 0px 2px"));
+        await Expect(picks.Nth(1)).ToHaveCSSAsync("box-shadow", "none");
+        Assert.True(await picks.EvaluateAllAsync<bool>("""
+            picks => picks.map(pick => pick.getBoundingClientRect()).every(box => box.width >= 24 && box.height >= 24)
+            """));
+        // Forced colors take shadows away, so an outline shows it there.
+        await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+
+        await Expect(picks.First).ToHaveCSSAsync("outline-color", await SystemColorAsync(page, "Highlight"));
+        await Expect(picks.First).ToHaveCSSAsync("outline-width", "2px");
+        await Expect(picks.Nth(1)).ToHaveCSSAsync("outline-style", "none");
     }
 }

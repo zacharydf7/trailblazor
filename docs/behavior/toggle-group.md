@@ -37,7 +37,7 @@ Familiar apps: Word's text alignment and its bold, italic and underline buttons
 ## Touch
 
 - [x] A tap presses an item through the same click a mouse sends, at a target at least 26px high. `TbToggleItem.razor`
-- [ ] The hover color doesn't stay on after a tap, which would make an item just turned off look pressed. UNCONFIRMED
+- [x] The hover color doesn't stay on after a tap, which would make an item just turned off look pressed. `TouchTests.Button_ShouldLookAsBefore_WhenTappedOnAPhone`
 
 ## Focus
 

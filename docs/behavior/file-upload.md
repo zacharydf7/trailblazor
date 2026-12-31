@@ -27,7 +27,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] `Labels.TooMany` and `Labels.TooManyOne` can say how many files there would be, in `{1}`, counting the listed ones but not those left out for another reason. `TbFileUploadTests.Labels_ShouldSayHowManyFilesThereWouldBe_WhenThereAreTooMany`
 - [x] With `Multiple` and `Append`, the input's `data-ready` waits until the script that keeps the earlier files is attached. `TbFileUploadTests.Ready_ShouldWaitForTheScriptToKeepEarlierFiles_WhenItAppends`
 - [x] With `Folder`, the picker chooses a folder and the field takes every file in it and in the folders inside it, each readable and named by its path, starting with the folder's name; the input's `data-ready` waits until the script that names the files is attached, and asks again when `Folder` or `Append` changes while either is on. `FileUploadTests.Folder_ShouldTakeEveryFileNamedByItsPath_WhenAFolderIsChosen`, `TbFileUploadTests.Folder_ShouldPickAFolderAndTakeEveryFile_WhenSet`, `TbFileUploadTests.Ready_ShouldWaitForTheScriptToNameFilesByTheirPaths_WhenItTakesAFolder`, `TbFileUploadTests.Ready_ShouldAskTheScriptAgain_WhenFolderIsTurnedOnLater`, `TbFileUploadTests.Render_ShouldSayAFolderIsChosen_WhenItTakesAFolder`
-- [ ] Dropping a folder on a `Folder` field takes its files with their paths. UNCONFIRMED
+- [x] Dropping a folder on a `Folder` field takes its files with their paths. `FileUploadTests.Folder_ShouldTakeEveryFileNamedByItsPath_WhenAFolderIsDropped`
 - [ ] A static form posts a `Folder` field's files without their paths. UNCONFIRMED
 - [x] With `Append`, the earlier files stay readable after a later choice, as soon as `ValueChanged` runs, on the server and in WebAssembly. `FileUploadTests.Append_ShouldKeepTheEarlierFilesReadable_WhenMoreAreChosen`
 - [x] Clearing lets the same file be chosen again. `FileUploadTests.Clear_ShouldLetTheSameFileBeChosenAgain_WhenAFileWasCleared`
@@ -38,7 +38,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] `Size` sets the height of the zone, or makes the button as tall as other controls of that size, and `MaxListHeight` lets a long list scroll. `FileUploadTests.Size_ShouldSetTheHeightOfTheZoneAndTheButton_WhenGiven`, `TbFileUploadTests.Render_ShouldMarkItsSize_WhenGivenASize`, `TbFileUploadTests.MaxListHeight_ShouldLetTheListScroll_WhenGiven`, `trailblazor.css`
 - [x] Without `DropZone` it's a button that takes one file. `FileUploadTests.Button_ShouldTakeOneFile_WhenThereIsNoDropZone`
 - [x] A click handler can open the picker from code. `FileUploadTests.Open_ShouldOpenThePickerFromCodeAndLetItBeCleared_WhenButtonsAsk`
-- [ ] A disabled or read-only zone shows no ready highlight while a file is dragged over it. UNCONFIRMED
+- [x] A disabled or read-only zone shows no ready highlight while a file is dragged over it. `FileUploadTests.Zone_ShouldNotLookReady_WhenAFileIsDraggedOverADisabledOrReadOnlyField`
 
 ## Saved files
 

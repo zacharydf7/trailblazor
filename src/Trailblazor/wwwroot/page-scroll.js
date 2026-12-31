@@ -11,26 +11,32 @@ function scrollbarsTakeRoom() {
 
 const haveRoom = scrollbarsTakeRoom();
 
-// A fixed element at the window's left edge starts after a scrollbar drawn there, as Firefox can draw it on a
-// right-to-left page or in a right-to-left Firefox.
-function scrollbarOnLeft() {
+// The room the page's scrollbar takes at each edge of the window, which a fixed element doesn't reach into: the right,
+// the left where Firefox draws it there, as on a right-to-left page, or both with a both-edges gutter.
+function scrollbarRoom() {
     const probe = document.createElement('div');
-    probe.style.cssText = 'position: fixed; left: 0; top: 0; visibility: hidden';
+    probe.style.cssText = 'position: fixed; inset: 0 0 auto; visibility: hidden';
     document.documentElement.append(probe);
-    const onLeft = probe.getBoundingClientRect().left > 0;
+    const { left, right } = probe.getBoundingClientRect();
     probe.remove();
-    return onLeft;
+    return { left, right: window.innerWidth - right };
 }
 
-// Stores the scrollbar's width, and whether it's on the left, so CSS can add it back as padding on that side when a
-// modal or overlay locks the page. A locked page has no scrollbar to measure, so what was measured before the lock
-// stands.
+// Stores what CSS needs to hold the page still when a modal or overlay locks it: the scrollbar's room at each edge, the
+// root's own padding, and whether the body's overflow is the one that scrolls the window. A locked page has no
+// scrollbar to measure, so what was measured before the lock stands.
 export function measurePageScrollbar() {
     const root = document.documentElement;
-    if (getComputedStyle(root).getPropertyValue('--tb-scroll-lock-offset') === '') {
-        const width = haveRoom ? window.innerWidth - root.clientWidth : 0;
-        root.style.setProperty('--_tb-page-scrollbar', `${width}px`);
-        root.toggleAttribute('data-tb-scrollbar-left', width > 0 && scrollbarOnLeft());
+    const style = getComputedStyle(root);
+    if (style.getPropertyValue('--tb-scroll-lock-offset') === '') {
+        const room = haveRoom && window.innerWidth > root.clientWidth ? scrollbarRoom() : { left: 0, right: 0 };
+        for (const side of ['left', 'right']) {
+            root.style.setProperty(`--_tb-page-scrollbar-${side}`, `${room[side]}px`);
+            root.style.setProperty(`--_tb-page-padding-${side}`, style.getPropertyValue(`padding-${side}`));
+        }
+
+        const bodyScrolls = style.overflow === 'visible' && getComputedStyle(document.body).overflow !== 'visible';
+        root.setAttribute('data-tb-page-scrolls', bodyScrolls ? 'body' : 'root');
     }
 }
 

@@ -106,6 +106,32 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    // Only Chromium's debugging protocol can drop a real folder.
+    [Fact]
+    public async Task Folder_ShouldTakeEveryFileNamedByItsPath_WhenAFolderIsDropped()
+    {
+        var folder = Directory.CreateTempSubdirectory("trailblazor-trip");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder.FullName, "day-1"));
+            System.IO.File.WriteAllText(Path.Combine(folder.FullName, "route.txt"), new string('x', 100));
+            System.IO.File.WriteAllText(Path.Combine(folder.FullName, "day-1", "map.txt"), new string('x', 50));
+            var page = await OpenAsync("chromium", "/file-upload");
+            await Expect(page.GetByLabel("Trip folder")).ToHaveAttributeAsync("data-ready", "");
+
+            await DropAsync(page, Field(page, "Trip folder").Locator("[data-part=control], [data-part=zone]").First,
+                folder.FullName);
+
+            await Expect(page.GetByTestId("trip-read")).ToHaveTextAsync("150 bytes");
+            Assert.Equal([$"{folder.Name}/day-1/map.txt", $"{folder.Name}/route.txt"],
+                (await page.GetByTestId("trip").TextContentAsync())!.Split(", ").Order());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed(string browser)
     {
@@ -628,6 +654,21 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         await input.DispatchEventAsync("dragleave", new { dataTransfer = data });
 
         await Expect(zone).Not.ToHaveAttributeAsync("data-dragging", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Zone_ShouldNotLookReady_WhenAFileIsDraggedOverADisabledOrReadOnlyField(string browser)
+    {
+        foreach (var (path, label) in new[] { ("/file-upload", "Archive"), ("/read-only", "Photos") })
+        {
+            var page = await OpenAsync(browser, path);
+            var zone = Field(page, label).Locator("[data-part=zone]");
+
+            await SendFileAsync(zone, "dragenter");
+            await SendFileAsync(zone, "dragover");
+
+            await Expect(zone).Not.ToHaveAttributeAsync("data-dragging", "");
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

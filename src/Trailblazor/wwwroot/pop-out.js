@@ -201,6 +201,10 @@ const mirror = other => {
         for (const name of from.getAttributeNames()) {
             to.setAttribute(name, from.getAttribute(name));
         }
+
+        // page-scroll.js measured the page's own scrollbar and padding, not this window's.
+        to.removeAttribute('data-tb-page-scrolls');
+        [...to.style].filter(name => name.startsWith('--_tb-page-')).forEach(name => to.style.removeProperty(name));
     };
     copySheets();
     copyRoot();

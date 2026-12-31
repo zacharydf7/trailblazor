@@ -119,7 +119,12 @@ public class RecurrenceEditorTests(BrowserFixture fixture) : BrowserTest(fixture
             }).length;
             return [buttons.length, rows, over];
         })");
+        var sizes = await groups.First.Locator("button").EvaluateAllAsync<double[]>("""
+            buttons => buttons.flatMap(button => [button.offsetWidth, button.offsetHeight])
+            """);
 
+        // Each is large enough to tap (WCAG 2.5.8).
+        Assert.All(sizes, size => Assert.True(size >= 24, $"{size}px"));
         Assert.Equal([7, 1, 0], layouts[0]);
         Assert.Equal(7, layouts[1][0]);
         Assert.InRange(layouts[1][1], 2, 3);

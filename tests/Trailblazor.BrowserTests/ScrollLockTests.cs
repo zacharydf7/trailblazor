@@ -26,8 +26,21 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static Task WaitForScrollbarAsync(IPage page, bool shown) => page.WaitForFunctionAsync("""
         shown => (innerWidth > document.documentElement.clientWidth) === shown
-            && (parseFloat(document.documentElement.style.getPropertyValue('--_tb-page-scrollbar')) > 0) === shown
+            && (parseFloat(document.documentElement.style.getPropertyValue('--_tb-page-scrollbar-right')) > 0) === shown
         """, shown);
+
+    // Only Firefox with classic scrollbars draws the scrollbar on the left, and these tests run in Chromium, so they
+    // set the room it takes there by hand.
+    private static Task MarkLeftScrollbarAsync(IPage page, double width) => page.EvaluateAsync("""
+        width => {
+            const { style } = document.documentElement;
+            style.setProperty('--_tb-page-scrollbar-left', `${width}px`);
+            style.setProperty('--_tb-page-scrollbar-right', '0px');
+        }
+        """, width);
+
+    private static Task WaitForNoLeftScrollbarAsync(IPage page) => page.WaitForFunctionAsync(
+        "() => document.documentElement.style.getPropertyValue('--_tb-page-scrollbar-left') === '0px'");
 
     private static async Task<IPage> GrowAsync(IPage page)
     {
@@ -60,6 +73,65 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(width, await BodyWidthAsync(page));
         Assert.Equal(0, await RootPaddingAsync(page));
     }
+
+    public static MatrixTheoryData<string, string> StyledPages => new(["Open modal", "Open overlay"],
+    [
+        "html { padding-inline: 40px 20px; }", "html { scrollbar-gutter: stable both-edges; }",
+        "body { overflow-x: hidden; }", "html, body { block-size: 100%; margin: 0; } body { overflow: auto; }",
+    ]);
+
+    [Theory, MemberData(nameof(StyledPages))]
+    public async Task Lock_ShouldHoldThePageAndAStickyButtonStill_WhenTheAppStylesItsRootOrBody(string opens,
+        string css)
+    {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
+        var page = await OpenPageAsync();
+        await page.AddStyleTagAsync(new() { Content = $"{css} main button {{ position: sticky; top: 0; }}" });
+        await Button(page, "Grow").ClickAsync();
+        await page.WaitForFunctionAsync("() => document.documentElement.scrollHeight > innerHeight * 2");
+        await page.EvaluateAsync("() => scrollTo(0, 200)");
+        var places = await PlacesAsync(page);
+        var shown = opens == "Open modal" ? page.GetByRole(AriaRole.Dialog) : page.Locator(".tb-overlay");
+
+        await Button(page, opens).ClickAsync();
+        await Expect(shown).ToBeVisibleAsync();
+
+        Assert.Equal(places, await PlacesAsync(page));
+        await Button(page, opens == "Open modal" ? "Close" : "Close the overlay").ClickAsync();
+        await Expect(shown).ToBeHiddenAsync();
+        Assert.Equal(places, await PlacesAsync(page));
+    }
+
+    // A page can open with a loading overlay on it, before the script has measured anything.
+    [Fact]
+    public async Task Lock_ShouldLeaveTheRootsPaddingAlone_WhenThePageOpensLocked()
+    {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
+        var page = await OpenPageAsync();
+        await page.AddStyleTagAsync(new() { Content = "html { padding-inline: 40px 20px; }" });
+
+        var padding = await page.EvaluateAsync<string>("""
+            () => {
+                const root = document.documentElement;
+                root.removeAttribute('data-tb-page-scrolls');
+                root.removeAttribute('style');
+                root.setAttribute('data-tb-scroll-lock', '');
+                return getComputedStyle(root).paddingInline;
+            }
+            """);
+
+        Assert.Equal("40px 20px", padding);
+    }
+
+    // Where the first button and an element as wide as the page's content sit, once the layout has settled.
+    private static Task<double[]> PlacesAsync(IPage page) => page.EvaluateAsync<double[]>("""
+        async () => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const button = document.querySelector('main button').getBoundingClientRect();
+            const main = document.querySelector('main').getBoundingClientRect();
+            return [button.left, button.top, main.left, main.right, main.top];
+        }
+        """);
 
     [Fact]
     public async Task Overlay_ShouldHoldThePageStillAndCoverTheWindow_WhenItTakesAwayAScrollbar()
@@ -111,19 +183,18 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
         await GrowAsync(page);
 
-        Assert.False(await page.EvaluateAsync<bool>(
-            "() => document.documentElement.hasAttribute('data-tb-scrollbar-left')"));
+        await WaitForNoLeftScrollbarAsync(page);
     }
 
     [Fact]
     public async Task Page_ShouldMeasureItsScrollbarAgain_WhenItsDirectionChanges()
     {
         var page = await GrowAsync(await OpenPageAsync());
-        await page.EvaluateAsync("() => document.documentElement.toggleAttribute('data-tb-scrollbar-left', true)");
+        await MarkLeftScrollbarAsync(page, 15);
 
         await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
 
-        await page.WaitForFunctionAsync("() => !document.documentElement.hasAttribute('data-tb-scrollbar-left')");
+        await WaitForNoLeftScrollbarAsync(page);
     }
 
     [Fact]
@@ -132,18 +203,14 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await GrowAsync(await OpenPageAsync());
         await OpenModalAsync(page);
         await WaitForNoScrollbarAsync(page);
-        // A locked page has no scrollbar to measure, so the stale mark and the new direction wait for the lock to end.
-        await page.EvaluateAsync("""
-            () => {
-                document.documentElement.toggleAttribute('data-tb-scrollbar-left', true);
-                document.documentElement.dir = 'rtl';
-            }
-            """);
+        // A locked page has no scrollbar to measure, so the stale width and the new direction wait for the lock to end.
+        await MarkLeftScrollbarAsync(page, 15);
+        await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
 
         await page.Keyboard.PressAsync("Escape");
         await WaitForScrollbarAsync(page, true);
 
-        await page.WaitForFunctionAsync("() => !document.documentElement.hasAttribute('data-tb-scrollbar-left')");
+        await WaitForNoLeftScrollbarAsync(page);
     }
 
     [Fact]
@@ -163,8 +230,6 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(0, await RootPaddingAsync(page));
     }
 
-    // Only Firefox with classic scrollbars draws the scrollbar on the left, and these tests run in Chromium, so this one
-    // sets the page's left-scrollbar mark by hand.
     [Theory]
     [InlineData("bottomend")]
     [InlineData("bottomcenter")]
@@ -182,8 +247,8 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
                     data-testid="stand-in-list"><li>Stand-in</li></ol>`;
             }
             """, position);
-        // Set after the direction change, since the page measures its scrollbar again then and would clear the mark.
-        await page.EvaluateAsync("() => document.documentElement.toggleAttribute('data-tb-scrollbar-left', true)");
+        // Set after the direction change, since the page measures its scrollbar again then.
+        await MarkLeftScrollbarAsync(page, width);
 
         await OpenModalAsync(page);
         await WaitForNoScrollbarAsync(page);

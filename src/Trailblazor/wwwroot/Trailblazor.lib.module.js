@@ -50,6 +50,7 @@ import './press.js';
 import './bar-drag.js';
 import './roving-focus.js';
 import './scroll-edges.js';
+import './scroll-parent.js';
 import './scroll-stops.js';
 import './scroll-window.js';
 import './svg-to-png.js';

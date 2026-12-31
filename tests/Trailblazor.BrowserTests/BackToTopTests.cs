@@ -17,6 +17,22 @@ public class BackToTopTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BackToTop_ShouldShowTheAppsOwnButtonOnlyOnceScrolledDown_WhenGivenOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/back-to-top/own-button");
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Back to the first night" });
+        var log = page.GetByRole(AriaRole.Region, new() { Name = "Camp log" });
+        await Expect(button).ToBeHiddenAsync();
+
+        await log.EvaluateAsync("log => { log.scrollTop = 600; }");
+        await Expect(button).ToBeVisibleAsync();
+        await button.ClickAsync();
+
+        await Expect(button).ToBeHiddenAsync();
+        await Expect(log).ToHaveJSPropertyAsync("scrollTop", 0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task BackToTop_ShouldShowOnlyOnceThePageHasScrolledDown_WhenScrolled(string browser)
     {
         var page = await OpenAsync(browser, Page);

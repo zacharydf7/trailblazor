@@ -89,10 +89,16 @@
         writing-mode: vertical-rl;
     }
 
-    .tb-dock__strip-button:hover,
     .tb-dock__strip-button[aria-expanded="true"] {
         background: var(--tb-color-surface);
         color: var(--tb-color-text);
+    }
+
+    @media (hover: hover) {
+        .tb-dock__strip-button:hover {
+            background: var(--tb-color-surface);
+            color: var(--tb-color-text);
+        }
     }
 
     .tb-dock__strip-button:focus-visible {
@@ -400,8 +406,10 @@
         box-shadow: inset 0 2px 0 transparent;
     }
 
-    .tb-dock__tab:hover {
-        color: var(--tb-color-text);
+    @media (hover: hover) {
+        .tb-dock__tab:hover {
+            color: var(--tb-color-text);
+        }
     }
 
     .tb-dock__tab[aria-selected="true"] {
@@ -453,8 +461,10 @@
         border-radius: var(--tb-radius-sm);
     }
 
-    .tb-dock__close:hover {
-        background: var(--tb-color-hover);
+    @media (hover: hover) {
+        .tb-dock__close:hover {
+            background: var(--tb-color-hover);
+        }
     }
 
     /* As in tabs.css, and over the dot of a panel with unsaved changes while the dot has the mark's place. */
@@ -665,10 +675,16 @@
         block-size: 1px;
     }
 
-    :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before,
     :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::before {
         background: var(--tb-color-primary);
         box-shadow: 0 0 0 1px var(--tb-color-primary);
+    }
+
+    @media (hover: hover) {
+        :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before {
+            background: var(--tb-color-primary);
+            box-shadow: 0 0 0 1px var(--tb-color-primary);
+        }
     }
 
     :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible {
@@ -700,10 +716,16 @@
         }
 
         /* Forced colors drop shadows, so an outline thickens the line. */
-        :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before,
         :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::before {
             background: Highlight;
             outline: 1px solid Highlight;
+        }
+
+        @media (hover: hover) {
+            :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before {
+                background: Highlight;
+                outline: 1px solid Highlight;
+            }
         }
 
         .tb-dock__drop {

@@ -36,7 +36,8 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 
 ## Touch
 
-- [ ] A tap on the field's padding focuses the text box. UNCONFIRMED
+- [x] A tap on the field's padding focuses the text box in Chromium and Firefox. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsTapped`
+- [ ] A tap on the field's padding focuses the text box in Safari too. Playwright's WebKit sends that tap no click. UNCONFIRMED
 - [x] Dragging on the pad works by pointer events, and `touch-action: none` keeps the page from scrolling instead. `trailblazor.css`
 - [x] A pointer canceled mid-drag ends the drag and keeps the last color. `color-picker.js`
 

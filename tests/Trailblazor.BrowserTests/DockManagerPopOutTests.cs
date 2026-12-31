@@ -358,6 +358,9 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
         Assert.Equal(await page.EvaluateAsync<string>("document.documentElement.dataset.tbTheme"),
             await window.EvaluateAsync<string>("document.documentElement.dataset.tbTheme"));
         Assert.Equal("on", await window.EvaluateAsync<string>("document.documentElement.dataset.probe"));
+        // The page's scrollbar and padding, measured for a scroll lock, aren't the window's.
+        Assert.False(await window.EvaluateAsync<bool>(
+            "/data-tb-page-scrolls|--_tb-page-/.test(document.documentElement.cloneNode().outerHTML)"));
         // What is set around the dock, and not on the page's root, goes on the window's body: the nearer of two
         // values, and not the theme, which the root has.
         Assert.Equal(("compact", "7px", "tb-dock-window", "none"), (
