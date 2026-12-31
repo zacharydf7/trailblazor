@@ -140,6 +140,8 @@ Trailblazor.Testing.RowActionInfo.<Clone>$() -> Trailblazor.Testing.RowActionInf
 Trailblazor.Testing.RowActionInfo.Deconstruct(out string! Label, out bool Disabled, out bool Loading) -> void
 Trailblazor.Testing.RowActionInfo.Disabled.get -> bool
 Trailblazor.Testing.RowActionInfo.Disabled.init -> void
+Trailblazor.Testing.RowActionInfo.DisabledReason.get -> string?
+Trailblazor.Testing.RowActionInfo.DisabledReason.init -> void
 Trailblazor.Testing.RowActionInfo.Equals(Trailblazor.Testing.RowActionInfo? other) -> bool
 Trailblazor.Testing.RowActionInfo.Label.get -> string!
 Trailblazor.Testing.RowActionInfo.Label.init -> void
@@ -245,6 +247,9 @@ Trailblazor.Testing.TbCalendarDriver.Dates.get -> System.Collections.Generic.IRe
 Trailblazor.Testing.TbCalendarDriver.Range.get -> (System.DateOnly? Start, System.DateOnly? End)
 Trailblazor.Testing.TbCalendarDriver.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCalendarDriver.Value.get -> System.DateOnly?
+Trailblazor.Testing.TbCardDriver
+Trailblazor.Testing.TbCardDriver.ClickAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCardDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbCarouselDriver
 Trailblazor.Testing.TbCarouselDriver.ActiveIndex.get -> int
 Trailblazor.Testing.TbCarouselDriver.Count.get -> int
@@ -338,6 +343,7 @@ Trailblazor.Testing.TbContractException.Failures.get -> System.Collections.Gener
 Trailblazor.Testing.TbContractException.TbContractException(System.Collections.Generic.IReadOnlyList<string!>! failures) -> void
 Trailblazor.Testing.TbContractSetup
 Trailblazor.Testing.TbContractSetup.Context(System.Action<Bunit.BunitContext!>! configure) -> Trailblazor.Testing.TbContractSetup!
+Trailblazor.Testing.TbContractSetup.InteractiveOnly() -> Trailblazor.Testing.TbContractSetup!
 Trailblazor.Testing.TbContractSetup.Parameter(string! name, object! value) -> Trailblazor.Testing.TbContractSetup!
 Trailblazor.Testing.TbContractSetup.Sample<T>(T first, T second) -> Trailblazor.Testing.TbContractSetup!
 Trailblazor.Testing.TbContractSetup.Services(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! register) -> Trailblazor.Testing.TbContractSetup!
@@ -347,15 +353,27 @@ Trailblazor.Testing.TbCopyButtonDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbCopyButtonDriver.State.get -> string!
 Trailblazor.Testing.TbDatePickerDriver
 Trailblazor.Testing.TbDatePickerDriver.ChooseAsync(System.DateOnly? date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDatePickerDriver.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDatePickerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDatePickerDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDatePickerDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbDatePickerDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDatePickerDriver.Value.get -> System.DateOnly?
 Trailblazor.Testing.TbDateRangePickerDriver
 Trailblazor.Testing.TbDateRangePickerDriver.ChooseAsync(System.DateOnly? start, System.DateOnly? end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateRangePickerDriver.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateRangePickerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDateRangePickerDriver.EnterAsync(string? start, string? end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateRangePickerDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbDateRangePickerDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDateRangePickerDriver.Range.get -> (System.DateOnly? Start, System.DateOnly? End)
 Trailblazor.Testing.TbDateTimePickerDriver
 Trailblazor.Testing.TbDateTimePickerDriver.ChooseAsync(System.DateTime? value) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateTimePickerDriver.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateTimePickerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDateTimePickerDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDateTimePickerDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbDateTimePickerDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDateTimePickerDriver.Value.get -> System.DateTime?
 Trailblazor.Testing.TbDescriptionListDriver
 Trailblazor.Testing.TbDescriptionListDriver.Element.get -> AngleSharp.Dom.IElement!
@@ -482,6 +500,7 @@ Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, 
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! text, Trailblazor.FilterJoin join, string! secondCondition, string! secondText) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterChoicesAsync(string! column, params string![]! choices) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.FilterDatesAsync(string! column, System.DateOnly? from, System.DateOnly? to) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.GoToPageAsync(int number) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.GroupTotals(string! column) -> System.Collections.Generic.IReadOnlyList<string?>!
 Trailblazor.Testing.TbGridDriver.IsBusy.get -> bool
@@ -647,6 +666,7 @@ Trailblazor.Testing.TbPaginationDriver
 Trailblazor.Testing.TbPaginationDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbPaginationDriver.GoToPageAsync(int number) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbPaginationDriver.Page.get -> int
+Trailblazor.Testing.TbPaginationDriver.RangeText.get -> string?
 Trailblazor.Testing.TbPieChartDriver
 Trailblazor.Testing.TbPieChartDriver.ClickSliceAsync(string! slice) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbPieChartDriver.Element.get -> AngleSharp.Dom.IElement!
@@ -885,6 +905,8 @@ Trailblazor.Testing.TbTransferListDriver
 Trailblazor.Testing.TbTransferListDriver.Chosen.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbTransferListDriver.MoveAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTransferListDriver.MoveBackAsync(params string![]! items) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTransferListDriver.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTransferListDriver.MoveUpAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver
 Trailblazor.Testing.TbTreeDriver.ActivateAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.Branch(params string![]! path) -> Trailblazor.Testing.TbTreeDriver!
@@ -937,6 +959,7 @@ Trailblazor.Testing.TbVirtualListDriver
 Trailblazor.Testing.TbVirtualListDriver.Count.get -> int
 Trailblazor.Testing.TbVirtualListDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbVirtualListDriver.Item(int index) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbVirtualListDriver.Item(string! text) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TelemetryMeasurement
 Trailblazor.Testing.TelemetryMeasurement.Action.get -> string?
 Trailblazor.Testing.TelemetryMeasurement.Component.get -> string?
@@ -987,6 +1010,7 @@ Trailblazor.Testing.TrailblazorMarkup.Button(System.Func<AngleSharp.Dom.IElement
 Trailblazor.Testing.TrailblazorMarkup.Button(string! name) -> Trailblazor.Testing.TbButtonDriver!
 Trailblazor.Testing.TrailblazorMarkup.Calendar(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCalendarDriver!
 Trailblazor.Testing.TrailblazorMarkup.Calendar(string! label) -> Trailblazor.Testing.TbCalendarDriver!
+Trailblazor.Testing.TrailblazorMarkup.Card(string! title) -> Trailblazor.Testing.TbCardDriver!
 Trailblazor.Testing.TrailblazorMarkup.Carousel(string? name = null) -> Trailblazor.Testing.TbCarouselDriver!
 Trailblazor.Testing.TrailblazorMarkup.Cascader(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCascaderDriver!
 Trailblazor.Testing.TrailblazorMarkup.Cascader(string! label) -> Trailblazor.Testing.TbCascaderDriver!
@@ -1152,6 +1176,7 @@ static Trailblazor.Testing.TrailblazorBunitExtensions.AddTrailblazor(this Bunit.
 static Trailblazor.Testing.TrailblazorBunitExtensions.CollectTelemetry(this Bunit.BunitContext! context) -> Trailblazor.Testing.TelemetryRecorder!
 static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey, TComponent>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TComponent>!>! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!
 static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey>(this Bunit.BunitContext! context, Microsoft.AspNetCore.Components.RenderFragment! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!
+static Trailblazor.Testing.TrailblazorBunitExtensions.RenderWithRoot<TPage>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TPage>!>? parameters = null) -> (Bunit.IRenderedComponent<Trailblazor.TbRoot!>! Root, Bunit.IRenderedComponent<TPage>! Page)
 static Trailblazor.Testing.TrailblazorBunitExtensions.ShowDialogAsync<TDialog, TResult>(this Bunit.BunitContext! context, string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.Testing.TestDialog<TDialog!, TResult>!>!
 static Trailblazor.Testing.TrailblazorBunitExtensions.ShowDialogAsync<TDialog, TResult>(this Bunit.IRenderedComponent<Trailblazor.TbRoot!>! root, string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.Testing.TestDialog<TDialog!, TResult>!>!
 static Trailblazor.Testing.TrailblazorBunitExtensions.ShowDialogAsync<TDialog>(this Bunit.BunitContext! context, string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.Testing.TestDialog<TDialog!, bool>!>!

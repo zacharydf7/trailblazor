@@ -67,6 +67,7 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateEditAsync(string! id, Trailb
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulatePasswordRequiredAsync(bool incorrect = false) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulatePressOutsideAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateScrollToPageAsync(int page) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateSelectKeyAsync(string! id) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateWheelZoomAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Source.get -> Trailblazor.PdfViewer.PdfSource?
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Tool.get -> Trailblazor.PdfViewer.PdfTool
