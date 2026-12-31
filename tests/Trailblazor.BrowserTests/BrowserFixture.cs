@@ -131,9 +131,11 @@ public sealed class BrowserFixture : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        // A failed event dispatch only shows in the server log, so any one fails the run.
+        // A failed event dispatch only shows in the server log, so any one fails the run. An event whose page has closed,
+        // such as an open editor losing the focus, finds its circuit's dispatcher gone and doesn't count.
         var failed = ServerLogs.GetSnapshot().Where(log => log.Id.Name == "InvokeInstanceDotNetMethodException"
-            && log.Message.Contains("'DispatchEventAsync'", StringComparison.Ordinal)).ToList();
+            && log.Message.Contains("'DispatchEventAsync'", StringComparison.Ordinal)
+            && log.Exception is not ArgumentException { ParamName: "dotNetObjectId" }).ToList();
 
         foreach (var browser in _browsers.Values.Where(b => b.IsValueCreated))
         {
