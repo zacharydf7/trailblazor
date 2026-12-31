@@ -1551,7 +1551,8 @@
             </table>
         </div>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="bunit-tree">The tree's bUnit helper</TbText>
+        <DocsHeading Id="bunit-tree" Text="The tree's bUnit helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>
             <code>Tree(name)</code> finds a row by the texts along its path, as in
             <code>SelectAsync("River valley", "Fern Gully")</code>.
@@ -1656,9 +1657,8 @@
             takes the app's component and its parameters instead of markup.
         </TbText>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="bunit-scheduler">
-            The scheduler's bUnit helper
-        </TbText>
+        <DocsHeading Id="bunit-scheduler" Text="The scheduler's bUnit helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Tasks of the scheduler's bUnit helper">
             <table>
                 <thead>
@@ -1739,9 +1739,8 @@
             </li>
         </ul>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="bunit-dock">
-            The dock manager's bUnit helper
-        </TbText>
+        <DocsHeading Id="bunit-dock" Text="The dock manager's bUnit helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>
             <code>Dock(name)</code> finds a panel by its title. The helpers that move, float, dock or put away a panel
             throw for a locked dock.
@@ -1899,7 +1898,8 @@
             </table>
         </div>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="bunit-grid">The data grid's bUnit helper</TbText>
+        <DocsHeading Id="bunit-grid" Text="The data grid's bUnit helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>The helpers that take a <code>row</code> find it with a <code>GridRowMatch</code>:</TbText>
         <ul>
             <li>A plain string matches a row by any cell's text.</li>
@@ -3128,9 +3128,8 @@
             </table>
         </div>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="playwright-select">
-            The select's Playwright helper
-        </TbText>
+        <DocsHeading Id="playwright-select" Text="The select's Playwright helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Tasks of the select's Playwright helper">
             <table>
                 <thead>
@@ -3228,9 +3227,8 @@
             </li>
         </ul>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="playwright-tree">
-            The tree's Playwright helper
-        </TbText>
+        <DocsHeading Id="playwright-tree" Text="The tree's Playwright helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>
             <code>Tree(name)</code> finds a row by the texts along its path. Each helper that opens, closes, selects,
             checks, activates or drags a row waits until the app has run its callback.
@@ -3334,9 +3332,8 @@
             helpers that find rows wait for that.
         </TbText>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="playwright-grid">
-            The data grid's Playwright helper
-        </TbText>
+        <DocsHeading Id="playwright-grid" Text="The data grid's Playwright helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>
             The helpers that take a <code>row</code> find it by any cell's text or, where rows share a value, by
             <code>GridRowMatch.Cell(column, text)</code> or <code>GridRowMatch.Key(key)</code>. They scroll a
@@ -3556,9 +3553,8 @@
             and undoing, have helpers of the same names here.
         </TbText>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="playwright-dock">
-            The dock manager's Playwright helper
-        </TbText>
+        <DocsHeading Id="playwright-dock" Text="The dock manager's Playwright helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <TbText>
             <code>Dock(name)</code> finds a panel by its title. Each helper that changes the dock waits until the app's
             <code>LayoutChanged</code> has run, and those that move, float, dock or put away a panel throw for a locked
@@ -3727,9 +3723,8 @@
             </table>
         </div>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3" id="playwright-scheduler">
-            The scheduler's Playwright helper
-        </TbText>
+        <DocsHeading Id="playwright-scheduler" Text="The scheduler's Playwright helper" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Tasks of the scheduler's Playwright helper">
             <table>
                 <thead>

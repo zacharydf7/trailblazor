@@ -54,8 +54,10 @@ public class GuideTests : DocsTest
             !heading.Id!.StartsWith("palette-", StringComparison.Ordinal)
             && !heading.Id.StartsWith("changes-", StringComparison.Ordinal)
             && PlainAndHelpersCatalog.All.All(task => task.Id != heading.Id));
+        // A third-level heading with an id of its own, such as a helper's in the testing guide, starts a section too.
         Assert.Equal(shown.Select(heading => (heading.Id!, heading.TextContent.Trim())),
-            text.Sections.Select(section => (section.Id, section.Title)));
+            text.Sections.Where(section => cut.Find($"#{section.Id}").LocalName == "h2")
+                .Select(section => (section.Id, section.Title)));
         // Code the guide shows, such as <TbStack Gap="4">, @bind-Value or Value="@("week")", is text; Razor it runs
         // is not, unless it's an attribute's value.
         Assert.All(text.Sections.Select(section => section.Text).Prepend(text.Intro),

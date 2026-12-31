@@ -118,7 +118,9 @@ public class MarkdownTests
         var markdown = await MarkdownOf(path);
 
         Assert.StartsWith($"# {guide.Title}\n", markdown);
-        Assert.All(GuideText.Of(guide).Sections, section => Assert.Contains($"\n## {section.Title}\n", markdown));
+        // Some sections, such as the testing guide's helpers, start at a third-level heading.
+        Assert.All(GuideText.Of(guide).Sections,
+            section => Assert.Matches($@"\n###? {Regex.Escape(section.Title)}\n", markdown));
     }
 
     [Theory]
