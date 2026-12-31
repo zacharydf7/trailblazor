@@ -212,7 +212,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
-            | RichTextBlocks.PageBreaks,
+            | RichTextBlocks.PageBreaks | RichTextBlocks.CodeBlocks,
         Alignment = true,
         Direction = true,
         Language = true,
@@ -236,7 +236,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
                     const shown = nodes.at(-1)?.nodeName === 'BR' ? nodes.slice(0, -1) : nodes;
                     return { nodes, text: shown.map(node => node.nodeName === 'BR' ? '\n' : node.data ?? '').join('') };
                 };
-                const blocks = [...editor.querySelectorAll('p, h1, h2, h3, li, td, th')]
+                const blocks = [...editor.querySelectorAll('p, h1, h2, h3, li, pre, td, th')]
                     .map(block => ({ block, ...ownText(block) })).filter(each => each.text === text);
                 if (blocks.length !== 1) return blocks.length;
                 const { block, nodes } = blocks[0];

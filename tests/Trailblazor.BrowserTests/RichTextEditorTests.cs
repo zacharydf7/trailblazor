@@ -737,6 +737,69 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Caret_ShouldStayInView_WhenEnterPasteOrUndoPutsItOutsideTheEditorItsBoxOrTheWindow(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-floating");
+        foreach (var label in new[] { "Log", "Boxed", "Notes" })
+        {
+            var editor = Editor(page, label);
+            await CaretAsync(editor, 0, 0);
+
+            for (var line = 0; line < 40; line++)
+            {
+                await page.Keyboard.PressAsync("Enter");
+            }
+
+            // The caret's box is a little shorter than its line.
+            await Expect(editor.Locator("p").Nth(40)).ToBeInViewportAsync(new() { Ratio = 0.6f });
+            for (var line = 0; line < 39; line++)
+            {
+                await page.Keyboard.PressAsync("ControlOrMeta+z");
+            }
+
+            await Expect(editor.Locator("p").Nth(1)).ToBeInViewportAsync(new() { Ratio = 0.6f });
+            await CaretAsync(editor, 0, 0);
+            await page.Keyboard.TypeAsync("First");
+            await SelectAsync(editor, 0, 0, 0, 5);
+            await PasteAsync(editor, string.Concat(Enumerable.Repeat("<p>line</p>", 40)), "ignored");
+            await Expect(editor.Locator("p").Nth(39)).ToBeInViewportAsync(new() { Ratio = 0.6f });
+            await page.Keyboard.PressAsync("ControlOrMeta+z");
+            await Expect(editor.Locator("p").First).ToBeInViewportAsync(new() { Ratio = 0.6f });
+        }
+    }
+
+    // Playwright drives input methods only in Chromium, so this sends the event that Firefox does as one starts.
+    [Theory, InlineData("firefox")]
+    public async Task Composition_ShouldKeepTheBlocksKind_WhenItStartsOverAllOfItsText(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<h2>Title</h2>", "Title");
+        await CaretAsync(notes, 0, 5);
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
+
+        await notes.DispatchEventAsync("compositionstart");
+
+        await Expect(notes.Locator("h2")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Typing_ShouldKeepTheBlocksKind_WhenAllOfItsTextIsSelected(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<h2>Title</h2>", "Title");
+        await CaretAsync(notes, 0, 5);
+
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
+        await page.Keyboard.TypeAsync("New");
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<h2>New</h2>");
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
+        await page.Keyboard.PressAsync("Backspace");
+        await page.Keyboard.TypeAsync("x");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<h2>x</h2>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Typing_ShouldLandInTheRightItem_WhenTypingInANestedListAndTheItemAroundIt(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
@@ -1683,6 +1746,13 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
                 await CaretAsync(draft, 2, 0);
                 await page.Keyboard.PressAsync("Backspace");
             }),
+        ["turning paragraphs into code"] = ("<p>one</p><h1>two</h1><p>three</p>", async (_, draft) =>
+        {
+            await SelectAsync(draft, 0, 1, 1, 2);
+            await Tool(draft, "Code block").ClickAsync();
+        }),
+        ["turning code into a list"] = ("<ul><li>one</li></ul><pre><code>two\nthree</code></pre><p>four</p>",
+            (_, draft) => ToolAtAsync(draft, 1, "Bulleted list")),
         ["aligning a paragraph"] = ("<p>one</p><p>two</p><p>three</p>",
             (_, draft) => ToolAtAsync(draft, 1, "Align center")),
     };
@@ -2208,7 +2278,7 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
             (editor, [anchorBlock, anchorOffset, headBlock, headOffset]) => {
                 const point = (block, offset) => {
                     // A list item's own text leaves out the lists nested in it, and a rule or image counts as a block.
-                    const paragraph = editor.querySelectorAll('p, h1, h2, h3, li, hr, img, td, th')[block];
+                    const paragraph = editor.querySelectorAll('p, h1, h2, h3, li, pre, hr, img, td, th')[block];
                     const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
                         { acceptNode: node => node !== paragraph && /^[uo]l$/.test(node.localName) ? 2
                             : node.nodeType === 3 || node.localName === 'br' ? 1 : 3 });

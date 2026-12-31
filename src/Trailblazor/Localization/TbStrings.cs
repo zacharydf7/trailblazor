@@ -1946,6 +1946,9 @@ public static class TbStrings
     /// <summary>"Numbered list": names a rich text editor's numbered list button.</summary>
     public const string RichTextEditorNumberedList = "RichTextEditor.NumberedList";
 
+    /// <summary>"Code block": names a rich text editor's code block button.</summary>
+    public const string RichTextEditorCodeBlock = "RichTextEditor.CodeBlock";
+
     /// <summary>"Outdent": names a rich text editor's outdent button.</summary>
     public const string RichTextEditorOutdent = "RichTextEditor.Outdent";
 
@@ -3874,6 +3877,7 @@ public static class TbStrings
         [RichTextEditorQuote] = "Quote",
         [RichTextEditorBulletedList] = "Bulleted list",
         [RichTextEditorNumberedList] = "Numbered list",
+        [RichTextEditorCodeBlock] = "Code block",
         [RichTextEditorOutdent] = "Outdent",
         [RichTextEditorIndent] = "Indent",
         [RichTextEditorHorizontalRule] = "Horizontal line",

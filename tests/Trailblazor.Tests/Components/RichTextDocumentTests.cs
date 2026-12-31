@@ -926,6 +926,7 @@ public class RichTextDocumentTests
 
     [Theory]
     [InlineData("<pre>\n  a &lt; b\n\n b</pre>", "<pre><code>  a &lt; b\n\n b</code></pre>")]
+    [InlineData("<pre>\ta\tb</pre>", "<pre><code>    a    b</code></pre>")]
     [InlineData("<pre><code class=\"cs\"><span style=\"color: red\">var</span> <b>x</b>;</code></pre>",
         "<pre><code>var x;</code></pre>")]
     [InlineData("<pre>See <a href=\"https://x.test\">x</a></pre>", "<pre><code>See x</code></pre>")]

@@ -1943,6 +1943,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>Lista numerada</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>Bloco de código</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>Diminuir recuo</value>
   </data>

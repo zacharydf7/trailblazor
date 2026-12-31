@@ -8,8 +8,8 @@ import { isApple } from './platform.js';
 // The host gives texts(), each block's text to search, or null for a block that holds none; ranges(matches), the
 // page's range for each match; caret(), where the editor's selection starts; selectedText(), the text selected
 // within one block, or ''; focus(match), which focuses the editor with that match selected, or with the selection it
-// had; replace(matches, text), which replaces them in one edit, after which the editor calls refresh(); area(), the
-// element that scrolls the text; and readOnly().
+// had; replace(matches, text), which replaces them in one edit, after which the editor calls refresh(); and
+// readOnly().
 export function createFind(scope, host, signal) {
     const view = scope.ownerDocument.defaultView;
     const bar = () => scope.querySelector(':scope > [data-part="find"]');
@@ -67,15 +67,9 @@ export function createFind(scope, host, signal) {
     // The bar's data holds its words, with {0} and {1} where the numbers go.
     const words = (name, ...numbers) => (shown.dataset[name] ?? '').replace(/\{(\d)\}/g, (_, at) => numbers[at]);
 
-    // Scrolls the page, and the editing area when it scrolls itself, so the current match shows.
+    // Scrolls the page, and whatever scrolls around the current match, so it shows.
     const reveal = () => {
-        if (!matches.length) return;
-        const range = marked[current][1];
-        range.startContainer.parentElement?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        const area = host.area();
-        const [box, frame] = [range.getBoundingClientRect(), area.getBoundingClientRect()];
-        if (box.top < frame.top) area.scrollTop -= frame.top - box.top;
-        else if (box.bottom > frame.bottom) area.scrollTop += box.bottom - frame.bottom;
+        if (matches.length) scrollToRange(marked[current][1]);
     };
 
     // Marks the matches and says where the search is.
@@ -229,4 +223,30 @@ export function createFind(scope, host, signal) {
             gone.disconnect();
         },
     };
+}
+
+// Scrolls everything around a range just far enough to show it, as scrollIntoView does for an element.
+export function scrollToRange(range) {
+    const at = range.startContainer;
+    const element = at.nodeType === Node.ELEMENT_NODE ? at : at.parentElement;
+    const page = element.ownerDocument.scrollingElement;
+    // A caret beside a mention or on an empty line may have no box of its own, so what it's beside gives one.
+    const beside = element.ownerDocument.createRange();
+    beside.selectNode(at.childNodes[range.startOffset] ?? at.childNodes[range.startOffset - 1] ?? at);
+    const measure = () => range.getClientRects()[0] ?? beside.getClientRects()[0] ?? element.getBoundingClientRect();
+    // How far to scroll for a box from start to end to be between two edges; one that doesn't fit shows its start.
+    const past = (start, end, from, to) => start < from ? start - from : Math.max(Math.min(end - to, start - from), 0);
+    for (let scroller = element; scroller; scroller = scroller.parentElement) {
+        const style = getComputedStyle(scroller);
+        if (scroller !== page && style.overflow === 'visible') continue;
+        const box = measure();
+        const frame = scroller === page ? { left: 0, top: 0 } : scroller.getBoundingClientRect();
+        const [left, top] = [frame.left + scroller.clientLeft, frame.top + scroller.clientTop];
+        const padding = side => parseFloat(style[`scrollPadding${side}`]) || 0;
+        scroller.scrollBy({
+            left: past(box.left, box.right, left + padding('Left'), left + scroller.clientWidth - padding('Right')),
+            top: past(box.top, box.bottom, top + padding('Top'), top + scroller.clientHeight - padding('Bottom')),
+            behavior: 'instant',
+        });
+    }
 }

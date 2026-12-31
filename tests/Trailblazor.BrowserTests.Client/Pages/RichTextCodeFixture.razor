@@ -1,0 +1,21 @@
+@page "/rich-text-code"
+
+@* An editor whose blocks include code, with everything that is off inside code: formats, links, colors, mentions,
+   slash commands and the toolbar over a selection. Its value shows and can be set from .NET, with line breaks. *@
+<TbRichTextEditor @ref="_editor" Label="Notes" @bind-Value="_notes" UpdateOnInput Blocks="Blocks" ShowFloatingToolbar SlashCommands
+                  MentionTriggers="@("@")" MentionItems="_people" AllowLanguage Languages="_languages" />
+<output data-testid="notes" style="overflow-wrap: anywhere">@_notes</output>
+<TbTextField TValue="string" Label="Source" Lines="3" @bind-Value="_source" UpdateOnInput />
+<TbButton OnClick="() => _notes = _source">Set notes</TbButton>
+<TbButton OnClick="@(() => _editor.InsertHtmlAsync("<h2>Steps</h2><p>one <b>two</b></p>"))">Insert steps</TbButton>
+
+@code {
+    private const RichTextBlocks Blocks = RichTextBlocks.Headings | RichTextBlocks.Quotes | RichTextBlocks.BulletedLists
+        | RichTextBlocks.NumberedLists | RichTextBlocks.Rules | RichTextBlocks.Tables | RichTextBlocks.CodeBlocks;
+
+    private readonly MentionItem[] _people = [new("Ana Lopez") { Id = "7" }];
+    private readonly RichTextLanguage[] _languages = [new("fr", "French")];
+    private TbRichTextEditor _editor = null!;
+    private string? _notes;
+    private string? _source;
+}

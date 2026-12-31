@@ -3,13 +3,14 @@ import { callDotNet } from './dotnet-call.js';
 import { viewOf } from './pages.js';
 import { isApple } from './platform.js';
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
-import { createFind } from './rich-text-find.js';
+import { createFind, scrollToRange } from './rich-text-find.js';
 import { createFloatingToolbar } from './rich-text-floating-toolbar.js';
 // The rich text editor's engine. The browser types, composes and spellchecks natively and the engine reads the result
 // back; every other edit the engine makes on its own model and renders. It never uses document.execCommand.
 // A paragraph is { kind, level, runs }, never changed in place; a run is { text, marks in MARKS order, link or null };
 // '\n' is a line break, and offsets count UTF-16 code units. A table cell is a paragraph of kind 'cell' with a
 // cell: { row, column, header }; neighboring cells make one table, and a cell at row 0, column 0 starts the next.
+// A block of code, of kind 'codeblock', holds its text as one run without marks, with '\n' between its lines.
 
 const MARKS = ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'code', 'highlight'];
 const MARK_TAGS = {
@@ -70,8 +71,8 @@ const MARKDOWN_STARTS = new Map([['#', 'heading1'], ['##', 'heading2'], ['###', 
     ['-', 'bullet'], ['*', 'bullet']]);
 // Which way each key moves the caret, in left-to-right text.
 const CARET_MOVES = { ArrowLeft: -1, ArrowUp: -1, Home: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, End: 1, PageDown: 1 };
-const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'rule', 'table',
-    'pagebreak'];
+const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'codeblock', 'rule',
+    'table', 'pagebreak'];
 const HEADING_TAGS = { heading1: 'h1', heading2: 'h2', heading3: 'h3' };
 // A kind of block of the app's own, which the editor learns of by name: a paragraph with the name in data-tb-block,
 // as RichTextDocument writes it.
@@ -87,7 +88,7 @@ const SKIPPED = new Set(['head', 'iframe', 'math', 'noembed', 'noframes', 'noscr
 const PREFORMATTED = new Set(['pre', 'listing', 'xmp', 'plaintext']);
 const LISTS = new Set(['ul', 'ol', 'menu', 'dir']);
 // The elements that hold one paragraph's own text in the editor, and rules and images, which hold none.
-const BLOCK_ELEMENTS = 'p, h1, h2, h3, li, hr, img, td, th';
+const BLOCK_ELEMENTS = 'p, h1, h2, h3, li, pre, hr, img, td, th';
 const TYPING_PAUSE = 1000;
 // Keeps each part's text, in the event's JSON, under Blazor Server's default 32 KB message limit, with room for the rest
 // of the message.
@@ -281,6 +282,10 @@ class Editor {
             const item = event.target.closest('[data-table-command]');
             if (item && item.getAttribute('aria-disabled') !== 'true') this.tableCommand(item.dataset.tableCommand);
         }, true);
+        // The script turns the color menu's button off in code, where the browser would still open its menu.
+        on(toolbar, 'click', event => {
+            if (event.target.closest('[data-part="color-menu"] > [aria-disabled="true"]')) event.preventDefault();
+        }, true);
         // The color menu's choice runs the same way; its Default item has no color.
         on(toolbar, 'click', event => {
             const item = event.target.closest('[data-color-command]');
@@ -308,7 +313,6 @@ class Editor {
             focus: () => this.focusFrom(),
         }, this.abort.signal);
         this.find = createFind(this.scope, {
-            area: () => root,
             texts: () => this.searchTexts(),
             ranges: matches => this.rangesOf(matches),
             caret: () => this.range().from,
@@ -420,6 +424,7 @@ class Editor {
         if (this.readOnly || this.composing || !this.selection || this.hasRange()
             || this.root.ownerDocument.activeElement !== this.root) return null;
         const { block, offset } = this.selection.head;
+        if (isCode(this.doc[block])) return null;
         const runs = this.doc[block].runs;
         const text = textOf(runs);
         // The search for a trigger stops at the last mention before the caret.
@@ -552,14 +557,14 @@ class Editor {
     }
 
     // The selected text's box in the window, which the toolbar over a selection is placed by. Null when it
-    // shouldn't show: nothing is selected, the selection is scrolled out of view, the editor is read-only, text is
-    // being composed, or the focus is neither in the text nor in that toolbar.
+    // shouldn't show: nothing is selected, only code is, the selection is scrolled out of view, the editor is
+    // read-only, text is being composed, or the focus is neither in the text nor in that toolbar.
     selectionBox() {
         const page = this.root.ownerDocument;
         const inToolbar = this.scope.contains(page.activeElement)
             && !!page.activeElement.closest('[data-part="floating-toolbar"]');
         if ((page.activeElement !== this.root && !inToolbar) || this.readOnly || this.composing
-            || !this.hasRange()) return null;
+            || !this.hasRange() || this.onlyCode()) return null;
         const { from, to } = this.range();
         const elements = this.blockElements();
         const range = page.createRange();
@@ -638,7 +643,8 @@ class Editor {
         if (this.readOnly || !this.held) return;
         const { from, to } = this.held;
         this.held = null;
-        const paragraphs = plainParagraphs(text, this.marksForReplacing(from, to), this.linkForReplacing(from, to));
+        const paragraphs = plainParagraphs(isCode(this.doc[from.block]) ? spacesForTabs(text) : text,
+            this.marksForReplacing(from, to), this.linkForReplacing(from, to));
         this.root.focus();
         this.selection = { anchor: from, head: to };
         this.edit(() => this.insertParagraphs(paragraphs));
@@ -715,7 +721,8 @@ class Editor {
             this.shown = null;
         } else {
             for (const [block, nodes] of pending) {
-                const read = this.readOwn(elements[block], this.doc[block].lang)[0]?.runs ?? [];
+                const own = this.readOwn(elements[block], this.doc[block].lang)[0]?.runs ?? [];
+                const read = isCode(this.doc[block]) ? codeRuns(own) : own;
                 // Changes in several text nodes at once can't be told apart, so their marks come from the DOM.
                 if (nodes.size > 1) {
                     if (textOf(read) !== textOf(this.doc[block].runs) || !sameRuns(read, this.doc[block].runs)) {
@@ -755,7 +762,7 @@ class Editor {
         const { start, endBefore, endAfter } = diff(before, after, caret);
         const inserted = after.slice(start, endAfter);
         const replaced = endBefore > start ? slice(runs, start, start + 1)[0] : null;
-        const marks = this.storedMarks ?? replaced?.marks ?? marksAt(runs, start);
+        const marks = isCode(this.doc[block]) ? [] : this.storedMarks ?? replaced?.marks ?? marksAt(runs, start);
         const link = replaced ? replaced.link : linkInside(runs, start);
         this.checkpoint('type', inserted);
         this.doc[block] = {
@@ -785,7 +792,7 @@ class Editor {
         this.selection = this.readSelection() ?? this.selection;
         const { from, to } = this.range();
         const collapsed = compare(from, to) === 0;
-        const spans = from.block !== to.block;
+        const spans = !collapsed && this.spansBlocks(from, to);
 
         if (type === 'insertParagraph') return handle(() => this.edit(() => this.splitBlock()));
         if (type === 'insertLineBreak') return handle(() => this.edit(() => this.insertText('\n')));
@@ -1049,10 +1056,8 @@ class Editor {
         this.readBack();
         this.selection = this.readSelection() ?? this.selection;
         // A composition over paragraphs would let the browser merge them its own way, so the engine does it first.
-        if (this.hasRange() && this.range().from.block !== this.range().to.block) {
-            const { from, to } = this.range();
-            this.edit(() => this.deleteRange(from, to));
-        }
+        const { from, to } = this.range();
+        if (this.hasRange() && this.spansBlocks(from, to)) this.edit(() => this.deleteRange(from, to));
     }
 
     onSelectionChange() {
@@ -1083,6 +1088,13 @@ class Editor {
         return dom.isCollapsed && this.root.contains(dom.focusNode) && this.besideAtom(dom.focusNode, dom.focusOffset);
     }
 
+    // Whether the browser would replace blocks along with the selected text. Firefox selects all of the text from
+    // outside its only block.
+    spansBlocks(from, to) {
+        const { anchorNode, focusNode } = this.root.ownerDocument.getSelection();
+        return from.block !== to.block || [anchorNode, focusNode].some(node => node && this.blockOf(node) < 0);
+    }
+
     // Whether a point is on a rule or image, or between paragraphs beside one, where a caret crossing it lands.
     besideAtom(node, offset) {
         if (['hr', 'img'].includes((node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.localName)) {
@@ -1093,11 +1105,14 @@ class Editor {
         return isAtom(this.doc[position.block]) || (position.offset === 0 && isAtom(this.doc[position.block - 1]));
     }
 
-    // Paste and drop: HTML keeps its formats and blocks, and plain text takes those of where it goes. An image file
-    // goes to the image dialog, unless there is HTML to put in.
+    // Paste and drop: HTML keeps its formats and blocks, and plain text takes those of where it goes. A block of code
+    // takes the plain text, where there is any. An image file goes to the image dialog, unless there is HTML to put in.
     insertTransfer(data, plain) {
+        const copied = data?.getData('text/plain') ?? '';
+        const inCode = isCode(this.doc[this.range().from.block]);
+        const text = inCode ? spacesForTabs(copied) : copied;
+        plain ||= inCode && !!text;
         const html = plain ? '' : data?.getData('text/html') ?? '';
-        const text = data?.getData('text/plain') ?? '';
         const pasted = html ? readBlocks(parseDocument(html), true, this.schema) : null;
         const file = plain || pasted?.length || !this.uploads ? undefined
             : [...data?.files ?? []].find(each => each.type.startsWith('image/'));
@@ -1157,26 +1172,33 @@ class Editor {
         return true;
     }
 
-    // Text joins the line the caret is in, as pasted text does, but a heading, quote or list goes between what is before
-    // the caret and what is after it, where a paste would make its first and last blocks part of that line.
+    // Text joins the line the caret is in, as pasted text does, but a heading, quote, list or block of code goes
+    // between what is before the caret and what is after it, where a paste would make its first and last blocks part of
+    // that line.
     insertBlocks(blocks) {
         const { from, to } = this.range();
         this.deleteRange(from, to);
-        const { block, offset } = this.selection.anchor;
-        const target = this.doc[block];
-        if (holdsText(target)) {
-            const standsAlone = inserted => holdsText(inserted) && inserted.kind !== 'paragraph';
-            const after = slice(target.runs, offset);
-            const above = standsAlone(blocks.at(-1)) && after.length ? [{ ...target, runs: after }] : [];
-            const under = offset > 0 && standsAlone(blocks[0]) ? [paragraph(above.length ? [] : after)] : [];
-            const line = above.length || under.length ? slice(target.runs, 0, offset) : target.runs;
-            this.doc.splice(block, 1, { ...target, runs: line }, ...under, ...above);
-            if (under.length) {
-                const caret = { block: block + 1, offset: 0 };
-                this.selection = { anchor: caret, head: caret };
-            }
+        if (!isCode(this.doc[this.selection.anchor.block])) {
+            this.makeRoom(blocks, inserted => holdsText(inserted) && inserted.kind !== 'paragraph');
         }
         this.insertParagraphs(blocks);
+    }
+
+    // Splits the paragraph at the caret, so a first or last block that stands alone doesn't join its text, and leaves
+    // the caret where the blocks go in.
+    makeRoom(blocks, standsAlone) {
+        const { block, offset } = this.selection.anchor;
+        const target = this.doc[block];
+        if (!holdsText(target)) return;
+        const after = slice(target.runs, offset);
+        const above = standsAlone(blocks.at(-1)) && after.length ? [{ ...target, runs: after }] : [];
+        const under = offset > 0 && standsAlone(blocks[0]) ? [paragraph(above.length ? [] : after)] : [];
+        const line = above.length || under.length ? slice(target.runs, 0, offset) : target.runs;
+        this.doc.splice(block, 1, { ...target, runs: line }, ...under, ...above);
+        if (under.length) {
+            const caret = { block: block + 1, offset: 0 };
+            this.selection = { anchor: caret, head: caret };
+        }
     }
 
     // Model edits.
@@ -1187,6 +1209,7 @@ class Editor {
         this.doc = normalizeTables(normalizeBlocks(this.doc));
         this.render();
         this.writeSelection();
+        if (!this.hasRange()) this.showCaret();
         this.changed();
     }
 
@@ -1217,7 +1240,9 @@ class Editor {
         // in, or is plain. A range inside one cell keeps the cell.
         const keeps = target => !isAtom(target) && (!isCell(target) || from.block === to.block);
         const [first, last] = [this.doc[from.block], this.doc[to.block]];
-        const kept = keeps(first) ? first : keeps(last) ? last : paragraph([]);
+        // Code stays code when all that goes is whole blocks above it.
+        const aboveCode = from.block !== to.block && !from.offset && !to.offset && isCode(last);
+        const kept = keeps(first) && !aboveCode ? first : keeps(last) ? last : paragraph([]);
         const merged = normalize([...spokenIn(slice(first.runs, 0, from.offset), first.lang, kept.lang),
             ...spokenIn(slice(last.runs, to.offset), last.lang, kept.lang)]);
         joinLists(this.doc, kept, to.block);
@@ -1252,13 +1277,19 @@ class Editor {
     // Pasted plain paragraphs take the kind of the one at the caret, and so does the first unless the caret starts it.
     // The first also takes the caret paragraph's alignment, direction and language unless the caret starts it; the
     // others keep their own, or take the caret paragraph's when they have none. Text that joins a paragraph in another
-    // language keeps its own as a run's language. A pasted rule, page break or image
-    // leaves the text around it in paragraphs of their own. One pasted last gets a paragraph after it for the caret
-    // (plain, in the heading's direction and language, at a heading's end), and one pasted at the document's start gets
-    // one before it.
+    // language keeps its own as a run's language. A pasted rule, page break or image leaves the text around it in
+    // paragraphs of their own. One pasted last gets a paragraph after it for the caret (a plain one, in the same
+    // direction and language, at the end of a heading or of code), and one pasted at the document's start gets one
+    // before it. In a block of code, pasted text becomes lines of the code. Code pasted among other text stands apart
+    // from it, unless it's a single line, which joins it.
     insertParagraphs(paragraphs) {
         const { from: start, to } = this.range();
         this.deleteRange(start, to);
+        const place = this.doc[this.selection.anchor.block];
+        if (isCode(place)) paragraphs = asCode(paragraphs);
+        else if (place.runs.length && paragraphs.length === 1 && isCode(paragraphs[0])
+            && !textOf(paragraphs[0].runs).includes('\n')) paragraphs = [{ ...paragraphs[0], kind: 'paragraph' }];
+        else this.makeRoom(paragraphs, isCode);
         const from = this.selection.anchor;
         const target = this.doc[from.block];
         // In a cell, the pasted blocks become lines of its text, without rules and images.
@@ -1273,8 +1304,12 @@ class Editor {
             this.storedMarks = null;
             return;
         }
-        const before = slice(target.runs, 0, from.offset);
-        const after = slice(target.runs, from.offset);
+        // A rule, image or table that goes into a block of code takes the place of a line break on either side of it.
+        const text = textOf(target.runs);
+        const replaces = (pasted, at) => isCode(target) && !holdsText(pasted) && text[at] === '\n' ? 1 : 0;
+        const before = slice(target.runs, 0, from.offset - replaces(paragraphs[0], from.offset - 1));
+        const after = slice(target.runs, from.offset + replaces(paragraphs.at(-1), from.offset));
+        const plain = paragraph([], 'paragraph', 0, undefined, target.dir, target.lang);
         const last = paragraphs.length - 1;
         // The first list pasted goes on with the list it's pasted into, or else with the one above when it starts at
         // that one's next number.
@@ -1293,9 +1328,9 @@ class Editor {
             const tail = i === last ? after : [];
             if (isAtom(pasted) || isCell(pasted)) {
                 const needsHead = i === 0 && (from.block === 0 || needsRoom(this.doc[from.block - 1], pasted));
-                return [...(head.length || needsHead ? [{ ...target, runs: head }] : []), pasted,
-                    ...(i === last ? [headingTag(target.kind) && !tail.length
-                        ? paragraph([], 'paragraph', 0, undefined, target.dir, target.lang)
+                return [...(head.length ? [{ ...target, runs: head }]
+                    : needsHead ? [isCode(target) ? plain : { ...target, runs: [] }] : []), pasted,
+                    ...(i === last ? [(headingTag(target.kind) || isCode(target)) && !tail.length ? plain
                         : { ...target, runs: tail }] : [])];
             }
             const joins = i === 0 && from.offset > 0;
@@ -1317,7 +1352,7 @@ class Editor {
     }
 
     // Enter moves an empty list item or quote out a level, and a heading split at its end goes on as a paragraph in
-    // the heading's direction and language.
+    // the heading's direction and language. In code it adds a line, or on an empty last line, leaves the code.
     splitBlock() {
         const { from: start, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(start, to);
@@ -1331,6 +1366,28 @@ class Editor {
         }
         if (!target.runs.length && target.kind !== 'paragraph' && !headingTag(target.kind)) {
             this.doc[from.block] = outdented(target);
+            return;
+        }
+
+        if (isCode(target)) {
+            if (from.offset < length(target.runs) || !textOf(target.runs).endsWith('\n')) {
+                this.insertText('\n');
+                return;
+            }
+            this.doc.splice(from.block, 1, { ...target, runs: slice(target.runs, 0, from.offset - 1) },
+                paragraph([], 'paragraph', 0, undefined, undefined, target.lang));
+            const caret = { block: from.block + 1, offset: 0 };
+            this.selection = { anchor: caret, head: caret };
+            return;
+        }
+
+        // A plain paragraph of "```" starts a block of code, as in Markdown, with or without the name of the code's
+        // language, which isn't kept.
+        if (target.kind === 'paragraph' && from.offset === length(target.runs)
+            && /^```[\w+#.-]*$/.test(textOf(target.runs)) && this.schema.blocks.has('codeblock')) {
+            this.doc[from.block] = paragraph([], 'codeblock', 0, undefined, undefined, target.lang);
+            this.selection = { anchor: { block: from.block, offset: 0 }, head: { block: from.block, offset: 0 } };
+            this.storedMarks = null;
             return;
         }
 
@@ -1352,13 +1409,16 @@ class Editor {
         this.storedMarks = after.length ? null : marks;
     }
 
-    // Backspace at the start of a list item or quote takes its list or quote away first, as word processors do.
+    // Backspace at the start of a list item or quote takes its list or quote away first, as word processors do, and at
+    // the start of code turns each line into a paragraph.
     // At a cell's start it does nothing, and just after a table it moves into the last cell, since cells never merge.
     backspaceAtStart(block) {
         const target = this.doc[block];
         if (isCell(target)) return;
         if (target.kind === 'quote' || isListItem(target.kind) || isOwnBlock(target.kind)) {
             this.edit(() => this.doc[block] = outdented(target));
+        } else if (isCode(target)) {
+            this.edit(() => this.doc.splice(block, 1, ...linesOf(target)));
         } else if (block > 0 && isCell(this.doc[block - 1])) {
             const caret = { block: block - 1, offset: length(this.doc[block - 1].runs) };
             this.selection = { anchor: caret, head: caret };
@@ -1377,15 +1437,34 @@ class Editor {
     join(block) {
         const offset = length(this.doc[block].runs);
         const next = this.doc[block + 1];
+        // Code stays code when an empty paragraph above it goes.
+        if (!offset && isCode(next)) {
+            this.doc.splice(block, 1);
+            this.selection = { anchor: { block, offset }, head: { block, offset } };
+            return;
+        }
         const runs = normalize([...this.doc[block].runs, ...spokenIn(next.runs, next.lang, this.doc[block].lang)]);
         joinLists(this.doc, this.doc[block], block + 1);
         this.doc.splice(block, 2, { ...this.doc[block], runs });
         this.selection = { anchor: { block, offset }, head: { block, offset } };
     }
 
+    // The first selected block and the one after the last, as slice takes them. A selection that ends at the start of a
+    // block, as Shift+Down from the start of a line makes, leaves that block out.
+    selectedBlocks() {
+        const { from, to } = this.range();
+        return [from.block, to.block > from.block && !to.offset ? to.block : to.block + 1];
+    }
+
+    // Whether the selection, or the caret, is only in blocks of code, which take no formats or links.
+    onlyCode() {
+        return this.doc.slice(...this.selectedBlocks()).every(isCode);
+    }
+
     toggleMark(mark) {
         if (this.readOnly || !this.schema.formats.has(mark)) return;
         this.readBack();
+        if (this.onlyCode()) return;
         const { from, to } = this.range();
         if (compare(from, to) === 0) {
             const current = this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset);
@@ -1414,6 +1493,7 @@ class Editor {
         for (let block = from.block; block <= to.block; block++) {
             const start = block === from.block ? from.offset : 0;
             const end = block === to.block ? to.offset : Infinity;
+            if (isCode(this.doc[block])) continue;
             for (const run of slice(this.doc[block].runs, start, end)) {
                 if (/^\n*$/.test(run.text)) continue;
                 if (run.marks.includes(mark)) some = true;
@@ -1424,21 +1504,35 @@ class Editor {
     }
 
     // Turns the selected paragraphs into this kind of block, or back into plain paragraphs when all of them are.
+    // Paragraphs turned into code become one block with a line for each, and code turned into another kind becomes a
+    // block for each line.
     setBlock(kind) {
         if (this.readOnly || (kind !== 'paragraph' && !this.schema.blocks.has(kind))) return;
         this.readBack();
         const { from, to } = this.range();
+        const [first, end] = this.selectedBlocks();
+        const blocks = this.doc.slice(first, end);
         const next = this.blockState(kind) === 'on' ? 'paragraph' : kind;
-        if (this.doc.slice(from.block, to.block + 1).every(target => target.kind === next || !holdsText(target))) {
-            return;
-        }
+        if (blocks.every(target => target.kind === next || !holdsText(target))) return;
         this.edit(() => {
-            for (let block = from.block; block <= to.block; block++) {
-                const target = this.doc[block];
-                if (!holdsText(target)) continue;
-                const level = isListItem(next) && isListItem(target.kind) ? target.level : 0;
-                this.doc[block] = { ...target, kind: next, level };
-            }
+            const lines = next === 'codeblock' ? asCode(blocks)
+                : blocks.flatMap(target => isCode(target) ? linesOf(target) : [target]);
+            const changed = lines.map(target => !holdsText(target) ? target : {
+                ...target, kind: next, level: isListItem(next) && isListItem(target.kind) ? target.level : 0,
+            });
+            this.doc.splice(first, blocks.length, ...changed);
+            // The selection keeps its text, since a line break in code and the end of a paragraph count the same.
+            const moved = ({ block, offset }) => {
+                if (block >= end) return { block: block + changed.length - blocks.length, offset };
+                let rest = blocks.slice(0, block - first)
+                    .reduce((sum, target) => sum + length(target.runs) + 1, offset);
+                let at = 0;
+                while (rest > length(changed[at].runs)) rest -= length(changed[at++].runs) + 1;
+                return { block: first + at, offset: rest };
+            };
+            const selection = this.selection ?? { anchor: from, head: to };
+            this.selection = { anchor: moved(selection.anchor), head: moved(selection.head) };
+            if (next === 'codeblock') this.storedMarks = null;
         });
     }
 
@@ -1472,8 +1566,7 @@ class Editor {
     }
 
     blockState(kind) {
-        const { from, to } = this.range();
-        const kinds = this.doc.slice(from.block, to.block + 1).filter(holdsText).map(target => target.kind);
+        const kinds = this.doc.slice(...this.selectedBlocks()).filter(holdsText).map(target => target.kind);
         if (!kinds.length) return 'off';
         return kinds.every(each => each === kind) ? 'on' : kinds.some(each => each === kind) ? 'mixed' : 'off';
     }
@@ -1493,13 +1586,13 @@ class Editor {
     setAlign(align) {
         if (this.readOnly || !this.schema.align || !ALIGNMENTS.includes(align)) return;
         this.readBack();
-        const { from, to } = this.range();
+        const [first, end] = this.selectedBlocks();
         const value = align === 'start' ? undefined : align;
-        const blocks = this.doc.slice(from.block, to.block + 1);
+        const blocks = this.doc.slice(first, end);
         if (!blocks.some(canAlign)) return;
         if (blocks.some(target => canAlign(target) && target.align !== value)) {
             this.edit(() => {
-                for (let block = from.block; block <= to.block; block++) {
+                for (let block = first; block < end; block++) {
                     const target = this.doc[block];
                     if (canAlign(target)) {
                         this.doc[block] = paragraph(target.runs, target.kind, target.level, value, target.dir,
@@ -1516,11 +1609,11 @@ class Editor {
     setDirection(dir) {
         if (this.readOnly || !this.schema.direction || !DIRECTIONS.includes(dir)) return;
         this.readBack();
-        const { from, to } = this.range();
-        if (!this.doc.slice(from.block, to.block + 1).some(canAlign)) return;
+        const [first, end] = this.selectedBlocks();
+        if (!this.doc.slice(first, end).some(canAlign)) return;
         const value = this.directionState(dir) === 'on' ? undefined : dir;
         this.edit(() => {
-            for (let block = from.block; block <= to.block; block++) {
+            for (let block = first; block < end; block++) {
                 const target = this.doc[block];
                 if (canAlign(target)) {
                     this.doc[block] = paragraph(target.runs, target.kind, target.level, target.align, value,
@@ -1533,15 +1626,13 @@ class Editor {
 
     // On when every selected paragraph that can have a direction has this one.
     directionState(dir) {
-        const { from, to } = this.range();
-        const directed = this.doc.slice(from.block, to.block + 1).filter(canAlign);
+        const directed = this.doc.slice(...this.selectedBlocks()).filter(canAlign);
         return directed.length && directed.every(target => target.dir === dir) ? 'on' : 'off';
     }
 
     // On when every selected paragraph that can be aligned has this alignment.
     alignState(align) {
-        const { from, to } = this.range();
-        const aligned = this.doc.slice(from.block, to.block + 1).filter(canAlign);
+        const aligned = this.doc.slice(...this.selectedBlocks()).filter(canAlign);
         return aligned.length && aligned.every(target => (target.align ?? 'start') === align) ? 'on' : 'off';
     }
 
@@ -1618,6 +1709,7 @@ class Editor {
         const recolor = marks => color ? withMark(marks, COLOR + color) : marks.filter(mark => !isColor(mark));
         const { from, to } = this.range();
         this.root.focus();
+        if (this.onlyCode()) return;
         if (compare(from, to) === 0) {
             this.storedMarks = recolor(this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset));
             this.updateToolbar();
@@ -1643,6 +1735,7 @@ class Editor {
         }
         let found = null;
         for (let block = from.block; block <= to.block; block++) {
+            if (isCode(this.doc[block])) continue;
             const start = block === from.block ? from.offset : 0;
             const end = block === to.block ? to.offset : Infinity;
             for (const run of slice(this.doc[block].runs, start, end)) {
@@ -1675,7 +1768,8 @@ class Editor {
                 if (isAtom(target) || (!caret && start === end && (block === from.block || block === to.block))) {
                     continue;
                 }
-                if (caret || (start === 0 && end >= length)) {
+                // A block of code is in one language throughout.
+                if (caret || isCode(target) || (start === 0 && end >= length)) {
                     const { lang: _, ...rest } = target;
                     const runs = caret ? spokenIn(target.runs, undefined, lang ?? undefined)
                         : normalize(unspoken(target.runs));
@@ -1847,6 +1941,7 @@ class Editor {
         if (this.readOnly || this.schema.links === null) return;
         this.readBack();
         this.selection = this.readSelection() ?? this.selection;
+        if (this.onlyCode()) return;
         const target = this.linkRange();
         this.linkTarget = target;
         this.restoreSelection = true;
@@ -1933,10 +2028,11 @@ class Editor {
         return { from: { block: from.block, offset: start }, to: { block: from.block, offset: end } };
     }
 
-    // The link every character of the range has, or null when they differ or have none.
+    // The link every character of the range outside code has, or null when they differ or have none.
     linkIn({ from, to }) {
         let link;
         for (let block = from.block; block <= to.block; block++) {
+            if (isCode(this.doc[block])) continue;
             const start = block === from.block ? from.offset : 0;
             const end = block === to.block ? to.offset : Infinity;
             for (const run of slice(this.doc[block].runs, start, end)) {
@@ -2037,6 +2133,7 @@ class Editor {
         this.lastEdit = null;
         this.render();
         this.writeSelection();
+        this.showCaret();
         this.changed(false);
     }
 
@@ -2168,6 +2265,17 @@ class Editor {
         page.getSelection().setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
     }
 
+    // Scrolls to the caret, or to the end of the selection that moves. The browser does so only after the edits it
+    // makes itself, such as typing.
+    showCaret() {
+        const page = this.root.ownerDocument;
+        if (page.activeElement !== this.root) return;
+        const { focusNode, focusOffset } = page.getSelection();
+        const caret = page.createRange();
+        caret.setStart(focusNode, focusOffset);
+        scrollToRange(caret);
+    }
+
     hasRange() {
         return !!this.selection && compare(this.selection.anchor, this.selection.head) !== 0;
     }
@@ -2195,6 +2303,13 @@ class Editor {
                 : button.dataset.direction ? this.directionState(button.dataset.direction)
                 : this.blockState(button.dataset.block);
             button.setAttribute('aria-pressed', state === 'mixed' ? 'mixed' : String(state === 'on'));
+        }
+        // Formats and links are off in code. A button .NET turned off, as in a read-only editor, stays off.
+        const inCode = this.onlyCode();
+        for (const button of this.toolbar?.querySelectorAll('[data-format], [data-command="link"], '
+            + '[data-command="clear"], [data-part="color-menu"] > [data-part="trigger"]') ?? []) {
+            if (inCode) button.setAttribute('aria-disabled', 'true');
+            else if (!('disabled' in button.dataset)) button.removeAttribute('aria-disabled');
         }
         this.toolbar?.querySelector('[data-command="undo"]')
             ?.setAttribute('aria-disabled', String(!this.undoStack.length));
@@ -2256,8 +2371,9 @@ const canAlign = target => ['paragraph', 'heading1', 'heading2', 'heading3', 'qu
 // { kind: 'image', level: 0, runs: [], image: { source, alt } }.
 const isAtom = target => ['rule', 'pagebreak', 'image'].includes(target?.kind);
 const isCell = target => target?.kind === 'cell';
+const isCode = target => target?.kind === 'codeblock';
 const isTableStart = target => isCell(target) && target.cell.row === 0 && target.cell.column === 0;
-// A heading, quote, list item or plain paragraph, which a block button can change.
+// A heading, quote, list item, block of code or plain paragraph, which a block button can change.
 const holdsText = target => !isAtom(target) && !isCell(target);
 // A range that ends at the start of a rule, image or table leaves it in place, so a click on an image doesn't take the
 // next one too. A rule or image has no length, so when the block before is one too, the end this gives is also its
@@ -2295,15 +2411,39 @@ const textOf = runs => runs.map(run => run.text).join('');
 const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
     .map(line => paragraph(normalize([{ text: line.replace(/[\t\f\xa0]/g, ' '), marks, link }])));
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
+// Code keeps its indentation, so a tab in it is four spaces, as in the Markdown reader.
+const spacesForTabs = text => text.replace(/\t/g, '    ');
+const plainRuns = text => normalize([{ text, marks: [], link: null }]);
+const codeRuns = runs => plainRuns(textOf(runs));
+const linesOf = code => textOf(code.runs).split('\n')
+    .map(line => paragraph(plainRuns(line), 'paragraph', 0, undefined, undefined, code.lang));
+
+// Blocks turned into code: neighbors that hold text become one block, with a line for each and the language they share,
+// and rules, images and tables stay between.
+function asCode(blocks) {
+    return blocks.flatMap((target, first) => {
+        if (!holdsText(target)) return [target];
+        if (first > 0 && holdsText(blocks[first - 1])) return [];
+        const end = blocks.findIndex((each, i) => i > first && !holdsText(each));
+        const lines = blocks.slice(first, end < 0 ? blocks.length : end);
+        const lang = lines.every(line => line.lang === target.lang) ? target.lang : undefined;
+        const text = lines.map(line => textOf(line.runs)).join('\n');
+        return [paragraph(plainRuns(text), 'codeblock', 0, undefined, undefined, lang)];
+    });
+}
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
 // paragraphs have level 0; a block without a language whose letters are all in runs of one language takes it; only a kind
-// that can be aligned keeps an alignment and a direction; and only a start that changes an item's number is kept.
+// that can be aligned keeps an alignment and a direction; only a start that changes an item's number is kept; and code
+// holds only text.
 // Paragraphs that don't change keep their identity, which history compares.
 function normalizeBlocks(doc) {
     let previous = -1;
     const numbers = new ListNumbers();
     return doc.map((target, block) => {
+        if (isCode(target) && target.runs.some(run => run.marks.length || run.link !== null || run.mention)) {
+            target = { ...target, runs: codeRuns(target.runs) };
+        }
         const listItem = isListItem(target.kind);
         const level = listItem ? Math.min(target.level, previous + 1) : 0;
         previous = listItem ? level : -1;
@@ -2618,6 +2758,15 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
             html += '<blockquote>';
             inQuote = true;
         }
+        if (isCode(target)) {
+            const lang = spokenAttribute(target);
+            const text = textOf(target.runs);
+            // A line break right before </code> shows nothing, so code that ends with one needs another.
+            html += forValue ? `<pre${lang}><code>${escapeText(text)}${text.endsWith('\n') ? '\n' : ''}</code></pre>`
+                : `<pre${CODE_ATTRIBUTES.map(([name, value]) => ` ${name}="${value}"`).join('')}${lang}>`
+                    + `${paragraphHtml(target.runs, false)}</pre>`;
+            continue;
+        }
         const tag = headingTag(target.kind) ?? 'p';
         const named = isOwnBlock(target.kind) ? ` data-tb-block="${target.kind}"` : '';
         const aligned = target.align ? ` data-tb-align="${target.align}"` : '';
@@ -2629,6 +2778,9 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
 }
+
+// What the <pre> of a block of code has in the editor besides its lang.
+const CODE_ATTRIBUTES = [['role', 'code'], ['spellcheck', 'false']];
 
 // A block's lang, which a nested list item leaves out when it's the language of the item it's nested in, and writes
 // empty when it has none inside an item with one, so it doesn't take that item's.
@@ -2792,6 +2944,7 @@ function updateBlock(element, target, autoDirection, inherited) {
     const dir = shownDirection(target, autoDirection);
     const lang = shownLanguage(target, inherited);
     const wanted = [...isOwnBlock(target.kind) ? [['data-tb-block', target.kind]] : [],
+        ...isCode(target) ? CODE_ATTRIBUTES : [],
         ...target.align ? [['data-tb-align', target.align]] : [], ...dir ? [['dir', dir]] : [],
         ...lang !== undefined ? [['lang', lang]] : []];
     const fits = element.attributes.length === wanted.length
@@ -2900,6 +3053,7 @@ function readBlocks(container, collapse,
     // Where directions are kept, a paragraph without one is shown with dir="auto", so its left or right is read by
     // its first letter.
     const made = (runs, shape, lang) => {
+        if (shape.kind === 'codeblock') runs = codeRuns(runs);
         const rtl = shape.sided ? firstLetterRunsRightToLeft(runs) : null;
         const align = rtl !== null && rtl !== shape.rtl ? opposite(shape.align) : shape.align;
         return paragraph(runs, shape.kind, shape.level, align === 'start' ? undefined : align, shape.dir, lang);
@@ -2948,7 +3102,7 @@ function readBlocks(container, collapse,
         const own = named !== null && blocks.has(named) && isOwnBlock(named) ? [named, 0, false]
             : name === 'h1' ? ['heading1', 0, false] : name === 'h2' ? ['heading2', 0, false]
             : /^h[3-6]$/.test(name) ? ['heading3', 0, false]
-            : name === 'blockquote' ? ['quote', 0, false]
+            : name === 'blockquote' ? ['quote', 0, false] : PREFORMATTED.has(name) ? ['codeblock', 0, false]
             : name === 'li' ? [parent.ordered ? 'number' : 'bullet', Math.max(parent.lists - 1, 0), false]
             : level ? ['bullet', Math.max(Number(level[1]) - 1, 0), true] : null;
         if (!own || !(own[2] ? blocks.has('bullet') || blocks.has('number') : blocks.has(own[0]))) return context;
@@ -2963,6 +3117,7 @@ function readBlocks(container, collapse,
                 if (afterImage && pre && text.startsWith('\n')) [text, afterImage] = [text.slice(1), false];
                 afterImage &&= /^[\t\n\f\r ]*$/.test(text);
                 start(context);
+                if (block.kind === 'codeblock') text = spacesForTabs(text);
                 add({ text, marks: marks.filter(mark => formats.has(formatOf(mark))), link: link.kept, pre, mention,
                     lang: context.lang });
             } else if (child.nodeType === Node.ELEMENT_NODE && isWordListMarker(child)) {
@@ -3008,7 +3163,7 @@ function readBlocks(container, collapse,
                 const childLink = child.localName === 'a' ? linkStateOf(child, links) : link;
                 const childMarks = marksOf(child, marks, childLink.target !== null, own);
                 const childPre = pre || PREFORMATTED.has(child.localName);
-                const childContext = contextOf(child, context);
+                let childContext = contextOf(child, context);
                 // A mention span inside another is part of the outer one, and where mentions aren't kept it is text.
                 const childMention = mention ?? (mentions && child.localName === 'span'
                     && child.hasAttribute('data-mention')
@@ -3023,7 +3178,11 @@ function readBlocks(container, collapse,
                 const name = child.localName;
                 const part = table && !inCell && ['tr', 'td', 'th'].includes(name);
                 if (name === 'table' && blocks.has('table') && !inCell) table = { cells: [], row: 0, column: 0 };
-                if (part && name !== 'tr') inCell = true;
+                if (part && name !== 'tr') {
+                    inCell = true;
+                    // A cell of a table in a <pre> isn't code itself.
+                    childContext = { ...childContext, kind: 'paragraph' };
+                }
                 walk(child, childMarks, childPre, childLink, childContext, childMention);
                 if (part && name !== 'tr') {
                     // A cell takes the next place in its row, even when it's empty.

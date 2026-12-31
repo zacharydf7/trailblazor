@@ -351,10 +351,10 @@
     /// Horizontal line for <see cref="RichTextBlocks.Rules"/>, and Page break for
     /// <see cref="RichTextBlocks.PageBreaks"/>, which Ctrl+Enter also inserts), with outdent and indent buttons when it
     /// allows a list, and text pasted in keeps only these. Defaults to all of them but
-    /// <see cref="RichTextBlocks.Images"/>, <see cref="RichTextBlocks.Tables"/> and
-    /// <see cref="RichTextBlocks.PageBreaks"/>; <see cref="RichTextBlocks.None"/> allows only plain
-    /// paragraphs. The editor can't edit blocks of code, so it ignores <see cref="RichTextBlocks.CodeBlocks"/> and
-    /// shows a block of code in the value as a paragraph.</summary>
+    /// <see cref="RichTextBlocks.Images"/>, <see cref="RichTextBlocks.Tables"/>,
+    /// <see cref="RichTextBlocks.PageBreaks"/> and <see cref="RichTextBlocks.CodeBlocks"/>;
+    /// <see cref="RichTextBlocks.None"/> allows only plain paragraphs. A block of code takes no formats, links or
+    /// mentions.</summary>
     [Parameter]
     public RichTextBlocks Blocks { get; set; } = RichTextHtmlReader.AllBlocks;
 
@@ -363,9 +363,9 @@
     /// <see cref="RichTextSchema.Alignment"/> describes. Start and end follow a paragraph's own direction where
     /// <see cref="AllowDirection"/> gives it one, or else the direction of the element the text is shown in, from
     /// <c>dir</c> on the editor or the page, so under <c>dir="rtl"</c> Align start lines paragraphs up on the right.
-    /// Plain paragraphs, headings, quotes and the app's own <see cref="CustomBlocks"/> can be aligned; list items and
-    /// table cells stay at the start. An aligned paragraph is written with <c>data-tb-align</c>, such as
-    /// <c>&lt;p data-tb-align="center"&gt;</c>. Off by default.</summary>
+    /// Plain paragraphs, headings, quotes and the app's own <see cref="CustomBlocks"/> can be aligned; list items,
+    /// table cells and blocks of code stay at the start. An aligned paragraph is written with <c>data-tb-align</c>,
+    /// such as <c>&lt;p data-tb-align="center"&gt;</c>. Off by default.</summary>
     [Parameter]
     public bool AllowAlignment { get; set; }
 
@@ -576,9 +576,9 @@
 
     /// <summary>Shows a small toolbar over selected text, with a button for each character format the editor allows
     /// and the link button, so formatting needs no trip to the main toolbar. <see cref="FloatingFormats"/> narrows
-    /// them. It shows for a selection made with the mouse or the keyboard, and not for one made by touch, where the
-    /// system's own menu sits. Alt+F10 in the text moves the focus to it, and Escape hides it until the selection
-    /// changes. Off by default.</summary>
+    /// them. It shows for a selection made with the mouse or the keyboard, and not for one only in a block of code or
+    /// one made by touch, where the system's own menu sits. Alt+F10 in the text moves the focus to it, and Escape
+    /// hides it until the selection changes. Off by default.</summary>
     [Parameter]
     public bool ShowFloatingToolbar { get; set; }
 
@@ -597,9 +597,9 @@
     public IEnumerable<RichTextMark>? Marks { get; set; }
 
     /// <summary>Kinds of block of the app's own, such as a callout. The toolbar has a button for each, after the
-    /// heading, quote and list buttons, a slash command lists it with <see cref="SlashCommands"/>, and text pasted in
-    /// keeps them. A paragraph of the kind is written as <c>&lt;p data-tb-block="name"&gt;</c>. To read the value
-    /// in code, give <see cref="RichTextSchema.CustomBlocks"/> the same names.</summary>
+    /// heading, quote, list and Code block buttons, a slash command lists it with <see cref="SlashCommands"/>, and
+    /// text pasted in keeps them. A paragraph of the kind is written as <c>&lt;p data-tb-block="name"&gt;</c>. To read
+    /// the value in code, give <see cref="RichTextSchema.CustomBlocks"/> the same names.</summary>
     [Parameter]
     public IEnumerable<RichTextBlock>? CustomBlocks { get; set; }
 
@@ -650,9 +650,10 @@
     /// the value. The HTML goes where the caret is, or was before the focus moved to your button, and replaces any
     /// selected text. If the user hasn't been in the editor since the app last set the value, it goes at the end. Only
     /// what the editor allows is kept, as with pasted HTML, but <see cref="TransformPaste"/> doesn't run on it. Text
-    /// joins the line the caret is in. A heading, list or quote starts under it, and what was after the caret goes on
-    /// under that; in a table cell, each becomes a line of the cell's text. Called from one of the editor's own
-    /// callbacks, such as <c>ValueChanged</c>, it returns before the app has the new value.</summary>
+    /// joins the line the caret is in. A heading, list, quote or block of code starts under it, and what was after the
+    /// caret goes on under that; in a table cell, each becomes a line of the cell's text, and in a block of code, lines
+    /// of the code. Called from one of the editor's own callbacks, such as <c>ValueChanged</c>, it returns before the
+    /// app has the new value.</summary>
     /// <param name="html">The HTML to put in.</param>
     /// <returns>Whether anything went in. It's false when the editor is disabled or read-only, shows its HTML source
     /// or isn't interactive yet, while the user composes text with an input method, and when it allows nothing of the
@@ -762,7 +763,8 @@
     {
         get
         {
-            var blocks = new (RichTextBlocks Block, string Kind, Icon Icon, string? Label, string Key, string Shortcuts)[]
+            var blocks = new (RichTextBlocks Block, string Kind, Icon Icon, string? Label, string Key,
+                string? Shortcuts)[]
             {
                 (RichTextBlocks.Headings, "heading1", RichTextEditorIcons.Heading1, Labels.Heading1,
                     TbStrings.RichTextEditorHeading1, "Control+Alt+1 Meta+Alt+1"),
@@ -776,6 +778,8 @@
                     TbStrings.RichTextEditorBulletedList, "Control+Shift+8 Meta+Shift+8"),
                 (RichTextBlocks.NumberedLists, "number", RichTextEditorIcons.NumberedList, Labels.NumberedList,
                     TbStrings.RichTextEditorNumberedList, "Control+Shift+7 Meta+Shift+7"),
+                (RichTextBlocks.CodeBlocks, "codeblock", RichTextEditorIcons.CodeBlock, Labels.CodeBlock,
+                    TbStrings.RichTextEditorCodeBlock, null),
             };
             foreach (var tool in blocks.Where(tool => Blocks.HasFlag(tool.Block)))
             {
@@ -896,7 +900,7 @@
 
     private RichTextSchema Schema => new()
     {
-        Formats = Formats, Blocks = Blocks & ~RichTextBlocks.CodeBlocks, LinkSchemes = LinkSchemes, ImageSchemes = ImageSchemes,
+        Formats = Formats, Blocks = Blocks, LinkSchemes = LinkSchemes, ImageSchemes = ImageSchemes,
         Mentions = KeepsMentions, Marks = [.. (Marks ?? []).Select(mark => mark.Name)],
         CustomBlocks = [.. (CustomBlocks ?? []).Select(block => block.Name)], Alignment = AllowAlignment,
         Direction = AllowDirection, Language = AllowLanguage,

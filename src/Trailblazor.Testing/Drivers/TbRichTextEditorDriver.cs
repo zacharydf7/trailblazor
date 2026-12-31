@@ -83,7 +83,7 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
-            | RichTextBlocks.PageBreaks,
+            | RichTextBlocks.PageBreaks | RichTextBlocks.CodeBlocks,
         Alignment = true,
         Direction = true,
         Language = true,

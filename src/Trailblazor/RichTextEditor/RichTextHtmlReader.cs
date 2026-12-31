@@ -801,6 +801,7 @@ internal sealed partial class RichTextHtmlReader
 
         table.Fostered = null;
         var shape = Resolve(table.Parent?.Context ?? default);
+        fostered = [.. fostered.Select(piece => piece with { Text = TextIn(shape, piece.Text) })];
         var paragraph = ParagraphOf(Shown(fostered), shape, LanguageOf(fostered, shape.Language));
         if (paragraph.Runs.Count > 0 || fostered.Exists(piece => piece.Text.Contains('\n')))
         {
@@ -1104,6 +1105,10 @@ internal sealed partial class RichTextHtmlReader
         AddPiece("\n", pre: false);
     }
 
+    // Code keeps its indentation, so a tab in it is four spaces, as in Markdown.
+    private static string TextIn(ParagraphShape block, string text) =>
+        block.Kind == RichTextParagraphKind.CodeBlock ? text.Replace("\t", "    ") : text;
+
     private void AddPiece(string text, bool pre)
     {
         // In a <pre>, a newline right after an image only ends the image's line, as a <br> does.
@@ -1131,6 +1136,7 @@ internal sealed partial class RichTextHtmlReader
             _runs = [];
         }
 
+        text = TextIn(_block, text);
         _runs.Add(new Piece(text, Formats & _formats, Link, pre, _mentionElement?.Mention, Color, Marks, Language));
         var shown = text.TrimEnd(' ');
         if (shown.Length > 0)

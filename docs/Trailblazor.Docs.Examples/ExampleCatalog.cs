@@ -12302,6 +12302,19 @@ public static class ExampleCatalog
                     + "adds a row after the last one. A cell holds text, formats, links and line breaks; pasted "
                     + "tables keep only that, and `ToMarkdown` writes tables as pipe tables.",
                     typeof(RichTextEditorTablesExample)),
+                new("blocks-of-code", "Blocks of code", "With `RichTextBlocks.CodeBlocks` in `Blocks`, the Code block "
+                    + "button turns the selected paragraphs into one block of code, with a line for each, and back. "
+                    + "Typing three backticks and then Enter in a plain paragraph starts one too.\n\n"
+                    + "- Enter adds a line, and on an empty last line it leaves the code.\n"
+                    + "- Tab leaves the editor, as it does from a paragraph, so indent with spaces. A pasted tab "
+                    + "becomes four spaces.\n"
+                    + "- The text is plain: formats, your own marks, links, mentions and slash commands are off inside "
+                    + "it, and pasted text loses its formats.\n"
+                    + "- In the editor a long line wraps. Where you show the value, give `pre` the style "
+                    + "`white-space: pre-wrap` so it wraps there too.\n"
+                    + "- In the value it is a `<pre><code>`, and `ToMarkdown` writes it as fenced code. The name of a "
+                    + "programming language isn't kept, whether typed after the backticks or pasted.",
+                    typeof(RichTextEditorCodeExample)),
                 new("alignment-and-page-breaks", "Alignment and page breaks", "`AllowAlignment` adds Align start, "
                     + "Align center, Align end and Justify buttons to the toolbar, which align the selected "
                     + "paragraphs, headings, quotes and blocks of your own. Start and end follow the way the text "
@@ -12314,7 +12327,7 @@ public static class ExampleCatalog
                     + "- In the value, an aligned paragraph has `data-tb-align` with `center`, `end` or `justify`, "
                     + "which the library's style sheet aligns wherever the value is shown, and a page break is an "
                     + "`<hr data-tb-break=\"page\">`.\n"
-                    + "- List items, table cells and images keep the start alignment.\n"
+                    + "- List items, table cells, blocks of code and images keep the start alignment.\n"
                     + "- Text pasted from Word or Google Docs keeps its alignment and page breaks when the editor "
                     + "allows them, and code that reads the value keeps them with `RichTextSchema.Alignment` and "
                     + "`RichTextBlocks.PageBreaks`.\n"
@@ -12336,7 +12349,7 @@ public static class ExampleCatalog
                     + "browser follows wherever the value is shown. A paragraph without one has no `dir`, and "
                     + "follows the element the value is shown in: give it a direction to keep its side there too.\n"
                     + "- Paragraphs, headings, quotes and blocks of your own can have a direction; list items and "
-                    + "table cells follow the editor.\n"
+                    + "table cells follow the editor, where a block of code always runs left to right.\n"
                     + "- Text pasted from Word or Google Docs keeps each paragraph's direction, from `dir` or the "
                     + "`direction` style, and code that reads the value keeps it with `RichTextSchema.Direction`. "
                     + "Google Docs writes `dir=\"ltr\"` on every left-to-right paragraph, so those keep it too.\n"
@@ -12406,8 +12419,8 @@ public static class ExampleCatalog
                     + "slash does. While it is on, the slash can't also be a mention trigger.\n\n"
                     + "The list has:\n"
                     + "- The kinds of block that `Blocks` allows and the toolbar has a button for, under their "
-                    + "buttons' names: headings, a quote and lists to turn the paragraph into, and a horizontal line, "
-                    + "a page break and a table to put in.\n"
+                    + "buttons' names: headings, a quote, lists and a block of code to turn the paragraph into, and a "
+                    + "horizontal line, a page break and a table to put in.\n"
                     + "- Your own `CustomBlocks`, among those kinds.\n"
                     + "- The app's own `Commands`, after them.\n\n"
                     + "The list leaves out what can't apply where the slash is: the kind the block already is, and "
@@ -12424,8 +12437,8 @@ public static class ExampleCatalog
                     + "list of commands.\n\n"
                     + "A command of the app's own puts its `Html` in where the slash was, keeping only what the "
                     + "editor's formats and blocks allow, without running `TransformPaste`: text joins the line, and a "
-                    + "heading, quote, list or block of your own starts under it. Then the command's `OnChosen` is "
-                    + "called; here, Remind me only calls back.",
+                    + "heading, quote, list, block of code or block of your own starts under it. Then the command's "
+                    + "`OnChosen` is called; here, Remind me only calls back.",
                     typeof(RichTextEditorSlashExample)),
                 new("changing-what-is-pasted", "Changing what's pasted", "`TransformPaste` changes what is pasted "
                     + "or dropped in, after the built-in cleanup: it gets the pasted text as a `RichTextDocument` and "
@@ -12441,8 +12454,9 @@ public static class ExampleCatalog
                     + "button. To try it, put the caret before the comma, then press Insert name.\n\n"
                     + "- Before the user has been in the editor, the HTML goes at the end.\n"
                     + "- Only what the editor allows is kept, as with pasted HTML, but `TransformPaste` doesn't run. "
-                    + "Text joins the line the caret is in. A heading, list or quote starts under it, and what was "
-                    + "after the caret goes on under that.\n"
+                    + "Text joins the line the caret is in. A heading, list, quote or block of code starts under it, "
+                    + "and what was after the caret goes on under that. In a block of code, the text goes in as plain "
+                    + "lines of the code.\n"
                     + "- As anywhere in HTML, spaces at the start or end are dropped; write `&nbsp;` to keep one.\n"
                     + "- It returns false when nothing went in, such as when the editor is read-only.",
                     typeof(RichTextEditorInsertExample)),
@@ -12483,8 +12497,8 @@ public static class ExampleCatalog
                     typeof(RichTextEditorMarksExample)),
                 new("your-own-blocks", "Your own blocks", "`CustomBlocks` gives the editor kinds of block of "
                     + "the app's own, each a `RichTextBlock`, such as a callout. The toolbar gets a button for "
-                    + "each after the heading, quote and list buttons, with the block's `Label` and `Icon`, or without "
-                    + "an `Icon` the first letter of its label. The button, or the block's `Shortcut`, turns a "
+                    + "each after the heading, quote, list and Code block buttons, with the block's `Label` and "
+                    + "`Icon`, or without an `Icon` the first letter of its label. The button, or the block's `Shortcut`, turns a "
                     + "paragraph into the kind and back, and with "
                     + "`SlashCommands` the list of commands has it too.\n\n"
                     + "- A paragraph of the kind is written as `<p data-tb-block=\"name\">`, which your style sheet "
@@ -12507,8 +12521,8 @@ public static class ExampleCatalog
                     + "- It goes when the selection collapses, is scrolled out of view, or the focus leaves the "
                     + "editor.\n"
                     + "- Alt+F10 in the text moves the focus to it.\n"
-                    + "- It doesn't show in a read-only editor, or for a selection made by touch, where the system's "
-                    + "own menu sits.",
+                    + "- It doesn't show in a read-only editor, for a selection only in a block of code, or for one "
+                    + "made by touch, where the system's own menu sits.",
                     typeof(RichTextEditorFloatingExample)),
                 new("find-and-replace", "Find and replace", "`ShowFind` adds a Find and replace button to the "
                     + "toolbar and takes Ctrl+F (Cmd+F on macOS) while the editor has the focus. Either opens a "
@@ -12590,11 +12604,23 @@ public static class ExampleCatalog
                     "Steps over the rule, page break or image to the paragraph beyond.")
                     { When = "Next to a rule, page break or image" },
                 new(["Enter"], "Turns the paragraph into a horizontal rule.") { When = "In a plain paragraph of `---`" },
+                new(["Enter"], "Turns the paragraph into a block of code.")
+                {
+                    When = "In a plain paragraph of three backticks, with `RichTextBlocks.CodeBlocks`",
+                },
+                new(["Enter"], "Adds a line, or on an empty last line leaves the code.")
+                {
+                    When = "In a block of code",
+                },
+                new(["Backspace"], "Turns each line of the code into a plain paragraph.")
+                {
+                    When = "At the start of a block of code",
+                },
                 new(["Shift+Enter"], "Breaks the line within the paragraph."),
                 new(["Ctrl+Z"], "Undoes the last change, a word at a time while typing."),
                 new(["Ctrl+Y", "Ctrl+Shift+Z"], "Redoes the last change undone."),
                 new(["Ctrl+Shift+V"], "Pastes plain text."),
-                new(["Tab"], "Leaves the editor, as from any field.") { When = "Outside a list" },
+                new(["Tab"], "Leaves the editor, as from any field.") { When = "Outside a list or a table" },
                 new(["Left", "Right"], "Moves between the buttons.") { When = "In the toolbar" },
                 new(["Home", "End"], "Goes to the first or last button.") { When = "In the toolbar" },
                 new(["Left", "Right"], "Crosses a mention in one step.") { When = "With `MentionTriggers`" },
@@ -12665,6 +12691,7 @@ public static class ExampleCatalog
                     + "a \"Decorative\" checkbox; `Labels` changes these words too.",
                 "The Table button is named \"Table\", and the table menu's button \"Table options\"; `Labels` "
                     + "changes these and the menu's commands.",
+                "The Code block button is named \"Code block\"; `Labels.CodeBlock` changes its name.",
                 "The Text color menu's button is named \"Text color\", and its items \"Default\" and each "
                     + "color's name, such as \"Red\", or \"Primary\" and \"Secondary\" for the palette's own "
                     + "two, so screen readers hear a color rather than the tone's name, \"danger\"; `Labels` "
@@ -12743,6 +12770,10 @@ public static class ExampleCatalog
                     + "value, so screen readers announce rows, columns and the header of each cell. The table menu is "
                     + "a [menu](components/menu) button; a command that doesn't fit where the caret is, such as adding "
                     + "a row above the header row, is disabled, and the editor keeps focus after a command.",
+                "A block of code is a `<pre>` with `role=\"code\"` in the editor, and a `<pre><code>` in the value. "
+                    + "Not every screen reader says that text is code. The spelling checker skips it. While the "
+                    + "selection is only in code, the format, mark, Text color, Link and Clear formatting buttons are "
+                    + "`aria-disabled`, and the arrow keys still reach them.",
                 "Tab leaves the editor rather than typing a tab, so keyboard users are never trapped in it. In a list "
                     + "item Tab indents, and in a table it moves between cells, as in word processors; Escape lets the "
                     + "next Tab leave, and the editing area's description says so.",
@@ -12798,6 +12829,8 @@ public static class ExampleCatalog
                 "Set `lang` on the page or around the editor for the main language, and show the value inside an "
                     + "element with the same `lang`: a paragraph without a language of its own follows the element "
                     + "around it. Show the value as HTML; `ToMarkdown` and `ToPlainText` leave languages out.",
+                "With `RichTextBlocks.CodeBlocks`, ask authors to introduce a block of code in the text before it, "
+                    + "such as \"Run this command:\", since a screen reader may read it like any other paragraph.",
                 "Give each of your own kinds of block a `Label`, and say what a block is in its text, such as "
                     + "\"Note:\" at the start of a callout: a screen reader reads it as a plain paragraph, "
                     + "whatever your style makes it look like.",
@@ -12841,8 +12874,8 @@ public static class ExampleCatalog
                     + "Backspace and Delete at a cell's edge do nothing, deleting inside a table empties cells, and a "
                     + "selection reaching outside a table takes the whole table. A selection that starts or ends in a "
                     + "table can't be dragged; cut and paste moves it."),
-                new("The editor can't edit blocks of code. A block of code in the value shows as a paragraph, and the "
-                    + "first edit anywhere saves it as that paragraph."),
+                new("Blocks of code are off by default as well. Without `RichTextBlocks.CodeBlocks`, one in the value "
+                    + "shows as a paragraph, and the first edit anywhere saves it as that paragraph."),
                 new("Long documents stay fast. An edit draws again only the paragraphs, lists, quotes and tables it "
                     + "changes, so typing in a 200-page document shows about as quickly as in a short one. In .NET, "
                     + "only the part of the value between the nearest places around the change where one paragraph or "
@@ -12960,6 +12993,9 @@ public static class ExampleCatalog
                 "bUnit runs no script, so to test alignment or page breaks there, give `EnterAsync` the HTML they "
                     + "make, such as `<p data-tb-align=\"center\">Title</p><hr data-tb-break=\"page\">`. The editor "
                     + "keeps it only with `AllowAlignment` or `RichTextBlocks.PageBreaks`.",
+                "To test blocks of code, give `EnterAsync` the HTML, such as `<pre><code>dotnet build</code></pre>`. "
+                    + "The editor keeps it only with `RichTextBlocks.CodeBlocks`. In Playwright you can also click the "
+                    + "\"Code block\" button and type.",
                 "`DirectionOf(text)` (`DirectionOfAsync` in Playwright) reads the paragraph's direction the same way: "
                     + "`Auto` for one without a direction of its own.",
                 "In Playwright, `SetDirectionAsync(text, RichTextDirection.RightToLeft)` clicks a direction button "

@@ -1,0 +1,12 @@
+<TbStack Gap="4" Style="max-inline-size: 36rem">
+    <TbRichTextEditor Label="Setup steps" @bind-Value="_steps" Blocks="Blocks" />
+</TbStack>
+
+@code {
+    private const RichTextBlocks Blocks = RichTextBlocks.Headings | RichTextBlocks.BulletedLists
+        | RichTextBlocks.CodeBlocks;
+
+    private string? _steps = "<p>Start the trail counter on the lodge's server:</p>"
+        + "<pre><code>cd counter\ndotnet run -- --trail \"Pine ridge\" --interval 15</code></pre>"
+        + "<p>The first count shows after 15 minutes.</p>";
+}

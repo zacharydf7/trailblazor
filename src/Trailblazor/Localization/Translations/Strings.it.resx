@@ -1850,6 +1850,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>Elenco numerato</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>Blocco di codice</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>Riduci rientro</value>
   </data>

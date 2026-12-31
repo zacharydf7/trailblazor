@@ -8,6 +8,7 @@ Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
+const Trailblazor.TbStrings.RichTextEditorCodeBlock = "RichTextEditor.CodeBlock" -> string!
 override Trailblazor.DatePreset<TDate>.Equals(object? obj) -> bool
 override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
 override Trailblazor.DatePreset<TDate>.ToString() -> string!
@@ -62,6 +63,8 @@ Trailblazor.PaginationLabels.Range.get -> string?
 Trailblazor.PaginationLabels.Range.init -> void
 Trailblazor.RecurrenceJsonConverter
 Trailblazor.RecurrenceJsonConverter.RecurrenceJsonConverter() -> void
+Trailblazor.RichTextEditorLabels.CodeBlock.get -> string?
+Trailblazor.RichTextEditorLabels.CodeBlock.init -> void
 Trailblazor.RichTextEditorLabels.MentionSearching.get -> string?
 Trailblazor.RichTextEditorLabels.MentionSearching.init -> void
 Trailblazor.RichTextParagraph.ListStart.get -> int?

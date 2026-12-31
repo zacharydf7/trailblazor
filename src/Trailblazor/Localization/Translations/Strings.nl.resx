@@ -1754,6 +1754,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>Genummerde lijst</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>Codeblok</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>Inspringing verkleinen</value>
   </data>

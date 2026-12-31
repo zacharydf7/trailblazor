@@ -1751,6 +1751,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>番号付きリスト</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>コードブロック</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>インデントを減らす</value>
   </data>

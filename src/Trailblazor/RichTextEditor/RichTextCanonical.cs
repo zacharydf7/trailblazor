@@ -52,7 +52,8 @@ internal sealed record RichTextCanonical(string Html, RichTextDocument Document)
     // of the document's paragraphs before it: canonical HTML writes each paragraph as one of these elements.
     private readonly record struct Bound(int At, int Paragraphs);
 
-    private static readonly HashSet<string> ParagraphElements = ["p", "h1", "h2", "h3", "li", "hr", "img", "td", "th"];
+    private static readonly HashSet<string> ParagraphElements =
+        ["p", "h1", "h2", "h3", "li", "pre", "hr", "img", "td", "th"];
 
     // The bounds, or null unless each element is closed, in order, by the end, with its tags split as
     // RichTextHtmlReader splits them. A comment or any other "<" the reader doesn't read as a tag, and an element whose

@@ -78,6 +78,10 @@ internal static class RichTextEditorIcons
         + "a.9.9 0 1 1 1.7.6l-1.7 1.8h1.9M3.7 15.4h1.6l-.9 1.1a1 1 0 1 1-.8 1.6\" />"
         + $"<path {Lines} stroke-width=\"2\" d=\"M9 7h11M9 12h11M9 17h11\" />");
 
+    // A prompt in a frame, set apart from Code's and Source's brackets.
+    public static Icon CodeBlock { get; } = new($"<path {Lines} stroke-width=\"1.8\" d=\"M3.5 5h17v14h-17z\" />"
+        + $"<path {Lines} stroke-width=\"2\" d=\"m7 9 3 3-3 3M12.5 15H17\" />");
+
     public static Icon Outdent { get; } = Indenting("M7 9.5 4.5 12 7 14.5");
 
     public static Icon Indent { get; } = Indenting("M4.5 9.5 7 12l-2.5 2.5");

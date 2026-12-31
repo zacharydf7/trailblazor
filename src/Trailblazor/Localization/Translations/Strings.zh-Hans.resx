@@ -1751,6 +1751,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>编号列表</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>代码块</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>减少缩进</value>
   </data>

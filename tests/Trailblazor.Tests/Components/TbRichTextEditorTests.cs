@@ -220,14 +220,16 @@ public class TbRichTextEditorTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldHandTheScriptCodeAsAParagraph_WhenBlocksHasCodeBlocks()
+    public void CodeBlocks_ShouldKeepCodeAndAddAButton_WhenTheBlocksAllowThem()
     {
-        Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
-            .Add(editor => editor.Blocks, RichTextBlocks.CodeBlocks)
-            .Add(editor => editor.Value, "<pre><code>a\nb</code></pre>"));
+        const string value = "<pre><code>a\n  b</code></pre>";
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.Blocks, RichTextBlocks.CodeBlocks).Add(editor => editor.Value, value));
 
-        Assert.Equal("<p><code>a<br>b</code></p>",
-            _module.Invocations["attachRichTextEditor"].Single().Arguments[1]);
+        Assert.Equal(value, _module.Invocations["attachRichTextEditor"].Single().Arguments[1]);
+        Assert.Equal("Code block", cut.Find("button[data-block=codeblock]").GetAttribute("aria-label"));
+        Assert.Empty(Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Plain"))
+            .FindAll("button[data-block=codeblock]"));
     }
 
     [Fact]

@@ -5,7 +5,7 @@ public class RichTextCanonicalTests
     private static readonly RichTextSchema Schema = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Tables | RichTextBlocks.Images
-            | RichTextBlocks.PageBreaks,
+            | RichTextBlocks.PageBreaks | RichTextBlocks.CodeBlocks,
         ImageSchemes = ["https"], Mentions = true, Alignment = true,
     };
 
@@ -17,7 +17,7 @@ public class RichTextCanonicalTests
         + "<p>Three</p><table><thead><tr><th>h</th></tr></thead><tbody><tr><td>cell</td></tr></tbody></table>"
         + "<p>Four</p><hr><p>Five</p><ol><li>n</li></ol><p data-tb-align=\"center\">Six</p>"
         + "<p>Ask <span data-mention=\"ada\" data-trigger=\"@\">@Ada</span></p><img src=\"https://example.com/a.png\" "
-        + "alt=\"A\"><hr data-tb-break=\"page\"><p>Seven</p><h2>End</h2>", Schema);
+        + "alt=\"A\"><hr data-tb-break=\"page\"><p>Seven</p><pre><code>a\n  b</code></pre><h2>End</h2>", Schema);
 
     [Theory]
     [InlineData("<p>Two</p>", "<p>Twoo</p>")]
@@ -51,6 +51,8 @@ public class RichTextCanonicalTests
     [InlineData("<p>Ask <span data-mention=\"ada\" data-trigger=\"@\">@Ada</span></p>", "<p>Ask</p>")]
     [InlineData("<p>Seven</p>", "<p>Seven</p><img src=\"https://example.com/b.png\" alt=\"B\">")]
     [InlineData("<hr data-tb-break=\"page\">", "")]
+    [InlineData("<pre><code>a\n  b</code></pre>", "<pre><code>a\n  b\n\n</code></pre>")]
+    [InlineData("<pre><code>a\n  b</code></pre>", "<p>a</p><p>b</p>")]
     public void Of_ShouldGiveWhatParsingTheWholeValueGives_WhenPartOfACanonicalValueIsEdited(string part,
         string replacement)
     {

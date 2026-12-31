@@ -111,6 +111,10 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorNumberedList"/>.</summary>
     public string? NumberedList { get; init; }
 
+    /// <summary>Names the code block button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorCodeBlock"/>.</summary>
+    public string? CodeBlock { get; init; }
+
     /// <summary>Names the outdent button. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorOutdent"/>.</summary>
     public string? Outdent { get; init; }

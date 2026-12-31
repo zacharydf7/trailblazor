@@ -36,8 +36,7 @@ public enum RichTextBlocks
     /// breaks are dropped. Like tables, it's off by default.</summary>
     PageBreaks = 128,
 
-    /// <summary>Blocks of code, which keep their lines and spaces and hold no formats. Without this, a block of code
-    /// reads as a paragraph. Like tables, they're off by default, and a <see cref="TbRichTextEditor"/> can't edit them.
-    /// </summary>
+    /// <summary>Blocks of code, which keep their lines and spaces, with each tab as four spaces, and hold no formats.
+    /// Without this, a block of code reads as a paragraph. Like tables, they're off by default.</summary>
     CodeBlocks = 256,
 }

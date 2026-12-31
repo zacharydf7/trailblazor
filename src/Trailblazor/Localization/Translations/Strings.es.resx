@@ -1850,6 +1850,9 @@
   <data name="RichTextEditor.NumberedList" xml:space="preserve">
     <value>Lista numerada</value>
   </data>
+  <data name="RichTextEditor.CodeBlock" xml:space="preserve">
+    <value>Bloque de código</value>
+  </data>
   <data name="RichTextEditor.Outdent" xml:space="preserve">
     <value>Disminuir sangría</value>
   </data>

@@ -5303,7 +5303,7 @@
     }
 
     /* Code runs left to right in any language. */
-    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) pre {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) pre {
         padding: 0.5em 0.75em;
         border-radius: var(--tb-radius-md);
         background: color-mix(in srgb, var(--tb-color-text) 8%, transparent);
@@ -5312,9 +5312,14 @@
         white-space: pre;
     }
 
-    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) pre > code {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) pre > code {
         padding: 0;
         background: none;
+    }
+
+    /* An editor's code wraps, since a block that scrolled would be a Tab stop of its own inside the text. */
+    .tb-rich-text-editor__content pre {
+        white-space: pre-wrap;
     }
 
     :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) a {
