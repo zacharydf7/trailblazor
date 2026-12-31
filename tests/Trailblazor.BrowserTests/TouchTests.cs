@@ -195,6 +195,22 @@ public class TouchTests(BrowserFixture fixture) : BrowserTest(fixture)
     public static MatrixTheoryData<string, ReducedMotion> Motions =>
         new(AllBrowsers.Names, [ReducedMotion.NoPreference, ReducedMotion.Reduce]);
 
+    // An emulated phone has no address bar, so the page reports the height it would have beside one.
+    [Theory, MemberData(nameof(Motions))]
+    public async Task Accordion_ShouldKeepTheTappedHeaderWhereItWas_WhenThePageEndsUnderAHiddenAddressBar(
+        string browser, ReducedMotion motion)
+    {
+        var page = await OpenAsync(browser, "/examples/accordion/items",
+            new() { HasTouch = true, ReducedMotion = motion });
+        await page.EvaluateAsync("""
+            () => Object.defineProperty(document.documentElement, 'clientHeight', { get: () => innerHeight - 56 })
+            """);
+        await GrowAsync(page.GetByText("Orders ship within two business days."), 800);
+
+        await AssertStaysAsync(page.GetByRole(AriaRole.Button, new() { Name = "Sizing" }),
+            page.GetByRole(AriaRole.Button, new() { Name = "Shipping" }), "start", "0");
+    }
+
     [Theory, MemberData(nameof(Motions))]
     public async Task Accordion_ShouldLeaveThePageWhereItIs_WhenItSitsInASidebarThatStaysPut(string browser,
         ReducedMotion motion)
@@ -355,6 +371,12 @@ public class TouchTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync("chromium", path, Phone);
         var trigger = page.GetByRole(AriaRole.Button, new() { Name = name });
         await Expect(trigger).ToHaveAttributeAsync(mark, "");
+        // A real phone may count the finger as a hover, which an emulated one doesn't.
+        await trigger.EvaluateAsync("""
+            trigger => {
+                trigger.matches = selector => selector === ':hover' || Element.prototype.matches.call(trigger, selector);
+            }
+            """);
         var (x, y) = await MiddleAsync(trigger);
         var touch = await page.Context.NewCDPSessionAsync(page);
 

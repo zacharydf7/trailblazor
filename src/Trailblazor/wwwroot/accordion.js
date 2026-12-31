@@ -87,6 +87,9 @@ function holdPressed(closing, settled) {
     pressed = null;
     const { overflowAnchor } = scroller.style;
     scroller.style.overflowAnchor = 'none';
+    // A phone's page keeps the clientHeight it has beside the address bar, even while the bar is hidden.
+    const height = () => scroller === scroller.ownerDocument.scrollingElement
+        ? Math.max(scroller.clientHeight, viewOf(scroller).innerHeight) : scroller.clientHeight;
     let last = at;
     let scrolled = 0;
     const follow = () => {
@@ -98,7 +101,7 @@ function holdPressed(closing, settled) {
         const { top } = header.getBoundingClientRect();
         const before = scroller.scrollTop;
         // When the content gets too short for its place, the browser scrolls it back to the new end itself.
-        if (before < last && scroller.scrollHeight - scroller.clientHeight - before < 1) {
+        if (before < last && scroller.scrollHeight - height() - before < 1) {
             scrolled += before - last;
         }
 

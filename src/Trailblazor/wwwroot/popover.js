@@ -211,8 +211,8 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     }
 
     // A pointer already on the trigger when this script attaches, such as the one whose arrival set it up, counts as
-    // a hover too.
-    if (hover && trigger.matches(':hover')) {
+    // a hover too. A phone's browser can say the same of a finger held there.
+    if (hover && trigger.matches(':hover') && viewOf(trigger).matchMedia('(hover: hover)').matches) {
         showSoon();
     }
 
