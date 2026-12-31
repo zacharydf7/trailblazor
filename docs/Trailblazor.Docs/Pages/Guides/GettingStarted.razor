@@ -240,38 +240,6 @@
             Under a Content Security Policy, give <code>ImportMap</code> and <code>TbThemeHead</code> the response's
             nonce, as the <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
-        <TbText>
-            If you replace the template's layout or remove its stylesheets, such as <code>app.css</code> and the
-            <code>MainLayout.razor.css</code> where the Blazor Web App template styles its error bar, their rules for
-            these can go, because Trailblazor's stylesheet covers them:
-        </TbText>
-        <ul>
-            <li>
-                <strong>The error bar</strong> (<code>#blazor-error-ui</code>) stays hidden until Blazor shows it, in
-                the theme's colors.
-            </li>
-            <li>
-                <strong>A heading that <code>FocusOnNavigate</code> focuses</strong> shows no focus ring, as the
-                <a href="guides/accessibility#what-your-app-must-do">accessibility guide</a> explains.
-            </li>
-            <li>
-                <strong>A default <code>ErrorBoundary</code>'s caught error</strong>
-                (<code>.blazor-error-boundary</code>) shows in the theme's danger colors, with the text "An error has
-                occurred." in English unless you set <code>--tb-error-boundary-text</code>. For a message in each
-                user's language, with a Retry button, use a
-                <a href="components/error-boundary"><code>TbErrorBoundary</code></a> in place of
-                <code>ErrorBoundary</code>.
-            </li>
-        </ul>
-        <TbText>Trailblazor's stylesheet doesn't style these, so keep their rules if you use them:</TbText>
-        <ul>
-            <li>The validation classes of plain Blazor inputs.</li>
-            <li>The loading indicator, in a standalone WebAssembly app.</li>
-        </ul>
-        <TbText>
-            To change how the error bar, the focused heading or the caught error looks, write a rule of your own outside
-            a cascade layer. It wins, because Trailblazor's rules for them sit in one.
-        </TbText>
         <DocsCallout Tone="Tone.Warning" Title="Another library's CSS">
             Rules outside a cascade layer, such as a reset in another library's stylesheet, win over Trailblazor's and
             can strip the components' spacing or square their buttons. Once the page is interactive, or once
@@ -281,8 +249,8 @@
             in a layer that Trailblazor's styles win over.
         </DocsCallout>
         <TbText>
-            <a href="guides/getting-started#optional-setup">Optional setup</a> shows how to keep the app light and how
-            to load every component's styles in one file.
+            <a href="guides/getting-started#optional-setup">Optional setup</a> shows how to keep the app light, which of
+            the Blazor template's styles you can remove, and how to load every component's styles in one file.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">5. Add TbRoot to the layout</TbText>
@@ -503,6 +471,39 @@
             <a href="guides/getting-started#other-setups">Other setups</a> shows.
         </TbText>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Remove the Blazor template's stylesheets</TbText>
+        <TbText>
+            If you replace the template's layout or remove its stylesheets, you can drop their rules for these, because
+            Trailblazor's stylesheet covers them:
+        </TbText>
+        <ul>
+            <li>
+                <strong>The error bar</strong> (<code>#blazor-error-ui</code>), which the Blazor Web App template
+                styles in <code>MainLayout.razor.css</code>, stays hidden until Blazor shows it, in the theme's colors.
+            </li>
+            <li>
+                <strong>A heading that <code>FocusOnNavigate</code> focuses</strong> shows no focus ring, as the
+                <a href="guides/accessibility#what-your-app-must-do">accessibility guide</a> explains.
+            </li>
+            <li>
+                <strong>A default <code>ErrorBoundary</code>'s caught error</strong>
+                (<code>.blazor-error-boundary</code>) shows in the theme's danger colors, with the text "An error has
+                occurred." in English unless you set <code>--tb-error-boundary-text</code>. For a message in each
+                user's language, with a Retry button, use a
+                <a href="components/error-boundary"><code>TbErrorBoundary</code></a> in place of
+                <code>ErrorBoundary</code>.
+            </li>
+        </ul>
+        <TbText>Trailblazor's stylesheet doesn't style these, so keep their rules if you use them:</TbText>
+        <ul>
+            <li>The validation classes of plain Blazor inputs.</li>
+            <li>The loading indicator, in a standalone WebAssembly app.</li>
+        </ul>
+        <TbText>
+            To change how the error bar, the focused heading or the caught error looks, write a rule of your own outside
+            a cascade layer. It wins, because Trailblazor's rules for them sit in one.
+        </TbText>
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Stylesheets that load with their component</TbText>
         <TbText>
             <code>trailblazor.css</code> holds the styles of every component but six. The data grid, charts, dock
@@ -540,8 +541,8 @@
 
         <DocsHeading Id="dotnet-11" Text="Apps on .NET 11" Class="docs-section" />
         <TbText>
-            An app on .NET 11 follows the steps under <a href="guides/getting-started#set-up">Set up an app</a>, with
-            Trailblazor 1.0.0-rc.5 or later. The template creates only .NET 10 apps.
+            Follow <a href="guides/getting-started#set-up">Set up an app</a>, since the template creates only .NET 10
+            apps.
         </TbText>
         <TbText>
             On .NET 11.0.1, bugs in Blazor's own <code>Virtualize</code> show in every virtualized component, such as a

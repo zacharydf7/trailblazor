@@ -51,6 +51,11 @@
                 around neighboring quote paragraphs, and <code>&lt;hr&gt;</code> for a rule
             </li>
             <li>
+                a <code>&lt;table&gt;</code> around neighboring cells, whose first row is in a
+                <code>&lt;thead&gt;</code> when all its cells are header cells, <code>&lt;pre&gt;&lt;code&gt;</code> for
+                a block of code, and <code>&lt;hr data-tb-break="page"&gt;</code> for a page break
+            </li>
+            <li>
                 an <code>&lt;img&gt;</code> with its <code>src</code> and <code>alt</code> for an image, leaving
                 <code>alt</code> out when it has none
             </li>
@@ -81,9 +86,9 @@
             <li><code>""</code> for an empty document</li>
         </ul>
         <TbText>
-            Parsing that HTML with a schema that allows its formats, blocks, link and image schemes, and the app's own
-            marks and blocks gives back the same document, so two values with the same content compare equal as
-            strings.
+            Parsing that HTML gives back the same document when the schema allows everything in it: its formats, blocks,
+            link and image schemes, mentions, alignment, direction and languages, and the app's own marks and blocks. So
+            two values with the same content compare equal as strings.
         </TbText>
 
         <DocsHeading Id="reading-html" Text="Reading HTML" Class="docs-section" />
@@ -92,160 +97,622 @@
             the text or its formats. A few rare cases can still read differently, such as tags misnested beyond a
             simple reorder and character references whose names HTML 4 lacks, which stay as written.
         </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Choose what to keep</TbText>
+        <TbText>
+            Pass a <code>RichTextSchema</code> to say what to keep. For example, a short description might allow only
+            bold and italic, in plain paragraphs:
+        </TbText>
+        <CodeBlock Label="Keeping some formats" Code="@KeepingFormats" />
+        <TbText>A property you don't set keeps its default:</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="What a schema keeps">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Property</th>
+                        <th scope="col">What it allows</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">What happens to the rest</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Formats</code></th>
+                        <td>Formats such as bold, text colors and links</td>
+                        <td>All of them</td>
+                        <td>The format is dropped and its text stays</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Blocks</code></th>
+                        <td>Kinds of block besides plain paragraphs</td>
+                        <td>Headings, quotes, lists and rules</td>
+                        <td>
+                            The block gives way to an allowed block around it or a plain paragraph. A rule, image or
+                            page break is dropped
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Marks</code></th>
+                        <td>The app's own marks, by name</td>
+                        <td>None</td>
+                        <td>The mark is dropped and its text stays</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>CustomBlocks</code></th>
+                        <td>The app's own blocks, by name</td>
+                        <td>None</td>
+                        <td>The block becomes a plain paragraph</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>LinkSchemes</code></th>
+                        <td>The URL schemes a link may use</td>
+                        <td>
+                            <code>http</code>, <code>https</code>, <code>mailto</code> and <code>tel</code>
+                        </td>
+                        <td>The link becomes plain text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>ImageSchemes</code></th>
+                        <td>The URL schemes an image may use</td>
+                        <td><code>http</code> and <code>https</code></td>
+                        <td>The image is dropped</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Mentions</code></th>
+                        <td>Mentions of people and things</td>
+                        <td>Off</td>
+                        <td>The mention reads as its text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Alignment</code></th>
+                        <td>Each paragraph's alignment</td>
+                        <td>Off</td>
+                        <td>The paragraph is aligned to the start</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Direction</code></th>
+                        <td>Each paragraph's direction</td>
+                        <td>Off</td>
+                        <td>The paragraph follows the element it's shown in</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Language</code></th>
+                        <td>The language of each paragraph and run</td>
+                        <td>Off</td>
+                        <td>The text follows the page's language</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            <a href="guides/rich-text#safe-to-show">Show HTML safely</a> has the rules for links and images, and
+            <a href="guides/rich-text#paragraphs-and-runs">Paragraphs and runs</a> says how alignment, direction and
+            languages are read.
+        </TbText>
+        <TbText>
+            Images, tables, page breaks and blocks of code are each kept only when <code>Blocks</code> includes their
+            flag, and the default includes none of them:
+        </TbText>
+        <ul>
+            <li>Without <code>RichTextBlocks.Images</code>, an image is dropped.</li>
+            <li>Without <code>RichTextBlocks.Tables</code>, each table cell reads as a paragraph.</li>
+            <li>Without <code>RichTextBlocks.PageBreaks</code>, a page break is dropped.</li>
+            <li>
+                Without <code>RichTextBlocks.CodeBlocks</code>, a <code>&lt;pre&gt;</code> or fenced code in Markdown
+                reads as a paragraph.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Blocks and lists</TbText>
         <ul>
             <li>
-                Headings, block quotes, list items, rules and images keep their kind; <code>&lt;h4&gt;</code> to
-                <code>&lt;h6&gt;</code> read as third-level headings. Table cells and other blocks become paragraphs.
-                An image is kept only when the schema allows images, which the default doesn't, and is a block of its
-                own, so one inside a paragraph splits it in two.
+                Headings, block quotes, list items and rules keep their kind, and so do images, table cells, page breaks
+                and blocks of code when the schema keeps them. Other blocks become paragraphs. <code>&lt;h4&gt;</code>
+                to <code>&lt;h6&gt;</code> read as third-level headings.
             </li>
             <li>
-                A list item is numbered inside an <code>&lt;ol&gt;</code>, and nested one level for each list around its
-                own. The list's <code>start</code> and an item's <code>value</code> are read, and each paragraph in an
-                item is an item with a number of its own. When another block, such as a heading, comes between two of a
-                list's items, the items after it become a second list that goes on with the next number, which its first
-                item has in <code>ListStart</code>.
+                An image the schema keeps is a block of its own, so one inside a paragraph splits it in two.
             </li>
             <li>
                 Where blocks nest, the innermost heading, quote or list item gives the paragraph its kind, since a
                 paragraph has only one: a heading inside a list item reads as a heading, and a list inside a quote reads
-                as a list. Where the schema keeps blocks of code, one inside a list item or quote is a block of its own.
+                as a list.
             </li>
+            <li>
+                Where the schema keeps blocks of code, one inside a list item or quote is a block of its own.
+            </li>
+            <li>
+                A list item is numbered inside an <code>&lt;ol&gt;</code>, and nested one level for each list around its
+                own. The list's <code>start</code> and an item's <code>value</code> are read.
+            </li>
+            <li>Each paragraph in a list item is an item with a number of its own.</li>
+            <li>
+                When another block, such as a heading, comes between two of a list's items, the items after it become a
+                second list that goes on with the next number, which its first item has in <code>ListStart</code>.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Formats and colors</TbText>
+        <ul>
             <li>
                 Formats come from tags such as <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code> and
                 <code>&lt;code&gt;</code>, and from inline styles: a font weight of 600 or more, italic, underline,
                 line-through, <code>vertical-align</code> for subscript and superscript, and a monospace font for code.
-                A background color isn't read as a highlight, so a highlight pasted from Word or Google Docs arrives
-                as plain text; only <code>&lt;mark&gt;</code> is one. A text color is read only from a
-                <code>&lt;span&gt;</code> whose <code>data-tb-color</code> is a tone's name in lowercase, such as
-                <code>danger</code>; a color from a style or a <code>&lt;font&gt;</code> tag isn't kept.
             </li>
             <li>
-                Word's and Google Docs' quirks are handled: Word's list paragraphs read as lists at their level,
-                numbered when their marker is a number or letter. An item whose marker is a number keeps that number; a
-                letter doesn't set one. The marker itself is dropped. The
-                <code>&lt;b style="font-weight: normal"&gt;</code> wrapper Google Docs puts around everything isn't read
-                as bold, and the underline it styles links with isn't read as a format.
+                Only <code>&lt;mark&gt;</code> is read as a highlight. A background color isn't, so a highlight pasted
+                from Word or Google Docs arrives as plain text.
             </li>
             <li>
-                Tabs and no-break spaces read as plain spaces. Where HTML would collapse one, <code>ToHtml</code> writes
-                <code>&amp;nbsp;</code>, so the spaces still show, including the indentation in a <code>&lt;pre&gt;</code>
-                that reads as a paragraph. In a block of code that the schema keeps, a tab reads as four spaces.
+                A text color is read only from a <code>&lt;span&gt;</code> whose <code>data-tb-color</code> is a tone's
+                name in lowercase, such as <code>danger</code>. A color from a style or a <code>&lt;font&gt;</code> tag
+                isn't kept.
             </li>
         </ul>
-        <TbText>
-            Pass a <code>RichTextSchema</code> to say what to keep: its <code>Formats</code>, its <code>Blocks</code>,
-            the names of the app's own <code>Marks</code> and <code>CustomBlocks</code>, and the
-            <code>LinkSchemes</code> and <code>ImageSchemes</code> that links and images may use. A format or a mark it
-            doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block
-            around it or a plain paragraph, a block of the app's own it doesn't name becomes a plain paragraph, and a
-            rule or image it doesn't allow is dropped. Images, tables, page breaks and blocks of code are each kept only
-            when <code>Blocks</code> includes their flag (<code>RichTextBlocks.Images</code>, <code>Tables</code>,
-            <code>PageBreaks</code> or <code>CodeBlocks</code>), and the default includes none of them. Without
-            <code>CodeBlocks</code>, a <code>&lt;pre&gt;</code> or fenced code in Markdown reads as a paragraph. A
-            paragraph's alignment, from <code>data-tb-align</code>, a <code>text-align</code> style, an
-            <code>align</code> attribute or a <code>&lt;center&gt;</code>, is kept only when the schema's
-            <code>Alignment</code> is on, which it isn't by default. Left and right are read as start or end by the <code>dir</code> or <code>direction</code>
-            style of the paragraph or a block around it, not <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>.
-            That direction is kept only when the schema's <code>Direction</code> is on, which it isn't by default
-            either, and languages only when the schema's <code>Language</code> is on. A paragraph, list item or cell
-            then takes its own <code>lang</code> (or <code>xml:lang</code>) or a block's around it, such as a list or
-            table, never from <code>lang</code> on <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>. With
-            neither, it takes the language all its letters are in, from the nearest <code>lang</code> around them,
-            such as the <code>span</code> Word writes around a paragraph in another language. Text in a language other
-            than its paragraph's, such as a word Word wraps in a <code>span lang</code>, keeps its own. An empty or
-            malformed tag means no language, even inside an element that has one. For example, a short description
-            might allow only bold and italic, in plain paragraphs:
-        </TbText>
-        <CodeBlock Label="Keeping some formats" Code="@KeepingFormats" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">HTML from Word and Google Docs</TbText>
+        <ul>
+            <li>
+                Word's list paragraphs read as lists at their level, numbered when their marker is a number or letter.
+                The marker itself is dropped.
+            </li>
+            <li>An item whose marker is a number keeps that number. A letter doesn't set one.</li>
+            <li>
+                The <code>&lt;b style="font-weight: normal"&gt;</code> wrapper Google Docs puts around everything isn't
+                read as bold, and the underline it styles links with isn't read as a format.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Tabs and spaces</TbText>
+        <ul>
+            <li>
+                Tabs and no-break spaces read as plain spaces. In a block of code that the schema keeps, a tab reads as
+                four spaces.
+            </li>
+            <li>
+                Where HTML would collapse a space, <code>ToHtml</code> writes <code>&amp;nbsp;</code>, so the spaces
+                still show, including the indentation in a <code>&lt;pre&gt;</code> that reads as a paragraph.
+            </li>
+        </ul>
 
         <DocsHeading Id="safe-to-show" Text="Show HTML safely" Class="docs-section" />
         <TbText>
-            Everything other than text, blocks, line breaks, formats, links and allowed images is dropped while
-            reading: scripts, styles, event handlers, and every attribute but a link's <code>href</code>, an
-            image's <code>src</code> and <code>alt</code>, a text color's <code>data-tb-color</code> (kept only when
-            it names a tone), a mark's <code>data-tb-mark</code> (kept only when it names a mark the schema has) and a
-            paragraph's <code>data-tb-block</code> (kept only when it names a block in the schema's
-            <code>CustomBlocks</code>). A paragraph's alignment is written as <code>data-tb-align</code>, its direction
-            as <code>dir</code>, its language as <code>lang</code>, a run's language as a <code>span</code> with
-            <code>lang</code>, the number a list starts at as <code>start</code> on its <code>&lt;ol&gt;</code>, and a
-            page break as <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its target only when it's relative
-            or its scheme is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and
-            <code>tel</code> by default. Any other link becomes plain text, and so does one to <code>javascript:</code>
-            or <code>vbscript:</code> even when a schema lists it; a run built in code refuses such a link. An image's
-            <code>src</code> follows the same rule, checked against <code>ImageSchemes</code> (<code>http</code> and
-            <code>https</code> by default), except that an image it can't keep is dropped. <code>ToHtml</code> escapes
-            all the text and writes no tags but its own, so its result is safe to render as markup, even when the HTML
-            came from a user.
+            Read the HTML with <code>Parse</code> and render what <code>ToHtml</code> returns. <code>ToHtml</code>
+            escapes all the text and writes no tags but its own, so its result is safe to render as markup, even when
+            the HTML came from a user:
         </TbText>
         <CodeBlock Label="Showing stored HTML" Code="@Showing" />
-        <DocsCallout Title="Read it on the server">
+        <DocsCallout Tone="Tone.Warning" Title="Read it on the server">
             HTML that comes from a browser can say anything. Parse it on the server before you store or show it,
             rather than trusting the browser to have cleaned it. In a WebAssembly app, .NET code in the page runs in
             the browser too.
         </DocsCallout>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What Parse keeps and drops</TbText>
+        <TbText>
+            Everything other than text, blocks, line breaks, formats, links and allowed images is dropped while
+            reading: scripts, styles, event handlers, and every attribute but these:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Attributes Parse keeps">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Attribute</th>
+                        <th scope="col">Belongs to</th>
+                        <th scope="col">Kept only when</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>href</code></th>
+                        <td>A link</td>
+                        <td>Its URL is allowed, as below</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>src</code> and <code>alt</code></th>
+                        <td>An image</td>
+                        <td>The schema keeps images and the <code>src</code> is allowed, as below</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>data-tb-color</code></th>
+                        <td>A text color</td>
+                        <td>It names a tone</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>data-tb-mark</code></th>
+                        <td>A mark</td>
+                        <td>It names a mark the schema has</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>data-tb-block</code></th>
+                        <td>A paragraph</td>
+                        <td>It names a block in the schema's <code>CustomBlocks</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>data-mention</code> and <code>data-trigger</code></th>
+                        <td>A <a href="guides/rich-text#mentions">mention</a></td>
+                        <td>The schema's <code>Mentions</code> is on</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            The number a list starts at is read too, and so are alignment, direction, languages and page breaks when the
+            schema keeps them. <code>ToHtml</code> writes each in its own form:
+        </TbText>
+        <ul>
+            <li>
+                a paragraph's alignment as <code>data-tb-align</code>, its direction as <code>dir</code> and its
+                language as <code>lang</code>
+            </li>
+            <li>a run's language as a <code>span</code> with <code>lang</code></li>
+            <li>the number a list starts at as <code>start</code> on its <code>&lt;ol&gt;</code></li>
+            <li>a page break as <code>&lt;hr data-tb-break="page"&gt;</code></li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Links and image sources</TbText>
+        <TbText>
+            What happens to a link, or to an image when the schema keeps images, depends on its URL:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Links and image sources">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">URL</th>
+                        <th scope="col">Link</th>
+                        <th scope="col">Image</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Relative</th>
+                        <td>Kept</td>
+                        <td>Kept</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">With a scheme the schema allows</th>
+                        <td>
+                            Kept. <code>LinkSchemes</code> is <code>http</code>, <code>https</code>,
+                            <code>mailto</code> and <code>tel</code> by default
+                        </td>
+                        <td>
+                            Kept. <code>ImageSchemes</code> is <code>http</code> and <code>https</code> by default
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">With any other scheme</th>
+                        <td>Becomes plain text</td>
+                        <td>Dropped</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <code>javascript:</code> or <code>vbscript:</code>, even when the schema lists it
+                        </th>
+                        <td>Becomes plain text</td>
+                        <td>Dropped</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <TbText>
+            In code, a <code>RichTextRun</code> or <code>RichTextImage</code> refuses a <code>javascript:</code> or
+            <code>vbscript:</code> URL with an <code>ArgumentException</code>.
+        </TbText>
+
         <DocsHeading Id="paragraphs-and-runs" Text="Paragraphs and runs" Class="docs-section" />
         <TbText>
-            A document is a flat list of paragraphs, and a paragraph is a list of runs: stretches of text that share one
-            set of formats, link, color, marks and language. A paragraph's <code>Kind</code> says what block it is,
-            such as <code>Heading2</code> or <code>BulletedItem</code>, and a list item's <code>Level</code> how far it
-            is nested. A numbered item's <code>ListStart</code> is the number its list starts at, such as 2 for a step
-            after a block of code, or null to go on from the item before it or start at 1. An image paragraph has no
-            runs; its <code>Image</code> gives the source and alt text. A table cell is a paragraph of kind
-            <code>TableCell</code>; its <code>Cell</code> gives its row, its column and whether it's a header cell.
-            Neighboring cells make one table. A block of the app's own, such as a callout, is a paragraph of kind
-            <code>Block</code>; its <code>Block</code> gives the kind's name. A page break is a paragraph of kind
-            <code>PageBreak</code>, with no runs. A block of code, of kind <code>CodeBlock</code>, holds its text as one
-            run without formats, and is written as <code>&lt;pre&gt;&lt;code&gt;</code>. A paragraph's
-            <code>Alignment</code> is <code>Start</code> unless it's set to <code>Center</code>, <code>End</code> or
-            <code>Justify</code>, and
-            only a paragraph, heading, quote or block of the app's own can be aligned. Those kinds can also have a
-            <code>Direction</code>: <code>LeftToRight</code> or <code>RightToLeft</code>, written as
-            <code>dir="ltr"</code> or <code>dir="rtl"</code>, or <code>Auto</code>, written as nothing, which follows
-            the element the text is shown in. Start and end follow the paragraph's direction, or that element's when it
-            has none. Reading HTML keeps directions only when the schema's <code>Direction</code> is on. With it, text
-            read from a right-to-left document lines up as in its source, even in a left-to-right page. Without it,
-            left and right are still read by the source's direction, but the direction itself is dropped, so such text
-            lines up on the other side. The <a href="guides/right-to-left#mixed-directions">right-to-left guide</a>
-            says which to use for text that runs one way or mixes directions. Every paragraph with text, list items and
-            cells too, can have a <code>Language</code>, a BCP 47 tag such as <code>ar</code> or <code>fr-CA</code>,
-            written as <code>lang</code> so screen readers read the paragraph in that language, or null to follow the
-            page. A document gives a paragraph without a language the one all its runs' letters are in, and a nested
-            list item without one keeps none, even inside an item with one. A tag is put in its
-            usual case, so <code>AR-SA</code> becomes <code>ar-SA</code>, and a malformed one is refused. A
-            <code>'\n'</code> in a run's text is a line break. A run's <code>Formats</code> is a
-            <code>RichTextFormats</code> flags value, such as <code>Bold | Italic</code>, its <code>Link</code> is the
-            URL it links to, if any, and its <code>Color</code> is the <code>Tone</code> it's colored with, if any. Its
-            <code>Marks</code> are the names of the app's own marks it has, sorted by name, and its
-            <code>Language</code> is the language of a word or phrase in a language other than its paragraph's, such
-            as a quoted Arabic name in an English sentence, or null for text in the paragraph's; a paragraph drops a
-            run's language that equals its own. Read the paragraphs and runs to turn the content into another format,
-            or build them in
-            code. To change a paragraph's runs and keep what kind of block it is, call its <code>WithRuns</code>.
+            A document is a flat list of paragraphs, and a paragraph is a list of runs. A paragraph is one block, such
+            as a heading, a list item or a table cell. A run is a stretch of text that shares one set of formats, link,
+            color, marks and language.
         </TbText>
+        <TbText>Read the paragraphs and runs to turn the content into another format:</TbText>
         <CodeBlock Label="Reading runs" Code="@ReadingRuns" />
+        <TbText>Or build them in code:</TbText>
         <CodeBlock Label="Building a document" Code="@Building" />
+        <TbText>
+            To change a paragraph's runs and keep what kind of block it is, call its <code>WithRuns</code>.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Kinds of paragraph</TbText>
+        <TbText>
+            A paragraph's <code>Kind</code> says what block it is. Some kinds have no runs, and some have a property of
+            their own:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Kinds of paragraph">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Kind</th>
+                        <th scope="col">What it is</th>
+                        <th scope="col">Runs</th>
+                        <th scope="col">Its own property</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Paragraph</code></th>
+                        <td>A plain paragraph</td>
+                        <td>Its text</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <code>Heading1</code>, <code>Heading2</code>, <code>Heading3</code>
+                        </th>
+                        <td>A heading, at one of three levels</td>
+                        <td>Its text</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Quote</code></th>
+                        <td>A paragraph of a block quote</td>
+                        <td>Its text</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>BulletedItem</code></th>
+                        <td>An item of a bulleted list</td>
+                        <td>Its text</td>
+                        <td><code>Level</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>NumberedItem</code></th>
+                        <td>An item of a numbered list</td>
+                        <td>Its text</td>
+                        <td><code>Level</code> and <code>ListStart</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>TableCell</code></th>
+                        <td>A cell of a table. Neighboring cells make one table</td>
+                        <td>Its text</td>
+                        <td><code>Cell</code>: its row, its column and whether it's a header cell</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Block</code></th>
+                        <td>A block of the app's own, such as a callout</td>
+                        <td>Its text</td>
+                        <td><code>Block</code>: the kind's name</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>CodeBlock</code></th>
+                        <td>A block of code, written as <code>&lt;pre&gt;&lt;code&gt;</code></td>
+                        <td>Its text as one run, without formats</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Image</code></th>
+                        <td>An image</td>
+                        <td>None</td>
+                        <td><code>Image</code>: its source and alt text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Rule</code></th>
+                        <td>A horizontal rule</td>
+                        <td>None</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>PageBreak</code></th>
+                        <td>A page break</td>
+                        <td>None</td>
+                        <td>None</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li>
+                <code>Level</code> says how far a list item is nested, from 0 for the outermost list.
+            </li>
+            <li>
+                <code>ListStart</code> is the number the item's list starts at, such as 2 for a step after a block of
+                code. When it's null, the item goes on from the item before it or starts at 1.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Paragraph properties</TbText>
+        <TbText>A paragraph can also have an alignment, a direction and a language:</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Paragraph properties">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Property</th>
+                        <th scope="col">Values</th>
+                        <th scope="col">Which paragraphs can have it</th>
+                        <th scope="col">Written as</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Alignment</code></th>
+                        <td>
+                            <code>Start</code> (the default), <code>Center</code>, <code>End</code> or
+                            <code>Justify</code>
+                        </td>
+                        <td>A plain paragraph, heading, quote or block of the app's own</td>
+                        <td><code>data-tb-align</code>, or nothing for <code>Start</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Direction</code></th>
+                        <td>
+                            <code>Auto</code> (the default), <code>LeftToRight</code> or <code>RightToLeft</code>
+                        </td>
+                        <td>The same kinds</td>
+                        <td>
+                            <code>dir="ltr"</code> or <code>dir="rtl"</code>, or nothing for <code>Auto</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Language</code></th>
+                        <td>
+                            A BCP 47 tag, such as <code>ar</code> or <code>fr-CA</code>, or null (the default) to follow
+                            the page
+                        </td>
+                        <td>Every paragraph with text, list items and cells too</td>
+                        <td><code>lang</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Run properties</TbText>
+        <TbText>
+            A run's <code>Text</code> is its text, where a <code>'\n'</code> is a line break. Its other properties say
+            what that text has:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Run properties">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Property</th>
+                        <th scope="col">What it holds</th>
+                        <th scope="col">Without one</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>Formats</code></th>
+                        <td>
+                            A <code>RichTextFormats</code> flags value, such as <code>Bold | Italic</code>
+                        </td>
+                        <td><code>None</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Link</code></th>
+                        <td>The URL it links to</td>
+                        <td>Null</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Color</code></th>
+                        <td>The <code>Tone</code> it's colored with</td>
+                        <td>Null</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Marks</code></th>
+                        <td>The names of the app's own marks it has, sorted by name</td>
+                        <td>An empty list</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Language</code></th>
+                        <td>
+                            The language of a word or phrase in a language other than its paragraph's, such as a quoted
+                            Arabic name in an English sentence
+                        </td>
+                        <td>Null, for text in the paragraph's language</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Mention</code></th>
+                        <td>The <a href="guides/rich-text#mentions">mention</a> the run is</td>
+                        <td>Null</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Alignment and direction</TbText>
+        <TbText>
+            Start and end follow the paragraph's direction. A paragraph whose <code>Direction</code> is
+            <code>Auto</code> follows the element the text is shown in. The
+            <a href="guides/right-to-left#mixed-directions">right-to-left guide</a> says which direction to use for text
+            that runs one way or mixes directions.
+        </TbText>
+        <TbText>
+            Reading HTML keeps alignment only when the schema's <code>Alignment</code> is on, and direction only when
+            its <code>Direction</code> is on. Neither is on by default. This is how they're read:
+        </TbText>
+        <ul>
+            <li>
+                A paragraph's alignment comes from <code>data-tb-align</code>, a <code>text-align</code> style, an
+                <code>align</code> attribute or a <code>&lt;center&gt;</code>.
+            </li>
+            <li>
+                Left and right are read as start or end by the <code>dir</code> attribute or <code>direction</code>
+                style of the paragraph or a block around it, not <code>&lt;html&gt;</code> or
+                <code>&lt;body&gt;</code>.
+            </li>
+            <li>
+                With <code>Direction</code> on, text read from a right-to-left document lines up as in its source, even
+                in a left-to-right page.
+            </li>
+            <li>
+                With <code>Direction</code> off, left and right are still read by the source's direction, but the
+                direction itself is dropped, so that text lines up on the other side in a left-to-right page.
+            </li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Language</TbText>
+        <TbText>
+            A language is written as <code>lang</code>, so screen readers read the paragraph or run in that language.
+        </TbText>
+        <ul>
+            <li>A tag is put in its usual case, so <code>AR-SA</code> becomes <code>ar-SA</code>.</li>
+            <li>A paragraph drops a run's language that equals its own.</li>
+            <li>A document gives a paragraph without a language the one all its runs' letters are in.</li>
+            <li>
+                In a document you build in code, a nested list item without a language keeps none, even inside an item
+                with one.
+            </li>
+            <li>In code, a malformed tag is refused with an <code>ArgumentException</code>.</li>
+        </ul>
+        <TbText>
+            Reading HTML keeps languages only when the schema's <code>Language</code> is on, which it isn't by default.
+            A paragraph, list item or cell then takes the first of these it has:
+        </TbText>
+        <ol>
+            <li>Its own <code>lang</code>, or <code>xml:lang</code>.</li>
+            <li>The <code>lang</code> of a block around it, such as a list, a list item or a table.</li>
+            <li>
+                The language all its letters are in, from the nearest <code>lang</code> around them, such as the
+                <code>span</code> Word writes around a paragraph in another language.
+            </li>
+        </ol>
+        <ul>
+            <li>
+                <code>lang</code> on <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code> is never read.
+            </li>
+            <li>
+                Text in a language other than its paragraph's, such as a word Word wraps in a <code>span lang</code>,
+                keeps its own.
+            </li>
+            <li>An empty or malformed tag means no language, even inside an element that has one.</li>
+        </ul>
 
         <DocsHeading Id="mentions" Text="Mentions" Class="docs-section" />
         <TbText>
             A run can be a mention of a person or thing: one unit of text that carries the app's id for what it
-            mentions. Its <code>Mention</code> has the trigger it was typed with, such as <code>@@</code>, and the
-            item's text and id, and its <code>Text</code> is the trigger followed by the item's text. A mention
-            never joins the runs beside it and can't be a link, though it can have formats and a color. In HTML it
-            is a
-            <code>span</code> with the id in <code>data-mention</code> and the trigger in
-            <code>data-trigger</code>, so the id survives a round trip; markdown has no form for one, so
-            <code>ToMarkdown</code> writes its text. HTML is read with its mentions only when the schema's
-            <code>Mentions</code> is on, which it isn't by default: other editors write
-            <code>data-mention</code> too, with ids of their own, so pasted HTML shouldn't bring mentions into an
-            app that has none. The document's own <code>Mentions</code> lists its mentions in order,
-            for example to notify the people a saved note mentions. The ids come from the HTML, so check each one
-            before acting on it, as you would any other input. A
-            <a href="components/rich-text-editor">rich text editor</a> keeps mentions when it has
-            <code>MentionTriggers</code>, and there a mention moves and deletes as one character.
+            mentions. The document's <code>Mentions</code> lists its mentions in order, for example to notify the people
+            a saved note mentions:
         </TbText>
         <CodeBlock Label="Reading and writing mentions" Code="@Mentions" />
+        <DocsCallout Tone="Tone.Warning" Title="Don't trust a mention's id">
+            The ids come from the HTML, so check each one before acting on it, as you would any other input.
+        </DocsCallout>
+        <TbText>
+            HTML is read with its mentions only when the schema's <code>Mentions</code> is on, which it isn't by
+            default. Other editors write <code>data-mention</code> too, with ids of their own, so pasted HTML shouldn't
+            bring mentions into an app that has none.
+        </TbText>
+        <TbText>
+            A <a href="components/rich-text-editor">rich text editor</a> keeps mentions when it has
+            <code>MentionTriggers</code>, and there a mention moves and deletes as one character.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What a mention holds</TbText>
+        <ul>
+            <li>
+                The run's <code>Mention</code> has the trigger it was typed with, such as <code>@@</code>, and the
+                item's text and id.
+            </li>
+            <li>The run's <code>Text</code> is the trigger followed by the item's text.</li>
+            <li>
+                A mention never joins the runs beside it and can't be a link, though it can have formats and a color.
+            </li>
+            <li>
+                In HTML it is a <code>span</code> with the id in <code>data-mention</code> and the trigger in
+                <code>data-trigger</code>, so the id survives a round trip.
+            </li>
+            <li>Markdown has no form for one, so <code>ToMarkdown</code> writes its text.</li>
+        </ul>
 
         <DocsHeading Id="markdown" Text="Markdown" Class="docs-section" />
         <TbText>
@@ -254,32 +721,101 @@
             <a href="components/markdown-editor">markdown editor</a>'s value into safe HTML to show, or a
             <a href="components/rich-text-editor">rich text editor</a>'s HTML into markdown to store.
         </TbText>
+        <CodeBlock Label="Markdown both ways" Code="@MarkdownBothWays" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What FromMarkdown reads</TbText>
         <ul>
+            <li>Headings, paragraphs, quotes and rules.</li>
+            <li>Bulleted and numbered lists, nested by indentation.</li>
+            <li>An image alone on its line.</li>
             <li>
-                <code>FromMarkdown</code> reads headings, paragraphs, quotes, bulleted and numbered lists nested by
-                indentation, rules, an image alone on its line, fenced code (as a block of code when the schema's
-                <code>Blocks</code> includes <code>CodeBlocks</code>, else as a paragraph of code text), pipe tables
-                (whose first row is the header row unless its cells are all empty), and bold, italic, strikethrough, code, links and
-                <code>&lt;url&gt;</code> inside a paragraph. Anything else, such as HTML, stays as text.
+                Fenced code, as a block of code when the schema's <code>Blocks</code> includes <code>CodeBlocks</code>,
+                else as a paragraph of code text.
             </li>
+            <li>Pipe tables, whose first row is the header row unless its cells are all empty.</li>
             <li>
-                A numbered list in markdown starts at its first item's number and counts up from there, whatever numbers
-                its other items have. A block indented under an item, such as code, doesn't end the list. One that isn't
-                indented does, and the next item starts a list at its own number.
-            </li>
-            <li>
-                <code>ToMarkdown</code> writes markdown that reads back the same, apart from what markdown can't hold:
-                underline, subscript, superscript, highlighted and colored text is written plain, as is text with one of
-                the app's own marks; a block of the app's own is written as a plain paragraph; alignment, direction
-                and language are left out, so an aligned paragraph or heading is written as an unaligned one; page
-                breaks and empty paragraphs, line breaks at a paragraph's end and spaces at a line's start or end are
-                left out; line breaks in a heading or in code that shares its paragraph become spaces; a space or line
-                break at a format's edge moves outside it; and in a table, line breaks in a cell become spaces, header
-                cells outside a first row of header cells become plain cells, a first row of empty header cells is left
-                out, and code with an odd number of backslashes right before a pipe reads back with one more.
+                Bold, italic, strikethrough, code, links and <code>&lt;url&gt;</code> inside a paragraph.
             </li>
         </ul>
-        <CodeBlock Label="Markdown both ways" Code="@MarkdownBothWays" />
+        <TbText>Anything else, such as HTML, stays as text.</TbText>
+        <TbText>
+            A numbered list starts at its first item's number and counts up from there, whatever numbers its other items
+            have. A block between two of its items may end it:
+        </TbText>
+        <ul>
+            <li>A block indented under an item, such as code, doesn't end the list.</li>
+            <li>A block that isn't indented ends it, and the next item starts a list at its own number.</li>
+        </ul>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What markdown can't hold</TbText>
+        <TbText>
+            <code>ToMarkdown</code> writes markdown that reads back the same, apart from what markdown can't hold:
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="What markdown can't hold">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">In the document</th>
+                        <th scope="col">In the markdown</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">
+                            Underline, subscript, superscript, highlighted and colored text, and text with one of the
+                            app's own marks
+                        </th>
+                        <td>Plain text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A mention</th>
+                        <td>Its text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A block of the app's own</th>
+                        <td>A plain paragraph</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Alignment, direction and language</th>
+                        <td>Left out, so an aligned paragraph or heading is written as an unaligned one</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Page breaks and empty paragraphs</th>
+                        <td>Left out</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Line breaks at a paragraph's end, and spaces at a line's start or end</th>
+                        <td>Left out</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Line breaks in a heading or in code that shares its paragraph</th>
+                        <td>Spaces</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A space or line break at a format's edge</th>
+                        <td>Moved outside the format</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Line breaks in a table cell</th>
+                        <td>Spaces</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A table's header cells outside a first row of header cells</th>
+                        <td>Plain cells</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A table's first row of empty header cells</th>
+                        <td>Left out</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            Code in a table with an odd number of backslashes right before a pipe
+                        </th>
+                        <td>Reads back with one more backslash</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <DocsHeading Id="storage-format" Text="Keep an existing storage format" Class="docs-section" />
         <TbText>

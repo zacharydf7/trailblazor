@@ -135,7 +135,7 @@ on an entry whose demos need the frame's width, such as a grid or a layout compo
   start from that use.
 - A section's first paragraph shows above its demo, and the rest below it. When that paragraph ends with a colon, the
   list or table after it shows above the demo too. Put what a reader needs to try the demo in the first paragraph,
-  along with a caveat that would catch out someone who read no further. Name a demo's parts instead of pointing at them
+  along with a caveat that would trip up someone who read no further. Name a demo's parts instead of pointing at them
   with "above" or "below".
 - A page too long to scan gets `Groups`: the sections after the first, gathered by task, each group under a heading and
   a sentence of its own that is true of every section in it. "On this page" then lists the groups, and the sections of
@@ -261,9 +261,9 @@ mark it "n/a" with a reason (a layout component has no keys, for example).
       of that feature alone. No section stacks unrelated demos.
 - [ ] If a component offers controls (`ExampleSection.Controls`), they're in its first section and cover its main
       parameters.
-- [ ] The first section works as the page's opening: the component's most common use, and a paragraph that says what the
-      component does.
-- [ ] What to try in a demo, and any caveat that would catch out someone who read no further, is in the section's first
+- [ ] The first section works as the page's opening: the component's most common use, or its controls. The page's
+      `Summary` says what the component does.
+- [ ] What to try in a demo, and any caveat that would trip up someone who read no further, is in the section's first
       paragraph, which shows above the demo.
 - [ ] On a page with `Groups`, each section is in the group a reader would look in, and each group's sentence is true of
       all its sections.
@@ -317,7 +317,7 @@ mark it "n/a" with a reason (a layout component has no keys, for example).
 
 ### Writing
 
-The guidelines under [Editorial guidelines](#editorial-guidelines) say how each kind of passage should read.
+The [editorial guidelines](#editorial-guidelines) say how each kind of passage should read.
 
 - [ ] American English, short sentences, one idea per note, and no bullet longer than about four lines.
 - [ ] A section or note leads with one or two sentences that say what most readers need.
@@ -332,8 +332,8 @@ The guidelines under [Editorial guidelines](#editorial-guidelines) say how each 
 
 ## Editorial guidelines
 
-They apply to the guides, the catalog's text and the homepage alike. A reader should find a working example, learn what
-happens by default and look up an exception without reading the whole page.
+These guidelines apply to the guides, the catalog's text and the homepage alike. A reader should find a working example,
+learn what happens by default and look up an exception without reading the whole page.
 
 - **Introductions** say in one or two sentences what the thing does and when someone needs it. They make no claims, such
   as "powerful" or "easy".
@@ -344,8 +344,9 @@ happens by default and look up an exception without reading the whole page.
 - **Comparison tables** fit a choice that changes two or more outcomes, such as the ways to disable a button: a sentence
   that says what is compared, then a row for each option.
 - **Exceptions** come right after the rule they belong to, usually as bullets, each starting with its condition.
-- **Warnings** use a warning callout, or a `Pitfall` note in the catalog, and only for something that costs data,
-  security or a broken page. Anything less is an ordinary sentence.
+- **Warnings** use a warning callout, or a `Pitfall` note in the catalog, and only for something that costs the
+  reader if missed: lost data, a security hole, or something that fails or looks wrong without saying why. Anything less
+  is an ordinary sentence.
 - **Paragraphs** hold one rule each. Split one that holds several, however short it is.
 
 A guide's H2s are `DocsHeading`s, listed in the same order in its contents; its H3s are `TbText`. Say everything a reader

@@ -35,8 +35,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Telemetry</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Trailblazor's components count what people see and use, so you can tell which features matter and which
-            nobody touches, in the dashboard you already have. Nothing is recorded until your app listens, and nothing
-            leaves it unless you send it.
+            nobody touches, in the dashboard you already have. Nothing is recorded until your app's OpenTelemetry setup
+            listens for it, and nothing leaves the app unless you export it.
         </TbText>
     </Header>
     <ChildContent>
@@ -90,7 +90,7 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">2. Listen to the meter</TbText>
         <TbText>
             Add the <code>Trailblazor</code> meter to your OpenTelemetry setup, with the exporter for your backend.
-            <code>AddTrailblazor</code> already registers the meter.
+            <code>AddTrailblazor</code> already creates the meter, so your setup only has to listen to it.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Setup" />
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">3. Check that it works</TbText>
@@ -98,7 +98,8 @@
             <li>Run the app, open a page with a labeled control, and click the control.</li>
             <li>
                 In your dashboard, find the <code>Trailblazor</code> meter and choose
-                <code>trailblazor.control.used</code>.
+                <code>trailblazor.control.used</code>. OpenTelemetry sends metrics once a minute unless you set another
+                interval, so allow that long.
             </li>
             <li>Split it by <code>trailblazor.telemetry_name</code>. The name you gave the control is listed.</li>
         </ol>
@@ -177,8 +178,8 @@
             </table>
         </div>
         <TbText>
-            An <code>ITelemetryFilter</code> and <code>TelemetrySettings.Enabled</code> stop the metrics and the traces,
-            never the log. <a href="guides/telemetry#whats-recorded">What's recorded</a>,
+            Turning <code>TelemetrySettings.Enabled</code> off stops the metrics and the traces, never the log.
+            <a href="guides/telemetry#whats-recorded">What's recorded</a>,
             <a href="guides/telemetry#tracing">Tracing</a> and <a href="guides/telemetry#log-events">Log events</a> have
             the details of each.
         </TbText>
@@ -305,9 +306,9 @@
                 can't be told reliably across browsers and pickers.
             </li>
             <li>
-                Neither do a few other uses, such as opening a menu or popover, a move that a check refuses, a
-                scheduler's change of view, a rich text editor's alignment, or a data grid's selection, pages and pasted
-                cells.
+                A few other uses don't say how they were made, such as opening a menu or popover, a move that a check
+                refuses, a scheduler's change of view, a rich text editor's alignment, or a data grid's selection, pages
+                and pasted cells.
             </li>
         </ul>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Click handlers</TbText>
@@ -349,8 +350,8 @@
         </ul>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When a field's change counts</TbText>
         <TbText>
-            Text counts once it's committed, not for each key, even with <code>UpdateOnInput</code>. Other fields count
-            as their value changes:
+            Text counts once it's committed, not for each key, even with <code>UpdateOnInput</code>. The table shows
+            when each kind of field counts:
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="When a field's change counts">
             <table>
@@ -416,8 +417,8 @@
                 <code>trailblazor.form.duration</code>.
             </li>
             <li>
-                <strong>Abandoned:</strong> a started form that leaves the page or gets another <code>Model</code>
-                before a submit passes counts in <code>trailblazor.form.abandoned</code>.
+                <strong>Abandoned:</strong> a started form counts in <code>trailblazor.form.abandoned</code> when it
+                leaves the page or gets another <code>Model</code> before a submit passes.
             </li>
             <li>
                 <strong>Reset or saved:</strong> a reset or <code>MarkAsSavedAsync</code> drops the start without
@@ -435,7 +436,7 @@
                 <code>AlertAsync</code> or <code>PromptAsync</code>.
             </li>
             <li>
-                Each time one opens counts as shown, and how it closed counts by outcome in
+                Each opening counts as shown, and each close counts by its outcome in
                 <code>trailblazor.dialog.closed</code> or <code>trailblazor.toast.closed</code>. The
                 <a href="components/dialog#telemetry">dialog's</a> and <a href="components/toast#telemetry">toast's</a>
                 pages list the outcomes.
@@ -621,9 +622,8 @@
             the app exports it. Trailblazor never sends anything anywhere itself.
         </TbText>
         <TbText>
-            The app's log is separate. The warning a failed load, search, export or upload writes there carries the
-            app's own exception, and names a control that has no <code>TelemetryName</code> by its label.
-            <a href="guides/telemetry#metrics-traces-and-logs">Metrics, traces and logs</a> compares the three.
+            The app's log is separate, and can hold your app's data;
+            <a href="guides/telemetry#metrics-traces-and-logs">Metrics, traces and logs</a> says what.
         </TbText>
         <DocsCallout Tone="Tone.Warning" Title="Keep personal data out of custom tags">
             They go on every count, so never put a user's name, email or id in them.
@@ -658,7 +658,7 @@
                 report's <code>trailblazor.action</code>, which is null for a report without one, such as a control
                 shown.
             </li>
-            <li>A false drops that report's counts, its time and its span.</li>
+            <li>When it returns false, that report's counts, time and span are dropped.</li>
             <li>
                 It never touches the app's log: a failed load or search is still logged, with its event ID, so opting
                 out of analytics never hides a failure you have to fix.
@@ -910,9 +910,9 @@
                 menu item, tab or chip, and each choice in a labeled single-selection list box, by a click or a key.
             </li>
             <li>
-                <strong>From when to when:</strong> from the click or key to the first paint after your handler has
-                finished and Blazor has rendered its answer, much as the browser's own Interaction to Next Paint (INP)
-                does.
+                <strong>Start and end:</strong> the time runs from the click or key to the first paint after your
+                handler has finished and Blazor has rendered its answer, much as the browser's own Interaction to Next
+                Paint (INP) does.
             </li>
             <li>
                 <strong>Where it's recorded:</strong> in <code>trailblazor.interaction.duration</code>, in seconds. Its

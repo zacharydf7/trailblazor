@@ -432,7 +432,8 @@ a:focus-visible {
     inset-inline: 0;
     max-height: 60vh;
     overflow-y: auto;
-    /* More than the gap the scroll padding leaves below the bar, so focus on a link here scrolls only the panel. */
+    /* More than the gap the page's scroll padding leaves below the bar, so focus on a link here scrolls only this
+       panel. */
     padding: var(--tb-space-5) var(--docs-main-gutter);
     scroll-padding-block: var(--tb-space-5);
     border-block-end: 1px solid var(--tb-border-subtle);

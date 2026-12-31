@@ -5,7 +5,7 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
-        <TbTableOfContentsItem TargetId="first-change" Text="Change the primary color or palette" />
+        <TbTableOfContentsItem TargetId="first-change" Text="Change the primary color" />
         <TbTableOfContentsItem TargetId="brand" Text="Try a brand color" />
         <TbTableOfContentsItem TargetId="light-and-dark" Text="Light and dark" />
         <TbTableOfContentsItem TargetId="palettes" Text="Palettes" />
@@ -35,7 +35,7 @@
         </TbText>
     </Header>
     <ChildContent>
-        <DocsHeading Id="first-change" Text="Change the primary color or palette" Class="docs-section" />
+        <DocsHeading Id="first-change" Text="Change the primary color" Class="docs-section" />
         <TbText>
             The primary color is near-black in light mode and near-white in dark mode until you change it. To change it
             across the app, set its token in your own stylesheet:
@@ -46,14 +46,8 @@
             Trailblazor works out the hovered, pressed and selected colors from the primary, so those are teal too.
         </TbText>
         <TbText>
-            To change every color at once, choose a ready-made palette. Cobalt has blue primary actions, cool grays and
-            a rose secondary:
-        </TbText>
-        <CodeBlock Label="Program.cs" Code="@FirstPalette" />
-        <TbText>
-            The page then starts in Cobalt's colors, as long as <code>TbThemeHead</code> is in
-            <code>&lt;head&gt;</code>, as <a href="guides/theming#light-and-dark">Light and dark</a> shows. If you added
-            the rule above, remove it first: a token in your own stylesheet wins over the palette's.
+            To change every color at once, choose one of the <a href="guides/theming#palettes">palettes</a> instead. A
+            token in your own stylesheet wins over the palette's, so remove the rule above first.
         </TbText>
 
         <DocsHeading Id="brand" Text="Try a brand color" Class="docs-section" />
@@ -240,7 +234,10 @@
                     </tr>
                     <tr>
                         <th scope="row"><code>Chart</code></th>
-                        <td>A chart's series in light mode, in order: up to eight colors</td>
+                        <td>
+                            A chart's series in light mode, in order: up to eight colors, which
+                            <a href="guides/theming#chart-colors">Chart colors</a> says how to choose
+                        </td>
                         <td>Trailblazor's eight</td>
                     </tr>
                     <tr>
@@ -262,10 +259,6 @@
             </li>
             <li>
                 <code>Neutral</code> changes only the tint. The grays keep the built-in ones' lightness in both modes.
-            </li>
-            <li>
-                A chart's series past the end of <code>Chart</code> keeps Trailblazor's color.
-                <a href="guides/theming#chart-colors">Chart colors</a> says how to choose the list.
             </li>
         </ul>
         <TbText>
@@ -570,7 +563,8 @@
         <DocsHeading Id="tokens" Text="Change tokens" Class="docs-section" />
         <TbText>
             Trailblazor's CSS sits in cascade layers named <code>tb.*</code>, and your own CSS outside any layer always
-            wins over it, whatever the selectors. So set any token in your stylesheet to change it everywhere.
+            wins over it, whatever the selectors. So set any token in your stylesheet to change it everywhere;
+            <a href="guides/theming#token-reference">Token reference</a> lists them all.
         </TbText>
         <CodeBlock Label="Token overrides" Code="@Overrides" Language="CodeLanguage.Css" />
 
@@ -588,8 +582,9 @@
                 way.
             </li>
             <li>
-                Each status color's follow <code>--tb-color-success</code>, <code>--tb-color-warning</code>,
-                <code>--tb-color-danger</code> or <code>--tb-color-info</code>.
+                The hover, pressed, subtle and text colors of each status color follow
+                <code>--tb-color-success</code>, <code>--tb-color-warning</code>, <code>--tb-color-danger</code> or
+                <code>--tb-color-info</code>.
             </li>
         </ul>
         <DocsCallout Tone="Tone.Warning" Title="A primary set from a class">
@@ -609,7 +604,7 @@
             </li>
         </ul>
         <TbText>
-            Its <code>Classes</code> are the classes you may put on your own elements, such as
+            <code>TbTokens.Classes</code> lists the classes you may put on your own elements, such as
             <code>tb-visually-hidden</code>.
         </TbText>
         <TbText>
@@ -1194,11 +1189,6 @@
         :root {
             --tb-color-primary: light-dark(#0f766e, #5eead4);
         }
-        """;
-
-    private const string FirstPalette = """
-        builder.Services.AddTrailblazor(options =>
-            options.Theme.Palette = Palette.Cobalt);
         """;
 
     private const string QuietFields = """

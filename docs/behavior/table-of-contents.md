@@ -20,7 +20,7 @@ Familiar apps: the "On this page" panel of documentation sites, GitHub's outline
 - [x] Following a link marks that link until the page or panel holding the sections scrolls again, even when a later section is also near the top or the scroll can't bring it there, and a key, a click or a scroll somewhere else keeps it. `TableOfContentsTests.TableOfContents_ShouldKeepTheFollowedLinkMarked_WhenALaterSectionWouldWinByPosition`
 - [x] A scroll that starts before a followed link's own scroll settles, and takes its section out of view, marks the section in view once it settles. `TableOfContentsTests.TableOfContents_ShouldMarkTheSectionInView_WhenAScrollAwayStartsBeforeTheFollowedOneSettles`
 - [x] Contents in a scrolling element of their own keep the marked link in view, except while the mouse is over them. `TableOfContentsTests.Contents_ShouldKeepTheMarkedLinkInView_WhenTheyScrollByThemselves`, `TableOfContentsTests.Contents_ShouldHoldStill_WhenTheMouseIsOverThem`
-- [x] The last section reported decides the link shown, even when the app's `ActiveKeyChanged` handler for an earlier one finishes later. `TableOfContentsTests.Contents_ShouldKeepTheLastMarkedLinkInView_WhenAnEarlierHandlerFinishesLater`
+- [x] The contents scroll to the link of the last section reported, even when the app's `ActiveKeyChanged` handler for an earlier one finishes later. `TableOfContentsTests.Contents_ShouldKeepTheLastMarkedLinkInView_WhenAnEarlierHandlerFinishesLater`
 - [x] `ActiveKeyChanged` reports each section that comes into view. `TableOfContentsTests.TableOfContents_ShouldReportTheSection_WhenAnotherComesIntoView`
 
 ## Touch

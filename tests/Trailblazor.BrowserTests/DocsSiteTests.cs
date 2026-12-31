@@ -544,8 +544,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(60 * 16, body.Width, 1);
         Assert.Equal(body.X - article.X, article.X + article.Width - rail.X - rail.Width, 1);
         Assert.True(rail.X - body.X - body.Width <= 3 * 16 + 1, "The contents should sit beside the column.");
-        Assert.True(lead.Width is > 44 * 16 and <= 52 * 16,
-            $"A paragraph should be wider than 44rem and at most 52rem, but is {lead.Width}px.");
+        Assert.True(lead.Width is >= 36 * 16 and <= 44 * 16,
+            $"A paragraph should be 36rem to 44rem wide, about 65 to 80 characters a line, but is {lead.Width}px.");
         Assert.Equal(body.Width, code.Width, 1);
     }
 
@@ -711,6 +711,19 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ContentsBar_ShouldOpenAtTheCurrentSectionsLink_WhenALongPageIsOpenedAtASection(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/data-grid#labels",
+            new() { ViewportSize = new() { Width = 390, Height = 844 } }, everyDemo: false);
+        var current = page.Locator(".docs-article__panel a[aria-current]");
+        await Expect(current).ToHaveAttributeAsync("data-target", "labels");
+
+        await page.Locator(".docs-article__folded > summary").ClickAsync();
+
+        await Expect(current).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ContentsBar_ShouldKeepTheFocusedLinkAndThePageInPlace_WhenTabbedBackward(string browser)
     {
         Assert.SkipWhen(browser == "webkit", "WebKit, as Safari does by default, leaves links out of Tab.");
@@ -757,6 +770,14 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             new() { ViewportSize = new() { Width = 390, Height = 844 } });
         var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
         await page.Locator(".docs-article__folded > summary").ClickAsync();
+        await Expect(contents).ToBeVisibleAsync();
+
+        // A drag that starts in the contents, as over some of their text, isn't a press on the page.
+        var panel = (await page.Locator(".docs-article__panel").BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(panel.X + 4, panel.Y + 10);
+        await page.Mouse.DownAsync();
+        await page.Locator("h1").HoverAsync();
+        await page.Mouse.UpAsync();
         await Expect(contents).ToBeVisibleAsync();
 
         await page.Locator("h1").ClickAsync();

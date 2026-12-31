@@ -147,8 +147,10 @@ public partial class ExampleParameterTests
         ["TbMultiTreeSelect.CascadeChecks"] = "Works as the tree view's, which its Independent checks section shows.",
         ["TbRibbon.ActiveIndex"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",
         ["TbRibbon.ActiveIndexChanged"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",
-        ["TbRibbonButton.BusyWhileRunning"] = "Works as the button's, which its Busy while a click runs section shows.",
-        ["TbToolbarButton.BusyWhileRunning"] = "Works as the button's, which its Busy while a click runs section shows.",
+        ["TbRibbonButton.BusyWhileRunning"] = "Works as the button's, which its Busy while the click handler runs "
+            + "section shows.",
+        ["TbToolbarButton.BusyWhileRunning"] = "Works as the button's, which its Busy while the click handler runs "
+            + "section shows.",
         ["TbSpeechToText.MaxRecordingSize"] = "A limit on recordings sent to the app's own recognizer, which a demo "
             + "can't show.",
         ["TbStep.Key"] = "Defaults to the step's title, which the stepper examples key their steps by.",

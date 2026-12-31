@@ -5046,11 +5046,11 @@ public static class ExampleCatalog
                     + "`Start` and `End` slots hold other content, such as a badge. An icon adds nothing to the "
                     + "button's name, and slot content adds to it only if it has text of its own.",
                     typeof(ButtonIconExample)),
-                new("busy", "Busy while a click runs", "A button is busy by itself while the task its `OnClick` "
-                    + "returned is still running: it ignores clicks and stays focusable, and after 200 milliseconds "
-                    + "shows its spinner for at least 400, so a quick click doesn't flash it. Await the work in "
-                    + "`OnClick`, and no flag is needed. `BusyWhileRunning=\"false\"` turns this off for a button "
-                    + "whose presses should all count, such as a stepper. In `AddTrailblazor`, "
+                new("busy", "Busy while the click handler runs", "A button is busy by itself while the task its "
+                    + "`OnClick` returned is still running: it ignores clicks and stays focusable, and after 200 "
+                    + "milliseconds shows its spinner for at least 400, so a quick click doesn't flash it. Await the "
+                    + "work in `OnClick`, and no flag is needed. `BusyWhileRunning=\"false\"` turns this off for a "
+                    + "button whose presses should all count, such as a stepper. In `AddTrailblazor`, "
                     + "`options.Buttons.BusyWhileRunning` sets it for the app, and `options.Busy.ShowDelay` and "
                     + "`Minimum` the timing. Toggles and links are never busy this way.\n\n"
                     + "While a dialog that `OnClick` opened is open, no spinner shows behind it, but clicks are still "
@@ -5061,9 +5061,9 @@ public static class ExampleCatalog
                     + "screen readers hear it once as the cooldown starts. Toggles and links never cool down. A "
                     + "reload ends it, so enforce any limit that must hold on the server. `Labels` words the "
                     + "seconds and the description.", typeof(ButtonCooldownExample)),
-                new("available-at", "Control the cooldown programmatically", "`AvailableAt` keeps the button cooling "
-                    + "down until that time. Set it when the page has just sent a code, as here, or when a server says "
-                    + "when to try again. A new value replaces the old one, and null or a past time ends the wait. If "
+                new("available-at", "Cooldown until a set time", "`AvailableAt` keeps the button cooling down until "
+                    + "that time. Set it when the page has just sent a code, as here, or when a server says when to "
+                    + "try again. A new value replaces the old one, and null or a past time ends the wait. If "
                     + "`OnClick` sets a time that's still ahead, `Cooldown` doesn't apply.\n\n"
                     + "The time is compared with the clock where the component runs. In WebAssembly that's the "
                     + "user's, so add the server's wait, such as its `Retry-After`, to the current time. On a static "
@@ -5084,17 +5084,17 @@ public static class ExampleCatalog
                     typeof(ButtonLoadingExample)),
                 new("disabled", "Disabled", "`Disabled` turns the button off. What you set with it decides whether "
                     + "people can still reach the button:\n\n"
-                    + "| Configuration | Keyboard focus | Behavior |\n"
+                    + "| Setting | Keyboard focus | Behavior |\n"
                     + "| `Disabled` | Tab skips it | It can't be pressed. |\n"
                     + "| `Disabled` with `DisabledReason` | Still a tab stop | A tooltip says why it's off. Pressing "
                     + "it only shows the reason. |\n"
-                    + "| `Disabled` with `FocusableWhenDisabled` | Still a tab stop | It can be found but not pressed, "
-                    + "without a reason, as Sold out is here. |\n\n"
+                    + "| `Disabled` with `FocusableWhenDisabled` | Still a tab stop | It can be found but not "
+                    + "pressed, and nothing says why, as with Sold out here. |\n\n"
                     + "The reason's tooltip shows on hover, keyboard focus and a tap, and screen readers hear it as "
                     + "the button's description.\n\n"
-                    + "The reason applies only while the button is off, so it can stay set while the button is on. A "
-                    + "disabled button group turns its buttons off too, and a disabled form its submit and reset "
-                    + "buttons.", typeof(ButtonDisabledExample)),
+                    + "The reason applies only while the button is off, so it can stay set while the button is on. It "
+                    + "also shows when a disabled button group turns the button off, or a disabled form turns off its "
+                    + "submit or reset button.", typeof(ButtonDisabledExample)),
                 new("links", "Links", "`Href` renders a link drawn as a button. A disabled one has no `href`, so it "
                     + "can't be followed. `ForceLoad` loads the address as a whole new page, as it does on a "
                     + "[link](components/link#force-load); here it reloads this page. Use it for a page outside the "
@@ -6095,9 +6095,9 @@ public static class ExampleCatalog
                     + "between them.", typeof(ToggleGroupVerticalExample)),
                 new("style", "Variant, tone and size", "`Variant`, `Tone` and `Size` apply to every item.",
                     typeof(ToggleGroupStyleExample)),
-                new("quiet", "Subtle pressed state", "`Variant.Text` suits a toolbar of formatting toggles: the items "
-                    + "draw no edge, and a pressed one takes the quiet pressed look, a tint with a bar in its text "
-                    + "color along the bottom.", typeof(ToggleGroupQuietExample)),
+                new("quiet", "Text variant", "`Variant.Text` suits a toolbar of formatting toggles: the items draw "
+                    + "no edge, and a pressed one takes the quiet pressed look, a tint with a bar in its text color "
+                    + "along the bottom.", typeof(ToggleGroupQuietExample)),
                 new("disabled", "Disabled and read-only", "`Disabled` turns the whole group off and dims it. `ReadOnly` "
                     + "keeps its items as they are: they can still be focused and read but not pressed, and are marked "
                     + "`aria-disabled`. Unlike disabled items, they aren't dimmed, and the pressed one keeps its fill.",
@@ -6327,7 +6327,7 @@ public static class ExampleCatalog
             WhenNotToUse =
             [
                 "To put the choice in a settings form as a labeled field, use `IThemeService` directly, as "
-                    + "[your own control](components/theme-picker#custom) shows.",
+                    + "[Custom control](components/theme-picker#custom) shows.",
             ],
             Related = ["toggle-group", "radio-group"],
             Sections =
@@ -11676,9 +11676,9 @@ public static class ExampleCatalog
                     + "value changes or the form validates. With `ValidateOn=\"ValidateOn.Blur\"`, a field also shows "
                     + "them when someone leaves it without changing it. That helps most where the button stays off "
                     + "until the form is valid, as here, so a submit can't show what's missing; "
-                    + "[leaving the button on](guides/forms#leave-the-submit-button-on) is usually better. Moving into "
-                    + "a field's own popup, such as a calendar, isn't leaving it, and neither is switching to another "
-                    + "window. To do this in every form, set `options.Fields.ValidateOn` in `AddTrailblazor`.",
+                    + "[keeping the button enabled](guides/forms#leave-the-submit-button-on) is usually better. Moving "
+                    + "into a field's own popup, such as a calendar, isn't leaving it, and neither is switching to "
+                    + "another window. To do this in every form, set `options.Fields.ValidateOn` in `AddTrailblazor`.",
                     typeof(FormBlurExample)),
                 new("checks-that-take-time", "Asynchronous validation", "`ValidationAsync` checks a value with a slow "
                     + "call, such as asking the server whether a name is taken, once the field's other checks pass. A newer value "
@@ -11713,11 +11713,11 @@ public static class ExampleCatalog
                     + "all four answers, yet Next moves on once the trail and date are in: the annotations check only "
                     + "each rendered field's property, and any `Validator` is asked only about those that belong to "
                     + "the model itself, never the whole model. Rules for the whole model, such as "
-                    + "`IValidatableObject`, don't run, so check them when the last step submits.\n\n"
+                    + "`IValidatableObject`, and a `Validator`'s rules for nested objects don't run, so check them "
+                    + "when the last step submits.\n\n"
                     + "Only those fields' messages, and any for the whole model, count toward `IsValid` and `Errors`, "
-                    + "and a failed submit focuses only among those fields. A `Validator`'s rules for nested objects "
-                    + "don't run either. Focus moves to the new step's first field. For a wizard with a step list, "
-                    + "see the [booking wizard](recipes/wizard).",
+                    + "and a failed submit focuses only among those fields. Focus moves to the new step's first "
+                    + "field. For a wizard with a step list, see the [booking wizard](recipes/wizard).",
                     typeof(FormStepsExample)),
                 new("your-own-edit-context", "Your own edit context", "An `EditContext` of your own tells you what "
                     + "has changed, and can clear that after a save. `ResetValidationAsync` hides the messages again "
@@ -14666,7 +14666,8 @@ public static class ExampleCatalog
                     + "is for content without words, such as an image, and replaces that name, so include any words "
                     + "the option shows. A [smart paste](components/smart-paste) chooses an option by its `Text`, so "
                     + "an option with content needs one for that too. For less in the field, see "
-                    + "[shorter text once chosen](components/select#chosen-text).", typeof(SelectContentExample)),
+                    + "[Short text for the chosen option](components/select#chosen-text).",
+                    typeof(SelectContentExample)),
                 new("chosen-text", "Short text for the chosen option", "`ChosenText` gives a chosen option shorter "
                     + "text for the field, such as \"Standard\" for \"Standard (.docx)\", while the list still shows "
                     + "each option in full. It receives the option's value, and the text it returns replaces the "
@@ -15476,10 +15477,10 @@ public static class ExampleCatalog
                     + "like any suggestion; Enter or leaving the field takes the text too. Without `FreeText`, leaving "
                     + "the field puts back the chosen value's text.",
                     typeof(AutocompleteFreeTextExample)),
-                new("update-on-input", "Updating as someone types", "With `FreeText`, `UpdateOnInput` updates the value "
-                    + "as someone types, so the button below turns on at the first letter. With a `Search`, the value "
-                    + "waits for the same pause in typing as the search. With `UpdateOnInput`, the list has no \"Use\" "
-                    + "option.",
+                new("update-on-input", "Updating as someone types", "With `FreeText`, `UpdateOnInput` updates the "
+                    + "value as someone types, so Save trip turns on at the first letter. With a `Search`, the value "
+                    + "waits for the same pause in typing as the search. With `UpdateOnInput`, the list has no "
+                    + "\"Use\" option.",
                     typeof(AutocompleteUpdateExample)),
                 new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
                     + "suggestions, such as a count or a button that adds what was typed. They sit outside the list, "
@@ -19729,8 +19730,8 @@ public static class ExampleCatalog
                     + "closed.", typeof(CommandPaletteExample)),
                 new("pages", "Go to a page", "`ItemHref` goes to the command's page once `OnChoose` has run, and "
                     + "`ItemDescription` adds a line under its name. Here each command opens this page with its name "
-                    + "in the query, and the line below says which. A second palette on a page needs its own "
-                    + "`Shortcut`, or none, as here.", typeof(CommandPalettePagesExample)),
+                    + "in the query, and the text beside Go to a page says which. A second palette on a page needs "
+                    + "its own `Shortcut`, or none, as here.", typeof(CommandPalettePagesExample)),
                 new("search", "Search a server", "`Search` finds more as the user types, such as customers and orders. "
                     + "Its results show after the matching `Items`, and here each order also matches its customer's "
                     + "name. Type `order` to see both.\n\n"
@@ -20072,7 +20073,7 @@ public static class ExampleCatalog
                     + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
                     + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, ignores clicks until the "
                     + "dialog closes, but shows no spinner behind it. `BusyWhileRunning=\"false\"` on the button lets "
-                    + "clicks through; see [busy while it runs](components/button#busy).",
+                    + "clicks through; see [Busy while the click handler runs](components/button#busy).",
                     typeof(DialogExample), typeof(RenameDialog)),
                 new("confirming", "Confirming and alerting", "`ConfirmAsync` asks a question with two buttons, and "
                     + "`AlertAsync` tells the user something with one. Focus starts on the first button, so a "
@@ -22789,16 +22790,18 @@ public static class ExampleCatalog
                     "filter", "filter-menu", "filter-blank", "filter-by", "search", "query"),
                 new("selection", "Selection", "Let people choose one row, several, or a range of cells.", "row-click",
                     "select-all-pages", "focus-select", "cell-selection"),
-                new("column-layout", "Column layout", "Set each column's width, alignment and heading, let people "
-                    + "resize, move, hide and pin columns, and choose what happens when they don't all fit.",
+                new("column-layout", "Column layout", "Set each column's width, alignment and heading, truncate long "
+                    + "text, let people resize, move, hide and pin columns, and choose what happens when they don't "
+                    + "all fit.",
                     "columns", "long-text", "header-bands", "pinned-columns", "resize-columns", "stack-below"),
-                new("rows-and-cells", "Rows and cells", "Give rows actions, details and styles, pin or merge them, move "
-                    + "between cells with the arrow keys, redraw rows when their data changes, and let people reorder "
-                    + "them.", "action-column", "context-menu", "detail-rows", "row-classes", "page-state",
-                    "row-version", "grid-lines", "pinned-rows", "merged-cells", "cell-navigation", "reorder-rows",
-                    "move-group"),
+                new("rows-and-cells", "Rows and cells", "Give rows actions, details and styles, pin them, merge equal "
+                    + "cells, redraw rows when their data changes, and let people move between cells with the arrow "
+                    + "keys and reorder rows.",
+                    "action-column", "context-menu", "detail-rows", "row-classes", "page-state", "row-version",
+                    "grid-lines", "pinned-rows", "merged-cells", "cell-navigation", "reorder-rows", "move-group"),
                 new("editing", "Editing", "Let people edit a cell or a row at a time, in place or in a form, or save "
-                    + "many changes together, and add, delete and paste rows.", "edit-cells", "custom-editor",
+                    + "many changes together, and let them add and delete rows and paste cells from a spreadsheet.",
+                    "edit-cells", "custom-editor",
                     "edit-rows", "edit-forms", "edit-button", "batch-editing", "add-rows", "delete-rows", "row-rules",
                     "paste", "undo"),
                 new("grouping-and-totals", "Grouping and totals", "Gather rows under headings by a column's value, and "
@@ -23409,8 +23412,8 @@ public static class ExampleCatalog
                     + "- Marking a row deleted or adding a row isn't a step, since the row's Delete button takes it "
                     + "back.\n"
                     + "- Saving or discarding the changes clears the steps.\n"
-                    + "- Ctrl+D checks each cell as a typed value is. If any cell fails, nothing is filled and the "
-                    + "grid says why.", typeof(DataGridBatchExample)),
+                    + "- Ctrl+D checks each filled value as if it had been typed. If any fails, nothing is filled and "
+                    + "the grid says why.", typeof(DataGridBatchExample)),
                 new("cell-selection", "Select and copy cells", "With `CellSelection` on, drag across cells, or hold "
                     + "Shift and click a cell or press an arrow key, Home or End, to select a range. Ctrl+C (Cmd+C on "
                     + "a Mac) copies it as tab-separated text and as a table, so it pastes into a spreadsheet's "

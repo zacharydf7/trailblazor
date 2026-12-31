@@ -15,17 +15,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Analyzers</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             The Trailblazor package includes an analyzer that reads your markup as the app builds. It warns, at the line
-            in the <code>.razor</code> file, about a control or field screen readers can't name, a dialog with no title,
-            a value that snaps back after the user changes it, a type parameter given under the wrong name, a
-            component written outside the one it belongs in, an option whose value isn't its list's type, a slider of
-            something other than a number, a tree view or data grid whose parameters don't go together, code written
-            as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
-            <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, a
-            <code>TelemetryName</code> built from data, a parameter set under the name it had before a rename, an
-            attribute that is neither a parameter nor HTML, an attribute cut short by a quote in its C#, and, in a
-            trimmed app, a <code>PrerenderKey</code> without <code>PrerenderJson</code>. It also suggests a filterable
-            select where an autocomplete opens a known list, and a <code>KeySelector</code> for a tree whose items are
-            their own keys and compare by reference.
+            in the <code>.razor</code> file, about mistakes such as a field screen readers can't name, a value that
+            snaps back after the user changes it, or parameters that don't go together.
         </TbText>
     </Header>
     <ChildContent>
