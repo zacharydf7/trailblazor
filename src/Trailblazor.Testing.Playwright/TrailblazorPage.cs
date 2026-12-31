@@ -3871,7 +3871,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// blank gives way to the range. Then it waits for a <c>DataProvider</c>'s rows.</summary>
     public async Task FilterDatesAsync(string column, DateOnly? from, DateOnly? to)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var menu = Menu(column);
         var inMenu = await menu.CountAsync() > 0;
         var id = await Header(column).GetAttributeAsync("data-column");
