@@ -74,6 +74,15 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private bool _disposed;
     private CancellationTokenSource? _checking;
     private Task _check = Task.CompletedTask;
+    // Whether the bound property has an annotation that can wait, which only .NET 11 has.
+    private bool _hasAsyncAnnotation;
+    // Completes once the async annotations checking the property finish; null while none run.
+    private TaskCompletionSource? _annotationsDone;
+    // The value they are checking, and the errors from before they answer when it's the user's edit, so only new ones
+    // are read out.
+    private (TValue? Value, List<string>? Before) _annotating;
+    // The value they last finished checking, and whether it passed.
+    private (TValue? Value, bool Passed)? _annotated;
     private TValue? _checkingValue;
     private bool _answered;
     // What ValidationAsync last found, and the value it checked; Messages is null when the check threw.
@@ -188,19 +197,21 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     /// <summary>Shows the field's validation status: a spinner and <see cref="CheckingMessage"/> under the field while
     /// <see cref="ValidationAsync"/> runs, with <c>aria-busy</c> on the input; a check mark and
-    /// <see cref="ValidMessage"/> once that check passes; and an icon beside each error. Defaults to the app's
+    /// <see cref="ValidMessage"/> once that check passes; and an icon beside each error. On .NET 11, an
+    /// <c>AsyncValidationAttribute</c> on the bound property counts as such a check. Defaults to the app's
     /// <see cref="FieldSettings.ShowValidationStatus"/>.</summary>
     [Parameter]
     public bool? ShowValidationStatus { get; set; }
 
-    /// <summary>The text under the field while its <see cref="ValidationAsync"/> check runs, with
-    /// <see cref="ShowValidationStatus"/>. Defaults to "Checking…".</summary>
+    /// <summary>The text under the field while its <see cref="ValidationAsync"/> check, or on .NET 11 its property's
+    /// <c>AsyncValidationAttribute</c>, runs, with <see cref="ShowValidationStatus"/>. Defaults to "Checking…".
+    /// </summary>
     [Parameter]
     public string? CheckingMessage { get; set; }
 
-    /// <summary>The text under the field once its <see cref="ValidationAsync"/> check passes, such as "That name is
-    /// free.", with <see cref="ShowValidationStatus"/>. It's read out when it appears. Without it, only the check
-    /// mark shows.</summary>
+    /// <summary>The text under the field once its <see cref="ValidationAsync"/> check, or on .NET 11 its property's
+    /// <c>AsyncValidationAttribute</c>, passes, such as "That name is free.", with <see cref="ShowValidationStatus"/>.
+    /// It's read out when it appears. Without it, only the check mark shows.</summary>
     [Parameter]
     public string? ValidMessage { get; set; }
 
@@ -220,12 +231,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public EventCallback<FieldValidationStatus> ValidationStatusChanged { get; set; }
 
     /// <summary>Where the field's validation stands: invalid while it shows an error, checking while its
-    /// <see cref="ValidationAsync"/> runs, valid once that check has passed the field's current value, and none
-    /// otherwise.
-    /// </summary>
+    /// <see cref="ValidationAsync"/>, or on .NET 11 its property's <c>AsyncValidationAttribute</c>, runs, valid once
+    /// that check has passed the field's current value, and none otherwise.</summary>
     public FieldValidationStatus ValidationStatus => ShowsInvalid ? FieldValidationStatus.Invalid
-        : IsChecking ? FieldValidationStatus.Checking
-        : CheckedMessages is { Count: 0 } ? FieldValidationStatus.Valid : FieldValidationStatus.None;
+        : IsChecking || AnnotationsChecking ? FieldValidationStatus.Checking
+        : ChecksPass ? FieldValidationStatus.Valid : FieldValidationStatus.None;
 
     /// <summary>Attributes for the input element itself, such as <c>name</c> or <c>data-*</c> ones. On a field with
     /// one input, the attributes only an input takes, <c>autocomplete</c>, <c>maxlength</c>, <c>minlength</c>,
@@ -428,8 +438,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // several controls marks one itself: a group its root, a range its first part.
     /// <summary>The attributes for the field's input: <see cref="InputAttributes"/>; any attributes only an input
     /// takes, such as <c>autocomplete</c>, that are written on the field; the mark <see cref="AutoFocus"/> needs;
-    /// and <c>aria-busy</c> while a <see cref="ValidationAsync"/> check runs with
-    /// <see cref="ShowValidationStatus"/>. Spread them on the input before its own attributes.</summary>
+    /// and <c>aria-busy</c> while a check runs with <see cref="ShowValidationStatus"/>. Spread them on the input
+    /// before its own attributes.</summary>
     protected IReadOnlyDictionary<string, object>? ControlAttributes
     {
         get
@@ -682,6 +692,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             _validated = false;
             _messages.Clear();
             _messageStore?.Clear();
+            _hasAsyncAnnotation = field is { } property && AsyncAnnotations.HasAsyncAnnotation(property);
+            DropAnnotations();
         }
 
         // A static form post whose text didn't convert keeps the model's old value, so the field shows what was typed.
@@ -1029,6 +1041,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (_messageStore is not null)
         {
             _editContext!.NotifyFieldChanged(_field!.Value);
+            // The edit reads out what the validators found at once.
+            FollowAnnotations(Errors.ToList());
         }
     }
 
@@ -1142,11 +1156,21 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _validationRequested = true;
         Validate();
         _validationRequested = false;
+        FollowAnnotations(null);
     }
 
     // A validator may have added or dropped its [Required] message, which decides whether the field stores its own.
     private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
     {
+        if (_annotationsDone is not null)
+        {
+            _ = InvokeAsync(SettleAnnotationsAsync);
+        }
+        else if (AnnotationsRun)
+        {
+            FollowAnnotations(null);
+        }
+
         if (_messages.Contains(RequiredText))
         {
             Store();
@@ -1256,15 +1280,109 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (announce)
         {
             AnnounceNewErrors(before);
-        }
-
-        // A pass is read out only with a ValidMessage, such as that a name is free; a bare check mark has nothing to say.
-        if (announce && ShownStatus is FieldValidationStatus.Valid && ValidMessage is not null)
-        {
-            Announcer.Polite(ValidMessage);
+            AnnouncePass();
         }
 
         StateHasChanged();
+    }
+
+    // A pass is read out only with a ValidMessage, such as that a name is free; a bare check mark has nothing to say.
+    private void AnnouncePass()
+    {
+        if (ShownStatus is FieldValidationStatus.Valid && ValidMessage is not null)
+        {
+            Announcer.Polite(ValidMessage);
+        }
+    }
+
+    // Whether the edit context is running async annotations on the property: after an edit, or with the whole model as
+    // the form validates.
+    private bool AnnotationsRun => _editContext is { } context && _field is { } bound
+        && (AsyncAnnotations.IsChecking(context, bound) || (_hasAsyncAnnotation
+            && AsyncAnnotations.IsChecking(context) && _form?.RunsStoppedModelCheck != true));
+
+    private bool AnnotationsChecking => _annotationsDone is not null && SameValue(_annotating.Value, Value);
+
+    // What the annotations last said about the value the field holds now, or null if none was asked about it.
+    private bool? AnnotationsPass => AnnotationsFailed ? false
+        : _annotated is { } found && SameValue(found.Value, Value) ? found.Passed : null;
+
+    // A field that shows no error can still have a check that threw, so each kind it has must have passed the value.
+    private bool ChecksPass => ValidationAsync is null ? AnnotationsPass == true
+        : CheckedMessages is { Count: 0 } && AnnotationsPass != false;
+
+    private bool AnnotationsFailed => _editContext is { } context && _field is { } bound
+        && AsyncAnnotations.Failed(context, bound);
+
+    // Follows the async annotations that now check the field's value, for a user's edit with the errors from before
+    // they answer. Those that answer at once never look as if they run, but a form with DataAnnotations asked them.
+    private void FollowAnnotations(List<string>? before)
+    {
+        if (_annotationsDone is null && !AnnotationsRun && !(_hasAsyncAnnotation && _form?.DataAnnotations == true))
+        {
+            return;
+        }
+
+        _annotating = (Value, before);
+        _annotationsDone ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ = InvokeAsync(SettleAnnotationsAsync);
+    }
+
+    // The edit context says only that something changed, so this looks whether the annotations have finished.
+    private async Task SettleAnnotationsAsync()
+    {
+        // A form that validates stops the check of an edit and starts one of the whole model, and in between nothing
+        // seems to run.
+        await Task.Yield();
+        if (_form is not null)
+        {
+            await _form.ModelCheckedAsync();
+        }
+
+        if (_annotationsDone is not { } done || AnnotationsRun)
+        {
+            return;
+        }
+
+        var (value, before) = _annotating;
+        var failed = AnnotationsFailed || (before is null && AsyncAnnotations.Failed(_editContext!));
+        _annotationsDone = null;
+        var passed = !failed && Errors.Count == 0;
+        // The check of the whole model can pass without asking about a nested object's property.
+        if (!passed || before is not null || ReferenceEquals(_field!.Value.Model, _editContext!.Model))
+        {
+            _annotated = (value, passed);
+        }
+
+        // An answer to an edit is read out. A form that validates reads out nothing, since focus moves to an error.
+        if (before is not null)
+        {
+            AnnounceNewErrors(before);
+            AnnouncePass();
+        }
+
+        done.SetResult();
+        StateHasChanged();
+    }
+
+    // Whoever waits for the annotations stops waiting, and their answer doesn't count.
+    private void DropAnnotations()
+    {
+        _annotationsDone?.SetResult();
+        _annotationsDone = null;
+        _annotated = null;
+    }
+
+    bool IFormField.HasAsyncAnnotation => _hasAsyncAnnotation;
+
+    void IFormField.CancelAnnotations()
+    {
+        if (_editContext is { } context && _field is { } field)
+        {
+            AsyncAnnotations.Cancel(context, field);
+        }
+
+        DropAnnotations();
     }
 
     private void Store()
@@ -1294,6 +1412,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             _editContext.OnValidationStateChanged -= OnValidationStateChanged;
             _messageStore?.Clear();
             _messageStore = null;
+            DropAnnotations();
         }
     }
 
@@ -1427,14 +1546,19 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     bool IFormField.HasProblems() =>
         _parseErrors is not null || ValueProblem is not null || MissesRequired
-        || (Validation?.Invoke(Value).Any() ?? false) || CheckedMessages is { Count: > 0 } || CheckFailed;
+        || (Validation?.Invoke(Value).Any() ?? false) || CheckedMessages is { Count: > 0 } || CheckFailed
+        || AnnotationsFailed;
 
     // A canceled check's answer is dropped, so a form has no reason to wait for it.
-    Task IFormField.CheckingAsync() => _checking?.IsCancellationRequested == true ? Task.CompletedTask : _check;
+    Task IFormField.CheckingAsync() => Task.WhenAll(
+        _checking?.IsCancellationRequested == true ? Task.CompletedTask : _check,
+        _annotationsDone?.Task ?? Task.CompletedTask);
 
-    bool IFormField.IsChecking() => IsChecking;
+    // A message ends the check as it shows, a moment before the annotations settle, as ValidationStatus says.
+    bool IFormField.IsChecking() => IsChecking || (AnnotationsChecking && !ShowsInvalid);
 
-    bool IFormField.AwaitsCheck() => ValidationAsync is not null && _messages.Count == 0 && CheckedMessages is null;
+    bool IFormField.AwaitsCheck() => AnnotationsFailed
+        || (ValidationAsync is not null && _messages.Count == 0 && CheckedMessages is null);
 
     void IFormField.CountIfInvalid()
     {
@@ -1551,6 +1675,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (asksForm)
         {
             _editContext?.ValidateField(_field!.Value);
+            FollowAnnotations(Errors.ToList());
         }
 
         _editContext?.NotifyValidationStateChanged();

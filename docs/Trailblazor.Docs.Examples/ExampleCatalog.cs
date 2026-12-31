@@ -11749,8 +11749,13 @@ public static class ExampleCatalog
                     + "messages under a nested name such as `Camp.Site` show in `Errors` and a validation summary, not "
                     + "under a field. With `ValidateRenderedFieldsOnly` there is no check of the whole model, so a "
                     + "nested object's property isn't sent to `Validator`."),
-                new("`IsValidating` and a field's `ShowValidationStatus` follow `ValidationAsync` checks only; a "
-                    + "running `Validator` call doesn't count."),
+                new("`IsValidating` and a field's `ShowValidationStatus` follow `ValidationAsync` checks and, on .NET "
+                    + "11, async data annotations; a running `Validator` call doesn't count."),
+                new("On .NET 11, a submit and `ValidateAsync()` wait for annotations built on "
+                    + "`AsyncValidationAttribute`. The [guide](guides/forms#model-and-data-annotations) shows one, and "
+                    + "explains what `IsValid` counts and what happens when one throws."),
+                new("A reset, or `ResetValidationAsync()`, while a submit waits for a check makes that submit fail: "
+                    + "`OnInvalidSubmit` runs, though no message may show."),
                 new("A `Validator` call that throws goes to the renderer, where an error boundary catches it, as a "
                     + "field's `ValidationAsync` does. When the check of the whole model throws, that submit or "
                     + "`ValidateAsync()` fails; with `ValidateRenderedFieldsOnly`, so does any call that throws."),
@@ -11808,8 +11813,9 @@ public static class ExampleCatalog
                     + "`OnReset` has finished, which the form counts in `data-resets`.",
                 "To check one field, look at its input: `ToHaveAttributeAsync(\"aria-invalid\", \"true\")`, and its "
                     + "message with `ToHaveAccessibleDescriptionAsync`.",
-                "A `ValidationAsync` or `Validator` message shows only once its check answers, so wait for it: use "
-                    + "`WaitForAssertion` in bUnit, or let Playwright's assertions retry.",
+                "A message from `ValidationAsync`, `Validator` or, on .NET 11, an async data annotation shows only "
+                    + "once its check answers, so wait for it: use `WaitForAssertion` in bUnit, or let Playwright's "
+                    + "assertions retry.",
                 "To test a form with a FluentValidation validator, render it with the real validator; nothing needs "
                     + "faking. To control when an async rule answers, give `Validator` a function that returns a "
                     + "`TaskCompletionSource`'s task, and complete it inside `cut.InvokeAsync`.",
@@ -18332,7 +18338,7 @@ public static class ExampleCatalog
                     + "limits a number.\n"
                     + "- With the form's `DataAnnotations`, `[Required]` marks a field that can be left empty as "
                     + "required, and each annotation's message shows under its field, including an enum's list and a "
-                    + "date or time that can't be empty.\n"
+                    + "date or time that can't be empty. On .NET 11, an `AsyncValidationAttribute` works too.\n"
                     + "- `Columns` lays the fields out side by side; they stack when there's no room.\n"
                     + "- `OnChange` gets the name of each property the user changes, after its new value is set.",
                     typeof(ModelFieldsExample)),

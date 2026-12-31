@@ -858,8 +858,8 @@ public static class TbStrings
     /// <c>aria-required</c>.</summary>
     public const string FieldRequiredMark = "Field.RequiredMark";
 
-    /// <summary>"Checking…": shown under a field that shows its validation status while its <c>ValidationAsync</c>
-    /// check runs.</summary>
+    /// <summary>"Checking…": shown under a field that shows its validation status while a check of its value runs.
+    /// </summary>
     public const string FieldChecking = "Field.Checking";
 
     /// <summary>"Drop files here, or click to choose them.": the file upload's drop zone.</summary>

@@ -196,6 +196,8 @@ from both.
 
 #### 2027-01-02
 
+- On .NET 11, a `TbForm` with `DataAnnotations` waits for annotations built on `AsyncValidationAttribute` before a submit, and so do `ValidateAsync()` and `TbModelFields`. Before, a submit asked for an answer at once, which such an annotation often refuses by throwing. With `ShowValidationStatus`, the field shows "Checking…" and then the result, as for its own `ValidationAsync`. An annotation that throws keeps the form from submitting. The submit also waits for the async rules a validator component adds with `AddAsyncValidator`. The packages are still built for .NET 10 (#1113).
+- A `TbForm` that is reset, gets another `Model` or `EditContext`, or has `ResetValidationAsync()` called while a submit or `ValidateAsync()` waits for a check no longer counts as valid. That submit used to go ahead; now `OnInvalidSubmit` runs. When the user leaves the form instead, neither submit callback runs (#1113).
 - `TbTreeSelect` and `TbMultiTreeSelect` take `ItemKeywords`, and a `CascaderItem` takes `Keywords`: other words that find an item when typed, such as a code or an old name (#1230).
 - `TbRibbonTab` takes `DisabledReason`, which says why a disabled tab is off, as on a `TbTab` (#1230).
 - Holding Enter on a year or a month in `TbCalendar`, `TbRangeCalendar`, `TbMultiCalendar` or a date picker's calendar opens it and stops there. Before, the key's repeats went on to pick a month and a day. Held on a day, Enter picks only the start in `TbRangeCalendar` and `TbDateRangePicker`, where it used to pick the same day as the end too, and `TbMultiCalendar` adds the day or takes it out once (#1230).

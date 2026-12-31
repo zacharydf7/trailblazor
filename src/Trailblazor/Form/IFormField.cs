@@ -32,14 +32,20 @@ internal interface IFormField
     // Makes the current value the one a reset goes back to.
     void MarkAsSaved();
 
-    // The field's ValidationAsync check still running, if any.
+    // The field's checks still running, if any: its ValidationAsync, and its property's async annotations.
     Task CheckingAsync();
 
-    // Whether the field's ValidationAsync hasn't passed the value it holds now, such as when the check threw.
+    // Whether one of those checks hasn't passed the value the field holds now, such as when it threw.
     bool AwaitsCheck();
 
-    // Whether the field's ValidationAsync check is running for the value it holds and hasn't answered.
+    // Whether one of those checks is running for the value the field holds and hasn't answered.
     bool IsChecking();
+
+    // Whether the field's property has an annotation that can take time, which only .NET 11 has.
+    bool HasAsyncAnnotation { get; }
+
+    // Drops the answer of an async annotation that is checking the field's property.
+    void CancelAnnotations();
 
     // Forgets that the field's ValidationAsync passed a value, so the next validation runs it again.
     void ForgetPass();

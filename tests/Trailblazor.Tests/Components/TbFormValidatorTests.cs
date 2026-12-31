@@ -266,6 +266,90 @@ public class TbFormValidatorTests : BunitContext
     }
 
     [Fact]
+    public async Task Validate_ShouldFail_WhenAResetEndsTheCallItWaitsFor()
+    {
+        var cut = RenderForm();
+        var validate = cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+
+        await cut.InvokeAsync(() => cut.Instance.ResetAsync());
+        await cut.InvokeAsync(() => _calls[0].Answer.SetResult(Found()));
+
+        Assert.False(await validate);
+    }
+
+    [Fact]
+    public async Task Validate_ShouldFailAtOnce_WhenAFieldTakesTimeToGoBackDuringTheReset()
+    {
+        var changed = Task.CompletedTask;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, _trip)
+            .Add(form => form.Validator, Check).AddChildContent<TbTextField<string>>(field => field
+                .Add(self => self.Label, "Name").Add(self => self.Value, _trip.Name)
+                .Add(self => self.ValueChanged, async name =>
+                {
+                    _trip.Name = name;
+                    await changed;
+                })));
+        cut.Find("input").Change("Albany");
+        var validate = cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+        var loading = new TaskCompletionSource();
+        changed = loading.Task;
+
+        var reset = cut.InvokeAsync(() => cut.Instance.ResetAsync());
+
+        Assert.False(await validate.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken));
+        Assert.False(reset.IsCompleted);
+        loading.SetResult();
+        await reset;
+    }
+
+    [Fact]
+    public async Task Validate_ShouldFail_WhenTheFormGetsANewModelDuringTheCall()
+    {
+        var cut = RenderForm();
+        var validate = cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+
+        cut.Render(parameters => parameters.Add(form => form.Model, new Trip()));
+
+        Assert.False(await validate.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Submit_ShouldRaiseNeitherCallback_WhenTheUserLeavesTheFormDuringTheCall()
+    {
+        var raised = 0;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, _trip)
+            .Add(form => form.Validator, Check).Add(form => form.OnValidSubmit, () => raised++)
+            .Add(form => form.OnInvalidSubmit, () => raised++));
+        var submit = cut.Find("form").SubmitAsync();
+
+        await DisposeComponentsAsync();
+        _calls.Single().Answer.SetResult(Found());
+
+        await submit;
+        Assert.Equal(0, raised);
+    }
+
+    [Fact]
+    public async Task Validate_ShouldAskTheValidatorsOnce_WhenOneOfThemReportsAChangeAsItIsAsked()
+    {
+        var context = new EditContext(_trip);
+        var asked = 0;
+        context.OnValidationRequested += (_, _) =>
+        {
+            // Stops by itself, so a form that asks again for each change fails the test and doesn't hang it.
+            if (++asked < 5)
+            {
+                context.NotifyFieldChanged(context.Field(nameof(Trip.Name)));
+            }
+        };
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.EditContext, context));
+
+        await cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+
+        Assert.Equal(1, asked);
+    }
+
+    [Fact]
     public async Task Dispose_ShouldDropTheValidatorsMessages_WhenTheEditContextOutlivesTheForm()
     {
         var context = new EditContext(_trip);

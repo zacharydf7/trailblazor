@@ -5,8 +5,8 @@ namespace Trailblazor;
 public sealed class FieldSettings
 {
     /// <summary>Whether fields show their validation status: a spinner and "Checking…" while a
-    /// <c>ValidationAsync</c> check runs, a check mark once it passes, and an icon beside each error. Defaults to
-    /// false.</summary>
+    /// <c>ValidationAsync</c> check or, on .NET 11, an async data annotation runs, a check mark once it passes, and an
+    /// icon beside each error. Defaults to false.</summary>
     public bool ShowValidationStatus { get; set; }
 
     /// <summary>When fields check their values: as the user changes them, or also as focus leaves a field not yet

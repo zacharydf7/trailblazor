@@ -147,12 +147,42 @@
         </TbText>
         <CodeBlock Label="Checking nested objects" Code="@Nested" />
         <TbText>
-            On .NET 11, don't put an <code>AsyncValidationAttribute</code> on a form's model. A submit,
-            <code>ValidateAsync()</code> and <code>IsValid</code> ask only its synchronous <code>IsValid</code>, which
-            such attributes often write to throw; only a change to its field asks <code>IsValidAsync</code>. Put async
-            rules in the field's <code>ValidationAsync</code> or the form's <code>Validator</code>, which a submit waits
-            for.
+            On .NET 11, an annotation derived from <code>AsyncValidationAttribute</code> can make a slow call, such as
+            asking a server whether a name is taken. It checks its property when the field changes, and a submit and
+            <code>ValidateAsync()</code> wait for it. The submit button is busy while a submit waits, and a field with
+            <code>ShowValidationStatus</code> shows "Checking…" while the check runs, as it does for its own
+            <code>ValidationAsync</code>.
         </TbText>
+        <CodeBlock Label="An annotation that asks a server" Code="@AsyncAnnotation" />
+        <ul>
+            <li>
+                <code>IsValid</code> doesn't wait for such an annotation. It can stay true while one runs, turns false
+                once its message shows, and also turns false, with no message, when a check after an edit throws.
+            </li>
+            <li>
+                If the annotation's own <code>IsValid</code> throws, as this one's does, the form's
+                <code>IsValid</code> counts only the other annotations on the model's own properties, not those on
+                nested objects. On a nested object's property that no field shows, return
+                <code>ValidationResult.Success</code> there instead, or the form throws too.
+            </li>
+            <li>
+                When <code>IsValidAsync</code> throws, such as when the server can't be reached, .NET keeps the
+                exception, and none of the model's annotations shows a message for that submit. The form isn't
+                submitted: <code>OnInvalidSubmit</code> runs, and <code>IsValidationFaulted()</code> on the
+                <code>EditContext</code> it's given is true, so tell the user to try again. With
+                <code>ValidateRenderedFieldsOnly</code>, ask about the field instead, as in
+                <code>IsValidationFaulted(() =&gt; _trail.Name)</code>.
+            </li>
+            <li>
+                Pass the cancellation token on. An annotation that ignores it can still show its message about an old
+                value after the user has typed a newer one, or even after a reset, and the next submit waits for it to
+                finish.
+            </li>
+            <li>
+                Each submit asks again, even for a value that passed. If the call is slow or costly, use a field's
+                <code>ValidationAsync</code>, which remembers the value that passed.
+            </li>
+        </ul>
 
         <DocsHeading Id="fluentvalidation" Text="FluentValidation and other validators" Class="docs-section" />
         <TbText>
@@ -197,10 +227,10 @@
             A component that validates the form's <code>EditContext</code>, such as <code>FluentValidator</code> from
             the Blazilla package, goes inside the form, as a <code>DataAnnotationsValidator</code> would. Each field
             shows the messages it adds, they make <code>IsValid</code> false, and a failed submit moves focus to the
-            first one. The form validates its <code>EditContext</code> without waiting, though, so a submit can't wait
-            for a component's async rules. Put those in <code>Validator</code>, or call
-            <code>editContext.ValidateAsync()</code>, which is Blazilla's on .NET 10 and Blazor's own on .NET 11,
-            yourself from <code>OnSubmit</code>, then the form's <code>FocusFirstError()</code> when it fails.
+            first one. On .NET 11, a submit also waits for the async rules a component adds with
+            <code>AddAsyncValidator</code>; Blazilla supports this from version 3.0. On .NET 10 it can't, so put
+            those in <code>Validator</code>, or call Blazilla's <code>editContext.ValidateAsync()</code> yourself from
+            <code>OnSubmit</code>, then the form's <code>FocusFirstError()</code> when it fails.
         </TbText>
         <CodeBlock Label="A validator component" Code="@Component" />
 
@@ -260,7 +290,10 @@
                     </tr>
                     <tr>
                         <th scope="row"><code>DataAnnotations</code></th>
-                        <td>When a value changes, for that field; when the form validates, for the whole model</td>
+                        <td>
+                            When a value changes, for that field; when the form validates, for the whole model. On .NET
+                            11, an async annotation's message shows once it answers
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>Validator</code></th>
@@ -619,6 +652,30 @@
                     _public = value;
                 }
             }
+        }
+        """;
+
+    private const string AsyncAnnotation = """
+        // TrailNames is a service the app registers in Program.cs.
+        public sealed class Trail
+        {
+            [Required, FreeName]
+            public string? Name { get; set; }
+        }
+
+        public sealed class FreeNameAttribute : AsyncValidationAttribute
+        {
+            protected override async Task<ValidationResult?> IsValidAsync(object? value, ValidationContext context,
+                CancellationToken cancellationToken)
+            {
+                var names = context.GetRequiredService<TrailNames>();
+                return await names.IsFreeAsync((string?)value, cancellationToken)
+                    ? ValidationResult.Success
+                    : new ValidationResult("That name is taken.", [context.MemberName!]);
+            }
+
+            protected override ValidationResult? IsValid(object? value, ValidationContext context) =>
+                throw new InvalidOperationException("Validate this model with ValidateAsync.");
         }
         """;
 

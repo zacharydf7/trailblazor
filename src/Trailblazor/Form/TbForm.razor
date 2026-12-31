@@ -90,6 +90,15 @@
     // Whether Validator's last check of the whole model threw, or with ValidateRenderedFieldsOnly a property's check,
     // which fails the validation that started it.
     private bool _validatorFailed;
+    // The last check of the whole model by the context's own validators, which on .NET 11 can wait for async
+    // annotations.
+    private (CancellationTokenSource Cancel, Task Answer)? _modelCheck;
+    // How many changes fields have reported.
+    private int _changes;
+    // Set once a reset, another model or leaving the form ends the running checks, so nothing waits for them anymore.
+    private TaskCompletionSource _stop = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    // The data annotations a reset replaced while async ones were running, whose late answers still come in.
+    private List<IDisposable> _replacedAnnotations = [];
     // What ShowErrorsAsync is showing, and the store that shows it.
     private readonly List<(FieldIdentifier Field, string Message)> _shownErrors = [];
     private ValidationMessageStore? _shownMessages;
@@ -117,7 +126,8 @@
     /// <see cref="IsValid"/> before any message shows. Use it instead of adding the validator inside the form. When
     /// the app calls <c>AddValidation</c> and marks the model <c>[ValidatableType]</c>, both also check its nested
     /// objects, except with <see cref="ValidateRenderedFieldsOnly"/>, which checks only the rendered fields'
-    /// properties.</summary>
+    /// properties. On .NET 11, a submit and <see cref="ValidateAsync()"/> also wait for annotations built on
+    /// <c>AsyncValidationAttribute</c>, and one that throws makes the validation fail.</summary>
     [Parameter]
     public bool DataAnnotations { get; set; }
 
@@ -366,12 +376,14 @@
         _model = Model;
         if (!ReferenceEquals(context, _editContext))
         {
+            StopChecks();
+            _modelCheck = null;
             _editContext.OnFieldChanged -= OnFieldChanged;
             _editContext.OnValidationRequested -= OnValidationRequested;
             _editContext.OnValidationStateChanged -= OnValidationStateChanged;
             _annotations?.Dispose();
             _annotations = null;
-            CancelValidatorCalls();
+            _replacedAnnotations.Clear();
             _validatorFailed = false;
             _validatorMessages?.Clear();
             _validatorMessages = null;
@@ -402,8 +414,15 @@
 
         if (DataAnnotations != _annotations is not null)
         {
-            _annotations?.Dispose();
+            // The annotations taken away have no more say, and a submit that waits asks what's left.
+            var checksModel = !ModelCheck.IsCompleted;
+            EndAnnotations(AwaitsAnnotations);
             _annotations = DataAnnotations ? _editContext.EnableDataAnnotationsValidation(Services) : null;
+            CancelFieldAnnotations();
+            if (checksModel)
+            {
+                CheckModel();
+            }
         }
 
         _editContext.OnFieldChanged -= OnFieldChanged;
@@ -483,6 +502,7 @@
             CallValidator(null);
         }
 
+        var stop = _stop.Task;
         _edits++;
         try
         {
@@ -492,7 +512,7 @@
             }
             else
             {
-                _editContext.Validate();
+                CheckModel();
             }
 
             // Validate only asks the fields to check themselves, so they are told to show what they found.
@@ -503,15 +523,24 @@
             _edits--;
         }
 
-        // A field's ValidationAsync or a Validator call may still be running, and its answer counts toward whether the
-        // form is valid. A newer value can start another while the form waits, so it waits until none is running.
-        while (_fields.Select(field => field.CheckingAsync()).Concat(ValidatorCalls())
-            .Where(check => !check.IsCompleted).ToList() is { Count: > 0 } running)
+        // A field's ValidationAsync, a Validator call or an async annotation may still be running, and its answer
+        // counts toward whether the form is valid. A newer value can start another while the form waits, so it waits
+        // until none is running.
+        while (!stop.IsCompleted && _fields.Select(field => field.CheckingAsync()).Concat(ValidatorCalls())
+            .Append(ModelCheck).Where(check => !check.IsCompleted).ToList() is { Count: > 0 } running)
         {
-            await Task.WhenAll(running);
+            await await Task.WhenAny(Task.WhenAll(running), stop);
         }
 
-        var valid = !_validatorFailed && BlockingMessages().Count == 0 && !_fields.Any(field => field.AwaitsCheck());
+        // Checks that were stopped leave nothing to say the form is valid.
+        var valid = false;
+        if (!stop.IsCompleted)
+        {
+            await ModelCheck;
+            var failed = _validatorFailed || (!ValidateRenderedFieldsOnly && AsyncAnnotations.Failed(_editContext));
+            valid = !failed && BlockingMessages().Count == 0 && !_fields.Any(field => field.AwaitsCheck());
+        }
+
         await ReportAsync();
         return valid;
     }
@@ -529,6 +558,90 @@
         {
             _editContext.ValidateField(property);
         }
+    }
+
+    // The check of the whole model that still counts. One that was stopped can go on running, since its annotations may
+    // ignore the cancellation.
+    private Task ModelCheck => _modelCheck is { Cancel.IsCancellationRequested: false } check
+        ? check.Answer : Task.CompletedTask;
+
+    internal bool RunsStoppedModelCheck =>
+        _modelCheck is { Cancel.IsCancellationRequested: true, Answer.IsCompleted: false };
+
+    // Ends once no check of the whole model runs, however often a newer one takes its place.
+    internal async Task ModelCheckedAsync()
+    {
+        while (ModelCheck is { IsCompleted: false } check)
+        {
+            await Task.WhenAny(check);
+        }
+    }
+
+    private void CheckModel()
+    {
+        var previous = _modelCheck?.Answer ?? Task.CompletedTask;
+        _modelCheck?.Cancel.Cancel();
+        var cancel = new CancellationTokenSource();
+        _modelCheck = (cancel, CheckModelAsync(previous, cancel.Token));
+    }
+
+    private async Task CheckModelAsync(Task previous, CancellationToken token)
+    {
+        var context = _editContext;
+        try
+        {
+            // The context says only that a check runs, not which, so a canceled one has to end first.
+            await Task.WhenAny(previous);
+            int changes;
+            do
+            {
+                token.ThrowIfCancellationRequested();
+                var check = AsyncAnnotations.ValidateModelAsync(context, token);
+                // Only an edit made while an async annotation runs, which may have read the old value, asks for another
+                // check, not one an app's validator makes as it's asked.
+                changes = _changes;
+                await check;
+            }
+            while (changes != _changes);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A newer check took its place, or StopChecks ended it.
+        }
+    }
+
+    // Ends the Validator calls and async annotations still running, whose answers no longer count.
+    private void StopChecks()
+    {
+        CancelValidatorCalls();
+        _modelCheck?.Cancel.Cancel();
+        CancelFieldAnnotations();
+        var stopped = _stop;
+        _stop = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        stopped.SetResult();
+    }
+
+    private void CancelFieldAnnotations()
+    {
+        foreach (var field in _fields.ToList())
+        {
+            field.CancelAnnotations();
+        }
+    }
+
+    // Whether async annotations may be running, which can answer even after they're canceled.
+    private bool AwaitsAnnotations => AsyncAnnotations.Supported
+        && (!ModelCheck.IsCompleted || _fields.Any(member => !member.CheckingAsync().IsCompleted));
+
+    // Disposing the data annotations validation is the only way to clear its messages.
+    private void EndAnnotations(bool answersLate)
+    {
+        if (_annotations is not null && answersLate)
+        {
+            _replacedAnnotations.Add(_annotations);
+        }
+
+        _annotations?.Dispose();
     }
 
     private IEnumerable<FieldIdentifier> RenderedFields() =>
@@ -643,13 +756,15 @@
         _shownMessages?.Clear();
     }
 
-    /// <summary>Whether any field's <c>ValidationAsync</c> check is running, such as to turn off the submit button
-    /// meanwhile. It raises no event of its own; a field's <c>ValidationStatusChanged</c> is the one to watch.</summary>
-    public bool IsValidating => _fields.Any(member => member.IsChecking());
+    /// <summary>Whether any field's <c>ValidationAsync</c> check, or on .NET 11 an async data annotation, is running.
+    /// Use it, for example, to turn off the submit button meanwhile. It raises no event of its own; a field's
+    /// <c>ValidationStatusChanged</c> is the one to watch.</summary>
+    public bool IsValidating => !ModelCheck.IsCompleted || _fields.Any(member => member.IsChecking());
 
     /// <summary>Hides the messages from the fields' own <c>Required</c> and <c>Validation</c> checks, from
     /// <see cref="Validator"/> and from <see cref="ShowErrorsAsync"/>, as on a form the user hasn't touched yet, and
-    /// cancels any <see cref="Validator"/> call still running. Messages a validator such as
+    /// cancels any <see cref="Validator"/> call or async data annotation still running. A submit or
+    /// <see cref="ValidateAsync()"/> waiting for a check fails. Messages a validator such as
     /// <c>DataAnnotationsValidator</c> added stay until it validates again. Each field's <c>ValidationAsync</c> runs
     /// again the next time the form validates, even for a value that passed.</summary>
     public async Task ResetValidationAsync()
@@ -659,7 +774,7 @@
             field.HideMessages();
         }
 
-        CancelValidatorCalls();
+        StopChecks();
         _validatorMessages?.Clear();
         _validatorFailed = false;
         ClearShownErrors();
@@ -681,11 +796,12 @@
     /// <see cref="MarkAsSavedAsync"/> last ran, updating what it's bound to, and hides the messages from the fields'
     /// own checks, from <see cref="DataAnnotations"/>, from <see cref="Validator"/> and from
     /// <see cref="ShowErrorsAsync"/>, as a button with <see cref="ButtonType.Reset"/> does. It also cancels any
-    /// <see cref="Validator"/> call still running. Focus stays where it is. A field's <c>Error</c> from the parent
-    /// stays. A message from a validator inside the form stays too, unless the reset changes the field's value, in
-    /// which case the validator checks the field again. A field goes back to the last value its parent set on its own,
-    /// not one it set in answer to an edit, such as a trimmed one. Text still being typed in a focused input isn't part
-    /// of the reset: if the field's value doesn't change, the text stays and becomes the value once it's
+    /// <see cref="Validator"/> call or async data annotation still running, and a submit or
+    /// <see cref="ValidateAsync()"/> waiting for a check fails. Focus stays where it is. A field's <c>Error</c> from
+    /// the parent stays. A message from a validator inside the form stays too, unless the reset changes the field's
+    /// value, in which case the validator checks the field again. A field goes back to the last value its parent set on
+    /// its own, not one it set in answer to an edit, such as a trimmed one. Text still being typed in a focused input
+    /// isn't part of the reset: if the field's value doesn't change, the text stays and becomes the value once it's
     /// committed.</summary>
     public async Task ResetAsync()
     {
@@ -708,6 +824,9 @@
         _edits++;
         try
         {
+            // Before the fields, whose change handlers can take long enough for a submit's check to answer.
+            var answersLate = AwaitsAnnotations;
+            StopChecks();
             // Before the fields, each of which has a validator check it again while it shows another's message.
             ClearShownErrors();
             foreach (var field in _fields.ToList())
@@ -715,14 +834,14 @@
                 await field.ResetAsync();
             }
 
-            // The data annotations validation clears its messages only when disposed, so a new one takes its place.
+            answersLate |= AwaitsAnnotations;
+            StopChecks();
             if (_annotations is not null)
             {
-                _annotations.Dispose();
+                EndAnnotations(answersLate);
                 _annotations = _editContext.EnableDataAnnotationsValidation(Services);
             }
 
-            CancelValidatorCalls();
             _validatorMessages?.Clear();
             _validatorFailed = false;
             _editContext.MarkAsUnmodified();
@@ -874,7 +993,14 @@
             return;
         }
 
-        if (await ValidateAsync())
+        var valid = await ValidateAsync();
+        // The user can leave the form while its checks run.
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (valid)
         {
             Telemetry.Submitted(TelemetryName, valid: true);
             EndEdits();
@@ -928,6 +1054,7 @@
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
     {
+        _changes++;
         _modelPasses = null;
         if (_shownErrors.RemoveAll(error => error.Field.Equals(e.FieldIdentifier)) > 0)
         {
@@ -1047,7 +1174,30 @@
     // The app can validate its own EditContext without the form.
     private void OnValidationRequested(object? sender, ValidationRequestedEventArgs e) => ClearShownErrors();
 
-    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) => ReportFromEvent();
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        DropLateAnswers();
+        ReportFromEvent();
+    }
+
+    // An async annotation that was running at a reset and ignores its cancellation can still answer, and the message
+    // goes in with the annotations the reset replaced. Disposing them again takes it out, and raises this event again.
+    private void DropLateAnswers()
+    {
+        if (_replacedAnnotations.Count == 0)
+        {
+            return;
+        }
+
+        var replaced = _replacedAnnotations;
+        _replacedAnnotations = [];
+        foreach (var annotations in replaced)
+        {
+            annotations.Dispose();
+        }
+
+        _replacedAnnotations = replaced;
+    }
 
     // An event raised in a render batch, such as by a parent setting a field's Error, reports with the batch.
     private void ReportFromEvent()
@@ -1135,8 +1285,22 @@
 
         var context = new EditContext(_editContext.Model);
         using var annotations = context.EnableDataAnnotationsValidation(Services);
-        return context.Validate();
+        try
+        {
+            return context.Validate();
+        }
+        // An async annotation may throw when asked for an answer at once, so the others on the model's own properties
+        // decide.
+        catch (Exception) when (_fields.Any(field => field.HasAsyncAnnotation)
+            || OwnProperties().Any(AsyncAnnotations.HasAsyncAnnotation))
+        {
+            return OwnProperties().All(property => PropertyPasses(_editContext.Field(property.Name)));
+        }
     }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "As below.")]
+    private IEnumerable<PropertyInfo> OwnProperties() => _editContext.Model.GetType().GetProperties()
+        .Where(property => property.CanRead && property.GetIndexParameters().Length == 0);
 
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "DataAnnotations reads the app's model by "
         + "reflection, as Blazor's DataAnnotationsValidator does; the Forms guide tells a trimmed app to keep the "
@@ -1150,8 +1314,12 @@
         }
 
         var context = new ValidationContext(field.Model, Services, null) { MemberName = field.FieldName };
-        return System.ComponentModel.DataAnnotations.Validator.TryValidateProperty(property.GetValue(field.Model),
-            context, null);
+        var value = property.GetValue(field.Model);
+        var annotations = property.GetCustomAttributes<ValidationAttribute>(inherit: true).ToList();
+        // An async annotation counts once it has answered, through its message.
+        return annotations.RemoveAll(AsyncAnnotations.Waits) > 0
+            ? System.ComponentModel.DataAnnotations.Validator.TryValidateValue(value!, context, null, annotations)
+            : System.ComponentModel.DataAnnotations.Validator.TryValidateProperty(value, context, null);
     }
 
     /// <inheritdoc />
@@ -1166,9 +1334,9 @@
         _editContext.OnFieldChanged -= OnFieldChanged;
         _editContext.OnValidationRequested -= OnValidationRequested;
         _editContext.OnValidationStateChanged -= OnValidationStateChanged;
+        StopChecks();
         _annotations?.Dispose();
         Dialogs.Changed -= OnDialogsChanged;
-        CancelValidatorCalls();
         // An EditContext of the app's outlives the form, and so can another form on it.
         _validatorMessages?.Clear();
         ClearShownErrors();
