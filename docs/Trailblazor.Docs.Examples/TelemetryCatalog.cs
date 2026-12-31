@@ -309,7 +309,8 @@ public static class TelemetryCatalog
         new("denied", "A question's deny button closed it."),
         new("closed_by_escape", "Escape closed a dialog."),
         new("closed_by_backdrop", "A click on the backdrop closed a dialog."),
-        new("closed_by_button", "A dialog's or a toast's close button closed it, or a swipe closed a drawer."),
+        new("closed_by_button", "A dialog's or a toast's close button closed it, or a swipe closed a drawer or a "
+            + "toast."),
         new("action_taken", "A toast's action was taken."),
         new("timed_out", "A toast closed on its own."),
         new("closed_by_app", "The app closed a toast."),

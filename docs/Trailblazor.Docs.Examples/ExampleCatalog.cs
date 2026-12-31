@@ -26031,7 +26031,10 @@ public static class ExampleCatalog
                     + "when `Content` holds links or buttons of its own.", typeof(ToastClickExample)),
                 new("content", "Content and closing", "`Content`, such as a link, shows in place of a toast's "
                     + "message. The message is still what screen readers hear. `Closed`, on the toast that `Show` "
-                    + "returns, says why it closed, and `DismissAll` closes every toast.", typeof(ToastContentExample)),
+                    + "returns, says why it closed, and `DismissAll` closes every toast.\n\n"
+                    + "On a touch screen, sliding a toast sideways past a third of its width, or with a flick, "
+                    + "closes it as its Dismiss button does; otherwise it slides back.",
+                    typeof(ToastContentExample)),
                 new("duration", "How long it stays", "`Duration` sets how long a toast stays, and `StayOpen` keeps it "
                     + "until it's dismissed. Danger toasts and toasts with an `Action` stay until they are dismissed "
                     + "unless given a `Duration`, so the action can't time out unseen. Every toast's timer pauses while "
@@ -26082,7 +26085,10 @@ public static class ExampleCatalog
                 "Toasts never take focus themselves.",
                 "Each position in use has a list of its own, the top ones first, so Tab and screen readers go down "
                     + "the window.",
-                "Toasts fade in and out; with reduced motion they appear and go at once.",
+                "Toasts fade in and out; with reduced motion they appear and go at once, and one slid too little to "
+                    + "close goes back at once.",
+                "Every toast has its Dismiss button for mouse, keyboard, switch and screen reader users, so nothing "
+                    + "depends on finding the swipe.",
                 "With `ClickRunsAction`, a click on the title or message is only a pointer shortcut: it adds no role "
                     + "or tab stop, and the action's button is how keyboards and screen readers reach the action.",
             ],
@@ -26111,6 +26117,10 @@ public static class ExampleCatalog
                     + "A toast keeps the time it has left as it moves, and F8 and Escape work in that window. The "
                     + "timers pause while the window the toasts show in is hidden, not while the page is. While a "
                     + "modal dialog is open, toasts show in that dialog and go with it from window to window."),
+                new("Only a finger swipes a toast, to the left or the right; a mouse or pen drag doesn't move it. A "
+                    + "slide up or down scrolls the page, and a finger on an input, a text area or something it "
+                    + "drags in `Content`, such as a slider, works that instead of moving the toast. A drag surface "
+                    + "of your own needs its own `touch-action`, as it does on any page that scrolls."),
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -26149,13 +26159,15 @@ public static class ExampleCatalog
                     + "its tone, such as `Tone.Success`.",
                 "In Playwright, `ChooseAsync` waits until the app has run the action.",
                 "In bUnit, awaiting `Closed` on the `ToastReference` that `Show` returns says why the toast closed.",
+                "The helpers don't swipe: `DismissAsync` closes a toast with the same `CloseButton` reason a swipe "
+                    + "gives.",
             ],
             Telemetry =
             [
                 "With `ToastOptions.TelemetryName`, such as `\"trail-saved\"`, it counts `trailblazor.control.shown` "
                     + "each time it appears, and `trailblazor.toast.closed` with `trailblazor.outcome`: "
-                    + "`action_taken`, `closed_by_button`, `timed_out` or `closed_by_app`. Its message is never "
-                    + "recorded.",
+                    + "`action_taken`, `closed_by_button`, `timed_out` or `closed_by_app`. A swipe counts as "
+                    + "`closed_by_button`. The toast's message is never recorded.",
             ],
         },
     ];

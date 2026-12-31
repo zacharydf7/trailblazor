@@ -1,6 +1,8 @@
 import { callDotNet } from './dotnet-call.js';
 import { currentPage, onPagesChange } from './pages.js';
 import { keepHandle } from './handles.js';
+import { pressForSwipe, watchDragOut } from './swipe.js';
+
 // Toasts never take focus themselves, so F8 brings focus to the newest one and Escape sends it back.
 export function attachToaster(toaster, events) {
     // Blazor passes null for an element that was removed before this call arrived.
@@ -76,7 +78,44 @@ export function attachToaster(toaster, events) {
         updatePause();
     };
 
+    // Whether a finger on this part of a toast's content works the content: a field, or a drag surface such as a
+    // slider's track, which says so with a touch-action of its own.
+    const takesDrags = (target, toast) => {
+        for (let element = target; element !== toast; element = element.parentElement) {
+            if (element.matches('input, textarea') || getComputedStyle(element).touchAction !== 'auto') {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    // A finger sliding a toast sideways takes it along, and letting go past a third of its width, or with a flick,
+    // presses its Dismiss. A pen doesn't swipe, since its lift would click the button it went down on.
+    const onPointerDown = event => {
+        const toast = event.target.closest('[data-part="toast"]');
+        if (event.pointerType !== 'touch' || !event.isPrimary || !toast || takesDrags(event.target, toast)) {
+            return;
+        }
+
+        let out = '';
+        watchDragOut(event, toast, 'sides', x => {
+            out = x < 0 ? `min(-100%, ${x}px)` : `max(100%, ${x}px)`;
+            toast.dataset.swiping = '';
+            toast.style.setProperty('--_tb-toast-swipe', `${x}px`);
+        }, away => {
+            delete toast.dataset.swiping;
+            if (away) {
+                toast.style.setProperty('--_tb-toast-out', out);
+                pressForSwipe(toast.querySelector(':scope > [data-part="close"]'));
+            } else {
+                toast.style.removeProperty('--_tb-toast-swipe');
+            }
+        });
+    };
+
     document.addEventListener('keydown', onKeyDown);
+    toaster.addEventListener('pointerdown', onPointerDown);
     toaster.addEventListener('focusin', onFocusIn);
     toaster.addEventListener('focusout', onFocusOut);
     toaster.addEventListener('pointerenter', onPointerEnter);
@@ -157,6 +196,7 @@ export function attachToaster(toaster, events) {
         },
         dispose() {
             document.removeEventListener('keydown', onKeyDown);
+            toaster.removeEventListener('pointerdown', onPointerDown);
             toaster.removeEventListener('focusin', onFocusIn);
             toaster.removeEventListener('focusout', onFocusOut);
             toaster.removeEventListener('pointerenter', onPointerEnter);

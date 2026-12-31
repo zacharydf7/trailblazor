@@ -6,7 +6,7 @@ public enum ToastCloseReason
     /// <summary>Its time ran out.</summary>
     TimedOut,
 
-    /// <summary>The user pressed its close button.</summary>
+    /// <summary>The user pressed its close button or swiped it away.</summary>
     CloseButton,
 
     /// <summary>The user pressed its action, such as "Undo".</summary>

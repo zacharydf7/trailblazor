@@ -39,7 +39,12 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 ## Touch
 
 - [x] A tap on Dismiss, an action, or a `ClickRunsAction` toast's title or message works as a click. `ToastFrame.cs`
-- [ ] A swipe dismisses a toast. #150
+- [x] A finger sliding a toast sideways, either way, takes it along, and letting go past a third of its width closes it as Dismiss does; it keeps going the same way as it fades out. Nothing goes to .NET while it slides. `ToastSwipeTests.Toast_ShouldFollowTheFingerAndCloseAsWithDismiss_WhenSlidPastAThirdOfItsWidth`, `toaster.js`
+- [x] A flick closes it short of a third of the way, once it has moved at least 48 pixels. `ToastSwipeTests.Toast_ShouldClose_WhenFlickedShortOfAThirdOfItsWidth`
+- [x] Letting go slowly before a third of the way, or after a flick of less than 48 pixels, slides it back, at once under reduced motion, and so does a touch the browser takes over. `ToastSwipeTests.Toast_ShouldSlideBack_WhenLetGoTooSoonOrTheBrowserTakesTheTouchOver`
+- [x] Sliding up or down from a toast scrolls the page, in Chromium. `ToastSwipeTests.Toast_ShouldCloseOrLetThePageScroll_WhenARealFingerSlidesItSidewaysOrUp`
+- [x] A mouse or pen drag doesn't move a toast, and neither does a finger on an input or a drag surface in its content, such as a slider. `ToastSwipeTests.Toast_ShouldStayPut_WhenAMouseOrPenDragsItOrAFingerDragsASliderInIt`
+- [ ] A real swipe on a phone closes a toast, and a real drag up or down scrolls the page. UNCONFIRMED #332
 - [x] A tap on a toast doesn't hold the timers, since a finger leaves the toast as it lifts. `ToastTests.Toast_ShouldStillCloseByItself_WhenTapped`
 
 ## Focus

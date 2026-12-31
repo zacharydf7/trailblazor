@@ -16,11 +16,13 @@
     <TbButton OnClick="Restore">Restore</TbButton>
     <TbButton OnClick="Upload">Upload</TbButton>
     <TbButton OnClick="SaveTwice">Save twice</TbButton>
+    <TbButton OnClick="AskForARatingAsync">Ask for a rating</TbButton>
 </TbStack>
 <output data-testid="result">@_result</output>
 
 @code {
     private string _result = "";
+    private SliderRange<double> _miles = new(20, 80);
 
     private void Restore()
     {
@@ -36,6 +38,21 @@
     {
         Toasts.Show("Route saved");
         Toasts.Show("Route saved again", options: new() { Position = ToastPosition.TopStart });
+    }
+
+    private async Task AskForARatingAsync()
+    {
+        var toast = Toasts.Show("Rate this trail", options: new()
+        {
+            StayOpen = true,
+            Content =
+                @<text>
+                    Rate this trail <input type="range" min="0" max="10" aria-label="Rating" />
+                    <TbRangeSlider @bind-Value="_miles" Label="Miles" />
+                </text>,
+        });
+        _result = $"rating closed: {await toast.Closed}";
+        StateHasChanged();
     }
 
     private void ShowTwoQuick()

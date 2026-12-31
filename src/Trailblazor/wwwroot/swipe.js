@@ -44,20 +44,24 @@ export const pressForSwipe = button =>
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
 
 // Follows a finger or pen that went down on a panel as it drags the panel out by one edge of the window: 'left',
-// 'right', 'top' or 'bottom'. onMove hears at each move how far to shift the panel, as x and y in pixels, toward that
-// edge only. onEnd hears once it lifts whether to let the panel go: dragged past a third of its size, or flicked after
-// moving at least the swipe distance. A cancel never lets it go.
+// 'right', 'top' or 'bottom', or 'sides' for whichever of left and right it goes toward. onMove hears at each move how
+// far to shift the panel, as x and y in pixels, never away from that edge; with 'sides', x goes either way. onEnd hears
+// once it lifts whether to let the panel go: dragged past a third of its size, or flicked after moving at least the
+// swipe distance. A cancel never lets it go.
 export function watchDragOut(down, panel, edge, onMove, onEnd) {
-    const across = edge === 'left' || edge === 'right';
-    const sign = edge === 'left' || edge === 'top' ? -1 : 1;
+    const across = edge !== 'top' && edge !== 'bottom';
+    const backward = edge === 'left' || edge === 'top';
     const box = panel.getBoundingClientRect();
     const size = across ? box.width : box.height;
-    const reach = event => Math.max(0, sign * (across ? event.clientX - down.clientX : event.clientY - down.clientY));
+    const shift = event => {
+        const moved = across ? event.clientX - down.clientX : event.clientY - down.clientY;
+        return edge === 'sides' || (moved < 0) === backward ? moved : 0;
+    };
     // The pointer's places since about flickTime ago, the oldest first, so a finger held still before it lifts has no
     // speed left.
     const recent = [{ time: down.timeStamp, reach: 0 }];
     const track = event => {
-        const now = { time: event.timeStamp, reach: reach(event) };
+        const now = { time: event.timeStamp, reach: Math.abs(shift(event)) };
         recent.push(now);
         while (recent.length > 1 && now.time - recent[1].time >= flickTime) {
             recent.shift();
@@ -66,8 +70,8 @@ export function watchDragOut(down, panel, edge, onMove, onEnd) {
         return now;
     };
     follow(down, panel, moved => {
-        const now = track(moved);
-        onMove(across ? sign * now.reach : 0, across ? 0 : sign * now.reach);
+        track(moved);
+        onMove(across ? shift(moved) : 0, across ? 0 : shift(moved));
     }, lifted => {
         const last = track(lifted);
         const speed = (last.reach - recent[0].reach) / Math.max(1, last.time - recent[0].time);

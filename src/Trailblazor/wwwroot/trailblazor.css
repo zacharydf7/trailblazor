@@ -10417,6 +10417,9 @@
         font-size: var(--tb-font-size-sm);
         line-height: var(--tb-line-height-normal);
         pointer-events: auto;
+        /* Up and down drags scroll the page, and sideways ones slide the toast (toaster.js). */
+        touch-action: pan-y pinch-zoom;
+        translate: var(--_tb-toast-swipe, none);
         transition: opacity var(--tb-motion-duration-normal) var(--tb-motion-easing-standard),
             translate var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
     }
@@ -10429,8 +10432,14 @@
         }
     }
 
+    .tb-toast[data-swiping] {
+        transition: none;
+    }
+
+    /* A swiped toast keeps going the way the finger took it. */
     .tb-toast[data-leaving] {
         opacity: 0;
+        translate: var(--_tb-toast-out, none);
     }
 
     @media (prefers-reduced-motion: reduce) {
