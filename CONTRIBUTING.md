@@ -456,7 +456,10 @@ dozen features after it, such as pagination's page sizes (#1182), a card's `OnCl
 presets (#1194), took it to 1,671,445 bytes, and the budget to 1,688,000. Waiting for .NET 11's async data annotations in
 forms (#1113) and in the property and data grids (#1232) took it from 1,679,125 to 1,711,381 bytes, since every check on
 the way to a save is async now, and the budget to 1,728,000. Small additions to many scripts, most lately the mention
-search's wait and messages (#1177), took the gzipped scripts to about 354,200 bytes, and their budget to 372,000.
+search's wait and messages (#1177), took the gzipped scripts to about 354,200 bytes, and their budget to 372,000. The
+changes since, most lately letting go of the old circuit's scripts when Blazor resumes a page (#1233), took them to about
+370,000 bytes, and the budget to 389,000. A Windows checkout measures about 2,300 bytes more for the scripts than CI
+does.
 
 ## Scrolling a large grid
 
