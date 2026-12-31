@@ -25,7 +25,7 @@ public partial class BehaviorChecklistTests
     }
 
     [Fact]
-    public void BehaviorChecklists_ShouldLinkAnIssueOrSayWhyForEveryOpenItem_WhenCalled()
+    public void BehaviorChecklists_ShouldNameAnIssueOrSayWhyForEveryOpenItem_WhenCalled()
     {
         Assert.DoesNotContain(Items("- [ ]"), item => !OpenItemReason().IsMatch(item.Line));
     }
@@ -84,7 +84,7 @@ public partial class BehaviorChecklistTests
         Assert.Empty(missing);
     }
 
-    [GeneratedRegex(@"(#\d+|UNCONFIRMED)\s*$")]
+    [GeneratedRegex(@"(#\d+|issue \d+|UNCONFIRMED)\s*$")]
     private static partial Regex OpenItemReason();
 
     [GeneratedRegex(@"`(\w+Tests?\.\w+|[\w.-]+\.(js|ts|razor|cs|css)|[\w-]+\.(spec|test)\.ts \w+)`$")]

@@ -105,22 +105,21 @@ release other than the latest. It has three jobs:
    - the viewer's .NET suites, in Chromium.
 
    Then it makes new goldens for the pages that changed, and publishes a `pdfjs-update` artifact with a patch of
-   everything it changed, the Playwright report and a summary of the results. A golden that was missing stays out of
-   the patch, since the release on trial made it; make it with the goldens workflow on the pinned release first. The
-   patch can be downloaded for 30 days; after that, run the workflow again with `-f version=<version>`.
-3. **report** opens an issue, "Update pdf.js to `<version>`", with that summary and the commands to apply the patch, or
-   comments on the open issue for the same release.
+   everything it changed, the Playwright report and the results. The run's summary has the same results, with the
+   commands to apply the patch. A golden that was missing stays out of the patch, since the release on trial made it;
+   make it with the goldens workflow on the pinned release first. The patch can be downloaded for 30 days; after that,
+   run the workflow again with `-f version=<version>`.
+3. **report** always fails, even when every check passed, so GitHub emails the owner that there is an update to take.
 
 **Permissions.** The workflow uses only the default `GITHUB_TOKEN`, with `contents: read`. **try** runs the new
-release's code, so it gets no more than that, and its checkout doesn't keep the token. Only **report** can write, and
-only issues. The workflow never pushes, publishes or opens a pull request: a person takes the update. The release's
-code still writes the issue's text and the patch, so take nothing in the issue on trust, and read the patch's file list
-before applying it.
+release's code, so it gets no more than that, and its checkout doesn't keep the token. The workflow never pushes,
+publishes or opens a pull request: a person takes the update. The release's code still writes the summary and the
+patch, so take nothing in the summary on trust, and read the patch's file list before applying it.
 
 ### Taking the update
 
 1. Read the release notes for API changes and fixed advisories.
-2. From the repository root, download the patch, with the run id from the issue's run link or
+2. From the repository root, download the patch, with the run id from the run's URL or
    `gh run list --workflow pdfjs-update.yml --limit 1`, and see what it touches:
 
    ```shell
@@ -149,7 +148,7 @@ before applying it.
 6. Run the viewer's .NET suites, `tests/Trailblazor.PdfViewer.Tests` and `tests/Trailblazor.PdfViewer.BrowserTests`,
    which the run checked in Chromium only.
 7. If you changed anything beyond the patch, make the goldens again ([Updating the goldens](#updating-the-goldens)).
-8. Add a CHANGELOG entry under "Markup and behavior" naming the new pdf.js version and any change users can see, commit,
-   and close the issue.
+8. Add a CHANGELOG entry under "Markup and behavior" naming the new pdf.js version and any change users can see, and
+   commit.
 
 The viewer's spike (#205) estimates 2 to 8 hours a month.

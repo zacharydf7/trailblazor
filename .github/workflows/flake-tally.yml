@@ -1,8 +1,8 @@
 name: Flake tally
 
 # Every Tuesday, after Monday's run in every browser, and on a run started by hand: tallies the browser tests that CI's
-# finished runs on main retried in the last week, keeps the tally in one comment on the flaky-test issue (#280), and
-# files an issue for a test retried in three or more of those runs.
+# finished runs on main retried in the last week, and writes the tally to the run's summary. A test retried in three or
+# more of those runs fails this one, so GitHub emails the owner.
 on:
   schedule:
     - cron: "0 6 * * 2"
@@ -11,7 +11,6 @@ on:
 permissions:
   actions: read
   contents: read
-  issues: write
 
 jobs:
   tally:
@@ -20,7 +19,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      MARKER: "<!-- flake-tally -->"
       WINDOW_DAYS: 7
       FLAKY_RUNS: 3
     steps:
@@ -43,29 +41,14 @@ jobs:
             fi
           done < runs/order.txt
 
-      - name: Update the tally on #280
+      - name: Write the tally
         run: |
           python3 .github/scripts/flake_tally.py runs tally.md flaky.txt
-          comment="$(gh api "repos/$GH_REPO/issues/280/comments" --paginate \
-            --jq '.[] | select(.body | startswith($ENV.MARKER)) | .id' | head -n 1)"
-          if [ -n "$comment" ]; then
-            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment" -F body=@tally.md > /dev/null
-          else
-            gh issue comment 280 --body-file tally.md
-          fi
+          cat tally.md >> "$GITHUB_STEP_SUMMARY"
 
-      # A test with an open issue, or one closed in the last two weeks while its fix proves itself, gets no new one.
-      - name: File an issue for each test retried in enough runs
+      - name: Fail for each test retried in enough runs
         run: |
           while read -r test; do
-            export TITLE="Flaky browser test: ${test#Trailblazor.BrowserTests.}"
-            known="$(gh issue list --state all --search "\"$TITLE\" in:title" --json title,state,closedAt --jq '
-              [.[] | select(.title == $ENV.TITLE
-                and (.state == "OPEN" or (.closedAt | fromdateiso8601) > now - 14 * 86400))] | length')"
-            if [ "$known" -eq 0 ]; then
-              body="CI retried \`$test\` in $FLAKY_RUNS or more of its finished runs on main in the last $WINDOW_DAYS"
-              body+=" days. The tally on #280 has the counts and browsers. Fix the test, or the bug it found, rather"
-              body+=" than let the retry hide it."
-              gh issue create --title "$TITLE" --label bug --body "$body"
-            fi
+            echo "::error title=Flaky browser test::CI retried $test in $FLAKY_RUNS or more of its finished runs on main in the last $WINDOW_DAYS days. Fix the test, or the bug it found, rather than let the retry hide it. If a fix landed after those runs, there is nothing to do."
           done < flaky.txt
+          [ ! -s flaky.txt ]

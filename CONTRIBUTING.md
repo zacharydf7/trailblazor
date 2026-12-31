@@ -22,9 +22,8 @@ An issue is done when all of these hold:
   once more, and the step passes if they all pass.
   A unit test failure, a hang or a crash fails the step with no retry. The run's summary lists each retried test.
   Every Tuesday, and when started by hand, the Flake tally workflow counts the tests retried in CI's finished
-  runs on main in the last week and keeps the counts in one comment on the flaky-test issue (#280), which is where
-  to read them. A test retried in three or more of those runs gets an issue of its own, so it gets fixed rather than
-  hidden.
+  runs on main in the last week and writes the counts to its own summary. A test retried in three or more of those
+  runs fails the workflow, so it gets fixed rather than hidden.
   `TRAILBLAZOR_RENDER_MODE=webassembly` (or `auto`) runs the test host's pages in that render mode instead of on the
   server; a class whose tests need the server, as the circuit tests do, overrides `NeedsTheServer`, and a single test
   that needs it opens its page with `?mode=server`. The weekly run, and one started by hand, also run the browser tests
@@ -235,8 +234,7 @@ of a test the suites run:
 ## Docs checklist
 
 A docs reviewer reads the component's page and API page against this list before the issue closes. Tick an item, or
-mark it "n/a" with a reason (a layout component has no keys, for example). Some items need page and API slots that
-#264 and #266 add; until those land, check what the page can already show.
+mark it "n/a" with a reason (a layout component has no keys, for example).
 
 ### Overview
 
@@ -586,9 +584,9 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
 - The browser suite has render goldens for the fixtures' pages, one per browser. They must come from CI's Ubuntu 24.04
   runner, so they run only on CI, in jobs that set `PDF_GOLDENS`, as the `pdf-viewer-script` job does. A change that
   alters how pages look takes new goldens from the **PDF viewer goldens** workflow, run on its branch.
-- The **pdf.js update** workflow tries the latest pdf.js release once a month and opens an issue with the results and a
-  patch, and CI's weekly run fails on an advisory for pdf.js. `docs/pdf-viewer/pdfjs-updates.md` covers the goldens,
-  their tolerances and how to take an update.
+- The **pdf.js update** workflow tries the latest pdf.js release once a month, and fails when it's newer than the one
+  the viewer pins, with the results in its summary and a patch to download. CI's weekly run fails on an advisory for
+  pdf.js. `docs/pdf-viewer/pdfjs-updates.md` covers the goldens, their tolerances and how to take an update.
 - `npm run fixtures` writes the PDFs in `tests/PdfViewerFixtures` and their `manifest.json`.
 - Both of the viewer's browser suites, Playwright Test in `src/pdf-viewer-core` and
   `tests/Trailblazor.PdfViewer.BrowserTests`, run without retries, and CI's `rerun-failed.sh` leaves them alone.

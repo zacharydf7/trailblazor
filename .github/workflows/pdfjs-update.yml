@@ -1,8 +1,9 @@
 name: pdf.js update
 
 # Once a month, looks for a pdf.js release newer than the one the PDF viewer pins. When there is one, it builds the
-# viewer with it, runs the viewer's script suites and render goldens in all three browsers, and opens an issue with the
-# results and a patch that makes the update. It never pushes: a person reviews the changed pages and commits the patch.
+# viewer with it, runs the viewer's script suites and render goldens in all three browsers, writes the results to the
+# run's summary, and keeps a patch that makes the update. The run then fails, so GitHub emails the owner. It never
+# pushes: a person reviews the changed pages and commits the patch.
 # docs/pdf-viewer/pdfjs-updates.md describes the routine.
 on:
   schedule:
@@ -79,7 +80,7 @@ jobs:
       - run: npm install --save-exact --no-audit --no-fund "pdfjs-dist@$VERSION"
       # The build refuses any pdf.js but the one it names, so it names the new one.
       - run: sed -i "s/^const pdfJsVersion = \".*\";$/const pdfJsVersion = \"$VERSION\";/" scripts/build.mjs
-      # Each check below runs even when one before it fails, so the issue reports all of them.
+      # Each check below runs even when one before it fails, so the summary reports all of them.
       - id: build
         continue-on-error: true
         run: npm run build
@@ -192,33 +193,18 @@ jobs:
           path: ${{ runner.temp }}/pdfjs-update/
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pdfjs-update-report
-          path: ${{ runner.temp }}/pdfjs-update/report.md
-          if-no-files-found: error
 
-  # Opens the issue, or comments on the open one for the same release, from the report alone.
+  # Its own job, so the release's code can't keep it from failing.
   report:
     needs: [check, try]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      issues: write
+    permissions: {}
+    env:
+      PINNED: ${{ needs.check.outputs.pinned }}
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: pdfjs-update-report
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.check.outputs.version }}
+      - name: Fail, since there is an update to take
         run: |
-          title="Update pdf.js to $VERSION"
-          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
-            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body-file report.md
-          else
-            gh issue create --title "$title" --body-file report.md
-          fi
+          echo "::error title=pdf.js $VERSION is out::The PDF viewer pins $PINNED. The run's summary has the results, and docs/pdf-viewer/pdfjs-updates.md says how to take the update."
+          exit 1

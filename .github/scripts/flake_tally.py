@@ -4,9 +4,9 @@
 
 RUNS_FOLDER holds a folder per run, named by its id, with that run's retried-tests artifacts inside, and the run ids in
 RUNS_FOLDER/order.txt. A run with no artifact ran no browser tests, or came before CI kept them, and is left out.
-TALLY_FILE gets the comment for #280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one
-per line. It reads three environment variables: MARKER, the line the comment starts with; WINDOW_DAYS, how many days
-the runs cover; and FLAKY_RUNS.
+TALLY_FILE gets the tally in Markdown, for the workflow run's summary, and FLAKY_FILE the tests retried in at least
+FLAKY_RUNS of the counted runs, one per line. It reads two environment variables: WINDOW_DAYS, how many days the runs
+cover, and FLAKY_RUNS.
 """
 
 import json
@@ -15,7 +15,6 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-MARKER = os.environ["MARKER"]
 WINDOW_DAYS = int(os.environ["WINDOW_DAYS"])
 FLAKY_RUNS = int(os.environ["FLAKY_RUNS"])
 
@@ -42,15 +41,15 @@ def tally(runs):
     return sorted(tests.items(), key=lambda item: (-len(item[1]["runs"]), -item[1]["failed_again"], item[0]))
 
 
-def comment(runs, tests):
+def summary(runs, tests):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    lines = [MARKER, f"## Flake tally, updated {today}", ""]
+    lines = [f"## Flake tally, {today}", ""]
     if not runs:
         lines.append(f"No finished CI run on main in the last {WINDOW_DAYS} days saved a list of retried tests.")
         return "\n".join(lines) + "\n"
     lines.append(f"Browser tests CI retried across the {len(runs)} finished runs on main in the last {WINDOW_DAYS} days "
                  "that saved a list of retried tests.")
-    lines.append(f"A test retried in {FLAKY_RUNS} or more of them gets an issue of its own.")
+    lines.append(f"A test retried in {FLAKY_RUNS} or more of them fails this run.")
     lines.append("")
     if not tests:
         lines.append("None.")
@@ -67,7 +66,7 @@ def main():
     folder, tally_file, flaky_file = (Path(arg) for arg in sys.argv[1:4])
     runs = read_runs(folder)
     tests = tally(runs)
-    tally_file.write_text(comment(runs, tests))
+    tally_file.write_text(summary(runs, tests))
     flaky_file.write_text("".join(f"{name}\n" for name, entry in tests if len(entry["runs"]) >= FLAKY_RUNS))
 
 

@@ -39,9 +39,9 @@ Familiar apps: File Explorer, VS Code's file tree
 
 - `[x]` means the component does it. Name a test that shows it, or the source file when only the code shows it. A test
   in the PDF viewer script's own suites goes with its file: `regions.spec.ts region_ShouldBecomeSelected_WhenClicked`.
-- `[ ]` means it doesn't, and links the issue that tracks the gap.
+- `[ ]` means it doesn't, and ends with the issue that tracks the gap, such as `issue 1258`.
 - `[ ]` with `UNCONFIRMED` means reading the code couldn't settle it: it needs a browser run or a real touch device.
-  #332 lists these items. Tick one or link an issue once someone has tried it.
+  Tick one, or name an issue, once someone has tried it.
 - A section with nothing to check says "Nothing of its own." and why, in a few words.
 - `Not applicable` records what the pattern or familiar apps do that this component deliberately doesn't, and why.
 - With no matching pattern or familiar app, write `none;` and a few words on why.
