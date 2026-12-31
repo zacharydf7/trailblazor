@@ -228,6 +228,44 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
             .ToHaveAttributeAsync("aria-selected", "true");
     }
 
+    // A browser without anchor positioning leaves the button after the list.
+    internal static async Task AssertLiesOverAsync(ILocator mark, ILocator button)
+    {
+        if (await mark.EvaluateAsync<bool>("() => CSS.supports('anchor-scope: --name')"))
+        {
+            var (under, over) = ((await mark.BoundingBoxAsync())!, (await button.BoundingBoxAsync())!);
+            Assert.Equal((24, 24), (over.Width, over.Height));
+            Assert.Equal(under.X, over.X, tolerance: 0.5);
+            Assert.Equal(under.Y, over.Y, tolerance: 0.5);
+            // Without this, WebKit takes the button from screen readers once the mark scrolls out of its row.
+            Assert.Equal("always", await button.EvaluateAsync<string>("b => getComputedStyle(b).positionVisibility"));
+        }
+    }
+
+    // Playwright finds the button as a screen reader or voice control does, by its role and name.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tabs_ShouldCloseTheSelectedTabFromAButtonOverItsMark_WhenItIsPressedByName(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        await WaitForKeysAsync(page, "Open trails");
+        var list = page.GetByRole(AriaRole.Tablist, new() { Name = "Open trails" });
+        ILocator Tab(string name) => list.GetByRole(AriaRole.Tab, new() { Name = name, Exact = true });
+        ILocator Close(string name) => page.GetByRole(AriaRole.Button, new() { Name = $"Close {name}", Exact = true });
+        await Expect(Close("Lake shore")).ToHaveCountAsync(0);
+        await list.ScrollIntoViewIfNeededAsync();
+        await AssertLiesOverAsync(Tab("Ridge loop").Locator("[data-part=close]"), Close("Ridge loop"));
+
+        // Tab goes from the list to the panel, not to the button.
+        await Tab("Ridge loop").FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(Close("Ridge loop")).Not.ToBeFocusedAsync();
+        await Close("Ridge loop").DispatchEventAsync("click");
+
+        await Expect(list.GetByRole(AriaRole.Tab)).ToHaveTextAsync(["All trails", "Lake shore", "Cedar flats"]);
+        await Expect(Tab("Lake shore")).ToBeFocusedAsync();
+        await Expect(Close("Lake shore")).ToHaveCountAsync(1);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldKeepTheAddButtonInViewAtTheRowsEnd_WhenTheListScrolls(string browser)
     {

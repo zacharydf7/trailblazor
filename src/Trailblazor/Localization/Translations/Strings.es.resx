@@ -1685,6 +1685,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>Presiona Supr para cerrar</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>Cerrar {0}</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>Alt+Mayús y las teclas de flecha mueven esta pestaña.</value>
   </data>

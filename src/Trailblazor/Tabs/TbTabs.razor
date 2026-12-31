@@ -57,6 +57,17 @@
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
         }
     </div>
+    @* A tab list holds only tabs, so the button that closes the selected one follows it. It lies unseen over that tab's
+       mark, for a screen reader on a touch screen and for voice control. Tab skips it, since Delete closes the tab. *@
+    @if (ActiveTab is { CanClose: true } closable)
+    {
+        var name = (Labels.CloseTab ?? Localizer[TbStrings.TabsCloseNamed]).Split("{0}");
+        <button type="button" tabindex="-1" data-part="close-selected" class="tb-tabs__close-selected"
+                aria-labelledby="@($"{CloseNameId} {closable.TabId} {CloseNameId}-end")"
+                @onclick="closable.CloseClickedAsync"></button>
+        <span id="@CloseNameId" hidden>@name[0]</span>
+        <span id="@($"{CloseNameId}-end")" hidden>@name.ElementAtOrDefault(1)</span>
+    }
     @if (ShowsScrollButtons)
     {
         <div class="tb-tabs__scroll tb-tabs__scroll--end" hidden>
@@ -101,6 +112,7 @@
     private IServiceProvider Services { get; set; } = default!;
 
     private string CloseHintId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-close-hint";
+    private string CloseNameId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-close-name";
     private string MoveHintId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-move-hint";
     private readonly List<TbTab> _tabs = [];
     // The tabs that have been selected, the latest last.

@@ -201,7 +201,7 @@ public class DockManagerWindowTests(BrowserFixture fixture) : DockManagerPage(fi
         await page.Mouse.MoveAsync(x + 40, y + 20, new() { Steps = 4 });
 
         // The app closes Gear, and the notes' window takes the number Gear's had.
-        await page.GetByRole(AriaRole.Button, new() { Name = "Close gear" }).DispatchEventAsync("click");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Close gear", Exact = true }).DispatchEventAsync("click");
         var rows = page.Locator(".tb-dock__group--floating");
         await Expect(rows).ToHaveCountAsync(1);
         var before = (await rows.BoundingBoxAsync())!;

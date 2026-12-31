@@ -290,6 +290,26 @@ public class TbDockManagerTests : BunitContext
         Assert.Contains("dispose trails", _log);
     }
 
+    [Theory]
+    [InlineData(null, "Close Trails")]
+    [InlineData("Remove {0}", "Remove Trails")]
+    public async Task Close_ShouldCloseTheShowingPanelAndFocusTheNext_WhenItsGroupsButtonIsPressed(string? label,
+        string name)
+    {
+        var cut = RenderDock(Hike, HikePanels);
+        var map = Reference(cut, "Map");
+        cut.Render(parameters => parameters.Add(dock => dock.Labels, new DockLabels { CloseTab = label }));
+        var button = cut.Find("[data-part=group] [data-part=close-selected]");
+        Assert.Equal(name, button.GetAttribute("aria-label"));
+        Assert.Equal("-1", button.GetAttribute("tabindex"));
+        Assert.Null(button.Closest("[role=tablist]"));
+
+        await button.ClickAsync();
+
+        Assert.Equal(["Map"], Titles(cut.FindAll("[data-part=group]")[0]));
+        Assert.Equal(map, ((ElementReference)JSInterop.VerifyFocusAsyncInvoke().Arguments[0]!).Id);
+    }
+
     [Fact]
     public async Task Close_ShouldGiveTheGroupsSpaceToTheOthers_WhenItsLastPanelCloses()
     {
@@ -406,6 +426,7 @@ public class TbDockManagerTests : BunitContext
 
         var trails = Tab(cut, "Trails");
         Assert.Null(trails.QuerySelector("[data-part=close]"));
+        Assert.Null(cut.Find("[data-part=group]").QuerySelector("[data-part=close-selected]"));
         Assert.False(trails.HasAttribute("aria-keyshortcuts"));
         Assert.False(trails.HasAttribute("aria-describedby"));
 
@@ -986,7 +1007,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(Hike, HikePanels);
 
         // Their items need the server, so a static page shows only the tabs, panels and separators.
-        Assert.Empty(cut.FindAll("[data-part=group-menu], [data-part=grip]"));
+        Assert.Empty(cut.FindAll("[data-part=group-menu], [data-part=grip], [data-part=close-selected]"));
         Assert.Equal(2, cut.FindAll("[role=separator]").Count);
         // The script states a separator's limits, so a static page has none.
         Assert.DoesNotContain(cut.FindAll("[role=separator]"),

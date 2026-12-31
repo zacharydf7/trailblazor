@@ -1604,6 +1604,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>Druk op Delete om te sluiten</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>{0} sluiten</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>Met Alt+Shift en de pijltoetsen verplaats je dit tabblad.</value>
   </data>

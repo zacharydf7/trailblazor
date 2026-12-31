@@ -626,6 +626,37 @@
         background: var(--tb-color-hover);
     }
 
+    /* Unseen, since the selected tab's mark shows. Fixed, so it can't make anything around it scroll. */
+    .tb-tabs__close-selected {
+        position: fixed;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        border: none;
+        opacity: 0;
+    }
+
+    /* Over the mark, where voice control draws its number or box. A press goes through it, since an unseen button mustn't
+       take one meant for what is under it. */
+    @supports (anchor-scope: --_tb-tabs-close) and (inset: anchor(inside)) {
+        .tb-tabs {
+            anchor-scope: --_tb-tabs-close;
+        }
+
+        .tb-tabs__tab[aria-selected="true"] > .tb-tabs__close {
+            anchor-name: --_tb-tabs-close;
+        }
+
+        .tb-tabs__close-selected {
+            position-anchor: --_tb-tabs-close;
+            position-visibility: always;
+            inset: anchor(inside) auto auto anchor(inside);
+            inline-size: 24px;
+            block-size: 24px;
+            pointer-events: none;
+        }
+    }
+
     .tb-tabs__panel:focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);

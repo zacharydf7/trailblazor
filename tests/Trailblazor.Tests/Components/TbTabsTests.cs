@@ -1381,8 +1381,34 @@ public class TbTabsTests : BunitContext
 
         var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
 
-        Assert.Empty(cut.FindAll("[data-part=close]"));
+        Assert.Empty(cut.FindAll("[data-part=close], [data-part=close-selected]"));
         Assert.Null(cut.FindAll("[role=tab]")[1].GetAttribute("aria-keyshortcuts"));
+    }
+
+    [Fact]
+    public void Render_ShouldPutAButtonThatClosesTheSelectedTabAfterTheList_WhenThatTabCanClose()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
+        Assert.Empty(cut.FindAll("[data-part=close-selected]"));
+
+        cut.FindAll("[role=tab]")[1].Click();
+
+        var button = cut.Find("[role=tablist] + [data-part=close-selected]");
+        Assert.Equal("-1", button.GetAttribute("tabindex"));
+        Assert.Equal("Close Specs", Choices.NameOf(button));
+    }
+
+    [Theory]
+    [InlineData("Remove {0} from the row", "Remove Specs from the row")]
+    [InlineData("{0} schließen", "Specs schließen")]
+    public void Labels_ShouldNameTheButtonThatClosesTheSelectedTab_WhenGiven(string label, string name)
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ClosableTabs(() => { }))
+            .Add(tabs => tabs.Labels, new TabsLabels { CloseTab = label }));
+
+        cut.FindAll("[role=tab]")[1].Click();
+
+        Assert.Equal(name, Choices.NameOf(cut.Find("[data-part=close-selected]")));
     }
 
     [Fact]
@@ -1665,6 +1691,18 @@ public class TbTabsTests : BunitContext
         // Reviews is the tab beside Specs, and Overview the one the host selects as it removes Specs.
         Assert.Equal(["Overview", "Reviews"], cut.FindAll("[role=tab]").Select(tab => tab.TextContent));
         Assert.Equal("true", cut.FindAll("[role=tab]")[0].GetAttribute("aria-selected"));
+        Assert.Equal(Header(cut, "Overview").Id, FocusedReference().Id);
+    }
+
+    [Fact]
+    public void Close_ShouldFocusTheTabTheAppSelects_WhenTheSelectedTabsButtonIsPressed()
+    {
+        var cut = Render<ClosingHost>(parameters => parameters.Add(host => host.Selects, "key"));
+        cut.FindAll("[role=tab]")[1].Click();
+
+        cut.Find("[data-part=close-selected]").Click();
+
+        Assert.Equal(["Overview", "Reviews"], cut.FindAll("[role=tab]").Select(tab => tab.TextContent));
         Assert.Equal(Header(cut, "Overview").Id, FocusedReference().Id);
     }
 

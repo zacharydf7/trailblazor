@@ -1776,6 +1776,10 @@ public static class TbStrings
     /// <summary>"Press Delete to close": describes a tab that can be closed, since nothing else says how.</summary>
     public const string TabsCloseHint = "Tabs.CloseHint";
 
+    /// <summary>"Close {0}": names the button that closes the selected tab, or the showing panel of a dock's group; {0}
+    /// is the tab's name or the panel's title.</summary>
+    public const string TabsCloseNamed = "Tabs.CloseNamed";
+
     /// <summary>"Alt+Shift and the arrow keys move this tab.": describes a tab that can be moved.</summary>
     public const string TabsMoveHint = "Tabs.MoveHint";
 
@@ -3842,6 +3846,7 @@ public static class TbStrings
         [TableOfContentsNavigation] = "On this page",
         [TabsAdd] = "Add tab",
         [TabsCloseHint] = "Press Delete to close",
+        [TabsCloseNamed] = "Close {0}",
         [TabsMoveHint] = "Alt+Shift and the arrow keys move this tab.",
         [TabsScrollStart] = "Scroll to earlier tabs",
         [TabsScrollEnd] = "Scroll to later tabs",

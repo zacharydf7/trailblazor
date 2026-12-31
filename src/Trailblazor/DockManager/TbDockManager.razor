@@ -189,6 +189,13 @@
                         }
                     </Items>
                 </TbContextMenu>
+                @* As in TbTabs, it lies unseen over the showing panel's mark. *@
+                @if (RendererInfo.IsInteractive && Panel(group.Box.Active) is { MayClose: true } showing)
+                {
+                    <button type="button" tabindex="-1" data-part="close-selected" class="tb-dock__close-selected"
+                            aria-label="@Format(Labels.CloseTab, TbStrings.TabsCloseNamed, showing.Title)"
+                            @onclick="_closeShowing.For(group.Box.Active)"></button>
+                }
                 @* The menu moves a panel with clicks or taps, for people who can't drag its tab (WCAG 2.5.7), and
                    closes a panel where neither its mark nor a key can be reached. It acts on the group's showing
                    panel. *@
@@ -379,6 +386,7 @@
     private int _windowsMade;
     private readonly ItemHandlers<string, Func<Task>> _select;
     private readonly ItemHandlers<string, Func<Task>> _close;
+    private readonly ItemHandlers<string, Func<Task>> _closeShowing;
     // The panels whose content is rendered: the ones showing, and the ones kept alive since they last showed.
     private HashSet<string> _rendered = [];
     private DockLayout _layout = new();
@@ -478,6 +486,7 @@
     {
         _select = new(panel => () => PressAsync(panel));
         _close = new(panel => () => CloseFromTabAsync(panel));
+        _closeShowing = new(panel => () => CloseAsync(panel, true));
     }
 
     /// <summary>The <see cref="TbDockPanel"/>s. Where each one is comes from <see cref="Layout"/>, not from their
@@ -961,6 +970,7 @@
 
         _select.KeepOnly(id => Panel(id) is not null);
         _close.KeepOnly(id => Panel(id) is not null);
+        _closeShowing.KeepOnly(id => Panel(id) is not null);
         if (Panel(panel.Name) is null)
         {
             _tabs.Remove(panel.Name);

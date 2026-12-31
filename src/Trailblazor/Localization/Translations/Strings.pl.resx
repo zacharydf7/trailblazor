@@ -1760,6 +1760,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>Naciśnij Delete, aby zamknąć</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>Zamknij: {0}</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>Alt+Shift i klawisze strzałek przesuwają tę kartę.</value>
   </data>

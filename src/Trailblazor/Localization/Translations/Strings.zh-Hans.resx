@@ -1601,6 +1601,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>按 Delete 关闭</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>关闭{0}</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>按 Alt+Shift 和箭头键可移动此选项卡。</value>
   </data>

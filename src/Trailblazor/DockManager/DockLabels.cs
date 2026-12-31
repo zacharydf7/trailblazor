@@ -17,6 +17,11 @@ public sealed record DockLabels
     /// <see cref="TbStrings.DockCloseHint"/>.</summary>
     public string? CloseHint { get; init; }
 
+    /// <summary>Names the button that closes a group's showing panel, for people who can't press the mark on its tab or
+    /// Delete, with <c>{0}</c> for the panel's title. Leave it null for the app's text for
+    /// <see cref="TbStrings.TabsCloseNamed"/>.</summary>
+    public string? CloseTab { get; init; }
+
     /// <summary>Tells screen readers that a panel with <see cref="TbDockPanel.Modified"/> holds unsaved changes.
     /// Leave it null for the app's text for <see cref="TbStrings.DockModified"/>.</summary>
     public string? Modified { get; init; }

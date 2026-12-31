@@ -41,6 +41,8 @@ public class DockManagerUnsavedTests(BrowserFixture fixture) : DockManagerPage(f
         // The dot has the close mark's place, and the two trade without changing the tab's width.
         await Expect(draft.Locator("[data-part=modified]")).ToBeVisibleAsync();
         await Expect(draft.Locator("[data-part=close]")).ToBeHiddenAsync();
+        await TabsTests.AssertLiesOverAsync(draft.Locator("[data-part=modified]"),
+            page.GetByRole(AriaRole.Button, new() { Name = "Close Draft", Exact = true }));
         var width = (await draft.BoundingBoxAsync())!.Width;
         await draft.HoverAsync();
         await Expect(draft.Locator("[data-part=close]")).ToBeVisibleAsync();

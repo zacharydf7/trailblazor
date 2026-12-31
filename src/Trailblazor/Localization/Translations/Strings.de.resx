@@ -1604,6 +1604,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>Zum Schließen Entf drücken</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>{0} schließen</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>Mit Alt+Umschalt und den Pfeiltasten verschieben Sie diese Registerkarte.</value>
   </data>

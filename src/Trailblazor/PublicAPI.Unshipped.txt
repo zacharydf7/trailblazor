@@ -5,6 +5,8 @@ Trailblazor.DataGridLabels.EditCheckFailed.get -> string?
 Trailblazor.DataGridLabels.EditCheckFailed.init -> void
 Trailblazor.DataGridLabels.FilterNotBlank.get -> string?
 Trailblazor.DataGridLabels.FilterNotBlank.init -> void
+Trailblazor.DockLabels.CloseTab.get -> string?
+Trailblazor.DockLabels.CloseTab.init -> void
 Trailblazor.FieldSettings.AnnotationText.get -> System.Func<System.Type!, string!, string?>?
 Trailblazor.FieldSettings.AnnotationText.set -> void
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
@@ -15,6 +17,8 @@ Trailblazor.SchedulerLabels.CalendarActions.get -> string?
 Trailblazor.SchedulerLabels.CalendarActions.init -> void
 Trailblazor.SchedulerLabels.SlotMenuHint.get -> string?
 Trailblazor.SchedulerLabels.SlotMenuHint.init -> void
+Trailblazor.TabsLabels.CloseTab.get -> string?
+Trailblazor.TabsLabels.CloseTab.init -> void
 Trailblazor.TbRibbonTab.DisabledReason.get -> string?
 Trailblazor.TbRibbonTab.DisabledReason.set -> void
 Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerSlot!>?
@@ -31,6 +35,7 @@ const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
 const Trailblazor.TbStrings.RichTextEditorCodeBlock = "RichTextEditor.CodeBlock" -> string!
 const Trailblazor.TbStrings.SchedulerCalendarActions = "Scheduler.CalendarActions" -> string!
 const Trailblazor.TbStrings.SchedulerSlotMenuHint = "Scheduler.SlotMenuHint" -> string!
+const Trailblazor.TbStrings.TabsCloseNamed = "Tabs.CloseNamed" -> string!
 override Trailblazor.DatePreset<TDate>.Equals(object? obj) -> bool
 override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
 override Trailblazor.DatePreset<TDate>.ToString() -> string!

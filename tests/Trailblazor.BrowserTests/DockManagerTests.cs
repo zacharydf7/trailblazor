@@ -259,6 +259,19 @@ public class DockManagerTests(BrowserFixture fixture) : DockManagerPage(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dock_ShouldCloseTheShowingPanelFromAButtonOverItsMark_WhenItIsPressedByName(string browser)
+    {
+        var page = await OpenDockAsync(browser);
+        var close = page.GetByRole(AriaRole.Button, new() { Name = "Close Trails", Exact = true });
+        await TabsTests.AssertLiesOverAsync(Tab(page, "Trails").Locator("[data-part=close]"), close);
+
+        await close.DispatchEventAsync("click");
+
+        await Expect(Tab(page, "Trails")).ToHaveCountAsync(0);
+        await Expect(Tab(page, "Map")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dock_ShouldBringAClosedPanelBack_WhenTheAppOpensIt(string browser)
     {
         var page = await OpenDockAsync(browser);

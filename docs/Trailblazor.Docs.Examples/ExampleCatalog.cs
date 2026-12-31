@@ -7863,6 +7863,8 @@ public static class ExampleCatalog
                     + "replaces that, and `KeepDocked` the menu item Keep in the dock.",
                 "`Labels.CloseHint` replaces the hint that describes a closable tab, and `Labels.Modified` the "
                     + "one that describes a panel with unsaved changes.",
+                "The unseen button that closes a group's showing panel is named by the panel's title, as in \"Close "
+                    + "Trails\". `Labels.CloseTab` replaces that, with `{0}` for the title.",
             ],
             Announcements =
             [
@@ -7978,6 +7980,9 @@ public static class ExampleCatalog
                 "A modified panel's dot is drawn in the tab's text color, so it stays in forced colors. On a "
                     + "touch screen, where nothing can hover, a modified tab that can close shows both its dot "
                     + "and its close mark.",
+                "An unseen button lies over the showing panel's close mark, so people can close the panel with a "
+                    + "screen reader on a touch screen or with voice control, as in "
+                    + "[tabs](components/tabs#accessibility). Tab skips it, since Delete does the same.",
                 "A click on a close mark, or a middle click, leaves the focus where it is.\n\n"
                     + "| What closes while it or its panel holds the focus | Where the focus goes |\n"
                     + "| The showing tab | The next tab of its group, or else the one before. |\n"
@@ -7986,8 +7991,8 @@ public static class ExampleCatalog
                     + "previous group's, skipping a group that another one covers. |\n"
                     + "| A panel that is slid out from a strip | The next button on its strip, or else the one before, "
                     + "or else a tab that shows. |\n\n"
-                    + "With no tab left showing, the dock itself takes the focus. Close in a group's menu moves focus "
-                    + "the same way.",
+                    + "With no tab left showing, the dock itself takes the focus. Close in a group's menu and "
+                    + "the unseen button over the close mark always move focus the same way.",
                 "Each separator is a focusable `separator` that follows the window splitter pattern: its arrow "
                     + "keys move it, and a mouse or a finger drags it.",
                 "A click or tap on a separator's grip opens its menu, which makes the part before the separator "
@@ -8300,6 +8305,7 @@ public static class ExampleCatalog
                 new("title", "A tab's or a strip button's title."),
                 new("tab-end", "A tab's `TabEnd` content, after its title and part of the tab's name."),
                 new("close", "The close mark on a closable tab."),
+                new("close-selected", "The unseen button over the close mark of a group's showing panel."),
                 new("modified", "The dot on the tab, strip button, away row button or return button of a panel "
                     + "with `Modified`. That tab or button also gets `data-modified`."),
                 new("panel", "One panel's content, with `data-panel` holding its `Id`. A hidden one is `inert`. "
@@ -8362,6 +8368,9 @@ public static class ExampleCatalog
                     + "finds the dock by its `AriaLabel`; with no name it finds the only one.",
                 "`SelectAsync(\"Notes\")` and `CloseAsync(\"Notes\")` click a panel's tab or its close mark, by the "
                     + "panel's title.",
+                "In Playwright, `GetByRole(AriaRole.Button, new() { Name = \"Close\" })` also matches each unseen "
+                    + "button that closes a group's showing panel, such as \"Close Trails\". Set `Exact = true` to "
+                    + "find a button named just \"Close\".",
                 "`IsLockedAsync()` or `IsLocked` says whether the dock is `Locked`, which `data-locked` on the `dock` "
                     + "part marks.",
                 "`ActivePanelAsync()` or `ActivePanel` gives the title of the `ActivePanel`. In Playwright, wait "
@@ -21465,6 +21474,8 @@ public static class ExampleCatalog
             Labeling =
             [
                 "Give the list an `AriaLabel`.",
+                "The unseen button that closes the selected tab is named for it, as in \"Close Ridge loop\". "
+                    + "`Labels.CloseTab` replaces that, with `{0}` for the tab's name.",
             ],
             Announcements =
             [
@@ -21488,7 +21499,10 @@ public static class ExampleCatalog
             [
                 "A panel that starts with a control is no tab stop, since Tab reaches that control anyway. Any other "
                     + "panel is one, so keyboard users can reach content that has no controls.",
-                "A screen reader on a touch screen can't reach a tab's close mark, and a double tap selects the tab.",
+                "Selecting a tab that can close puts an unseen button over its close mark, named for the tab, so people "
+                    + "can close it with a screen reader on a touch screen or with voice control. Swiping past the "
+                    + "last tab reaches the button; a finger on the close mark finds the tab. Tab skips the button, "
+                    + "since Delete does the same.",
                 "In forced-colors mode, such as Windows high contrast, the selected tab keeps its line, on the edge "
                     + "facing the panels, in the system's highlight color, and a selected pill keeps an outline in it. "
                     + "The line that marks where a dragged tab would land takes that color too. A tab with an error "
@@ -21505,8 +21519,6 @@ public static class ExampleCatalog
                 "Set `FocusablePanels` to `Never` only when every panel starts with a control.",
                 "Name any control you put in `Start` or `End` that has no visible text, such as an icon button with "
                     + "its `AriaLabel`.",
-                "When tabs can close, also offer a way to close one from its panel or a menu, since a screen reader "
-                    + "on a touch screen can't reach the close mark.",
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
                 "Word `Error` to say what needs fixing. A failed save can't move focus into a hidden panel and the "
                     + "mark isn't read out when it appears, so also say which tabs need fixing, such as with a "
@@ -21552,6 +21564,7 @@ public static class ExampleCatalog
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
+                new("close-selected", "The unseen button over the selected tab's close mark."),
                 new("error-icon", "The warning mark of a tab with an `Error` or `Invalid`."),
                 new("tooltip", "The tooltip that shows a tab's message when its warning mark is hovered or the tab "
                     + "gets keyboard focus, or that shows a disabled tab's `DisabledReason`. It's hidden from screen "
@@ -21596,6 +21609,9 @@ public static class ExampleCatalog
                     + "and `SelectAsync` finishes.",
                 "Both `Tabs` helpers also have `CloseAsync(\"Summary\")`, which clicks the close mark of a tab with "
                     + "an `OnClose`, and `AddAsync()`, which clicks the add button.",
+                "In Playwright, `GetByRole(AriaRole.Button, new() { Name = \"Close\" })` also matches the unseen button "
+                    + "that closes the selected tab, such as \"Close Summary\". Set `Exact = true` to find a button "
+                    + "named just \"Close\".",
                 "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
                     + "place counting from 0, with Alt+Shift and the keys as a user would: Home or End for the first "
                     + "or last place, otherwise the arrow a place at a time, so `OnReorder` sees each step.",

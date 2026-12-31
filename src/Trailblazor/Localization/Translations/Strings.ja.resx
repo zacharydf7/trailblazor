@@ -1601,6 +1601,9 @@
   <data name="Tabs.CloseHint" xml:space="preserve">
     <value>Deleteキーを押すと閉じます</value>
   </data>
+  <data name="Tabs.CloseNamed" xml:space="preserve">
+    <value>{0}を閉じる</value>
+  </data>
   <data name="Tabs.MoveHint" xml:space="preserve">
     <value>Alt+Shiftキーと方向キーでこのタブを移動します。</value>
   </data>

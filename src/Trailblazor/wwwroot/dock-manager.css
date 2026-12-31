@@ -457,6 +457,35 @@
         background: var(--tb-color-hover);
     }
 
+    /* As in tabs.css, and over the dot of a panel with unsaved changes while the dot has the mark's place. */
+    .tb-dock__close-selected {
+        position: fixed;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        border: none;
+        opacity: 0;
+    }
+
+    @supports (anchor-scope: --_tb-dock-close) and (inset: anchor(inside)) {
+        .tb-dock__group {
+            anchor-scope: --_tb-dock-close;
+        }
+
+        .tb-dock__tab[aria-selected="true"] > :is(.tb-dock__close, .tb-dock__modified) {
+            anchor-name: --_tb-dock-close;
+        }
+
+        .tb-dock__close-selected {
+            position-anchor: --_tb-dock-close;
+            position-visibility: always;
+            inset: anchor(inside) auto auto anchor(inside);
+            inline-size: 24px;
+            block-size: 24px;
+            pointer-events: none;
+        }
+    }
+
     /* The dot is a border, which forced colors keep. */
     .tb-dock__modified::before {
         content: "";

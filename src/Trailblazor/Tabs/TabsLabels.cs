@@ -10,6 +10,11 @@ public sealed record TabsLabels
     /// for <see cref="TbStrings.TabsCloseHint"/>.</summary>
     public string? CloseHint { get; init; }
 
+    /// <summary>Names the button that closes the selected tab, for people who can't press the tab's mark or Delete,
+    /// with <c>{0}</c> for the tab's name. Leave it null for the app's text for
+    /// <see cref="TbStrings.TabsCloseNamed"/>.</summary>
+    public string? CloseTab { get; init; }
+
     /// <summary>Describes each tab that can be moved, telling screen reader users how, with
     /// <see cref="TbTabs.Reorderable"/>. Leave it null for the app's text for <see cref="TbStrings.TabsMoveHint"/>.
     /// </summary>
