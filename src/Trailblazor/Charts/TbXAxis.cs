@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
 
@@ -9,6 +10,10 @@ public sealed class TbXAxis : ComponentBase, IDisposable
     private ChartView? _view;
     private ChartView? _viewGiven;
     private object? _shown;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     [CascadingParameter]
     private ChartAxes? Axes { get; set; }
 
@@ -80,6 +85,17 @@ public sealed class TbXAxis : ComponentBase, IDisposable
     {
         _view = view;
         await ViewChanged.InvokeAsync(view);
+    }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            Services.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
+
+        return base.SetParametersAsync(parameters);
     }
 
     /// <inheritdoc />

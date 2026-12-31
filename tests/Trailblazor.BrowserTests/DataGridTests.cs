@@ -277,6 +277,32 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FilterDatesAsync_ShouldSetOrClearAColumnsRange_WhenItsFilterIsInTheRowOrInAMenu(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid/filter-blank");
+        var grid = page.Tb().Grid("Trail repairs");
+
+        foreach (var inMenus in new[] { false, true })
+        {
+            if (inMenus)
+            {
+                await page.Tb().Switch("Filter in menus").CheckAsync();
+            }
+
+            await grid.FilterDatesAsync("Finished", new(2026, 5, 1), new(2026, 5, 31));
+            Assert.Equal("Pine Hollow loop", Assert.Single(await grid.RowsAsync())[0]);
+
+            await grid.FilterDatesAsync("Finished", new(2026, 6, 1), null);
+            Assert.Equal("Fern Gully", Assert.Single(await grid.RowsAsync())[0]);
+
+            await grid.FilterDatesAsync("Finished", null, null);
+            Assert.Equal(5, (await grid.RowsAsync()).Count);
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => grid.FilterDatesAsync("Priority", null, null));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldScrollSidewaysBeforeItsTextWrapsAWordToALine_WhenItHasLittleRoom(string browser)
     {
         var page = await OpenAsync(browser, "/examples/data-grid",

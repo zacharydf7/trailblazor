@@ -80,6 +80,76 @@ public class InputTelemetryTests : BunitContext
         Assert.Equal(["keyboard", "pointer"], _telemetry.Used("hike-desk").Select(use => use.Input));
     }
 
+    [Fact]
+    public async Task Tab_ShouldCountAsTheKeyboard_WhenAKeySelectsOrClosesIt()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.AddChildContent<TbTab>(tab => tab.Add(map => map.Text, "Map"))
+            .AddChildContent<TbTab>(tab => tab.Add(notes => notes.Text, "Notes")
+                .Add(notes => notes.TelemetryName, "notes-tab").Add(notes => notes.OnClose, () => { })));
+        var script = Listener<TabOrder>("attachTabs");
+        var id = cut.FindAll("[role=tab]")[1].Id!;
+
+        await cut.InvokeAsync(() => script.OnSelect(id));
+        await cut.InvokeAsync(() => script.OnClose(id));
+
+        Assert.Equal([(null, "keyboard"), ("close", "keyboard")], Uses("notes-tab"));
+    }
+
+    [Fact]
+    public async Task Splitter_ShouldCountAsTheKeyboard_WhenAKeyCollapsesAPane()
+    {
+        var cut = Render<TbSplitter>(parameters => parameters.Add(splitter => splitter.TelemetryName, "map-split")
+            .AddChildContent<TbSplitterPane>(pane => pane.Add(map => map.Label, "Map")
+                .Add(map => map.Collapsible, true))
+            .AddChildContent<TbSplitterPane>(pane => pane.Add(notes => notes.Label, "Notes")));
+        var script = Listener<SplitterReport>("attachSplitter");
+
+        await cut.InvokeAsync(() => script.OnToggle(cut.Find("[data-part=pane]").Id!));
+
+        Assert.Equal([("collapse", "keyboard")], Uses("map-split"));
+    }
+
+    [Fact]
+    public async Task Scheduler_ShouldCountAsTheKeyboard_WhenAKeyMovesPastTheShownDays()
+    {
+        var cut = Render<TbScheduler<DateTime>>(parameters => parameters
+            .Add(scheduler => scheduler.TelemetryName, "bookings").Add(scheduler => scheduler.Date, new(2026, 3, 10))
+            .Add(scheduler => scheduler.ItemStart, start => start)
+            .Add(scheduler => scheduler.ItemEnd, start => start.AddHours(1))
+            .Add(scheduler => scheduler.ItemText, _ => "Trail crew"));
+
+        await cut.InvokeAsync(() => Listener<SchedulerEvents>("attachScheduler").OnShowDate(new(2026, 3, 17)));
+
+        Assert.Equal([("page", "keyboard")], Uses("bookings"));
+    }
+
+    [Fact]
+    public async Task Tour_ShouldCountAsTheKeyboard_WhenEscapeSkipsIt()
+    {
+        var cut = Render<TbTour>(parameters => parameters.Add(tour => tour.TelemetryName, "first-hike")
+            .Add(tour => tour.Steps, [new TourStep("Pick a trail", "Start with a short one.")])
+            .Add(tour => tour.Open, true));
+
+        await cut.InvokeAsync(Listener<TourEvents>("createTour").OnEscape);
+
+        Assert.Equal([("skip", "keyboard")], Uses("first-hike"));
+    }
+
+    [Theory, InlineData(true, "save"), InlineData(false, "cancel")]
+    public async Task InPlaceEditor_ShouldCountAsTheKeyboard_WhenAKeySavesOrCancels(bool saves, string action)
+    {
+        var cut = Render<TbInPlaceEditor<string>>(parameters => parameters.Add(editor => editor.Label, "Trail name")
+            .Add(editor => editor.TelemetryName, "trail-name").Add(editor => editor.Value, "Pine Hollow")
+            .Add(editor => editor.OnSave, _ => Task.FromResult(true))
+            .Add(editor => editor.Editor, _ => builder => builder.AddMarkupContent(0, "<input>")));
+        await cut.Tb().InPlaceEditor("Trail name").EditAsync();
+        var script = Listener<InPlaceEditorEvents>("attachInPlaceEditor");
+
+        await cut.InvokeAsync(saves ? script.OnSave : script.OnCancel);
+
+        Assert.Equal((action, "keyboard"), Uses("trail-name").Last());
+    }
+
     // The browser sends the word, so the tag takes only the two it can be.
     [Theory]
     [InlineData("keyboard", "keyboard")]
@@ -118,6 +188,12 @@ public class InputTelemetryTests : BunitContext
 
         Assert.Equal(["pointer", "keyboard", "pointer"], _telemetry.Used("trails").Select(use => use.Input));
     }
+
+    private T Listener<T>(string attach) where T : class =>
+        ((DotNetObjectReference<T>)JSInterop.Invocations[attach].Single().Arguments[1]!).Value;
+
+    private IEnumerable<(string? Action, string? Input)> Uses(string name) =>
+        _telemetry.Used(name).Select(use => (use.Action, use.Input));
 
     protected override void Dispose(bool disposing)
     {

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
 namespace Trailblazor;
@@ -19,6 +20,9 @@ public sealed class TbMediaQuery : ComponentBase, IAsyncDisposable
 
     [Inject]
     private IBrowserService Browser { get; set; } = null!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
 
     /// <summary>A CSS media query, such as <c>"(hover: none)"</c>, <c>"(orientation: portrait)"</c> or
     /// <c>"(prefers-reduced-motion: reduce)"</c>. A query the browser can't parse never matches. Give it, or
@@ -59,6 +63,17 @@ public sealed class TbMediaQuery : ComponentBase, IAsyncDisposable
     /// <summary>What to render while the query doesn't match.</summary>
     [Parameter]
     public RenderFragment? NotMatchedContent { get; set; }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            Services.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

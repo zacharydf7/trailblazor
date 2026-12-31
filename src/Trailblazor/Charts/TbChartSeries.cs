@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
 
@@ -14,6 +15,9 @@ public abstract class TbChartSeries<TItem> : ComponentBase, IDisposable
     private Func<TItem, object?>? _splitBy;
     private bool _hidden;
     private bool _hiddenGiven;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
 
     [CascadingParameter]
     private TbChart<TItem>? Chart { get; set; }
@@ -107,6 +111,17 @@ public abstract class TbChartSeries<TItem> : ComponentBase, IDisposable
     {
         _hidden = hidden;
         await HiddenChanged.InvokeAsync(hidden);
+    }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            Services.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
+
+        return base.SetParametersAsync(parameters);
     }
 
     /// <inheritdoc />

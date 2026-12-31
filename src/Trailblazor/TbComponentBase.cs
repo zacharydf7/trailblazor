@@ -37,7 +37,6 @@ public abstract class TbComponentBase : ComponentBase
     // For a component that passes no parameters on to SetParametersAsync above, having set them itself.
     private protected void CheckCallbacks(ParameterView parameters)
     {
-        // The callbacks come first, since bUnit throws for RendererInfo in a test that doesn't set one.
         if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
         {
             AttributeServices.GetService<StaticCallbackCheck>()?.Check(this, parameters);

@@ -138,6 +138,20 @@ public sealed class InteractionDurationTests : BunitContext
         Assert.Equal(mark, menu.Find("[role=menuitemradio]").GetAttribute("data-tb-telemetry"));
     }
 
+    [Theory]
+    [InlineData(false, "show-huts")]
+    [InlineData(true, null)]
+    public void Mark_ShouldBeOnACheckboxItemOnlyWhileItIsOn_WhenItHasATelemetryName(bool disabled, string? mark)
+    {
+        Start();
+
+        var menu = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Map layers")
+            .AddChildContent<TbMenuCheckboxItem>(item => item.Add(huts => huts.TelemetryName, "show-huts")
+                .Add(huts => huts.Disabled, disabled).AddChildContent("Huts")));
+
+        Assert.Equal(mark, menu.Find("[role=menuitemcheckbox]").GetAttribute("data-tb-telemetry"));
+    }
+
     [Fact]
     public void Mark_ShouldBeLeftOff_WhenTheControlsRenderStatically()
     {

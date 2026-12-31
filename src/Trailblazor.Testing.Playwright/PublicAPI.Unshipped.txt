@@ -17,6 +17,7 @@ Trailblazor.Testing.Playwright.TbDateTimePickerLocator.ChoosePresetAsync(string!
 Trailblazor.Testing.Playwright.TbDateTimePickerLocator.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDateTimePickerLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbDateTimePickerLocator.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.FilterDatesAsync(string! column, System.DateOnly? from, System.DateOnly? to) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.FitColumnAsync(string! column) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbPaginationLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!

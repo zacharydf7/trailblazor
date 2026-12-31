@@ -94,6 +94,6 @@ internal static partial class TrailblazorLog
     public static partial void ScriptNotLoaded(this ILogger logger, Exception exception, string script);
 
     [LoggerMessage(48100, LogLevel.Warning, "{Page} sets {Callback} on {Component}, but renders it statically, so "
-        + "no user action can run it. Give the page or the whole app an interactive render mode.")]
+        + "the callback never runs. Give the page or the whole app an interactive render mode.")]
     public static partial void StaticCallback(this ILogger logger, string page, string callback, string component);
 }

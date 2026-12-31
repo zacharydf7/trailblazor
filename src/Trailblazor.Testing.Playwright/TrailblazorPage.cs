@@ -3699,8 +3699,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>Filters the column with this title by this text, then waits for a <c>DataProvider</c>'s rows. In the
     /// filter row it types the text and presses Enter, so a text filter applies without waiting for typing to pause;
     /// in a filter menu it types the text as the value and applies the menu. For a text or number filter; choose a
-    /// row's choice filter with <c>page.Tb().Select("Filter Status")</c>, or a list filter's choices with
-    /// <see cref="FilterChoicesAsync"/>. Empty text clears the filter.</summary>
+    /// row's choice filter with <c>page.Tb().Select("Filter Status")</c>, a list filter's choices with
+    /// <see cref="FilterChoicesAsync"/>, or a date column's range with <see cref="FilterDatesAsync"/>. Empty text
+    /// clears the filter.</summary>
     public async Task FilterAsync(string column, string text)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -3867,6 +3868,38 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             await Ticks.SetAsync(labels[at].Locator("input"), check);
         }
 
+        await ApplyAsync(panel);
+    }
+
+    /// <summary>Filters the date column with this title to the dates from <paramref name="from"/> to
+    /// <paramref name="to"/>, both included; null leaves that end open, and two nulls clear the range. In the filter
+    /// row it types the dates, and in a filter menu it applies the menu too. A checked Blank stays, and a checked Not
+    /// blank gives way to the range. Then it waits for a <c>DataProvider</c>'s rows.</summary>
+    public async Task FilterDatesAsync(string column, DateOnly? from, DateOnly? to)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var menu = Menu(column);
+        var inMenu = await menu.CountAsync() > 0;
+        var id = await Header(column).GetAttributeAsync("data-column");
+        var filter = inMenu ? menu : Table.Locator($"[data-part=filter][data-column=\"{id}\"]");
+        var range = filter.Locator(".tb-date-range__boxes");
+        // Looked for before the menu opens, so a column of another kind throws at once.
+        if (await range.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The \"{column}\" column has no date range filter. Make a date column "
+                + "Filterable; for another kind of column, use FilterAsync or FilterChoicesAsync.");
+        }
+
+        var dates = new TbDateRangePickerLocator(scope, range);
+        if (!inMenu)
+        {
+            await dates.ChooseAsync(from, to);
+            await WaitForRowsAsync();
+            return;
+        }
+
+        var panel = await OpenAsync(menu);
+        await dates.ChooseAsync(from, to);
         await ApplyAsync(panel);
     }
 

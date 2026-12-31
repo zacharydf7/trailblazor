@@ -116,6 +116,54 @@ public class StaticCallbackCheckTests : BunitContext
         Assert.Equal([Warning("OnClick", "TbRowAction")], Warnings);
     }
 
+    [Fact]
+    public void Render_ShouldWarnAboutComponentsWithoutAttributes_WhenThePageRendersStatically()
+    {
+        RenderPage(AddComponentsWithoutAttributes);
+
+        Assert.Equal([Warning("HiddenChanged", "TbLineSeries"), Warning("MatchesChanged", "TbMediaQuery"),
+            Warning("ViewChanged", "TbXAxis"), Warning("WindowStateChanged", "TbDialogHeader")], Warnings.Order());
+    }
+
+    // Each of these makes the check itself, since it isn't built on TbComponentBase.
+    private static void AddComponentsWithoutAttributes(RenderTreeBuilder builder, TrailPage page)
+    {
+        builder.OpenComponent<TbChart<int>>(0);
+        builder.AddAttribute(1, nameof(TbChart<int>.Title), "Water level");
+        builder.AddAttribute(2, nameof(TbChart<int>.Items), new[] { 1, 2 });
+        builder.AddAttribute(3, nameof(TbChart<int>.X), (Func<int, object>)(day => day));
+        builder.AddAttribute(4, nameof(TbChart<int>.ChildContent), (RenderFragment)(parts =>
+        {
+            parts.OpenComponent<TbXAxis>(0);
+            parts.AddAttribute(1, nameof(TbXAxis.ViewChanged),
+                EventCallback.Factory.Create<ChartView?>(page, page.Save));
+            parts.CloseComponent();
+            parts.OpenComponent<TbLineSeries<int>>(2);
+            parts.AddAttribute(3, nameof(TbLineSeries<int>.Name), "Level");
+            parts.AddAttribute(4, nameof(TbLineSeries<int>.Value), (Func<int, object?>)(day => day));
+            parts.AddAttribute(5, nameof(TbLineSeries<int>.HiddenChanged),
+                EventCallback.Factory.Create<bool>(page, page.Save));
+            parts.CloseComponent();
+        }));
+        builder.CloseComponent();
+        builder.OpenComponent<TbMediaQuery>(5);
+        builder.AddAttribute(6, nameof(TbMediaQuery.Below), Breakpoint.Md);
+        builder.AddAttribute(7, nameof(TbMediaQuery.MatchesChanged),
+            EventCallback.Factory.Create<bool>(page, page.Save));
+        builder.CloseComponent();
+        builder.OpenComponent<TbDialog>(8);
+        builder.AddAttribute(9, nameof(TbDialog.Title), "Trail map");
+        builder.AddAttribute(10, "id", "trail-map");
+        builder.AddAttribute(11, nameof(TbDialog.ChildContent), (RenderFragment)(content =>
+        {
+            content.OpenComponent<TbDialogHeader>(0);
+            content.AddAttribute(1, nameof(TbDialogHeader.WindowStateChanged),
+                EventCallback.Factory.Create<DialogWindowState>(page, page.Save));
+            content.CloseComponent();
+        }));
+        builder.CloseComponent();
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -123,7 +171,11 @@ public class StaticCallbackCheckTests : BunitContext
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: !prerenders));
 
-        RenderPage(AddButton, prerenders ? RenderMode.InteractiveServer : null);
+        RenderPage((builder, page) =>
+        {
+            AddButton(builder, page);
+            AddComponentsWithoutAttributes(builder, page);
+        }, prerenders ? RenderMode.InteractiveServer : null);
 
         Assert.Empty(Warnings);
     }
@@ -160,7 +212,7 @@ public class StaticCallbackCheckTests : BunitContext
         });
 
     private static string Warning(string callback, string component) => $"TrailPage sets {callback} on {component}, "
-        + "but renders it statically, so no user action can run it. Give the page or the whole app an interactive "
+        + "but renders it statically, so the callback never runs. Give the page or the whole app an interactive "
         + "render mode.";
 
     // An app's own field, built on one of Trailblazor's.

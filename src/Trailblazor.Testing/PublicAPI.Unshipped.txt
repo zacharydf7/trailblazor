@@ -16,6 +16,7 @@ Trailblazor.Testing.TbDateTimePickerDriver.ChoosePresetAsync(string! label) -> S
 Trailblazor.Testing.TbDateTimePickerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDateTimePickerDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbDateTimePickerDriver.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.FilterDatesAsync(string! column, System.DateOnly? from, System.DateOnly? to) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbPaginationDriver.RangeText.get -> string?
 Trailblazor.Testing.TbTransferListDriver.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTransferListDriver.MoveUpAsync(params string![]! items) -> System.Threading.Tasks.Task!

@@ -79,10 +79,14 @@ override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
 override Trailblazor.DatePreset<TDate>.ToString() -> string!
 override Trailblazor.RecurrenceJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Trailblazor.Recurrence!
 override Trailblazor.RecurrenceJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Trailblazor.Recurrence! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Trailblazor.TbChartSeries<TItem>.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
+override Trailblazor.TbDialogHeader.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbInPlaceEditor<TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
+override Trailblazor.TbMediaQuery.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbRowAction<TItem>.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbXAxis.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TimeZoneJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.TimeZoneInfo!
 override Trailblazor.TimeZoneJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, System.TimeZoneInfo! value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Trailblazor.DatePreset<TDate>.operator !=(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool

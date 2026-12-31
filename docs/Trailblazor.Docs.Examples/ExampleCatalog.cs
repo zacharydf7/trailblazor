@@ -11222,11 +11222,11 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"bookings\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with an action: `page` each time the user moves to "
                     + "another period, `change_view` each time they switch views, `select` each time they select a "
-                    + "time, `activate` each time they open an event when `OnItemClick` is set, `move` or `resize` "
-                    + "with the input `pointer` or "
-                    + "`keyboard` each time they move an event or its end, `refuse` each time `CanMove` refuses "
-                    + "a drop or a time chosen in \"Change time…\", and `retry` each time they retry a failed load. "
-                    + "Which event, time or date is never recorded.",
+                    + "time, and `activate` each time they open an event when `OnItemClick` is set.",
+                "It also counts `move` or `resize` each time the user moves an event or its end, `refuse` each time "
+                    + "`CanMove` refuses a drop or a time chosen in \"Change time…\", and `retry` each time they retry "
+                    + "a failed load. `page`, `activate`, `move`, `resize` and the Retry button's `retry` also carry "
+                    + "the input `pointer` or `keyboard`. Which event, time or date is never recorded.",
                 "With a `TelemetryName`, each `DataProvider` call runs in a `TbScheduler load` span (see "
                     + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
                     + "`trailblazor.load.duration` with the action `load`. One that throws counts in "
@@ -24248,6 +24248,8 @@ public static class ExampleCatalog
                 "In a filter menu, `FilterAsync(\"Sites\", \"At least\", \"16\")` picks a condition too, and "
                     + "`FilterAsync(\"Sites\", \"At most\", \"8\", FilterJoin.Or, \"At least\", \"40\")` sets two. "
                     + "`FilterAsync(\"Sites\", \"Between\", \"12\", \"24\")` sets a range.",
+                "`FilterDatesAsync(\"Finished\", new(2026, 5, 1), new(2026, 5, 31))` sets a date column's range, in "
+                    + "the filter row or a filter menu. A null leaves that end open, and two nulls clear the range.",
                 "`FilterChoicesAsync(\"Region\", \"North ridge\")` leaves exactly those values picked, in a menu's "
                     + "checkboxes or the filter row's multiple select.",
                 "In the filter row, a choice filter is a select named for its column: `page.Tb().Select(\"Filter "

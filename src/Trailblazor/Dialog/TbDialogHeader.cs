@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor;
 
@@ -13,6 +14,9 @@ public sealed class TbDialogHeader : ComponentBase, IDisposable
     [CascadingParameter]
     private DialogReference? Dialog { get; set; }
 
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     /// <summary>What the header shows.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -25,6 +29,17 @@ public sealed class TbDialogHeader : ComponentBase, IDisposable
 
     private DialogReference Reference => Dialog
         ?? throw new InvalidOperationException($"Put {nameof(TbDialogHeader)} inside a dialog.");
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (AssignedRenderMode is null && StaticCallbackCheck.HasCallback(parameters) && !RendererInfo.IsInteractive)
+        {
+            Services.GetService<StaticCallbackCheck>()?.Check(this, parameters);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized() => Reference.WindowStateAnswered += OnWindowStateChanged;

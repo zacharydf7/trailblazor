@@ -46,3 +46,7 @@ Familiar apps: the editable titles and fields in Jira, Trello and Notion
 ## Testing helpers
 
 - [x] The editor counts each edit, save and cancel in `data-commits` once the app's `OnSave`, `ValueChanged` and `EditingChanged` have finished, and Playwright's `EditAsync`, `SaveAsync` and `CancelAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+
+## Telemetry
+
+- [x] With a `TelemetryName`, saving or canceling with a key says its input is `keyboard`. `InputTelemetryTests.InPlaceEditor_ShouldCountAsTheKeyboard_WhenAKeySavesOrCancels`

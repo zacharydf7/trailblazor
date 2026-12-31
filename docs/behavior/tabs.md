@@ -103,6 +103,10 @@ Familiar apps: Windows property dialogs, browser developer tools, VS Code's sett
 
 - [x] The testing helpers say whether a tab is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a tab selected or closed with a key says its input is `keyboard`. `InputTelemetryTests.Tab_ShouldCountAsTheKeyboard_WhenAKeySelectsOrClosesIt`
+
 ## Not applicable
 
 - A built-in way to move a tab with one pointer and no drag, such as a menu on each tab, since a tab can't hold a button; the tabs page asks the app to offer one, such as Move left and Move right in the tab's panel.

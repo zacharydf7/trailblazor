@@ -30,7 +30,7 @@ Familiar apps: the first-run walkthroughs in Figma and Notion, GitHub's tours of
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, it counts `trailblazor.control.shown` as it first shows, `go_forward` and `go_back` for each press of Next and Back, and `complete` or `skip` as it ends. `TbTourTests.TelemetryName_ShouldCountTheTourShownEachStepAndHowItEnded_WhenGiven`
+- [x] With a `TelemetryName`, it counts `trailblazor.control.shown` as it first shows, `go_forward` and `go_back` for each press of Next and Back, and `complete` or `skip` as it ends. Skipping with Escape says its input is `keyboard`. `TbTourTests.TelemetryName_ShouldCountTheTourShownEachStepAndHowItEnded_WhenGiven`, `InputTelemetryTests.Tour_ShouldCountAsTheKeyboard_WhenEscapeSkipsIt`
 
 ## Testing helpers
 

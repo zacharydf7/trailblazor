@@ -892,8 +892,8 @@ public sealed class TbGridDriver
     /// <summary>Filters the column with this title by this text. In the filter row, it types the text and commits it,
     /// as pressing Enter does, so a text filter applies without waiting for typing to pause; in a filter menu, it types
     /// the text as the value and applies the menu. For a text or number filter; choose a row's choice filter with
-    /// <c>cut.Tb().Select("Filter Status")</c>, or a list filter's choices with <see cref="FilterChoicesAsync"/>.
-    /// </summary>
+    /// <c>cut.Tb().Select("Filter Status")</c>, a list filter's choices with <see cref="FilterChoicesAsync"/>, or a
+    /// date column's range with <see cref="FilterDatesAsync"/>.</summary>
     public async Task FilterAsync(string column, string text)
     {
         if (Menu(column) is not null)
@@ -1046,6 +1046,27 @@ public sealed class TbGridDriver
         }
 
         await ApplyAsync(column);
+    }
+
+    /// <summary>Filters the date column with this title to the dates from <paramref name="from"/> to
+    /// <paramref name="to"/>, both included; null leaves that end open, and two nulls clear the range. In the filter
+    /// row it types the dates, and in a filter menu it applies the menu too. A checked Blank stays, and a checked Not
+    /// blank gives way to the range.</summary>
+    public async Task FilterDatesAsync(string column, DateOnly? from, DateOnly? to)
+    {
+        // Each date typed renders the filter again, so the range is found afresh.
+        IElement? Range() => (Menu(column) ?? FilterCell(column)).QuerySelector(".tb-date-range__boxes");
+        if (Range() is null)
+        {
+            throw new InvalidOperationException($"The \"{column}\" column has no date range filter. Make a date column "
+                + "Filterable; for another kind of column, use FilterAsync or FilterChoicesAsync.");
+        }
+
+        await new TbDateRangePickerDriver(() => Range()!, _scripts).ChooseAsync(from, to);
+        if (Menu(column) is not null)
+        {
+            await ApplyAsync(column);
+        }
     }
 
     private const string ValueSelector =

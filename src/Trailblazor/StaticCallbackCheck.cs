@@ -16,6 +16,7 @@ internal sealed class StaticCallbackCheck(IOptions<TrailblazorOptions> options,
 
     private readonly ConcurrentDictionary<(Type Page, string Callback, MethodInfo Handler), bool> _warned = new();
 
+    // Ask this before RendererInfo, which throws in a bUnit test that doesn't set one.
     public static bool HasCallback(ParameterView parameters)
     {
         foreach (var parameter in parameters)
