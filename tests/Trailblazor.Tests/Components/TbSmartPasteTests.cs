@@ -334,6 +334,24 @@ public class TbSmartPasteTests : BunitContext
     }
 
     [Fact]
+    public async Task PasteAsync_ShouldChooseInTheGroupsType_WhenItsOptionsAreAnotherNumberType()
+    {
+        Finds(new() { ["Price"] = "Ten", ["Prices"] = "Five\nTen" });
+        var cut = RenderForm(builder =>
+        {
+            Field<TbRadioGroup<decimal?>, decimal?>(builder, "Price", Options<TbRadio<int>>(new(5, "Five"),
+                new(10, "Ten")));
+            Field<TbCheckboxGroup<decimal>, IReadOnlyList<decimal>>(builder, "Prices",
+                Options<TbCheckboxItem<int>>(new(5, "Five"), new(10, "Ten")));
+        });
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal(10m, _values["Price"]);
+        Assert.Equal([5m, 10m], Assert.IsAssignableFrom<IReadOnlyList<decimal>>(_values["Prices"]));
+    }
+
+    [Fact]
     public async Task PasteAsync_ShouldChooseTheOptionsNamed_WhenTheModelAnswersWithTheirTexts()
     {
         Finds(new()

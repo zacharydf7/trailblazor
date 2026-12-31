@@ -2,3 +2,4 @@
 const Trailblazor.TbStrings.ToastActionsAvailable = "Toast.ActionsAvailable" -> string!
 Trailblazor.ToastOptions.SecondaryAction.get -> Trailblazor.ToastAction?
 Trailblazor.ToastOptions.SecondaryAction.init -> void
+override Trailblazor.TbToggleItem<TValue>.OnParametersSet() -> void

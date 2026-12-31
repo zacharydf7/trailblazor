@@ -321,14 +321,20 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
         }
     }
 
-    void ISelect.Add(ISelectOption option)
+    object? ISelect.Fit(object? value)
     {
-        if (option.Value is not null && !ItemType.IsInstanceOfType(option.Value))
+        var fitted = GroupValues.ToType(value, ItemType);
+        if (fitted is not null && !ItemType.IsInstanceOfType(fitted))
         {
             throw new InvalidOperationException($"A TbOption's value must be a {ItemType.Name}, the type of its " +
-                $"listbox, but {option.Value} is a {option.Value.GetType().Name}.");
+                $"listbox, but {fitted} is a {fitted.GetType().Name}.");
         }
 
+        return fitted;
+    }
+
+    void ISelect.Add(ISelectOption option)
+    {
         _options.Add(option);
         // The empty list's message goes once the first option comes, and comes back once the last one goes.
         if (_options.Count == 1)

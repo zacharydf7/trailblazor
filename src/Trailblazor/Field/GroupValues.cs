@@ -1,12 +1,14 @@
+using System.Globalization;
+
 namespace Trailblazor;
 
-// Razor types a group item by its literal, so Value="2" is an int even in a group of int?. The group takes the value
-// when it is its own type or that type's nullable, as a select or toggle group does with its options.
+// Razor types a group item by its literal, so Value="2" is an int even in a group of int? or decimal. The group takes a
+// value of its type, even when that type is nullable, and any number its type holds exactly.
 internal static class GroupValues
 {
     public static bool TryFit<T>(object? value, out T fitted)
     {
-        switch (value)
+        switch (ToType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T)))
         {
             case T same:
                 fitted = same;
@@ -19,6 +21,30 @@ internal static class GroupValues
                 return false;
         }
     }
+
+    // The value as that type, when it's a number the type holds exactly, or else the value as it is.
+    public static object? ToType(object? value, Type type)
+    {
+        if (value is null || type.IsInstanceOfType(value) || !NumberTypes.IsNumber(value.GetType())
+            || !NumberTypes.IsNumber(type))
+        {
+            return value;
+        }
+
+        try
+        {
+            var number = Converted(value, type);
+            return number is not null && value.Equals(Converted(number, value.GetType())) ? number : value;
+        }
+        catch (OverflowException)
+        {
+            return value;
+        }
+    }
+
+    private static object? Converted(object value, Type type) =>
+        type != typeof(decimal) ? Convert.ChangeType(value, type, CultureInfo.InvariantCulture)
+        : NumberTypes.TryToDecimal(value, out var number) ? number : null;
 
     public static T Fit<T>(object? value) => TryFit<T>(value, out var fitted)
         ? fitted

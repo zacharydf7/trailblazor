@@ -32,7 +32,9 @@ else
     private ControlTelemetry? _telemetry;
     private TbButtonBase? _button;
 
-    /// <summary>The value the group takes, or adds, when this item is pressed.</summary>
+    /// <summary>The value the group takes, or adds, when this item is pressed. A plain value fits a group of its
+    /// nullable type, and a number fits a group of any number type that holds it exactly, so <c>Value="2"</c> works in
+    /// a group bound to an <c>int?</c> or a <c>decimal</c>.</summary>
     [Parameter, EditorRequired]
     public TValue Value { get; set; } = default!;
 
@@ -80,9 +82,10 @@ else
             throw new InvalidOperationException(
                 $"{nameof(TbToggleItem<TValue>)} must be inside a TbToggleGroup or a TbMultiToggleGroup.");
         }
-
-        Group.Accept(Value);
     }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Group!.Accept(Value);
 
     // A read-only group's items are off but stay focusable, so their state can still be read.
     private bool Off => Disabled || Group!.Disabled || Group.ReadOnly;

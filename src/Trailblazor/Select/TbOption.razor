@@ -10,15 +10,15 @@
 {
     <div @attributes="AdditionalAttributes" id="@OptionId" role="option" data-text="@Text"
          data-keywords="@KeywordLines" aria-label="@(ChildContent is null ? null : Text)" aria-describedby="@DescribedBy"
-         aria-selected="@(Select!.IsSelected(Value) ? "true" : "false")"
-         aria-disabled="@(Disabled || Select.Blocks(Value) ? "true" : null)"
+         aria-selected="@(Select!.IsSelected(Fitted) ? "true" : "false")"
+         aria-disabled="@(Disabled || Select.Blocks(Fitted) ? "true" : null)"
          data-part="option" class="@ClassNames.Join("tb-select__option", Class)" style="@Style" @onclick="ChooseAsync">
         @if (Select.ShowsBox)
         {
             <span aria-hidden="true" class="tb-select__box"></span>
         }
         @Content
-        @if (Select.ShowsCheck && Select.IsSelected(Value))
+        @if (Select.ShowsCheck && Select.IsSelected(Fitted))
         {
             <TbIcon Icon="BuiltInIcons.Check" Size="Size.Small" Tone="Tone.Primary" data-part="check"
                     class="tb-select__check" />
@@ -33,7 +33,7 @@
 else
 {
     @* A native option holds only text, which is its name, so Text replaces the content whenever it's set. *@
-    <option @attributes="AdditionalAttributes" value="@Select!.Format(Value)" selected="@Select.IsSelected(Value)"
+    <option @attributes="AdditionalAttributes" value="@Select!.Format(Fitted)" selected="@Select.IsSelected(Fitted)"
             disabled="@Disabled" class="@Class" style="@Style">
         @if (Text is null)
         {
@@ -57,7 +57,9 @@ else
     private IReadOnlyDictionary<string, object>? _drawnAttributes;
     private ControlTelemetry? _telemetry;
 
-    /// <summary>The value the select or listbox takes when this option is chosen.</summary>
+    /// <summary>The value the select or listbox takes when this option is chosen. A plain value fits a list of its
+    /// nullable type, and a number fits a list of any number type that holds it exactly, so <c>Value="2"</c> works in a
+    /// select bound to an <c>int?</c> or a <c>decimal</c>.</summary>
     [Parameter, EditorRequired]
     public TValue Value { get; set; } = default!;
 
@@ -103,11 +105,13 @@ else
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    private object? Fitted => Select!.Fit(Value);
+
     // What the option shows, in the list and in the select once chosen.
     private RenderFragment Content =>
-        ChildContent ?? (builder => builder.AddContent(0, Text ?? Select!.Format(Value)));
+        ChildContent ?? (builder => builder.AddContent(0, Text ?? Select!.Format(Fitted)));
 
-    object? ISelectOption.Value => Value;
+    object? ISelectOption.Value => Fitted;
 
     bool ISelectOption.Disabled => Disabled;
 
@@ -130,7 +134,7 @@ else
 
     private string? KeywordLines => ItemOption.KeywordsOf(Keywords);
 
-    string? ISelectOption.PlainText => Text ?? (ChildContent is null ? Select!.Format(Value) : null);
+    string? ISelectOption.PlainText => Text ?? (ChildContent is null ? Select!.Format(Fitted) : null);
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -149,7 +153,7 @@ else
     protected override void OnParametersSet()
     {
         // The combobox shows the chosen option, which this option may have just become, stopped being or changed.
-        if (Select!.IsSelected(Value) || !EqualityComparer<TValue>.Default.Equals(Value, _value))
+        if (Select!.IsSelected(Fitted) || !EqualityComparer<TValue>.Default.Equals(Value, _value))
         {
             _value = Value;
             Select.Refresh();
@@ -157,8 +161,8 @@ else
     }
 
     // Draws only when what it shows changed: equal values can format differently, and ChildContent can't be compared.
-    private Drawn Shows => new(Select!.Format(Value), Text, ChildContent is null, Disabled || Select.Blocks(Value),
-        Reason, Select.IsSelected(Value), Class, Style, KeywordLines);
+    private Drawn Shows => new(Select!.Format(Fitted), Text, ChildContent is null, Disabled || Select.Blocks(Fitted),
+        Reason, Select.IsSelected(Fitted), Class, Style, KeywordLines);
 
     /// <inheritdoc />
     protected override bool ShouldRender() => ChildContent is not null || !Shows.Equals(_drawn)
@@ -171,7 +175,7 @@ else
     private async Task ChooseAsync(MouseEventArgs args)
     {
         var input = ControlTelemetry.InputOf(args);
-        if (!Disabled && await Select!.ChooseAsync(Value, input))
+        if (!Disabled && await Select!.ChooseAsync(Fitted, input))
         {
             Telemetry.Used(TelemetryName, input: input);
         }

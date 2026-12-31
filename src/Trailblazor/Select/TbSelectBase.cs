@@ -481,14 +481,20 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     private Task OnFilterTypedAsync(ChangeEventArgs args) => OnTypedAsync(args.Value as string ?? "");
 
-    void ISelect.Add(ISelectOption option)
+    object? ISelect.Fit(object? value)
     {
-        if (option.Value is not null && !ItemType.IsInstanceOfType(option.Value))
+        var fitted = GroupValues.ToType(value, ItemType);
+        if (fitted is not null && !ItemType.IsInstanceOfType(fitted))
         {
             throw new InvalidOperationException($"A TbOption's value must be a {ItemType.Name}, the type of its " +
-                $"select, but {option.Value} is a {option.Value.GetType().Name}.");
+                $"select, but {fitted} is a {fitted.GetType().Name}.");
         }
 
+        return fitted;
+    }
+
+    void ISelect.Add(ISelectOption option)
+    {
         _options.Add(option);
         StateHasChanged();
     }

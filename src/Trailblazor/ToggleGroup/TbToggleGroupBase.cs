@@ -151,11 +151,13 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
         }
     }
 
-    bool IToggleGroup.IsPressed(object? value) => IsPressed(value);
+    private object? Fit(object? value) => GroupValues.ToType(value, ItemType);
+
+    bool IToggleGroup.IsPressed(object? value) => IsPressed(Fit(value));
 
     async Task IToggleGroup.ToggleAsync(object? value)
     {
-        var next = Toggle(value);
+        var next = Toggle(Fit(value));
         if (EqualityComparer<TValue?>.Default.Equals(next, Value))
         {
             return;
@@ -168,7 +170,7 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
 
     void IToggleGroup.Accept(object? value)
     {
-        if (value is not null && !ItemType.IsInstanceOfType(value))
+        if (value is not null && !ItemType.IsInstanceOfType(Fit(value)))
         {
             throw new InvalidOperationException($"{NameInErrors(ShownLabel ?? AriaLabel)} holds {ItemType.Name} "
                 + $"values, but its {nameof(TbToggleItem<>)} \"{value}\" is of type {value.GetType().Name}.");

@@ -102,7 +102,8 @@
     void IRadioGroup.Remove(IGroupOption option) => _options.Remove(option);
 
     private protected override IEnumerable<(string? Text, object? Value)> PasteChoices =>
-        _options.Where(option => !option.Disabled).Select(option => (option.Text, option.Value));
+        _options.Where(option => !option.Disabled)
+            .Select(option => (option.Text, (object?)GroupValues.Fit<TValue>(option.Value)));
 
     // The change event belongs to the chosen TbRadio, so the group re-renders itself for its messages.
     async Task IRadioGroup.SelectAsync(object? value)

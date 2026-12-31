@@ -45,6 +45,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] With `TimeInteractions` on, a disabled item, or one rendered statically, carries no `data-tb-telemetry` mark, so a click on it isn't timed. `InteractionDurationTests.Mark_ShouldBeLeftOff_WhenTheButtonOrMenuItemIsDisabled`, `InteractionDurationTests.Mark_ShouldBeLeftOff_WhenTheControlsRenderStatically`
 - [x] A click on a disabled item leaves the menu open and runs nothing. `MenuTests.Menu_ShouldStayOpenAndDoNothing_WhenADisabledItemIsChosen`
 - [x] With a `Comparer` on a radio group, such as one matching entities by id, a value loaded again still checks its item. `ComparerTests.MenuRadioGroup_ShouldCheckTheReloadedValuesItem_WhenGivenAComparer`
+- [x] A radio item whose value is a number of another type, such as `Value="5"` in a group of `decimal`, checks and chooses that number in the group's type. `NumberLiteralOptionsTests.MenuRadioGroup_ShouldChooseByLiteral_WhenItHoldsAnotherNumberType`
 - [x] Resting on a submenu's item opens the submenu, and focus doesn't go into it. `MenuTests.SubMenu_ShouldOpenWithoutTakingFocus_WhenThePointerRestsOnItsItem`
 - [x] Crossing an item quickly doesn't open its submenu. `MenuTests.SubMenu_ShouldNotOpen_WhenThePointerCrossesItsItemAndLeavesTheMenu`
 - [x] Resting on another item closes an open submenu. `MenuTests.SubMenu_ShouldClose_WhenThePointerRestsOnAnotherItem`

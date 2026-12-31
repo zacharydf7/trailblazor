@@ -101,7 +101,8 @@
     void ICheckboxGroup.Remove(IGroupOption option) => _options.Remove(option);
 
     private protected override IEnumerable<(string? Text, object? Value)> PasteChoices =>
-        _options.Where(option => !option.Disabled).Select(option => (option.Text, option.Value));
+        _options.Where(option => !option.Disabled)
+            .Select(option => (option.Text, (object?)GroupValues.Fit<TItem>(option.Value)));
 
     private protected override bool PastesSeveral => true;
 

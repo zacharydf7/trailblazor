@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -346,7 +347,9 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             {
                 var item = NonNullable(ComponentNesting.Resolved(usage.Component, open).TypeArguments[0]);
                 var held = NonNullable(owner.TypeArguments[0]);
-                if (!Fits(context.Compilation, item, held))
+                usage.Parameters.TryGetValue("Value", out var value);
+                if (!Fits(context.Compilation, item, held)
+                    && !(IsNumber(item) && IsNumber(held) && HoldsExactly(held, value.Value)))
                 {
                     context.ReportDiagnostic(Diagnostic.Create(Rules.ItemTypeMismatch, usage.Location,
                         usage.Component.Name, Shown(item), owner.Name, Shown(held)));
@@ -857,6 +860,36 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 
         var conversion = compilation.ClassifyConversion(item, held);
         return conversion.IsIdentity || conversion.IsReference || conversion.IsBoxing || conversion.IsUnboxing;
+    }
+
+    // Whether the list's type holds the number written in the page, which the list then converts. A number known only
+    // as the page runs may fit, and so may one between decimal and a floating type, as .NET versions convert those
+    // differently and the compiler may run on another version than the page.
+    private static bool HoldsExactly(ITypeSymbol held, IOperation? value)
+    {
+        if (Unwrap(value)?.ConstantValue.Value is not { } number)
+        {
+            return true;
+        }
+
+        var written = Type.GetTypeCode(number.GetType());
+        var type = (TypeCode)Enum.Parse(typeof(TypeCode), held.Name);
+        if (written is < TypeCode.SByte or > TypeCode.Decimal
+            || written == TypeCode.Decimal && type is TypeCode.Single or TypeCode.Double
+            || type == TypeCode.Decimal && written is TypeCode.Single or TypeCode.Double)
+        {
+            return true;
+        }
+
+        try
+        {
+            var converted = Convert.ChangeType(number, type, CultureInfo.InvariantCulture);
+            return number.Equals(Convert.ChangeType(converted, written, CultureInfo.InvariantCulture));
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
     }
 
     private static ITypeSymbol NonNullable(ITypeSymbol type) =>

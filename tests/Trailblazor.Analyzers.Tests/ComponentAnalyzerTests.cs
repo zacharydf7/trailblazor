@@ -898,7 +898,9 @@ public class ComponentAnalyzerTests
     [Theory]
     [InlineData("TbSelect<int?>", "int", false, "")]
     [InlineData("TbSelect<int>", "int?", false, "")]
-    [InlineData("TbSelect<long>", "int", false, "TB007")]
+    [InlineData("TbSelect<long>", "int", false, "")]
+    [InlineData("TbSelect<decimal?>", "double", false, "")]
+    [InlineData("TbSelect<int>", "System.DayOfWeek", false, "TB007")]
     [InlineData("TbSelect<string>", "object", false, "")]
     [InlineData("TbMultiSelect<string>", "int", true, "TB007")]
     [InlineData("TbListBox<string>", "string", true, "")]
@@ -907,6 +909,32 @@ public class ComponentAnalyzerTests
         string type, bool grouped, string expected)
     {
         var ids = await IdsAsync(OptionIn(list, type, grouped));
+
+        Assert.Equal(expected == "" ? [] : [expected], ids);
+    }
+
+    [Theory]
+    [InlineData("int", "double", "2.5", "TB007")]
+    [InlineData("int?", "double", "5.0", "")]
+    [InlineData("byte", "int", "300", "TB007")]
+    [InlineData("decimal", "int", "5", "")]
+    [InlineData("decimal", "double", "2.5", "")]
+    [InlineData("double", "decimal", "2.5m", "")]
+    [InlineData("int", "double", "double.Parse(\"2.5\")", "")]
+    public async Task ComponentAnalyzer_ShouldReportANumberOnlyWhenTheListsTypeCantHoldIt_WhenItsTypeIsAnother(
+        string held, string type, string value, string expected)
+    {
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<TbSelect<{{held}}>>(0);
+            __builder.AddComponentParameter(1, "Label", "Price");
+            __builder.AddAttribute(2, "ChildContent", (RenderFragment)((__builder2) => {
+                __builder2.OpenComponent<TbOption<{{type}}>>(3);
+                __builder2.AddComponentParameter(4, "Value", global::Microsoft.AspNetCore.Components.CompilerServices
+                    .RuntimeHelpers.TypeCheck<{{type}}>({{value}}));
+                __builder2.CloseComponent();
+            }));
+            __builder.CloseComponent();
+            """);
 
         Assert.Equal(expected == "" ? [] : [expected], ids);
     }
@@ -979,13 +1007,15 @@ public class ComponentAnalyzerTests
 
     // Razor infers both types in helpers: the select's from its bound value, the option's from its own value.
     [Theory]
-    [InlineData("\"pine\"", "")]
-    [InlineData("1", "TB007")]
+    [InlineData("\"pine\"", "\"pine\"", "")]
+    [InlineData("\"pine\"", "1", "TB007")]
+    [InlineData("1", "2.5", "TB007")]
+    [InlineData("1", "2.0", "")]
     public async Task ComponentAnalyzer_ShouldCompareInferredTypes_WhenRazorInfersTheSelectsAndOptionsTypes(
-        string value, string expected)
+        string chosen, string value, string expected)
     {
         var ids = await IdsAsync($$"""
-            TypeInference.CreateTbSelect_0(__builder, 0, 1, "pine", 2, (__builder2) => {
+            TypeInference.CreateTbSelect_0(__builder, 0, 1, {{chosen}}, 2, (__builder2) => {
                 TypeInference.CreateTbOption_1(__builder2, 3, 4, {{value}});
             });
             """, """

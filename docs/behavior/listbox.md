@@ -35,6 +35,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 ## Pointer
 
 - [x] Clicking an option chooses it. `ListBoxTests.ListBox_ShouldChooseTheOption_WhenItIsClicked`
+- [x] An option whose value is a number of another type, such as `Value="5"` in a list of `decimal`, is chosen as that number in the list's type. `NumberLiteralOptionsTests.MultiListBox_ShouldChooseByLiteral_WhenItHoldsAnotherNumberType`
 - [x] Options made from `Items` work as `TbOption` children do: clicks, the keys, type-ahead, groups and disabled items, in both list boxes and on a static page. `ListBoxTests.ListBox_ShouldTreatItsItemsAsOptions_WhenTheyComeFromItems`, `ListBoxItemsTests.Choose_ShouldTakeTheItem_WhenItsOptionIsChosen`, `ListBoxItemsTests.Choose_ShouldRefuseTheItem_WhenItemDisabledSaysItCantBeChosen`, `ListBoxItemsTests.Render_ShouldListEachGroupUnderItsName_WhenGivenItemGroup`, `ListBoxItemsTests.Render_ShouldShowTheTemplateAndNameTheOptionByItsText_WhenGivenItemTemplate`, `ListBoxItemsTests.Render_ShouldListTheItemsAfterTheOptionChildren_WhenGivenBoth`, `ListBoxItemsTests.Render_ShouldListTheItemsAddedToTheList_WhenRenderedAgain`, `ListBoxItemsTests.Render_ShouldSayTheListIsEmpty_WhenItsItemsBecomeEmpty`, `ListBoxItemsTests.Render_ShouldMakeNativeOptionsInTheirGroups_WhenRenderedStatically`
 - [x] Clicking the chosen option of a single-selection list keeps it. `TbListBox.cs`
 - [x] Clicking an option of a multiple-selection list toggles it. `TbListBoxTests.Click_ShouldToggleEachOption_WhenAMultipleListboxsOptionsAreClicked`

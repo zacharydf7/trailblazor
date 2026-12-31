@@ -172,8 +172,8 @@ public class TbMultiSelectTests : BunitContext
         var exception = Assert.Throws<InvalidOperationException>(() => Render<TbMultiSelect<long>>(parameters =>
             parameters.Add(select => select.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbOption<int>>(0);
-                builder.AddAttribute(1, nameof(TbOption<int>.Value), 1);
+                builder.OpenComponent<TbOption<string>>(0);
+                builder.AddAttribute(1, nameof(TbOption<string>.Value), "1");
                 builder.CloseComponent();
             }))));
 

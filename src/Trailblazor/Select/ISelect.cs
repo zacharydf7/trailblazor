@@ -2,10 +2,14 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-// TbSelect and TbOption meet through these, so an option's value may be the select's type or its non-nullable form,
-// as an enum option is in a select bound to a nullable enum.
+// TbSelect and TbOption meet through these, so an option's value may be the select's type, its non-nullable form, as
+// an enum option is in a select bound to a nullable enum, or a number of another type.
 internal interface ISelect
 {
+    // An option's value as the select's type, converted when it's a number the type holds exactly. Throws when the
+    // value doesn't fit.
+    object? Fit(object? value);
+
     bool IsSelected(object? value);
 
     // Whether an option that isn't chosen is out of reach for now, as at a multiple select's limit.

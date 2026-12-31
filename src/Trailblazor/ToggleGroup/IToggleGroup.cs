@@ -1,6 +1,7 @@
 namespace Trailblazor;
 
-// A toggle group and its items meet through this, so an item's value may be the group's type or its non-nullable form.
+// A toggle group and its items meet through this, so an item's value may be the group's type, its non-nullable form or
+// a number of another type.
 internal interface IToggleGroup
 {
     Variant Variant { get; }
@@ -17,6 +18,6 @@ internal interface IToggleGroup
 
     Task ToggleAsync(object? value);
 
-    // Throws when an item's value isn't the group's type; called as the item registers.
+    // Throws when an item's value doesn't fit the group's type; called whenever the item's parameters are set.
     void Accept(object? value);
 }

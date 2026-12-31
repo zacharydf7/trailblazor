@@ -48,8 +48,9 @@ internal static class Rules
         "An item's value isn't the type its list holds", "{0}'s value is {1}, but the {2} it's in holds {3}", Usage,
         DiagnosticSeverity.Warning, isEnabledByDefault: true, "The value of an option, toggle item, radio, checkbox " +
         "item or menu radio item must be the type of the select, list box, toggle group, radio group, checkbox " +
-        "group or menu radio group it's in. Razor infers each one's type from its own value, so a value such as 1 " +
-        "in a list of strings makes an option of int, which throws as it renders.", Guide + "tb007");
+        "group or menu radio group it's in, or a number the type holds exactly. Razor infers each one's type from " +
+        "its own value, so a value such as 1 in a list of strings makes an option of int, which throws as it " +
+        "renders.", Guide + "tb007");
 
     public static readonly DiagnosticDescriptor SliderNotANumber = new("TB008", "A slider holds something other " +
         "than a number", "{0} holds {1}, but a slider needs a number type", Usage, DiagnosticSeverity.Warning,

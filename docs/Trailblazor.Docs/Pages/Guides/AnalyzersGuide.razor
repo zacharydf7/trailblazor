@@ -96,8 +96,8 @@
                     <tr id="tb007">
                         <th scope="row">TB007</th>
                         <td>
-                            An option's value isn't the type its select or list box holds, or the value of a toggle
-                            item, radio, checkbox item or menu radio item isn't its group's type, such as
+                            An option's value doesn't fit the type its select or list box holds, or the value of a
+                            toggle item, radio, checkbox item or menu radio item doesn't fit its group's, such as
                             <code>Value="1"</code> in a list of strings. Razor infers each item's type from its own
                             value, not from its list's, so the item throws as it renders.
                         </td>
@@ -364,6 +364,11 @@
             <li>
                 TB007 likewise stays quiet when one of your components sits between an item and its list, since that
                 component may put the item in a list of its own.
+            </li>
+            <li>
+                A list takes a number of another type when its own type holds that number exactly, and throws when it
+                doesn't. TB007 reports <code>Value="2.5"</code> in a list of <code>int</code>, but it can't check a
+                number known only as the page runs, such as <code>Value="@@_price"</code>.
             </li>
             <li>
                 TB007 can't check a string value written as text, such as <code>Value="week"</code>: Razor reads it

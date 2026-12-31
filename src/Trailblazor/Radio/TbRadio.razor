@@ -16,7 +16,8 @@
 
 @code {
     /// <summary>The value the group takes when this option is chosen. A plain value fits a group of its nullable type,
-    /// such as <c>Value="2"</c> in a group bound to an <c>int?</c>; a null option names its type, as with
+    /// and a number fits a group of any number type that holds it exactly, so <c>Value="2"</c> works in a group bound
+    /// to an <c>int?</c> or a <c>decimal</c>. A null option names its type, as with
     /// <c>TValue="int?" Value="null"</c>.</summary>
     [Parameter, EditorRequired]
     public TValue Value { get; set; } = default!;
