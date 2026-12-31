@@ -826,12 +826,34 @@ public class TbDateRangePickerTests : BunitContext
 
         Assert.Equal([true], opens);
         Assert.Empty(handle.Invocations["setOpen"]);
+        // A parent that binds Open gives the same value back, which could reopen a calendar closed since.
         cut.Render(parameters => parameters.Add(picker => picker.Open, true));
-        Assert.Equal([true], handle.Invocations["setOpen"].Select(call => (bool)call.Arguments[0]!));
+        Assert.Empty(handle.Invocations["setOpen"]);
         await cut.InvokeAsync(() => events().OnToggle(false));
         cut.Render(parameters => parameters.Add(picker => picker.Label, "Trip"));
         Assert.Equal([true, false], opens);
-        Assert.Single(handle.Invocations["setOpen"]);
+        Assert.Empty(handle.Invocations["setOpen"]);
+    }
+
+    [Fact]
+    public async Task Open_ShouldOpenAndCloseTheCalendar_WhenTheParentGivesANewValue()
+    {
+        var (handle, events) = SetUpScript();
+        var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Label, "Trip")
+            .Add(picker => picker.Open, true));
+        IEnumerable<bool> Calls() => handle.Invocations["setOpen"].Select(call => (bool)call.Arguments[0]!);
+        Assert.Equal([true], Calls());
+
+        cut.Render(parameters => parameters.Add(picker => picker.Open, false));
+        Assert.Equal([true, false], Calls());
+
+        cut.Render(parameters => parameters.Add(picker => picker.Open, true));
+        await cut.InvokeAsync(() => events().OnToggle(false));
+        cut.Render(parameters => parameters.Add(picker => picker.Open, false));
+        Assert.Equal([true, false, true], Calls());
+
+        cut.Render(parameters => parameters.Add(picker => picker.Open, true));
+        Assert.Equal([true, false, true, true], Calls());
     }
 
     [Fact]

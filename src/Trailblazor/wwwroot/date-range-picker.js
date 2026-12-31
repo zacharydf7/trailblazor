@@ -134,6 +134,14 @@ export function createDateRangePicker(panel, events) {
             panel.hidePopover();
         }
     };
+    // So does tabbing on from the button before the calendar has taken focus. A press on the button in Safari moves
+    // focus to an element around it, and its click closes the calendar.
+    const onTriggerFocusOut = event => {
+        if (event.relatedTarget && !panel.contains(event.relatedTarget) && !event.relatedTarget.contains(trigger)
+            && panel.matches(':popover-open')) {
+            panel.hidePopover();
+        }
+    };
     // A render can remove or reuse the focused button, or set the range's start, so focus and the preview are fixed.
     const renders = new MutationObserver(() => {
         if (openedFrom && currentDay()) {
@@ -201,6 +209,7 @@ export function createDateRangePicker(panel, events) {
     panel.addEventListener('pointercancel', preview.drop);
     panel.addEventListener('pointerdown', onPointerDown);
     trigger.addEventListener('pointerdown', onTriggerPointerDown);
+    trigger.addEventListener('focusout', onTriggerFocusOut);
     // A calendar clicked open before this script attached missed its toggle, so it is replayed.
     if (panel.matches(':popover-open')) {
         onToggle({ newState: 'open' });
@@ -233,6 +242,7 @@ export function createDateRangePicker(panel, events) {
             panel.removeEventListener('pointercancel', preview.drop);
             panel.removeEventListener('pointerdown', onPointerDown);
             trigger.removeEventListener('pointerdown', onTriggerPointerDown);
+            trigger.removeEventListener('focusout', onTriggerFocusOut);
         },
     });
 }

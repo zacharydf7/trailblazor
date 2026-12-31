@@ -223,6 +223,50 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(panel.Locator(":focus")).ToHaveCountAsync(0);
     }
 
+    // The busy page has the Tab waiting as the calendar opens, so it can come before the calendar's toggle event.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DateRangePicker_ShouldCloseAndLeaveFocusAlone_WhenTheTabComesAsItOpens(string browser)
+    {
+        var page = await OpenAsync(browser, "/pickers-open?mode=server");
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Choose dates" });
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.EvaluateAsync("""
+            trigger => {
+                trigger.focus();
+                setTimeout(() => {
+                    trigger.click();
+                    const until = performance.now() + 500;
+                    while (performance.now() < until) { }
+                });
+            }
+            """);
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator(".tb-date-range__panel [role=grid]").First).ToBeAttachedAsync();
+
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Open the range" })).ToBeFocusedAsync();
+    }
+
+    // The click reaches the server before the browser has the render that says the calendar closed.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DateRangePicker_ShouldOpenAgainFromCode_WhenTheUserHasJustClosedIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/pickers-open?mode=server");
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Choose dates" });
+        var open = page.GetByRole(AriaRole.Button, new() { Name = "Open the range" });
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await open.ClickAsync();
+        await Expect(page.Locator(".tb-date-range__panel [role=grid] :focus")).ToHaveCountAsync(1);
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await open.ClickAsync();
+
+        await Expect(page.Locator(".tb-date-range__panel [role=grid] :focus")).ToHaveCountAsync(1);
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ListBoxLocator_ShouldReadOnlyTheMatches_WhenAFilterIsStillWaitingForTheServer(string browser)
     {

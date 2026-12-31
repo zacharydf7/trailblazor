@@ -24,6 +24,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private string? _endError;
     private bool _open;
     private bool _lastOpen;
+    private bool _openFromParent;
     private DateOnly _firstMonth;
     private DateOnly _focus;
     private DateOnly? _anchor;
@@ -232,6 +233,13 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         {
             Popup.Draw();
         }
+
+        // Noted here, since two changes can come before the browser has the first one's render.
+        if (Open != _lastOpen)
+        {
+            _lastOpen = Open;
+            _openFromParent = Open != _open;
+        }
     }
 
     /// <inheritdoc />
@@ -248,17 +256,21 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
                 await AttachAsync();
             }
 
-            // The browser opens and closes the calendar, so a new Open from the parent goes to its script.
-            if (_handle is not null && Open != _lastOpen)
+            // The browser opens and closes the calendar, so a new Open from the parent goes to its script. One the
+            // browser reported itself doesn't: sent back late, it would reopen a calendar the user has closed since.
+            if (_handle is not null && _openFromParent)
             {
-                _lastOpen = Open;
-                _open = Open;
-                await _handle.InvokeVoidAsync("setOpen", Open);
-                if (!Open)
+                _openFromParent = false;
+                if (Open != _open)
                 {
-                    ShowValue();
-                    StateHasChanged();
-                    await ReportMonthAsync();
+                    _open = Open;
+                    await _handle.InvokeVoidAsync("setOpen", Open);
+                    if (!Open)
+                    {
+                        ShowValue();
+                        StateHasChanged();
+                        await ReportMonthAsync();
+                    }
                 }
             }
 
