@@ -161,6 +161,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     // Neither of its two boxes is the field's one control, so an id it is given stays on its root.
     private protected override bool IdNamesControl => false;
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override bool Pastable => SmartPasteField.Takes(typeof(TDateTime));
 
     // Its boxes don't go through TryParse, so a pasted value gets the checks they make: a disabled date is refused,

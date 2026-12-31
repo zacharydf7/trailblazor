@@ -9,7 +9,7 @@ import './force-load.js';
 import './password-reveal.js';
 import './code-field.js';
 import './form.js';
-import { focusMarkedForms, forgetMarks } from './static-form.js';
+import { focusMarkedForms, forgetMarks, showEachFormsChecks } from './static-form.js';
 import './file-upload.js';
 import './accordion.js';
 import './pagination.js';
@@ -141,6 +141,7 @@ export function afterWebStarted(blazor) {
         watchPageWidths();
         settleStaticPanelStops();
         forgetMarks();
+        showEachFormsChecks();
         // AutoFocus first, so a failed post's first error takes focus last.
         focusMarksOnPage();
         focusMarkedForms();

@@ -327,6 +327,15 @@ jobs:
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.Tests
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.PdfViewer.Tests
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.Testing.Server.Tests
+      # Blazor checks a static form in the browser only on .NET 11, so the browser tests for that run here. The
+      # build also publishes the trimmed app, which fails on a trim warning that only .NET 11's trimmer gives.
+      - run: dotnet build --configuration Release -p:TestDotNet11=true tests/Trailblazor.BrowserTests
+      - run: pwsh tests/Trailblazor.BrowserTests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+      - run: >-
+          dotnet tests/Trailblazor.BrowserTests/bin/Release/net11.0/Trailblazor.BrowserTests.dll
+          -class "*.StaticFormChecksTests"
+        env:
+          TRAILBLAZOR_BROWSERS: chromium
 
   # The dotnet new template, packed with the packages, creates apps that build and pass their bUnit and Playwright
   # tests. The script installs Chromium for the generated tests, with its system libraries, once an app is built.

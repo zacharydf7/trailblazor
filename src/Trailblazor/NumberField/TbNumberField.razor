@@ -366,6 +366,8 @@
         }
     }
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override bool Pastable => SmartPasteField.Takes(typeof(TValue));
 
     // The full value, which the display format could round, written as the field reads it, and times 100 for a

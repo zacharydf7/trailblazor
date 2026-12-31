@@ -1,0 +1,93 @@
+@page "/static-form-checks"
+@attribute [ExcludeFromInteractiveRouting]
+@using System.ComponentModel.DataAnnotations
+
+@* On .NET 11, Blazor's script checks the form before it posts; "Save unchecked" posts it to the server as it is. *@
+<TbForm Model="Trip" FormName="checks" DataAnnotations Validator="FindTaken" OnValidSubmit="Save"
+        data-enhance="@(Enhanced ? "" : null)">
+    <TbValidationSummary />
+    @* These two render after the ones below, which aren't in a component of their own. *@
+    <TbFieldRow>
+        <TbTextField Label="Name" @bind-Value="Trip!.Name" HelperText="As on the sign." />
+        <TbTextField Label="Email" @bind-Value="Trip!.Email" ShowValidationStatus ValidMessage="Looks right."
+                     ValidationAsync="@((_, _) => Task.FromResult<IEnumerable<string>>([]))" />
+    </TbFieldRow>
+    <TbTextField Label="Contact" @bind-Value="Trip!.Contact" Required RequiredMessage="Say who to call." />
+    <TbTextField Label="Permit" @bind-Value="Trip.Permit" Invalid />
+    <TbNumberField Label="Budget" @bind-Value="Trip.Budget" Format="N0" />
+    <TbSelect Label="Difficulty" @bind-Value="Trip.Difficulty" Placeholder="Choose one" Required>
+        <TbOption Value="@("Easy")">Easy</TbOption>
+        <TbOption Value="@("Hard")">Hard</TbOption>
+    </TbSelect>
+    @* Its rule comes with the answer to a post. *@
+    @if (Trip.Difficulty == "Hard")
+    {
+        <TbTextField Label="Guide" @bind-Value="Trip.Guide" />
+    }
+    <TbRadioGroup Label="Season" @bind-Value="Trip.Season" Required>
+        <TbRadio Value="@("Summer")">Summer</TbRadio>
+        <TbRadio Value="@("Winter")">Winter</TbRadio>
+    </TbRadioGroup>
+    <TbCheckbox Label="Dogs allowed" @bind-Value="Trip.Dogs" />
+    <ValidationMessage For="() => Trip.Dogs" />
+    <TbTextField Label="Notes" @bind-Value="Trip.Notes" />
+    <TbButton Type="ButtonType.Submit" LoadingLabel="Saving">Save</TbButton>
+    <TbButton Type="ButtonType.Submit" formnovalidate>Save unchecked</TbButton>
+    <TbButton Type="ButtonType.Reset">Start over</TbButton>
+</TbForm>
+<output data-testid="saved">@_saved</output>
+
+@code {
+    private string? _saved;
+
+    [SupplyParameterFromForm]
+    private TripPlan? Trip { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Enhanced { get; set; }
+
+    protected override void OnInitialized() => Trip ??= new();
+
+    private void Save() => _saved = $"{Trip!.Name}, {Trip.Budget}, {Trip.Difficulty}, {Trip.Season}";
+
+    private static Task<IDictionary<string, string[]>> FindTaken(object model, string? property,
+        CancellationToken token)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (((TripPlan)model).Name is "Ridge loop" or "Lake loop")
+        {
+            errors["Name"] = [$"{((TripPlan)model).Name} is taken."];
+        }
+
+        return Task.FromResult<IDictionary<string, string[]>>(errors);
+    }
+
+    private sealed class TripPlan
+    {
+        [Required, StringLength(12)]
+        public string? Name { get; set; }
+
+        [EmailAddress(ErrorMessage = "Enter an email address.")]
+        public string? Email { get; set; } = "ada@example.com";
+
+        public string? Contact { get; set; }
+
+        public string? Permit { get; set; }
+
+        [Range(0, 5000)]
+        public int Budget { get; set; } = 1200;
+
+        public string? Difficulty { get; set; }
+
+        [StringLength(12)]
+        public string? Guide { get; set; }
+
+        public string? Season { get; set; }
+
+        [Required]
+        public bool Dogs { get; set; }
+
+        [StringLength(12, ErrorMessage = "Keep it to 12.")]
+        public string? Notes { get; set; }
+    }
+}

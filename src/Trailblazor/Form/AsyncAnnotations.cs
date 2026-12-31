@@ -35,11 +35,13 @@ internal static class AsyncAnnotations
         .GetMethod("RegisterAsyncFieldValidator", [.. OneField, typeof(Func<CancellationToken, Task>)])
         ?.CreateDelegate<FieldCheck>();
 
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
-    private static readonly Type? AttributeType = Type.GetType(
-        "System.ComponentModel.DataAnnotations.AsyncValidationAttribute, System.ComponentModel.Annotations");
+    private const string AttributeName =
+        "System.ComponentModel.DataAnnotations.AsyncValidationAttribute, System.ComponentModel.Annotations";
 
-    private static readonly MethodInfo? GetResult = AttributeType?.GetMethod("GetValidationResultAsync",
+    private static readonly Type? AttributeType = Type.GetType(AttributeName);
+
+    // Looked up from the name in one expression, so a trimmed app keeps this method and none of the others.
+    private static readonly MethodInfo? GetResult = Type.GetType(AttributeName)?.GetMethod("GetValidationResultAsync",
         [typeof(object), typeof(ValidationContext), typeof(CancellationToken)]);
 
     public static bool Supported => Validate is not null;

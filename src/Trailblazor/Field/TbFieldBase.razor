@@ -105,6 +105,10 @@
                     }
                 </div>
             }
+            @if (BrowserCheck is { } check)
+            {
+                @CheckedInBrowser(check, PlaceForCheck(check.Name, errorClass))
+            }
             @if (Errors.Count > 0)
             {
                 <div data-part="error" id="@ErrorId" class="@ClassNames.Join("tb-field__error", errorClass)">
@@ -119,6 +123,19 @@
                         </div>
                     }
                 </div>
+            }
+        </text>;
+
+    // On a static page, .NET 11's script puts its message here, and static-form.js shows it as the error. It comes
+    // before the server's error: after it, an enhanced post's answer that adds that error would reuse this element for
+    // it. The script makes an element without a role and aria-live an alert, which the server's error isn't.
+    private RenderFragment PlaceForCheck(string name, string? errorClass) =>
+        @<text>
+            <div id="@($"{FieldId}-check")" class="@ClassNames.Join("tb-field__error", errorClass)"
+                 data-valmsg-for="@name" data-invalid="@(Invalid ? "" : null)" role="" aria-live="off" hidden></div>
+            @if (ShowsStatus)
+            {
+                <template data-tb-error-icon><TbIcon Icon="ErrorIcon" Size="Size.Small" /></template>
             }
         </text>;
 }

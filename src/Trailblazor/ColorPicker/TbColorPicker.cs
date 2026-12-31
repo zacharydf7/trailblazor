@@ -315,6 +315,8 @@ public partial class TbColorPicker : IAsyncDisposable
 
     private static string Invariant(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-color-picker");
 
     /// <inheritdoc />

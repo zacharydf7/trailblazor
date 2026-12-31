@@ -396,7 +396,8 @@ The packages are built for .NET 10, and an app on .NET 11 uses the same ones. CI
 projects, and the packages they use, with the .NET 11 SDK and runs those tests on .NET 11. To do the same with that SDK
 installed beside the .NET 10 one, set `version` in `global.json` to `11.0.100` without committing it, then run
 `dotnet test --project tests/Trailblazor.Tests -p:TestDotNet11=true`. The property moves every project under `tests` to
-.NET 11, so with `--project tests/Trailblazor.BrowserTests` it runs the browser tests there, which CI doesn't.
+.NET 11, so with `--project tests/Trailblazor.BrowserTests` it runs the browser tests there. Of those, CI runs only
+`StaticFormChecksTests`, for the checks Blazor's script makes on .NET 11 alone.
 
 ## Download size budgets
 

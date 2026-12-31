@@ -250,6 +250,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         builder.CloseComponent();
     };
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     // A label's for attribute can't point at the interactive combobox, which names itself with aria-labelledby.
     private protected override bool LabelTargetsInput => !RendererInfo.IsInteractive;
 

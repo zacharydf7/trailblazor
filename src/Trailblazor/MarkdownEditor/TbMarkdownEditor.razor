@@ -234,6 +234,8 @@
         await _input.FocusAsync();
     }
 
+    private protected override InputChecks InputChecks => InputChecks.Annotations;
+
     private protected override string FieldModifiers => $"{base.FieldModifiers} tb-markdown-editor-field";
 
     /// <inheritdoc />

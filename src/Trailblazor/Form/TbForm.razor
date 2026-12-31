@@ -32,6 +32,7 @@
             </CascadingValue>
         </CascadingValue>
     </CascadingValue>
+    @BrowserRulesHost
     @* Enter in a field presses the form's first submit button. This one comes last, so in a stepper's step Enter
        presses it, and so Next or Finish, only when the form has none inside it. It's visually hidden rather than
        display: none, since Safari ignores a button that isn't rendered. *@
@@ -81,6 +82,9 @@
     // until it ends.
     private int _edits;
     private FormReporter? _reporter;
+    private FormBrowserRules? _browserRules;
+    private readonly List<FormBrowserCheck> _browserChecks = [];
+    private bool? _canCheckInBrowser;
     // The model's own check from the last report, kept until a value may have changed.
     private bool? _modelPasses;
     private ControlTelemetry? _telemetry;
@@ -129,7 +133,8 @@
     /// the app calls <c>AddValidation</c> and marks the model <c>[ValidatableType]</c>, both also check its nested
     /// objects, except with <see cref="ValidateRenderedFieldsOnly"/>, which checks only the rendered fields'
     /// properties. On .NET 11, a submit and <see cref="ValidateAsync()"/> also wait for annotations built on
-    /// <c>AsyncValidationAttribute</c>, and one that throws makes the validation fail.</summary>
+    /// <c>AsyncValidationAttribute</c>, and one that throws makes the validation fail. There, Blazor's script also
+    /// checks most fields of a static page's form in the browser before it posts.</summary>
     [Parameter]
     public bool DataAnnotations { get; set; }
 
@@ -315,6 +320,43 @@
         builder.AddComponentReferenceCapture(2, reporter => _reporter = (FormReporter)reporter);
         builder.CloseComponent();
     };
+
+    private RenderFragment BrowserRulesHost => builder =>
+    {
+        if (CanCheckInBrowser)
+        {
+            builder.OpenComponent<FormBrowserRules>(0);
+            builder.AddComponentParameter(1, nameof(FormBrowserRules.Form), this);
+            builder.AddComponentReferenceCapture(2, rules => _browserRules = (FormBrowserRules)rules);
+            builder.CloseComponent();
+        }
+    };
+
+    // On .NET 11, Blazor's script can check the form before it posts from a static page.
+    private bool CanCheckInBrowser => _canCheckInBrowser ??= !RendererInfo.IsInteractive && AssignedRenderMode is null
+        && BrowserChecks.On(Services);
+
+    // It checks only a form that validates its model's annotations, as with Blazor's own inputs. A
+    // DataAnnotationsValidator in the form adds this key to Properties unless its DisableClientValidation is on.
+    internal bool ChecksInBrowser => CanCheckInBrowser
+        && (DataAnnotations || _editContext.Properties.TryGetValue(typeof(DataAnnotationsValidator), out _));
+
+    internal string? BrowserRules() => _browserChecks.Count == 0 ? null
+        : BrowserChecks.RulesFor(_editContext, _browserChecks.Select(field => field.Check), Services);
+
+    internal void Add(FormBrowserCheck check)
+    {
+        _browserChecks.Add(check);
+        // A summary drawn before the form's validator has no list for the script yet.
+        foreach (var summary in _summaries)
+        {
+            summary.Refresh();
+        }
+    }
+
+    internal void Remove(FormBrowserCheck check) => _browserChecks.Remove(check);
+
+    internal void RefreshBrowserRules() => _browserRules?.Refresh();
 
     // The browser's reset would clear the inputs and leave what they're bound to, so the fields do it instead. A
     // component can't take @onreset:preventDefault, so the attribute it compiles to goes in by name.

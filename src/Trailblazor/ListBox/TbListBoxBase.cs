@@ -82,6 +82,8 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
 
     private protected override bool PastesSeveral => Multiple;
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     // A label's for attribute can't point at the interactive listbox, which names itself with aria-labelledby.
     private protected override bool LabelTargetsInput => !RendererInfo.IsInteractive;
 

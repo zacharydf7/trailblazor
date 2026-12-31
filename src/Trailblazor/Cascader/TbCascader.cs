@@ -228,6 +228,8 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     private protected override bool SameValue(TValue? value, TValue? other) =>
         OptionValues.Same(Comparer, value, other);
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-cascader");
 
     private bool Ends(CascaderItem<TValue> item) => item.Children.Count == 0;

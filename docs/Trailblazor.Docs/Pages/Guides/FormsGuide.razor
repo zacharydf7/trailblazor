@@ -16,6 +16,7 @@
         <TbTableOfContentsItem TargetId="error-summary" Text="Error summary" />
         <TbTableOfContentsItem TargetId="submit-in-progress" Text="A submit in progress" />
         <TbTableOfContentsItem TargetId="static-form-posts" Text="Static form posts" />
+        <TbTableOfContentsItem TargetId="static-form-checks" Text="Checks before a static post" />
         <TbTableOfContentsItem TargetId="leave-the-submit-button-on" Text="Leave the submit button on" />
         <TbTableOfContentsItem TargetId="wording" Text="Wording labels, hints and messages" />
         <TbTableOfContentsItem TargetId="choosing-a-list-field" Text="Choosing a list field" />
@@ -487,6 +488,54 @@
                 static form. On .NET 11, the app doesn't need it, since ASP.NET Core refuses posts from other sites
                 itself. <a href="recipes/keep-bots-off#antiforgery">Keep bots off a public form</a> says when to add it
                 anyway.
+            </li>
+        </ul>
+
+        <DocsHeading Id="static-form-checks" Text="Checks before a static post" Class="docs-section" />
+        <TbText>
+            On .NET 11, Blazor's script can check a static form in the browser: a field as its value changes, and every
+            field on a submit. A <code>TbForm</code> with <code>DataAnnotations</code>, or with a
+            <code>DataAnnotationsValidator</code> inside, takes part with nothing to set up. The fields and a
+            <code>TbValidationSummary</code> show the same messages as when the server finds the mistake, a submit
+            moves focus to the first one, and each message goes away as its field is fixed. The server still checks
+            every post.
+        </TbText>
+        <ul>
+            <li>
+                <strong>The browser checks</strong> that a required field isn't empty, in text, number, code, date,
+                time, duration and color fields, mention inputs, Markdown editors, autocompletes, cascaders, selects
+                and list boxes. In mention inputs, Markdown editors, and text fields bound to a string with no
+                <code>Mask</code>, it also checks <code>[StringLength]</code>, <code>[RegularExpression]</code>,
+                <code>[EmailAddress]</code>, <code>[Compare]</code> and the other annotations Blazor's script knows.
+            </li>
+            <li>
+                <strong>The server checks the rest</strong>: other fields, such as date range pickers, radio groups,
+                ratings and file uploads; other annotations on a number, date or select, such as <code>[Range]</code>;
+                a field's <code>Min</code>, <code>Max</code>, <code>Validation</code> and <code>ValidationAsync</code>;
+                and the form's <code>Validator</code>. Their messages come back with the post.
+            </li>
+            <li>
+                <strong>Your own annotation</strong> joins in, in the fields whose annotations the browser checks:
+                implement <code>IClientValidationRuleProvider</code> on it, and register the check with
+                <code>Blazor.formValidation.addValidator</code>.
+            </li>
+            <li>
+                <strong>No handler runs</strong> for a submit the browser stops, <code>OnSubmit</code> and
+                <code>OnInvalidSubmit</code> included, and focus moves to the first message even with
+                <code>OnSubmit</code>. A summary you build yourself doesn't show what the browser finds;
+                <code>TbValidationSummary</code> does.
+            </li>
+            <li>
+                <strong>To turn it off</strong> for one button, add <code>formnovalidate</code> to that button. The
+                server still checks what it posts, so a Save draft button also needs a form with <code>OnSubmit</code>.
+                For a form, put <code>&lt;DataAnnotationsValidator DisableClientValidation="true" /&gt;</code> inside it
+                in place of <code>DataAnnotations</code>. For the whole app, set
+                <code>DisableClientValidation</code> in <code>AddRazorComponents</code>.
+            </li>
+            <li>
+                <strong>Telemetry</strong> doesn't count a submit the browser stops, since the server never hears of it.
+                Expect fewer <code>invalid</code> outcomes in <code>trailblazor.form.submitted</code>, and fewer in
+                <code>trailblazor.field.invalid</code>, once the app moves to .NET 11.
             </li>
         </ul>
 

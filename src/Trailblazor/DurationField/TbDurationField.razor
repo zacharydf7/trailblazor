@@ -246,6 +246,8 @@
         };
     }
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-duration-field");
 
     // Whole seconds of what the field shows, since a screen reader's value is a number.

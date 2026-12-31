@@ -72,10 +72,11 @@ public partial class ScriptWindowsTests
         Assert.Empty(PageLines.Except(asked));
     }
 
-    // Events only the page's own window has: Blazor's reconnect notice, the page being left or shown again, and
-    // find-in-page revealing a hidden panel, which only a static page has and a popped-out panel is always interactive.
+    // Events only the page's own window has: Blazor's reconnect notice, and the page being left or shown again. The
+    // last two happen only on a static page, where nothing pops out: find-in-page reveals a hidden panel, or Blazor's
+    // script has checked a form.
     private static readonly HashSet<string> PageEvents =
-        ["components-reconnect-state-changed", "pagehide", "pageshow", "beforematch"];
+        ["components-reconnect-state-changed", "pagehide", "pageshow", "beforematch", "validationcomplete"];
 
     // By event type only: a type pop-out.js sends on only as it captures needs a capturing listener on the page, and
     // one it sends on only to the page's window needs a listener there.

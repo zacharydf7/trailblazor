@@ -557,6 +557,26 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private string ShownAs(string message) => _modelRequiredCopies.Contains(message) ? RequiredText
         : FieldSettings.Reworded(_field!.Value, message);
 
+    // What a script can check on the input the field posts from a static page.
+    private protected virtual InputChecks InputChecks => InputChecks.None;
+
+    // What .NET 11's script checks before a static form posts, or null when only the server checks the field.
+    private BrowserCheck? BrowserCheck => InputChecks != InputChecks.None && Form?.ChecksInBrowser == true
+        && _field is { } bound && InputName is { } name
+            ? new(bound, name, IsRequired && !CantChange && !ReadOnly ? RequiredText : null,
+                InputChecks == InputChecks.Annotations ? ShownAs : null)
+            : null;
+
+    // FormBrowserCheck is internal, so Razor can't name it.
+    private RenderFragment CheckedInBrowser(BrowserCheck check, RenderFragment place) => builder =>
+    {
+        builder.OpenComponent<FormBrowserCheck>(0);
+        builder.AddComponentParameter(1, nameof(FormBrowserCheck.Form), Form);
+        builder.AddComponentParameter(2, nameof(FormBrowserCheck.Check), check);
+        builder.AddComponentParameter(3, nameof(FormBrowserCheck.ChildContent), place);
+        builder.CloseComponent();
+    };
+
     // Once the field has checked itself while empty and required, its messages hold the required one.
     private bool ShowsRequiredMessage => MissesRequired && _messages.Count > 0;
 

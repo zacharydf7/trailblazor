@@ -3009,6 +3009,10 @@
         border-radius: var(--tb-radius-md);
     }
 
+    :is(.tb-validation-summary, .tb-validation-summary__list)[hidden] {
+        display: none;
+    }
+
     .tb-validation-summary__title {
         margin: 0;
         font-weight: var(--tb-font-weight-semibold);
@@ -5447,6 +5451,10 @@
 
     .tb-field__status {
         color: var(--tb-color-text-muted);
+    }
+
+    .tb-field__status[hidden] {
+        display: none;
     }
 
     .tb-field__status[data-status="valid"] {

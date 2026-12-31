@@ -658,7 +658,8 @@
                 or used. A labeled <code>TbForm</code>'s posts are counted, since the server handles each one:
                 <code>trailblazor.form.submitted</code> with <code>valid</code> or <code>invalid</code>, and on an
                 invalid one, <code>trailblazor.field.invalid</code> for each labeled field with an error. Static
-                sign-in and sign-up forms are often where those counts matter most.
+                sign-in and sign-up forms are often where those counts matter most. On .NET 11, a submit
+                <a href="guides/forms#static-form-checks">the browser stops</a> isn't counted.
             </li>
         </ul>
 

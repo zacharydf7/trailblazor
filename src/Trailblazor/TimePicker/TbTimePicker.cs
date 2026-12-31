@@ -139,6 +139,8 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
         }
     }
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override bool Pastable => SmartPasteField.Takes(typeof(TTime));
 
     private protected override string? FormatValue(TTime? value) =>

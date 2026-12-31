@@ -411,6 +411,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private protected override bool SameValue(TValue? value, TValue? other) =>
         OptionValues.Same(Comparer, value, other);
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-autocomplete");
 
     // With FreeText, pasted text is taken as typed text is.

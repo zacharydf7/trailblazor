@@ -11718,7 +11718,8 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "With a `FormName`, it posts as a static form. The fields check themselves on the server, and the "
-                    + "page comes back with their messages.",
+                    + "page comes back with their messages. On .NET 11, with `DataAnnotations`, the browser [checks "
+                    + "most fields first](guides/forms#static-form-checks).",
                 "As the page loads, the library's script moves focus to the first error, with no circuit needed. "
                     + "With `OnSubmit`, the script moves focus only when the handler calls `FocusFirstError()`. A "
                     + "browser with JavaScript turned off leaves focus where it was. Nothing is read out.",
@@ -11836,7 +11837,8 @@ public static class ExampleCatalog
                 "On an invalid submit, each field with a `TelemetryName` and an error counts "
                     + "`trailblazor.field.invalid`, so the fields people trip over stand out. No value is recorded.",
                 "A static page's posts count in `trailblazor.form.submitted` and `trailblazor.field.invalid` too, "
-                    + "since the server validates each one, though the form isn't counted as shown there.",
+                    + "since the server validates each one, though the form isn't counted as shown there. A submit "
+                    + "the browser stops, as it can on .NET 11, isn't counted.",
                 "With `ConfirmLeave`, each leave prompt counts under the form's `TelemetryName`, as a dialog does: "
                     + "in `trailblazor.control.shown`, told apart from the form by its component tag, `ConfirmDialog`, "
                     + "and in `trailblazor.dialog.closed` with `trailblazor.outcome` `confirmed` when people leave, or "
@@ -11904,6 +11906,8 @@ public static class ExampleCatalog
                 "It lists the messages the page renders with, such as a server's, and following a link moves focus to "
                     + "its field, which the library's script does. With JavaScript turned off, the link still leads "
                     + "to the field.",
+                "On .NET 11, when the browser [checks the form before it posts](guides/forms#static-form-checks), "
+                    + "the list shows as soon as there's a message and hides once none is left.",
             ],
             Notes =
             [

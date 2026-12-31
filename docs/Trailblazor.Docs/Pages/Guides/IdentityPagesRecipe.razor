@@ -171,6 +171,10 @@
                 <code>Variant="@@Variant.Outlined"</code> to set it apart from Log in.
             </li>
             <li>
+                <code>formnovalidate</code> lets the button work while the email and password are empty. Without it, on
+                .NET 11, the <a href="guides/forms#static-form-checks">browser's check of the form</a> stops the press.
+            </li>
+            <li>
                 The swap changes the button on <code>Manage/Passkeys</code> too. Remove the
                 <code>class="btn btn-primary"</code> written on it there, since <code>app.css</code> styles
                 <code>.btn-primary</code> outside a layer and would recolor it.
@@ -516,7 +520,8 @@
         """;
 
     private const string PasskeyButton = """
-        <TbButton Type="ButtonType.Submit" name="__passkeySubmit" @attributes="AdditionalAttributes">
+        <TbButton Type="ButtonType.Submit" name="__passkeySubmit" formnovalidate
+                  @attributes="AdditionalAttributes">
             @ChildContent
         </TbButton>
         """;

@@ -98,6 +98,8 @@
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
 
+    private protected override InputChecks InputChecks => InputChecks.Required;
+
     private protected override string FieldModifiers => $"{base.FieldModifiers} tb-code-field";
 
     // A partly typed code isn't a value: it stays as typed, and says what it lacks once the field commits.

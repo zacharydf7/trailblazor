@@ -429,6 +429,10 @@
         }
     }
 
+    // With a mask, or a value that isn't text, the input's text isn't the value the annotations check.
+    private protected override InputChecks InputChecks =>
+        _mask is null && typeof(TValue) == typeof(string) ? InputChecks.Annotations : InputChecks.Required;
+
     private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-text-field");
 
     // A password is never pasted from text that may hold someone else's.

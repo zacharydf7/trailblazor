@@ -192,6 +192,8 @@
             Labels.Suggestions ?? Localizer[TbStrings.MentionInputSuggestions], count),
         () => Labels.SearchFailed ?? Localizer[TbStrings.MentionInputSearchFailed], StateHasChanged);
 
+    private protected override InputChecks InputChecks => InputChecks.Annotations;
+
     private protected override string FieldModifiers => $"{base.FieldModifiers} tb-mention-input";
 
     /// <inheritdoc />
