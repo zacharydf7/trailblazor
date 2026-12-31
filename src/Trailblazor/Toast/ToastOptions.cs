@@ -42,7 +42,7 @@ public sealed record ToastOptions
     /// circled cross for danger and a circled "i" for info; primary and neutral have none.</summary>
     public Icon? Icon { get; init; }
 
-    /// <summary>False shows no icon, not even the tone's.</summary>
+    /// <summary>Shows the icon. On by default; false shows none, not even the tone's.</summary>
     public bool ShowIcon { get; init; } = true;
 
     /// <summary>What the toast shows in place of its message, such as a link or a component. The message is still

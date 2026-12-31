@@ -221,6 +221,29 @@ public class RichTextEditorInsertTests(BrowserFixture fixture) : BrowserTest(fix
         await Expect(page.GetByTestId("reply")).ToHaveTextAsync($"<p>a</p>{Pine}<p>b</p>");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Image_ShouldKeepTheAltTextTheAppLoaded_WhenAnotherImageTookItsPlaceWhileItsDialogWasOpen(
+        string browser)
+    {
+        var (page, editor) = await OpenReplyAsync(browser);
+        await page.Tb().RichTextEditor("Reply").EnterAsync($"<p>a</p>{Pine}");
+        await editor.Locator("img").ClickAsync(new() { Position = new() { X = 10, Y = 10 } });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Image", Exact = true }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Edit image" });
+        await dialog.GetByRole(AriaRole.Textbox, new() { Name = "Alt text" }).FillAsync("Lake");
+
+        // The dialog keeps a click away from the page behind it, but not a value that arrives by itself.
+        await page.GetByText("Load oak").DispatchEventAsync("click");
+        await Expect(editor.Locator("img")).ToHaveAttributeAsync("alt", "Oak");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
+        await Expect(dialog).ToHaveCountAsync(0);
+        await editor.PressSequentiallyAsync("b");
+        await editor.BlurAsync();
+
+        await Expect(page.GetByTestId("reply")).ToContainTextAsync("b");
+        await Expect(page.GetByTestId("reply")).ToContainTextAsync("alt=\"Oak\"");
+    }
+
     // Past what a message to a server may hold, so the address has to stay in the browser.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Image_ShouldBeEditable_WhenItsAddressIsLongAndItIsSelectedWithTheKeyboard(string browser)

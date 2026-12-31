@@ -80,8 +80,8 @@ public sealed record RecurrenceSeries([property: JsonRequired] Recurrence Rule,
     /// <remarks>On another day, the rule follows the occurrence: <c>BYDAY</c>'s weekdays move by as many days, and an
     /// ordinal that named the occurrence's date, such as the third Tuesday, names the new date's place, such as the
     /// third Wednesday. <c>BYMONTHDAY</c>'s days and <c>BYMONTH</c>'s months move the same way, and <c>UNTIL</c> by as
-    /// much as the first occurrence. Removed and moved occurrences keep their places in the series; the occurrence's
-    /// own earlier move is dropped.</remarks>
+    /// much as the first occurrence, rounded up to a whole second. Removed and moved occurrences keep their places in
+    /// the series; the occurrence's own earlier move is dropped.</remarks>
     /// <param name="originalStart">The occurrence the user moved, by its
     /// <see cref="RecurrenceOccurrence.OriginalStart"/>.</param>
     /// <param name="start">When that occurrence starts after the move.</param>
@@ -105,9 +105,9 @@ public sealed record RecurrenceSeries([property: JsonRequired] Recurrence Rule,
         // A UTC end moves by wall time too, as the occurrences do, so a clock change between them keeps the last one.
         var until = Rule.Until switch
         {
-            { Kind: DateTimeKind.Utc } instant => WallTime.ToInstant(
-                MovedWall(TimeZoneInfo.ConvertTimeFromUtc(instant, TimeZone)), TimeZone).UtcDateTime,
-            { } wall => MovedWall(wall),
+            { Kind: DateTimeKind.Utc } instant => Recurrence.WholeSecond(WallTime.ToInstant(
+                MovedWall(TimeZoneInfo.ConvertTimeFromUtc(instant, TimeZone)), TimeZone).UtcDateTime),
+            { } wall => Recurrence.WholeSecond(MovedWall(wall)),
             null => (DateTime?)null,
         };
         var rule = new Recurrence(Rule.Frequency, Rule.Interval, Rule.Count, until,

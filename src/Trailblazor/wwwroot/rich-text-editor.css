@@ -16,12 +16,6 @@
         min-width: 0;
     }
 
-    /* The buttons wrap onto another row in a narrow box, so none hides. */
-    .tb-rich-text-editor__toolbar {
-        flex-wrap: wrap;
-        border-block-end: 1px solid var(--tb-border-subtle);
-    }
-
     /* The app's own controls wrap with the buttons. */
     .tb-rich-text-editor__toolbar-content {
         display: contents;

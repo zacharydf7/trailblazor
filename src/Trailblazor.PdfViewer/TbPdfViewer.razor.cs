@@ -167,8 +167,8 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// Whether the viewer shows its toolbar: page buttons and field, zoom and rotation, and the buttons
-    /// the other <c>Show</c> parameters add. With it off, the controller's methods and the keyboard
-    /// shortcuts still work, so an app can build its own.
+    /// the other <c>Show</c> parameters add. On by default. With it off, the controller's methods and the
+    /// keyboard shortcuts still work, so an app can build its own.
     /// </summary>
     [Parameter] public bool ShowToolbar { get; set; } = true;
 

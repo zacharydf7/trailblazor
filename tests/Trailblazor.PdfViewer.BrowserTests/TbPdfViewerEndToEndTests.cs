@@ -253,6 +253,29 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Pages_ShouldTakeTheThemesColors_WhenItChangedWhileTheirDockPanelWasHidden(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/popped?doc=documents/letter.pdf&page=1&themed=true");
+        await _viewer.WaitForReadyAsync(1);
+        // The paper near the page's corner.
+        const string dark = """
+            () => {
+                const canvas = document.querySelector('.tb-pdf-page .tb-pdf-canvas');
+                return canvas.getContext('2d').getImageData(10, 10, 1, 1).data[0] < 128;
+            }
+            """;
+        Assert.False(await _page.EvaluateAsync<bool>(dark));
+
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Notes" }).ClickAsync();
+        await Expect(_page.Locator(".tb-pdf-viewport")).ToBeHiddenAsync();
+        await _page.EvaluateAsync("() => { document.documentElement.style.colorScheme = 'dark'; }");
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Viewer" }).ClickAsync();
+
+        await _page.WaitForFunctionAsync(dark);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageShortcut_ShouldTurnThePage_WhenPressedInTheViewer(string browser)
     {
         await StartAsync(browser);

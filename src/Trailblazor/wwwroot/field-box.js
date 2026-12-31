@@ -13,8 +13,10 @@ document.addEventListener('mousedown', event => {
         return;
     }
 
-    /** @type {HTMLElement} */
-    const input = box.querySelector('input.tb-field__input, textarea.tb-field__input, button.tb-field__input');
+    // A field's End can hold fields with boxes of their own.
+    /** @type {NodeListOf<HTMLElement>} */
+    const inputs = box.querySelectorAll('input.tb-field__input, textarea.tb-field__input, button.tb-field__input');
+    const input = [...inputs].find(each => each.closest('[data-part="control"]') === box);
     if (input && !input.matches(':disabled')) {
         // The press's default action runs after this handler and would take focus back off the input.
         event.preventDefault();

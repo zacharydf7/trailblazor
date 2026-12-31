@@ -193,14 +193,14 @@
     public bool ReadOnly { get; set; }
 
     /// <summary>Shows the * after each required field's label, and after each <c>TbLabel</c> with <c>Required</c>, in
-    /// the form. Turn it off when every field is required and the form says so once; the fields still tell screen
-    /// readers they're required, and still show their message when left empty.</summary>
+    /// the form. On by default; turn it off when every field is required and the form says so once. The fields still
+    /// tell screen readers they're required, and still show their message when left empty.</summary>
     [Parameter]
     public bool RequiredMarkers { get; set; } = true;
 
     /// <summary>Shows each submit button in the form, or elsewhere with a <c>form</c> attribute that names the form, as
     /// busy while the form handles a submit, as the button's <c>Loading</c> does: with a spinner, marked busy for
-    /// screen readers, and still focusable. Turn it off to show the wait another way, from
+    /// screen readers, and still focusable. On by default; turn it off to show the wait another way, from
     /// <see cref="IsSubmitting"/>. A second submit is dropped either way.</summary>
     [Parameter]
     public bool ShowSubmitting { get; set; } = true;

@@ -15,154 +15,160 @@
                                          PageSetup is null ? null : "tb-rich-text-editor--page")"
          style="@PageSetup?.ViewStyle()">
         @StylesheetLink.For("rich-text-editor")
-        @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind || ShowPrint
-            || ToolbarContent is not null))
+        @if (HasToolbar)
         {
-            <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])" data-part="toolbar"
-                       aria-controls="@InputId" Class="tb-rich-text-editor__toolbar">
-                @if (ShowUndo)
-                {
-                    @* The script sets aria-disabled while there is nothing to undo or redo. *@
-                    <TbIconButton Icon="RichTextEditorIcons.Undo" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || ReadOnly || _source)"
-                                  AriaLabel="@Word(Labels.Undo, TbStrings.RichTextEditorUndo)" data-command="undo"
-                                  data-part="undo" aria-keyshortcuts="Control+Z Meta+Z" />
-                    <TbIconButton Icon="RichTextEditorIcons.Redo" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || ReadOnly || _source)"
-                                  AriaLabel="@Word(Labels.Redo, TbStrings.RichTextEditorRedo)" data-command="redo"
-                                  data-part="redo"
-                                  aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" />
-                }
-                @foreach (var tool in Tools)
-                {
-                    @if (tool.Command == "language")
+            <div class="tb-rich-text-editor__toolbar">
+                <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])"
+                           data-part="toolbar" aria-controls="@InputId">
+                    @if (ShowUndo)
                     {
-                        @* The script says which language the selection is in as the menu opens, and puts the text in
-                           the one chosen. *@
-                        <TbMenu Icon="tool.Icon" Variant="Trailblazor.Variant.Text" Size="Size.Small"
-                                Disabled="@(Disabled || ReadOnly || _source)" data-part="language-menu"
-                                AriaLabel="@tool.Label" OpenChanged="OpenLanguageMenuAsync">
-                            <TbMenuRadioGroup TValue="string" aria-label="@tool.Label" Value="_language"
-                                              ValueChanged="OnLanguageChosen">
-                                <TbMenuRadioItem Value="@("")" data-language-command="">
-                                    @(Labels.DefaultLanguage ?? Localizer[TbStrings.RichTextEditorDefaultLanguage])
-                                </TbMenuRadioItem>
-                                @foreach (var language in Languages ?? [])
-                                {
-                                    <TbMenuRadioItem Value="@language.Tag" data-language-command="@language.Tag">
-                                        @language.Name
+                        @* The script sets aria-disabled while there is nothing to undo or redo. *@
+                        <TbIconButton Icon="RichTextEditorIcons.Undo" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || ReadOnly || _source)"
+                                      AriaLabel="@Word(Labels.Undo, TbStrings.RichTextEditorUndo)" data-command="undo"
+                                      data-part="undo" aria-keyshortcuts="Control+Z Meta+Z" />
+                        <TbIconButton Icon="RichTextEditorIcons.Redo" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || ReadOnly || _source)"
+                                      AriaLabel="@Word(Labels.Redo, TbStrings.RichTextEditorRedo)" data-command="redo"
+                                      data-part="redo"
+                                      aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" />
+                    }
+                    @foreach (var tool in Tools)
+                    {
+                        @if (tool.Command == "language")
+                        {
+                            @* The script says which language the selection is in as the menu opens, and puts the text
+                               in the one chosen. *@
+                            <TbMenu Icon="tool.Icon" Variant="Trailblazor.Variant.Text" Size="Size.Small"
+                                    Disabled="@(Disabled || ReadOnly || _source)" data-part="language-menu"
+                                    AriaLabel="@tool.Label" OpenChanged="OpenLanguageMenuAsync">
+                                <TbMenuRadioGroup TValue="string" aria-label="@tool.Label" Value="_language"
+                                                  ValueChanged="OnLanguageChosen">
+                                    <TbMenuRadioItem Value="@("")" data-language-command="">
+                                        @(Labels.DefaultLanguage ?? Localizer[TbStrings.RichTextEditorDefaultLanguage])
                                     </TbMenuRadioItem>
-                                }
-                            </TbMenuRadioGroup>
-                        </TbMenu>
-                        continue;
-                    }
+                                    @foreach (var language in Languages ?? [])
+                                    {
+                                        <TbMenuRadioItem Value="@language.Tag" data-language-command="@language.Tag">
+                                            @language.Name
+                                        </TbMenuRadioItem>
+                                    }
+                                </TbMenuRadioGroup>
+                            </TbMenu>
+                            continue;
+                        }
 
-                    @if (tool.Command == "color")
-                    {
-                        @* The script says which color the selection has as the menu opens, and applies the one
-                           chosen. Each color's name is drawn in its color. *@
-                        <TbMenu Icon="tool.Icon" Variant="Trailblazor.Variant.Text" Size="Size.Small"
-                                Disabled="@(Disabled || ReadOnly || _source)" data-part="color-menu"
-                                AriaLabel="@tool.Label" OpenChanged="OpenColorMenuAsync">
-                            <TbMenuRadioGroup TValue="string" aria-label="@tool.Label" @bind-Value="_color">
-                                <TbMenuRadioItem Value="@("")" data-color-command="">
-                                    @(Labels.DefaultColor ?? Localizer[TbStrings.RichTextEditorDefaultColor])
-                                </TbMenuRadioItem>
-                                @foreach (var (color, name) in ColorChoices)
-                                {
-                                    <TbMenuRadioItem Value="@color" data-color-command="@color">
-                                        <span data-tb-color="@color">@name</span>
+                        @if (tool.Command == "color")
+                        {
+                            @* The script says which color the selection has as the menu opens, and applies the one
+                               chosen. Each color's name is drawn in its color. *@
+                            <TbMenu Icon="tool.Icon" Variant="Trailblazor.Variant.Text" Size="Size.Small"
+                                    Disabled="@(Disabled || ReadOnly || _source)" data-part="color-menu"
+                                    AriaLabel="@tool.Label" OpenChanged="OpenColorMenuAsync">
+                                <TbMenuRadioGroup TValue="string" aria-label="@tool.Label" @bind-Value="_color">
+                                    <TbMenuRadioItem Value="@("")" data-color-command="">
+                                        @(Labels.DefaultColor ?? Localizer[TbStrings.RichTextEditorDefaultColor])
                                     </TbMenuRadioItem>
-                                }
-                            </TbMenuRadioGroup>
-                        </TbMenu>
-                        continue;
-                    }
+                                    @foreach (var (color, name) in ColorChoices)
+                                    {
+                                        <TbMenuRadioItem Value="@color" data-color-command="@color">
+                                            <span data-tb-color="@color">@name</span>
+                                        </TbMenuRadioItem>
+                                    }
+                                </TbMenuRadioGroup>
+                            </TbMenu>
+                            continue;
+                        }
 
-                    @* The script keeps aria-pressed up to date as the selection moves, so .NET never changes it. *@
-                    <TbIconButton Icon="tool.Icon" AriaLabel="@tool.Label" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || ReadOnly || _source)" data-format="@tool.Format"
-                                  data-block="@tool.Block" data-alignment="@tool.Align"
-                                  data-direction="@tool.Direction" data-command="@tool.Command"
-                                  aria-pressed="@(tool.Command is null ? "false" : null)"
-                                  aria-haspopup="@(tool.Command == "link" ? "dialog" : null)"
-                                  aria-keyshortcuts="@tool.Shortcuts" />
-                    @if (tool.Command == "table")
-                    {
-                        @* The script says where the caret is as the menu opens, so its commands fit the table there,
-                           and it runs the command chosen. *@
-                        <TbMenu Icon="RichTextEditorIcons.TableMenu" Variant="Trailblazor.Variant.Text"
-                                Size="Size.Small" Disabled="@(Disabled || ReadOnly || _source)" data-part="table-menu"
-                                AriaLabel="@(Labels.TableMenu ?? Localizer[TbStrings.RichTextEditorTableMenu])"
-                                OpenChanged="OpenTableMenuAsync">
-                            <TbMenuItem Disabled="@(!_table.InCell || _table.InHeaderRow)"
-                                        data-table-command="rowAbove">
-                                @(Labels.AddRowAbove ?? Localizer[TbStrings.RichTextEditorAddRowAbove])
-                            </TbMenuItem>
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="rowBelow">
-                                @(Labels.AddRowBelow ?? Localizer[TbStrings.RichTextEditorAddRowBelow])
-                            </TbMenuItem>
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="columnLeft">
-                                @(Labels.AddColumnLeft ?? Localizer[TbStrings.RichTextEditorAddColumnLeft])
-                            </TbMenuItem>
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="columnRight">
-                                @(Labels.AddColumnRight ?? Localizer[TbStrings.RichTextEditorAddColumnRight])
-                            </TbMenuItem>
-                            <TbMenuSeparator />
-                            <TbMenuCheckboxItem Disabled="!_table.InCell" Checked="_table.HasHeaderRow"
-                                                data-table-command="header">
-                                @(Labels.HeaderRow ?? Localizer[TbStrings.RichTextEditorHeaderRow])
-                            </TbMenuCheckboxItem>
-                            <TbMenuSeparator />
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteRow">
-                                @(Labels.DeleteRow ?? Localizer[TbStrings.RichTextEditorDeleteRow])
-                            </TbMenuItem>
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteColumn">
-                                @(Labels.DeleteColumn ?? Localizer[TbStrings.RichTextEditorDeleteColumn])
-                            </TbMenuItem>
-                            <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteTable">
-                                @(Labels.DeleteTable ?? Localizer[TbStrings.RichTextEditorDeleteTable])
-                            </TbMenuItem>
-                        </TbMenu>
+                        @* The script keeps aria-pressed up to date as the selection moves, so .NET never changes it. *@
+                        <TbIconButton Icon="tool.Icon" AriaLabel="@tool.Label" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || ReadOnly || _source)" data-format="@tool.Format"
+                                      data-block="@tool.Block" data-alignment="@tool.Align"
+                                      data-direction="@tool.Direction" data-command="@tool.Command"
+                                      aria-pressed="@(tool.Command is null ? "false" : null)"
+                                      aria-haspopup="@(tool.Command == "link" ? "dialog" : null)"
+                                      aria-keyshortcuts="@tool.Shortcuts" />
+                        @if (tool.Command == "table")
+                        {
+                            @* The script says where the caret is as the menu opens, so its commands fit the table
+                               there, and it runs the command chosen. *@
+                            <TbMenu Icon="RichTextEditorIcons.TableMenu" Variant="Trailblazor.Variant.Text"
+                                    Size="Size.Small" Disabled="@(Disabled || ReadOnly || _source)"
+                                    data-part="table-menu"
+                                    AriaLabel="@(Labels.TableMenu ?? Localizer[TbStrings.RichTextEditorTableMenu])"
+                                    OpenChanged="OpenTableMenuAsync">
+                                <TbMenuItem Disabled="@(!_table.InCell || _table.InHeaderRow)"
+                                            data-table-command="rowAbove">
+                                    @(Labels.AddRowAbove ?? Localizer[TbStrings.RichTextEditorAddRowAbove])
+                                </TbMenuItem>
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="rowBelow">
+                                    @(Labels.AddRowBelow ?? Localizer[TbStrings.RichTextEditorAddRowBelow])
+                                </TbMenuItem>
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="columnLeft">
+                                    @(Labels.AddColumnLeft ?? Localizer[TbStrings.RichTextEditorAddColumnLeft])
+                                </TbMenuItem>
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="columnRight">
+                                    @(Labels.AddColumnRight ?? Localizer[TbStrings.RichTextEditorAddColumnRight])
+                                </TbMenuItem>
+                                <TbMenuSeparator />
+                                <TbMenuCheckboxItem Disabled="!_table.InCell" Checked="_table.HasHeaderRow"
+                                                    data-table-command="header">
+                                    @(Labels.HeaderRow ?? Localizer[TbStrings.RichTextEditorHeaderRow])
+                                </TbMenuCheckboxItem>
+                                <TbMenuSeparator />
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteRow">
+                                    @(Labels.DeleteRow ?? Localizer[TbStrings.RichTextEditorDeleteRow])
+                                </TbMenuItem>
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteColumn">
+                                    @(Labels.DeleteColumn ?? Localizer[TbStrings.RichTextEditorDeleteColumn])
+                                </TbMenuItem>
+                                <TbMenuItem Disabled="!_table.InCell" data-table-command="deleteTable">
+                                    @(Labels.DeleteTable ?? Localizer[TbStrings.RichTextEditorDeleteTable])
+                                </TbMenuItem>
+                            </TbMenu>
+                        }
                     }
-                }
-                @if (ShowsImageButton)
-                {
-                    <TbIconButton Icon="RichTextEditorIcons.Image" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || ReadOnly || _source)" aria-haspopup="dialog"
-                                  AriaLabel="@(Labels.Image ?? Localizer[TbStrings.RichTextEditorImage])"
-                                  OnClick="OnImageButtonAsync" data-part="image" />
-                }
-                @if (ShowFind)
-                {
-                    @* The script opens and closes the find bar, and keeps aria-pressed up to date. *@
-                    <TbIconButton Icon="RichTextEditorIcons.Find" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || _source)" AriaLabel="@Word(Labels.FindAndReplace,
-                                      TbStrings.RichTextEditorFindAndReplace)" data-command="find"
-                                  data-part="find-toggle" aria-pressed="false"
-                                  aria-keyshortcuts="Control+F Meta+F" />
-                }
-                @if (ShowPrint)
-                {
-                    @* The script calls print() in the click handler itself, since some browsers allow printing only
-                       from a user action. *@
-                    <TbIconButton Icon="RichTextEditorIcons.Print" ShowTooltip Size="Size.Small"
-                                  Disabled="@(Disabled || _source)" AriaLabel="@Word(Labels.Print,
-                                      TbStrings.RichTextEditorPrint)" data-command="print" data-part="print"
-                                  aria-keyshortcuts="Control+P Meta+P" />
-                }
-                @if (ShowSource)
-                {
-                    <TbIconButton Icon="RichTextEditorIcons.Source" ShowTooltip Size="Size.Small" Disabled="Disabled"
-                                  AriaLabel="@(Labels.Source ?? Localizer[TbStrings.RichTextEditorSource])"
-                                  Pressed="_source" PressedChanged="ShowSourceAsync" data-part="source-toggle" />
-                }
-                @if (ToolbarContent is not null)
-                {
-                    <div data-part="toolbar-content" class="tb-rich-text-editor__toolbar-content">@ToolbarContent</div>
-                }
-            </TbToolbar>
+                    @if (ShowsImageButton)
+                    {
+                        <TbIconButton Icon="RichTextEditorIcons.Image" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || ReadOnly || _source)" aria-haspopup="dialog"
+                                      AriaLabel="@(Labels.Image ?? Localizer[TbStrings.RichTextEditorImage])"
+                                      OnClick="OnImageButtonAsync" data-part="image" />
+                    }
+                    @if (ShowFind)
+                    {
+                        @* The script opens and closes the find bar, and keeps aria-pressed up to date. *@
+                        <TbIconButton Icon="RichTextEditorIcons.Find" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || _source)" AriaLabel="@Word(Labels.FindAndReplace,
+                                          TbStrings.RichTextEditorFindAndReplace)" data-command="find"
+                                      data-part="find-toggle" aria-pressed="false"
+                                      aria-keyshortcuts="Control+F Meta+F" />
+                    }
+                    @if (ShowPrint)
+                    {
+                        @* The script calls print() in the click handler itself, since some browsers allow printing only
+                           from a user action. *@
+                        <TbIconButton Icon="RichTextEditorIcons.Print" ShowTooltip Size="Size.Small"
+                                      Disabled="@(Disabled || _source)" AriaLabel="@Word(Labels.Print,
+                                          TbStrings.RichTextEditorPrint)" data-command="print" data-part="print"
+                                      aria-keyshortcuts="Control+P Meta+P" />
+                    }
+                    @if (ShowSource)
+                    {
+                        <TbIconButton Icon="RichTextEditorIcons.Source" ShowTooltip Size="Size.Small"
+                                      Disabled="Disabled"
+                                      AriaLabel="@(Labels.Source ?? Localizer[TbStrings.RichTextEditorSource])"
+                                      Pressed="_source" PressedChanged="ShowSourceAsync" data-part="source-toggle" />
+                    }
+                    @if (ToolbarContent is not null)
+                    {
+                        <div data-part="toolbar-content" class="tb-rich-text-editor__toolbar-content">
+                            @ToolbarContent
+                        </div>
+                    }
+                </TbToolbar>
+                @EndSlot(Classes, EndForPrompt)
+            </div>
         }
         @if (ShowFloatingToolbar && !_source && !Disabled && !ReadOnly && FloatingTools.Count > 0)
         {
@@ -281,7 +287,7 @@
                       @onchange="OnSourceChangedAsync" class="tb-field__input tb-rich-text-editor__source"></textarea>
         }
     </div>
-</text>, null, EndForPrompt)
+</text>, null, HasToolbar ? null : EndForPrompt)
 
 @code {
     private ElementReference _content;
@@ -620,10 +626,14 @@
     [Parameter]
     public FieldClasses? Classes { get; set; }
 
-    /// <summary>Content at the editor's end, beside the toolbar and the text, such as a button. An inline
-    /// <see cref="TbAiPrompt"/> here opens over the selected text, or at the caret when nothing is selected.</summary>
+    /// <summary>Content such as a button, at the end of the toolbar's row, or beside the text when the editor has no
+    /// toolbar. An inline <see cref="TbAiPrompt"/> here opens under the selected text, or at the caret when nothing is
+    /// selected.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
+
+    private bool HasToolbar => ShowToolbar
+        && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind || ShowPrint || ToolbarContent is not null);
 
     // An inline AI prompt in End works on this editor's selection.
     private RenderFragment? EndForPrompt => End is null ? null :

@@ -118,6 +118,18 @@ public class RecurrenceSeriesTests
         Assert.Equal(tenth.AddDays(12), moved.Occurrences(tenth.AddDays(11), tenth.AddDays(14))[^1].Start);
     }
 
+    // An UNTIL is written in whole seconds, so what's read back has to end no earlier than the last start.
+    [Theory, InlineData("20270304T140000Z"), InlineData("20270304T090000")]
+    public void MoveAll_ShouldKeepTheLastOccurrenceWhenRead_WhenTheNewStartHasAFractionOfASecond(string until)
+    {
+        var start = At(3, 1, 10).AddSeconds(0.5);
+
+        var moved = Series($"FREQ=DAILY;UNTIL={until}").MoveAll(Start, start, start.AddHours(1));
+
+        var read = moved with { Rule = Recurrence.Parse(moved.Rule.ToString()) };
+        Assert.Equal(start.AddDays(3), read.Occurrences(At(3, 1, 0), At(3, 9, 0))[^1].Start);
+    }
+
     [Fact]
     public void MoveAll_ShouldThrow_WhenTheEndComesBeforeTheStart()
     {

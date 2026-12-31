@@ -12209,8 +12209,8 @@ public static class ExampleCatalog
             [
                 new("A press anywhere in the box outside its controls, such as its padding or a start "
                     + "icon, focuses the input."),
-                new("An [AI prompt](components/ai-prompt) with `Inline` in `End` is a button that opens a prompt over "
-                    + "the field's text, and Accept puts the suggestion in its place, as typing it would."),
+                new("An [AI prompt](components/ai-prompt) with `Inline` in `End` is a button that opens a prompt "
+                    + "under the field's box, and Accept puts the suggestion in its place, as typing it would."),
                 new("While a `Required` message shows, the field's own `Validation` doesn't run, so it is the only "
                     + "message. `Invalid` marks the field invalid without a message, for a form that lists its errors "
                     + "elsewhere."),
@@ -12947,8 +12947,8 @@ public static class ExampleCatalog
             [
                 new("Typing, input methods, spellcheck and autocorrect go through the browser's own editing, so they "
                     + "work as in any text box, and the editor reads back the result."),
-                new("`End` holds content beside the toolbar and the text. An [AI prompt](components/ai-prompt) with "
-                    + "`Inline` there is a button that opens a prompt under the selected text, and Accept replaces "
+                new("`End` holds content at the end of the toolbar's row, or beside the text without a toolbar. An "
+                    + "[AI prompt](components/ai-prompt) with `Inline` there is a button that opens a prompt under the selected text, and Accept replaces "
                     + "the selection, or goes in at the caret, as one step that Ctrl+Z undoes. The button is off "
                     + "while the HTML source shows."),
                 new("A click on a link places the caret, as on any text. Ctrl+click (Cmd+click on macOS) opens the link "
@@ -12978,6 +12978,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 .. FieldParts.Where(part => part.Name is not ("start" or "end")),
+                new("end", "The `End` content, at the end of the toolbar's row, or beside the text without a toolbar."),
                 new("editor", "The toolbar and editing area together."),
                 new("toolbar", "The formatting toolbar."),
                 new("undo", "The Undo button, unless `ShowUndo` is off."),
@@ -13179,8 +13180,8 @@ public static class ExampleCatalog
                     + "selected to type over. It doesn't upload files, and the preview shows only addresses the "
                     + "schema's `ImageSchemes` allow.",
                     typeof(MarkdownEditorTablesExample)),
-                new("end", "An AI prompt in the editor", "`End` holds content of your own beside the toolbar and the "
-                    + "text. An [inline AI prompt](components/ai-prompt#inline) there works on all of the editor's "
+                new("end", "An AI prompt in the editor", "`End` holds content of your own at the end of the toolbar's "
+                    + "row, or beside the text without a toolbar. An [inline AI prompt](components/ai-prompt#inline) there works on all of the editor's "
                     + "markdown, whatever is selected, so have `Revise` return markdown. Ctrl+Z doesn't undo an "
                     + "accepted suggestion. The prompt's button is off while the preview shows in place of the text.",
                     typeof(MarkdownEditorPromptExample)),
@@ -13274,7 +13275,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 .. FieldParts.Where(part => part.Name is not ("start" or "end")),
-                new("end", "The `End` content, beside the toolbar and the text."),
+                new("end", "The `End` content, at the end of the toolbar's row, or beside the text without a toolbar."),
                 new("editor", "The toolbar, text area and preview together, with `data-ready` once the toolbar works."),
                 new("toolbar", "The formatting toolbar."),
                 new("input", "The text area."),

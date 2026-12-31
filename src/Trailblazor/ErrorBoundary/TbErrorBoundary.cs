@@ -23,9 +23,9 @@ public partial class TbErrorBoundary
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    /// <summary>Whether the message has a Retry button, which calls <c>Recover()</c> to show the content again. Turn it
-    /// off where trying again can't help, and say what to do in <see cref="ErrorBoundaryLabels.Message"/>. The button
-    /// shows only once the page is interactive.</summary>
+    /// <summary>Whether the message has a Retry button, which calls <c>Recover()</c> to show the content again. On by
+    /// default; turn it off where trying again can't help, and say what to do in
+    /// <see cref="ErrorBoundaryLabels.Message"/>. The button shows only once the page is interactive.</summary>
     [Parameter]
     public bool ShowRetry { get; set; } = true;
 

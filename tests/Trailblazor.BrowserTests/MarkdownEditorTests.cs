@@ -40,6 +40,31 @@ public class MarkdownEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Editor_ShouldChangeItsOwnText_WhenAnAiPromptIsInItsEnd(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/markdown-editor");
+        var input = page.Tb().MarkdownEditor("Trip report").Input;
+        var editor = input.Locator("xpath=ancestor::*[@data-part='editor'][1]");
+        await Expect(editor).ToHaveAttributeAsync("data-ready", "");
+        await input.FillAsync("lake");
+        await input.SelectTextAsync();
+
+        await editor.GetByRole(AriaRole.Button, new() { Name = "Bold" }).ClickAsync();
+        await Expect(input).ToHaveValueAsync("**lake**");
+        await page.Keyboard.PressAsync("ControlOrMeta+i");
+        await Expect(input).ToHaveValueAsync("***lake***");
+
+        // A press on the row's empty space focuses the text, not a field in the End.
+        await editor.Locator("[data-part=end]").EvaluateAsync("""
+            end => end.insertAdjacentHTML('beforeend',
+                '<div data-part="control"><input class="tb-field__input" aria-label="In the end"></div>')
+            """);
+        await input.EvaluateAsync("input => input.blur()");
+        await editor.Locator(".tb-markdown-editor__toolbar").DispatchEventAsync("mousedown");
+        await Expect(input).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Shortcuts_ShouldTakeOffOnlyTheirOwnMarks_WhenTextIsBoldAndItalic(string browser)
     {
         var (page, input) = await OpenSelectedAsync(browser, "steep");

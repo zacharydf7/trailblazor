@@ -3,8 +3,8 @@ namespace Trailblazor;
 /// <summary>How a dialog opened through <see cref="IDialogService"/> behaves. Each call passes its own.</summary>
 public sealed record DialogOptions
 {
-    /// <summary>Blocks the rest of the page and keeps focus inside the dialog. False leaves the page usable. An open
-    /// dialog can change it through <see cref="DialogReference.Modal"/>.</summary>
+    /// <summary>Blocks the rest of the page and keeps focus inside the dialog. On by default; false leaves the page
+    /// usable. An open dialog can change it through <see cref="DialogReference.Modal"/>.</summary>
     public bool Modal { get; init; } = true;
 
     /// <summary>Lets Escape cancel the dialog. Left unset, it follows <see cref="DialogSettings.DismissOnEscape"/>.
@@ -61,8 +61,8 @@ public sealed record DialogOptions
     /// to <see cref="DialogFocus.FirstField"/>.</summary>
     public DialogFocus InitialFocus { get; init; } = DialogFocus.FirstField;
 
-    /// <summary>Shows the header with the title. Without it, the title is still the dialog's accessible name.
-    /// </summary>
+    /// <summary>Shows the header with the title. On by default; without it, the title is still the dialog's accessible
+    /// name.</summary>
     public bool ShowHeader { get; init; } = true;
 
     /// <summary>Shows a close button in the header, which cancels the dialog. Left unset, it follows

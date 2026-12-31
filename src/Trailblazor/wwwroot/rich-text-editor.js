@@ -341,7 +341,7 @@ class Editor {
     }
 
     get toolbar() {
-        return this.scope.querySelector(':scope > [data-part="toolbar"]');
+        return this.scope.querySelector(':scope > .tb-rich-text-editor__toolbar > [data-part="toolbar"]');
     }
 
     // Watches the toolbar's buttons, and the editor itself for a toolbar that comes later.
@@ -826,7 +826,9 @@ class Editor {
         if (start) return handle(() => this.startBlock(from, start));
         // The browser types at its own caret, which can sit beside a rule or image until selectionchange moves it.
         if (type === 'insertText' && (this.spansBlocks(from, to) || this.browserCaretBesideAtom())) {
-            return handle(() => this.edit(() => this.insertText(event.data ?? '')));
+            // What's typed next joins this step, as it does when the browser handles the typing.
+            const text = event.data ?? '';
+            return handle(() => this.edit(() => this.insertText(text), 'type', text));
         }
         if (type === 'insertText' || type === 'insertReplacementText') return;
         // Drops are handled whole in onDrop.
@@ -1125,16 +1127,20 @@ class Editor {
         // A composition over paragraphs would let the browser merge them its own way, so the engine does it first.
         const { from, to } = this.range();
         if (!this.spansBlocks(from, to)) return;
-        if (this.hasRange()) this.edit(() => this.deleteForReplacing(from, to));
-        else this.writeSelection();
+        if (this.hasRange()) {
+            this.edit(() => this.deleteForReplacing(from, to), 'type');
+            // The composed text joins this step, however long composing takes.
+            this.lastEdit.time = Infinity;
+        } else {
+            this.writeSelection();
+        }
     }
 
     onSelectionChange() {
         if (this.composing || this.root.ownerDocument.activeElement !== this.root) return;
         const selection = this.readSelection();
         if (!selection) return;
-        if (!this.selection || compare(selection.anchor, this.selection.anchor) !== 0
-            || compare(selection.head, this.selection.head) !== 0) {
+        if (!sameSelection(selection, this.selection)) {
             this.selection = selection;
             this.storedMarks = null;
         }
@@ -1275,8 +1281,8 @@ class Editor {
 
     // Model edits.
 
-    edit(change) {
-        this.checkpoint('edit', '');
+    edit(change, kind = 'edit', text = '') {
+        this.checkpoint(kind, text);
         change();
         this.doc = normalizeTables(normalizeBlocks(this.doc));
         this.render();
@@ -2192,10 +2198,13 @@ class Editor {
     checkpoint(kind, text) {
         const now = Date.now();
         const last = this.lastEdit;
+        const step = this.undoStack.at(-1);
+        // A change across paragraphs checkpoints each one, and a new step has no selectionAfter until it closes.
         const continues = kind === 'type' && last?.kind === 'type' && now - last.time < TYPING_PAUSE
-            && !/\s$/.test(last.text) && this.undoStack.length > 0;
+            && !/\s$/.test(last.text) && step
+            && (!step.selectionAfter || sameSelection(this.selection, step.selectionAfter));
         if (!continues) {
-            if (this.undoStack.length) this.undoStack.at(-1).before = null;
+            if (step) step.before = null;
             // Paragraphs are never changed in place, so a copy of the list is enough to compare against later.
             this.undoStack.push({ before: [...this.doc], selectionBefore: this.selection });
             this.redoStack = [];
@@ -2545,6 +2554,7 @@ const textOf = runs => runs.map(run => run.text).join('');
 const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
     .map(line => paragraph(normalize([{ text: line.replace(/[\t\f\xa0]/g, ' '), marks, link }])));
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
+const sameSelection = (a, b) => !!a && !!b && compare(a.anchor, b.anchor) === 0 && compare(a.head, b.head) === 0;
 // Code keeps its indentation, so a tab in it is four spaces, as in the Markdown reader.
 const spacesForTabs = text => text.replace(/\t/g, '    ');
 const plainRuns = text => normalize([{ text, marks: [], link: null }]);

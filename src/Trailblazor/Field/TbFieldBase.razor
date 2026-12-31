@@ -29,15 +29,16 @@
                     <span data-part="start" class="@ClassNames.Join("tb-field__start", classes?.Start)">@start</span>
                 }
                 @input
-                @if (end is not null)
-                {
-                    <span data-part="end" class="@ClassNames.Join("tb-field__end", classes?.End)">@end</span>
-                }
+                @EndSlot(classes, end)
                 @after
             </div>
             @Messages(classes?.Helper, classes?.Status, classes?.Error)
             @AfterMessages
         </div>;
+
+    // The End content, which an editor puts in its toolbar's row.
+    private protected static RenderFragment? EndSlot(FieldClasses? classes, RenderFragment? end) => end is null ? null :
+        @<span data-part="end" class="@ClassNames.Join("tb-field__end", classes?.End)">@end</span>;
 
     // The app's content and the field's own in one slot, or null when neither has any. Each keeps its own region
     // whether or not the other is there, so the app's content isn't rebuilt when a clear button comes and goes.

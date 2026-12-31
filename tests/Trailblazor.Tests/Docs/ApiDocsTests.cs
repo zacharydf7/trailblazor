@@ -64,6 +64,16 @@ public class ApiDocsTests
         Assert.All(api.Members, member => Assert.NotEmpty(member.Description));
     }
 
+    // A code editor shows the summary without the table's Default column.
+    [Theory, MemberData(nameof(Types))]
+    public void Describe_ShouldSayWhatIsOnByDefault_WhenGivenATypeTheDocsTable(string type)
+    {
+        var on = ApiDocs.Describe(Type.GetType(type)!).Members
+            .Where(member => member is { Type: "bool", Default: "true" });
+
+        Assert.All(on, member => Assert.Matches("(?i)(on|true) by default|defaults to true", member.Description));
+    }
+
     [Theory, MemberData(nameof(Types))]
     public void Describe_ShouldGiveTheTypeASummary_WhenGivenATypeTheDocsTable(string type)
     {

@@ -76,6 +76,44 @@ public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(panel.Y - 40, (await Panel(page, "Rewrite the selection").BoundingBoxAsync())!.Y, 1);
     }
 
+    public static TheoryData<string, string, string, string> EditorsWithEnd => new(
+        from browser in AllBrowsers.Names
+        from editor in new[]
+        {
+            ("/ai-prompt-inline", "Report", "Rewrite the selection"),
+            ("/examples/markdown-editor", "Trip report", "Rewrite the report with AI"),
+        }
+        select (browser, editor.Item1, editor.Item2, editor.Item3));
+
+    [Theory, MemberData(nameof(EditorsWithEnd))]
+    public async Task End_ShouldSitInTheToolbarsRowWithTheTextUnderBoth_WhenInAnEditor(string browser, string path,
+        string label, string prompt)
+    {
+        var page = await OpenAsync(browser, path);
+        var text = page.GetByRole(AriaRole.Textbox, new() { Name = label, Exact = true });
+        await Expect(page.Locator("section.tb-ai-prompt[data-ready]").First).ToBeAttachedAsync();
+
+        // The text and the toolbar's line go as wide as the box, and the button is over the text, at the end.
+        var gaps = await text.EvaluateAsync<double[]>("""
+            text => {
+                const box = text.closest('[data-part=control]').getBoundingClientRect();
+                const row = text.closest('[data-part=editor]').querySelector('[data-part=toolbar]').parentElement;
+                const button = row.querySelector('[data-part=end] button').getBoundingClientRect();
+                const line = row.getBoundingClientRect();
+                return [box.width - text.getBoundingClientRect().width, box.width - line.width,
+                    box.right - button.right, text.getBoundingClientRect().top - button.bottom];
+            }
+            """);
+        Assert.InRange(gaps[0], 0, 3);
+        Assert.InRange(gaps[1], 0, 3);
+        Assert.InRange(gaps[2], 0, 12);
+        Assert.InRange(gaps[3], 0, 12);
+        // Tab follows the same order.
+        await Trigger(page, prompt).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(text).ToBeFocusedAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Accept_ShouldReplaceTheSelectionAsOneStepToUndo_WhenInARichTextEditor(string browser)
     {

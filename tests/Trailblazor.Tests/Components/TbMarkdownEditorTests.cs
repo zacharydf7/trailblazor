@@ -34,6 +34,17 @@ public class TbMarkdownEditorTests : BunitContext
         Assert.Equal("", cut.Find("[data-part=editor]").GetAttribute("data-ready"));
     }
 
+    [Theory, InlineData(true, ".tb-markdown-editor__toolbar"), InlineData(false, "[data-part=control]")]
+    public void End_ShouldBeInTheToolbarsRowOrBesideTheText_WhenTheToolbarIsShownOrNot(bool showToolbar, string place)
+    {
+        var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(editor => editor.Label, "Trail notes")
+            .Add(editor => editor.ShowToolbar, showToolbar).Add(editor => editor.Preview, MarkdownPreview.None)
+            .Add(editor => editor.End, "Draft"));
+
+        Assert.Equal("Draft", cut.Find($"{place} > [data-part=end]").TextContent);
+        Assert.Single(cut.FindAll("[data-part=end]"));
+    }
+
     [Fact]
     public void Render_ShouldOfferOnlyTheMarksThePreviewKeeps_WhenGivenASchema()
     {

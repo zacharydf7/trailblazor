@@ -219,7 +219,8 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     /// <summary>A locked region can be selected, but not moved, resized or deleted by the user.</summary>
     public bool Locked { get; init; }
 
-    /// <summary>An unselectable region is displayed, but ignores pointer and keyboard input.</summary>
+    /// <summary>Whether the user can select the region. On by default; an unselectable region is displayed, but ignores
+    /// pointer and keyboard input.</summary>
     public bool Selectable { get; init; } = true;
 
     /// <summary>
@@ -456,8 +457,8 @@ public sealed record PdfViewerOptions
     /// <summary>
     /// Whether keys edit regions: <see cref="KeyboardMoveModifier"/> with an arrow key moves the focused region and
     /// with Shift resizes it, Delete asks to delete it, and Escape clears the selection. Arrow keys, Home and End
-    /// move focus between regions, and Space and Enter select, either way. Turn this off if your application handles
-    /// the editing keys itself.
+    /// move focus between regions, and Space and Enter select, either way. On by default; turn this off if your
+    /// application handles the editing keys itself.
     /// </summary>
     public bool KeyboardEditing { get; init; } = true;
 
@@ -511,11 +512,12 @@ public sealed record PdfViewerOptions
     public bool DrawOverRegions { get; init; }
 
     /// <summary>
-    /// Whether clicks without a drag also draw, move and resize regions, for users who can't drag. With the draw tool,
-    /// one click sets a rectangle's first corner and the next its opposite one; a click on a selected region, or one of
-    /// its handles, picks it up, and the next puts it down. When off, the pointer draws, moves and resizes only by
-    /// dragging, and a click only selects a region or clears the selection. WCAG 2.5.7 asks for a way to do each with a
-    /// pointer and no dragging, so if you turn this off, offer another, such as fields for a region's position and size.
+    /// Whether clicks without a drag also draw, move and resize regions, for users who can't drag. On by default. With
+    /// the draw tool, one click sets a rectangle's first corner and the next its opposite one; a click on a selected
+    /// region, or one of its handles, picks it up, and the next puts it down. When off, the pointer draws, moves and
+    /// resizes only by dragging, and a click only selects a region or clears the selection. WCAG 2.5.7 asks for a way
+    /// to do each with a pointer and no dragging, so if you turn this off, offer another, such as fields for a region's
+    /// position and size.
     /// </summary>
     public bool ClickEditing { get; init; } = true;
 
@@ -526,7 +528,8 @@ public sealed record PdfViewerOptions
     /// </summary>
     public bool ClearSelectionOnOutsidePress { get; init; }
 
-    /// <summary>Whether Ctrl+wheel, a trackpad pinch and a two-finger pinch on a touch screen zoom the pages.</summary>
+    /// <summary>Whether Ctrl+wheel, a trackpad pinch and a two-finger pinch on a touch screen zoom the pages. On by
+    /// default.</summary>
     public bool WheelZoom { get; init; } = true;
 
     /// <summary>What region rectangles are measured against.</summary>

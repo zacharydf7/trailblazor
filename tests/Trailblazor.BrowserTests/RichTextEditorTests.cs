@@ -318,6 +318,36 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Undo_ShouldKeepWhatWasTypedElsewhere_WhenTheCaretMovedBetweenTheTwo(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<p>one</p><p>two</p>", "one");
+        await CaretAsync(notes, 0, 3);
+        await page.Keyboard.TypeAsync("ab");
+
+        await CaretAsync(notes, 1, 3);
+        await page.Keyboard.TypeAsync("cd");
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>oneab</p><p>twocd</p>");
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>oneab</p><p>two</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Undo_ShouldBringBackEveryParagraphInOneStep_WhenTypingReplacedThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<p>one</p><p>two</p>", "one");
+        await SelectAsync(notes, 0, 1, 1, 1);
+        await page.Keyboard.TypeAsync("xyz");
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>oxyzwo</p>");
+
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>one</p><p>two</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Paste_ShouldKeepOnlyTheFormats_WhenPastingFromWordAndHostileHtml(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
@@ -1475,9 +1505,13 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await session.SendAsync("Input.imeSetComposition",
             new() { ["text"] = "に", ["selectionStart"] = 1, ["selectionEnd"] = 1 });
+        // Composing often takes longer than the pause that ends a step of typing.
+        await page.EvaluateAsync("() => { const now = Date.now; Date.now = () => now() + 5000; }");
         await session.SendAsync("Input.insertText", new() { ["text"] = "日" });
 
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>on日wo</p>");
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>one</p><p>two</p>");
     }
 
     public static TheoryData<string, string> TableCorpusSamples => new(AllBrowsers.Names.SelectMany(browser =>

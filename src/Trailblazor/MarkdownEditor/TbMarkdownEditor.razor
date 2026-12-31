@@ -12,26 +12,29 @@
          data-commands="@string.Join(' ', Tools.Select(tool => tool.Command))"
          class="@ClassNames.Join("tb-markdown-editor",
                     Preview == MarkdownPreview.Beside ? "tb-markdown-editor--beside" : null)">
-        @if (ShowToolbar || Preview == MarkdownPreview.Toggle)
+        @if (HasToolbar)
         {
-            <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])" data-part="toolbar"
-                       aria-controls="@InputId" Class="tb-markdown-editor__toolbar">
-                @if (ShowToolbar)
-                {
-                    @foreach (var tool in Tools)
+            <div class="tb-markdown-editor__toolbar">
+                <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])"
+                           data-part="toolbar" aria-controls="@InputId">
+                    @if (ShowToolbar)
                     {
-                        <TbIconButton Icon="tool.Icon" AriaLabel="@tool.Label" ShowTooltip Size="Size.Small"
-                                      Disabled="@(!Editable || _previewing || _handle is null)"
-                                      data-command="@tool.Command" aria-keyshortcuts="@tool.Shortcuts" />
+                        @foreach (var tool in Tools)
+                        {
+                            <TbIconButton Icon="tool.Icon" AriaLabel="@tool.Label" ShowTooltip Size="Size.Small"
+                                          Disabled="@(!Editable || _previewing || _handle is null)"
+                                          data-command="@tool.Command" aria-keyshortcuts="@tool.Shortcuts" />
+                        }
                     }
-                }
-                @if (Preview == MarkdownPreview.Toggle)
-                {
-                    <TbIconButton Icon="BuiltInIcons.Eye" AriaLabel="@PreviewLabel" ShowTooltip Size="Size.Small"
-                                  Pressed="_previewing" PressedChanged="value => _previewing = value"
-                                  aria-controls="@PreviewId" data-part="preview-toggle" />
-                }
-            </TbToolbar>
+                    @if (Preview == MarkdownPreview.Toggle)
+                    {
+                        <TbIconButton Icon="BuiltInIcons.Eye" AriaLabel="@PreviewLabel" ShowTooltip Size="Size.Small"
+                                      Pressed="_previewing" PressedChanged="value => _previewing = value"
+                                      aria-controls="@PreviewId" data-part="preview-toggle" />
+                    }
+                </TbToolbar>
+                @EndSlot(Classes, EndForPrompt)
+            </div>
         }
         <div class="tb-markdown-editor__panes">
             @Input
@@ -44,7 +47,7 @@
             }
         </div>
     </div>
-</text>, null, EndForPrompt)
+</text>, null, HasToolbar ? null : EndForPrompt)
 
 @code {
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
@@ -137,8 +140,8 @@
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks,
     };
 
-    /// <summary>Content at the editor's end, beside the toolbar and the text, such as a button. An inline
-    /// <see cref="TbAiPrompt"/> here works on all of the editor's markdown.</summary>
+    /// <summary>Content such as a button, at the end of the toolbar's row, or beside the text when the editor has no
+    /// toolbar. An inline <see cref="TbAiPrompt"/> here works on all of the editor's markdown.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -218,6 +221,8 @@
             Labels.Table ?? Localizer[TbStrings.RichTextEditorTable]);
 
     private bool Editable => !Disabled && !ReadOnly;
+
+    private bool HasToolbar => ShowToolbar || Preview == MarkdownPreview.Toggle;
 
     // An inline AI prompt in End works on the whole markdown.
     private RenderFragment? EndForPrompt => End is null ? null :

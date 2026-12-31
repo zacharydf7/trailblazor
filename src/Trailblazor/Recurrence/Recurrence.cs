@@ -215,7 +215,7 @@ public sealed class Recurrence
     }
 
     // Rounds up, since an UNTIL is written in whole seconds and would otherwise leave out an occurrence a fraction later.
-    private static DateTime WholeSecond(DateTime time) =>
+    internal static DateTime WholeSecond(DateTime time) =>
         time.AddTicks((TimeSpan.TicksPerSecond - time.Ticks % TimeSpan.TicksPerSecond) % TimeSpan.TicksPerSecond);
 
     /// <summary>Writes the rule as an RRULE value, such as <c>FREQ=MONTHLY;BYDAY=-1FR</c>, which

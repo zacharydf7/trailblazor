@@ -5142,10 +5142,22 @@
         padding-inline: 0;
     }
 
-    /* Their end sits beside their toolbar. */
-    .tb-field__control:has(> :is(.tb-rich-text-editor, .tb-markdown-editor)) > .tb-field__end {
+    /* Their end sits in the toolbar's row, or beside the text when there's no toolbar. */
+    :is(.tb-field__control:has(> :is(.tb-rich-text-editor, .tb-markdown-editor)), .tb-rich-text-editor__toolbar,
+        .tb-markdown-editor__toolbar) > .tb-field__end {
         align-items: flex-start;
         padding: var(--tb-space-1);
+    }
+
+    :is(.tb-rich-text-editor__toolbar, .tb-markdown-editor__toolbar) {
+        display: flex;
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    /* The buttons wrap onto another row in a narrow box, so none hides. */
+    :is(.tb-rich-text-editor__toolbar, .tb-markdown-editor__toolbar) > .tb-toolbar {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
     }
 
     :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown)
@@ -5331,12 +5343,6 @@
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 0.2em;
-    }
-
-    /* The toolbar sits over the text, and the preview shows the rich text editor's content styles. */
-    .tb-markdown-editor__toolbar {
-        flex-wrap: wrap;
-        border-block-end: 1px solid var(--tb-border-subtle);
     }
 
     .tb-markdown-editor__panes {

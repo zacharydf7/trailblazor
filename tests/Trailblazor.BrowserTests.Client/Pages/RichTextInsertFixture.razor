@@ -12,6 +12,7 @@
 <output data-testid="reply">@_reply</output>
 <TbButton OnClick="AddFieldAsync">Add field</TbButton>
 <output data-testid="seen">@_seen</output>
+<TbButton OnClick="LoadOak">Load oak</TbButton>
 <TbSwitch Label="Show undo" @bind-Value="_undo" />
 <TbSwitch Label="Disabled" @bind-Value="_disabled" />
 <TbSwitch Label="Show toolbar" @bind-Value="_toolbar" />
@@ -29,6 +30,8 @@
         _seen = _reply;
         await _editor.InsertHtmlAsync("<h2>Ada</h2>");
     }
+
+    private void LoadOak() => _reply = "<p>a</p><img src=\"/avatar-photo.svg?oak.png\" alt=\"Oak\">";
 
     private Task AddFieldAsync() => _editor.InsertHtmlAsync("&nbsp;<strong>name</strong>");
 }

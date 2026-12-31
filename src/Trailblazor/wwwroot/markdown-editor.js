@@ -12,7 +12,8 @@ export function createMarkdownEditor(editor) {
         return null;
     }
 
-    const area = () => editor.querySelector('[data-part="input"]');
+    // The End content, which can hold fields of its own, comes first.
+    const area = () => editor.querySelector('.tb-markdown-editor__input');
 
     // The server lists the commands whose marks the preview keeps, and only those run, from the toolbar or the keys.
     const offers = command => (editor.dataset.commands ?? '').split(' ').includes(command);

@@ -175,6 +175,16 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Empty(cut.FindAll("[role=toolbar]"));
     }
 
+    [Theory, InlineData(true, ".tb-rich-text-editor__toolbar"), InlineData(false, "[data-part=control]")]
+    public void End_ShouldBeInTheToolbarsRowOrBesideTheText_WhenTheToolbarIsShownOrNot(bool showToolbar, string place)
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.ShowToolbar, showToolbar).Add(editor => editor.End, "Draft"));
+
+        Assert.Equal("Draft", cut.Find($"{place} > [data-part=end]").TextContent);
+        Assert.Single(cut.FindAll("[data-part=end]"));
+    }
+
     [Fact]
     public void Render_ShouldShowABlockButtonForEachAllowedBlockAndIndentButtons_WhenAListIsAllowed()
     {
