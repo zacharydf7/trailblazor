@@ -165,7 +165,7 @@ internal static class ContractRules
         return failures.Distinct().ToList();
     }
 
-    // Clicks, changes, types in and presses Enter on every control the component shows.
+    // Focuses, clicks, changes, types in and presses Enter on every control the component shows.
     public static async Task UseEveryControlAsync(IRenderedComponent<DynamicComponent> cut)
     {
         // A browser sends no events to a control turned off by the disabled attribute, but bUnit would, so those
@@ -181,6 +181,12 @@ internal static class ContractRules
             // Each event can render again, so the control is found afresh for each one, and may be gone.
             var index = at;
             IElement? Control() => cut.FindAll(usable).ElementAtOrDefault(index);
+            // A picker draws its calendar when its button gets focus, so its days are then used too.
+            if (Control()?.HasAttribute("blazor:onfocus") == true)
+            {
+                await TryAsync(() => Control()?.FocusAsync(new FocusEventArgs()));
+            }
+
             await TryAsync(() => Control()?.ClickAsync(new MouseEventArgs { Detail = 1 }));
             if (Control()?.Matches(readOnlyBox) == false)
             {

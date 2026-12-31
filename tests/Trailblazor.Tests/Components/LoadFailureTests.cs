@@ -120,7 +120,7 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
-    public void TreeSelect_ShouldLogAWarningAndCountTheFailureUnderItsName_WhenLoadingChildrenThrows()
+    public async Task TreeSelect_ShouldLogAWarningAndCountTheFailureUnderItsName_WhenLoadingChildrenThrows()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         using var telemetry = this.CollectTelemetry();
@@ -129,6 +129,7 @@ public class LoadFailureTests : BunitContext
             .Add(field => field.ItemText, item => item).Add(field => field.HasChildren, _ => true)
             .Add(field => field.LoadChildren, (_, _) => Task.FromException<IEnumerable<string>>(new IOException("Down"))));
 
+        await cut.Tb().TreeSelect("Place").OpenAsync();
         cut.Find("[role=treeitem] [data-part=toggle]").Click();
 
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-part=failed]")));
@@ -139,7 +140,7 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
-    public void TreeSelect_ShouldTellTheApp_WhenLoadingChildrenThrows()
+    public async Task TreeSelect_ShouldTellTheApp_WhenLoadingChildrenThrows()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         var failures = new List<Exception>();
@@ -148,6 +149,7 @@ public class LoadFailureTests : BunitContext
             .Add(field => field.HasChildren, _ => true).Add(field => field.OnLoadFailed, failures.Add)
             .Add(field => field.LoadChildren, (_, _) => Task.FromException<IEnumerable<string>>(new IOException("Down"))));
 
+        await cut.Tb().TreeSelect("Place").OpenAsync();
         cut.Find("[role=treeitem] [data-part=toggle]").Click();
 
         cut.WaitForAssertion(() => Assert.Equal("Down", Assert.Single(failures).Message));

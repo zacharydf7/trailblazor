@@ -1,6 +1,7 @@
 using System.Globalization;
 using Bunit;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -23,9 +24,10 @@ public class DateRangePickerExampleTests : DocsTest
     }
 
     [Fact]
-    public void DisabledDaysExample_ShouldMarkOnlyWeekendsUnavailable_WhenRendered()
+    public async Task DisabledDaysExample_ShouldMarkOnlyWeekendsUnavailable_WhenOpened()
     {
         var cut = Render<DateRangePickerDisabledDaysExample>();
+        await cut.Tb().DateRangePicker("Site visit").OpenAsync();
 
         var days = cut.FindAll("[data-part=day]");
 
@@ -35,10 +37,11 @@ public class DateRangePickerExampleTests : DocsTest
     }
 
     [Fact]
-    public void LimitsExample_ShouldMarkDaysOutsideTheLimitsUnavailable_WhenRendered()
+    public async Task LimitsExample_ShouldMarkDaysOutsideTheLimitsUnavailable_WhenOpened()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var cut = Render<DateRangePickerLimitsExample>();
+        await cut.Tb().DateRangePicker("Permit dates").OpenAsync();
 
         var days = cut.FindAll("[data-part=day]");
 
