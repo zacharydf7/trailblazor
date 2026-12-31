@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { keepPageHandle } from './handles.js';
 
 // The theme lives on <html>, which Blazor doesn't render; theme-head.js puts a remembered one back on the next visit.
 const root = document.documentElement;
@@ -10,11 +11,11 @@ export function read() {
 }
 
 // Tells the theme service whether the device is set to dark now and whenever it switches, until disposed.
-export function watch(listener) {
+export function watch(listener, onServer) {
     const changed = () => callDotNet(listener, 'OnChange', dark.matches);
     dark.addEventListener('change', changed);
     changed();
-    return { dispose: () => dark.removeEventListener('change', changed) };
+    return keepPageHandle(onServer, { dispose: () => dark.removeEventListener('change', changed) });
 }
 
 // Switches to a palette, with the CSS of a seeded one, and remembers the CSS with it.

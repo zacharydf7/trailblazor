@@ -1,4 +1,5 @@
 import { focusForLastInput, focusOrigin } from './pointer-origin.js';
+import { keepHandle } from './handles.js';
 
 const players = 'audio[controls], video[controls]';
 const summary = 'details > summary:first-of-type';
@@ -45,7 +46,7 @@ export function createFocusScope(container, options) {
     }
 
     const settled = focusedNow();
-    return scope;
+    return keepHandle(container, scope);
 
     // Starts or stops trapping while the scope runs, and marks the container while it traps. A scope that starts
     // trapping is the newest trap from then on.

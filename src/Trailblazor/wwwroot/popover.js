@@ -3,6 +3,7 @@ import { firstTabbable, markedTarget } from './focus-scope.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
+import { keepHandle } from './handles.js';
 
 const showDelay = 300;
 // The pointer crosses the gap between the trigger and the panel; this keeps the panel open on the way (WCAG 1.4.13).
@@ -196,7 +197,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
 
     // Tests wait for this before using the keyboard, which needs the handlers above.
     marked.dataset.ready = '';
-    return {
+    return keepHandle(root, {
         setOpen(open) {
             reported = open;
             openedByHover = false;
@@ -229,5 +230,5 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             root.removeEventListener('pointerleave', hideSoon);
             panel.removeEventListener('pointerenter', stayOpen);
         },
-    };
+    });
 }

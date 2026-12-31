@@ -27,6 +27,7 @@ Familiar apps: Gmail's and GitHub's shortcuts with their "?" list, VS Code's key
 - [x] Keys held down fire a hotkey once, and their repeats don't reach the browser either, so a held arrow doesn't scroll the page. `HotkeysTests.Hotkey_ShouldFireOnceAndKeepItsRepeatsFromTheBrowser_WhenItsKeyIsHeld`
 - [x] A hotkey pressed in a field that's waiting for typing to pause runs after the field has sent its text. `TextFieldTests.TextField_ShouldUpdateBeforeTheHotkeysPress_WhenOneIsPressedDuringTheDelay`
 - [x] Keys pressed while composing text in an input method fire nothing. `shortcuts.js`
+- [x] When Blazor resumes the page on a new circuit, a key fires its hotkey once, and a hotkey in a part that runs in WebAssembly goes on working. `ResumeTests.Hotkey_ShouldFireOnceInEachPart_WhenThePageResumesWithOnePartInWebAssembly`
 
 ## Pointer
 

@@ -1,5 +1,6 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { callDotNet } from './dotnet-call.js';
+import { keepHandle } from './handles.js';
 
 // An AI prompt's keys: Enter in the box generates, Shift+Enter starts a new line, and Escape stops a response while it
 // streams. A suggestion puts focus back in the box, ready to change it. An inline prompt is a popover over its field,
@@ -83,7 +84,7 @@ export function createAiPrompt(root, events) {
         page.addEventListener('keydown', onTriggerKeyDown, true);
     }
 
-    return {
+    return keepHandle(root, {
         // editor is a rich text editor's script, whose held selection the panel opens against; without it, the panel
         // opens against the field's box.
         setOpen(open, editor) {
@@ -118,5 +119,5 @@ export function createAiPrompt(root, events) {
             page.removeEventListener('focusin', onFocusIn);
             page.removeEventListener('keydown', onTriggerKeyDown, true);
         },
-    };
+    });
 }

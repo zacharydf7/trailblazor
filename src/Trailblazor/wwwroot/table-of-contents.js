@@ -1,6 +1,7 @@
 import { scrollIntoView } from './browser.js';
 import { callDotNet } from './dotnet-call.js';
 import { frames, viewOf as windowOf } from './pages.js';
+import { keepHandle } from './handles.js';
 
 const settleDelay = 150;
 
@@ -131,7 +132,7 @@ export function attachTableOfContents(root, events) {
 
     // Marks that the links track the scroll, which tests wait for.
     root.dataset.ready = '';
-    return {
+    return keepHandle(root, {
         dispose() {
             frame.cancel();
             clearTimeout(settling);
@@ -139,5 +140,5 @@ export function attachTableOfContents(root, events) {
             window.removeEventListener('resize', schedule);
             root.removeEventListener('click', onClick);
         },
-    };
+    });
 }

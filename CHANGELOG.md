@@ -196,6 +196,8 @@ from both.
 
 #### 2027-01-02
 
+- When Blazor resumes a page on a new circuit, as its reconnect dialog does after the computer has slept for a while, the page lets go of what the old components' scripts held. An open dialog or an overlay with `CloseOnClick` used to keep taking Escape, `LockScrollAsync` kept the page from scrolling, what a `Blocking` overlay or focus scope had made inert could stay inert, and calls to components that were gone raised errors (#1233).
+- A `TbCascader` that leaves the page while its lists are open no longer keeps taking Escape, which stopped that key from closing dialogs and overlays (#1233).
 - `TbTextField` takes `ConvertEmptyStringToNull`, which gives `null` instead of an empty string when the user deletes the text, and `options.Fields.ConvertEmptyStringToNull` turns it on for the whole app. It lets an optional property with `[EmailAddress]`, `[Phone]` or `[Url]` be emptied, since these refuse an empty string. `TbModelFields` does so by itself for a `string?` property whose annotations accept `null` but not an empty string (#1231).
 - In `TbRichTextEditor`, Up in the first line of a block of code that starts the text, or Down in the last line of one that ends it, adds a paragraph there. There was no way to write above one, and only Enter on an empty last line led below it (#1231).
 - Backspace at the start of a heading that comes first in a `TbRichTextEditor` turns it into a paragraph, where it did nothing (#1231).

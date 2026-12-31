@@ -1,4 +1,5 @@
 import { createAutocomplete } from './autocomplete.js';
+import { keepHandle } from './handles.js';
 
 // The list of times works as an autocomplete's list does from the box's keys. The clock button opens and closes it
 // for a pointer, and keeps focus in the box.
@@ -36,12 +37,12 @@ export function createTimePicker(input, listbox, events) {
     control.addEventListener('click', onClick);
     listbox.addEventListener('click', onListboxClick);
 
-    return {
+    return keepHandle(input, {
         dispose() {
             list.dispose();
             control.removeEventListener('pointerdown', onPointerDown);
             control.removeEventListener('click', onClick);
             listbox.removeEventListener('click', onListboxClick);
         },
-    };
+    });
 }

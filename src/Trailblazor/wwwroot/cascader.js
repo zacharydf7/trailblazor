@@ -4,6 +4,7 @@ import { inAppControl } from './field-slots.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
+import { keepHandle } from './handles.js';
 
 // The lists open under the field, one for each level. Focus never leaves the input: the keys move an active option
 // across the lists in the browser, and opening or choosing clicks it, which reaches the server.
@@ -66,6 +67,12 @@ export function createCascader(input, popup, events) {
         position = createAnchoredPosition(popup, control, { side: 'Bottom', align: 'Start', offset: 4 });
         input.setAttribute('aria-expanded', 'true');
     };
+    const stopListening = () => {
+        document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+        document.removeEventListener('keydown', onDocumentKeyDown, true);
+        position?.dispose();
+        position = null;
+    };
     const close = () => {
         if (!isOpen()) {
             return;
@@ -73,10 +80,7 @@ export function createCascader(input, popup, events) {
 
         closing = true;
         popup.hidePopover();
-        document.removeEventListener('pointerdown', onDocumentPointerDown, true);
-        document.removeEventListener('keydown', onDocumentKeyDown, true);
-        position?.dispose();
-        position = null;
+        stopListening();
         opening = null;
         setActive(null);
         input.setAttribute('aria-expanded', 'false');
@@ -262,7 +266,7 @@ export function createCascader(input, popup, events) {
     // Marks that the keys work, which tests wait for.
     input.dataset.ready = '';
 
-    return {
+    return keepHandle(input, {
         // Opens or closes the lists for the app, and says whether they're open now.
         setOpen(value) {
             if (value) {
@@ -280,6 +284,8 @@ export function createCascader(input, popup, events) {
             }
 
             close();
+            // Lists taken out of the page while open are no longer open, so close() leaves these behind.
+            stopListening();
             observer.disconnect();
             input.removeEventListener('input', onInput);
             input.removeEventListener('keydown', onKeyDown);
@@ -290,5 +296,5 @@ export function createCascader(input, popup, events) {
             popup.removeEventListener('click', onPopupClick);
             popup.removeEventListener('pointermove', onPopupPointerMove);
         },
-    };
+    });
 }

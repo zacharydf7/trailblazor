@@ -5,6 +5,7 @@ import { isComposing } from './composing.js';
 import { frames, rowsNearView, watchSizes } from './pages.js';
 import { createGroupDrop, createReasons, groupListAt } from './move-group.js';
 import { outerDrop, treeDrop } from './tree-drop.js';
+import { keepHandle } from './handles.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
 const moveKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
@@ -546,7 +547,7 @@ export function createTreeView(tree, events) {
     scheduleView();
     warnAboutHiddenContent();
     tree.dataset.ready = '';
-    return {
+    return keepHandle(tree, {
         // A row's rename box takes focus with its text selected, so typing replaces it.
         focusRename() {
             const box = own('[data-part="rename"]')[0];
@@ -569,5 +570,5 @@ export function createTreeView(tree, events) {
             tree.removeEventListener('dblclick', onDoubleClick);
             tree.removeEventListener('keydown', onKeyDown);
         },
-    };
+    });
 }

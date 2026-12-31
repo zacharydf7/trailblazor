@@ -7,6 +7,7 @@ import { pointerMoved } from './resting-pointer.js';
 import { firstTabbable } from './focus-scope.js';
 import { viewOf } from './pages.js';
 import { movableOptions } from './option-reasons.js';
+import { keepHandle } from './handles.js';
 
 // The list opens as the user types and the server fills it; the keys move an active option in the browser, and
 // choosing clicks it, which reaches the server. Focus stays in the input, unless Tab takes it to a control in the
@@ -308,7 +309,7 @@ export function createAutocomplete(input, listbox, events) {
     // Marks that the keys work, which tests wait for.
     input.dataset.ready = '';
 
-    return {
+    return keepHandle(input, {
         // Returns whether the list ended up open, since a disabled or read-only field won't open.
         setOpen(value) {
             if (value) {
@@ -334,5 +335,5 @@ export function createAutocomplete(input, listbox, events) {
             listbox.removeEventListener('click', onListboxClick);
             listbox.removeEventListener('pointermove', onListboxPointerMove);
         },
-    };
+    });
 }

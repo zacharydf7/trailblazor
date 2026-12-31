@@ -1,5 +1,6 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
+import { keepHandle } from './handles.js';
 // Layers stack in creation order; only the topmost one reacts to a dismiss gesture.
 const layers = [];
 
@@ -22,7 +23,7 @@ export function createDismissableLayer(element, trigger, dotNetReference) {
     markTopmost();
     // Tests wait for data-ready before pressing Escape.
     element.dataset.ready = '';
-    return layer;
+    return keepHandle(element, layer);
 
     function dispose() {
         delete element.dataset.dismissableLayer;

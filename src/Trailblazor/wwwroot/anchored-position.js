@@ -1,3 +1,5 @@
+import { keepHandle } from './handles.js';
+
 const oppositeSides = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 const viewportPadding = 8;
 
@@ -38,13 +40,13 @@ export function createAnchoredPosition(floating, anchor, options) {
     view.addEventListener('scroll', onScroll, { capture: true, passive: true });
     view.addEventListener('resize', update, { passive: true });
 
-    return {
+    return keepHandle(floating, {
         dispose() {
             resizeObserver.disconnect();
             view.removeEventListener('scroll', onScroll, { capture: true });
             view.removeEventListener('resize', update);
         },
-    };
+    });
 }
 
 // options.box, when given, returns the rectangle to place against instead of the anchor's own, such as a text

@@ -2,6 +2,7 @@ import { createAnchoredPosition } from './anchored-position.js';
 import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
+import { keepHandle } from './handles.js';
 
 // The calendar's focus moves here among the days on show; the server is told, and shows another month when needed.
 export function createDateRangePicker(panel, events) {
@@ -179,7 +180,7 @@ export function createDateRangePicker(panel, events) {
         onToggle({ newState: 'open' });
     }
 
-    return {
+    return keepHandle(panel, {
         today: browserToday,
         // Opens or closes the calendar for the parent's Open.
         setOpen(open) {
@@ -206,5 +207,5 @@ export function createDateRangePicker(panel, events) {
             panel.removeEventListener('pointerdown', onPointerDown);
             trigger.removeEventListener('pointerdown', onTriggerPointerDown);
         },
-    };
+    });
 }

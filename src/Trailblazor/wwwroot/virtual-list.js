@@ -1,5 +1,6 @@
 import { getTabbables } from './focus-scope.js';
 import { typedInSelector } from './pointer-origin.js';
+import { keepHandle } from './handles.js';
 
 // Fields inside an item that use the feed's keys themselves keep them, as do controls that already handled them.
 const usesKeys = `${typedInSelector}, select, input[type=range]`;
@@ -185,7 +186,7 @@ export function createVirtualList(feed) {
     renders.observe(feed, { childList: true });
     holdTabStop();
     feed.dataset.ready = '';
-    return {
+    return keepHandle(feed, {
         scrollToIndex,
         dispose() {
             renders.disconnect();
@@ -195,5 +196,5 @@ export function createVirtualList(feed) {
             feed.removeEventListener('focusout', onFocusOut);
             document.removeEventListener('pointerdown', onPointerDown, true);
         },
-    };
+    });
 }

@@ -4,6 +4,7 @@ import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
+import { keepHandle } from './handles.js';
 // A tag input's keys. Enter or a separator adds what was typed, pasted text is split into tags, Backspace in an empty
 // input removes the last tag, and the arrow keys move between the tags' remove buttons. Each change reaches the server
 // as an event on the input, which a test can raise the same way.
@@ -308,7 +309,7 @@ export function createTagInput(input, listbox, events) {
     field.addEventListener('keydown', onTagKey);
 
     input.dataset.ready = '';
-    return {
+    return keepHandle(input, {
         // Text the server refused goes back in front of anything typed since, joined by a separator so it splits the
         // same way when it's added again. With no separator to join them, only the first comes back, not a merged tag.
         restore(texts) {
@@ -332,5 +333,5 @@ export function createTagInput(input, listbox, events) {
             field.removeEventListener('click', onClick);
             field.removeEventListener('mousedown', onPointerDown);
         },
-    };
+    });
 }

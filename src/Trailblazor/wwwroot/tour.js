@@ -2,6 +2,7 @@ import { createAnchoredPosition } from './anchored-position.js';
 import { createFocusScope } from './focus-scope.js';
 import { callDotNet } from './dotnet-call.js';
 import { blockBehind } from './overlay.js';
+import { keepHandle } from './handles.js';
 
 // The space between the highlight and the target it rings.
 const ring = 6;
@@ -46,7 +47,7 @@ export function createTour(root, events, outsidePopups) {
     window.addEventListener('scroll', highlight, true);
     window.addEventListener('resize', highlight);
 
-    return {
+    return keepHandle(root, {
         // Shows the step that just rendered: its target, if it's on the page, or the middle of the window.
         show() {
             const step = root.querySelector('[data-part="step"]');
@@ -78,7 +79,7 @@ export function createTour(root, events, outsidePopups) {
             block.dispose();
             scope.dispose();
         },
-    };
+    });
 }
 
 // A selector that isn't valid finds nothing, like one for an element that isn't on the page.

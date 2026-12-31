@@ -1,4 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
+import { keepPageHandle } from './handles.js';
+
 // The browser may still be reading a download's blob once the link's click returns, so it is let go well after.
 const revokeDelay = 40_000;
 
@@ -141,16 +143,16 @@ export function scrollToTop(container, smooth) {
 // The page stays locked while any lock is held; the CSS that locks it for a modal dialog reads the attribute too.
 let scrollLocks = 0;
 
-export function lockScroll() {
+export function lockScroll(onServer) {
     scrollLocks++;
     document.documentElement.setAttribute('data-tb-scroll-lock', '');
-    return {
+    return keepPageHandle(onServer, {
         dispose() {
             if (--scrollLocks === 0) {
                 document.documentElement.removeAttribute('data-tb-scroll-lock');
             }
         },
-    };
+    });
 }
 
 export function getTimeZone() {
@@ -161,7 +163,7 @@ export function getViewport() {
     return { width: innerWidth, height: innerHeight };
 }
 
-export function observeViewport(listener) {
+export function observeViewport(listener, onServer) {
     let timer;
     const report = () => callDotNet(listener, 'OnChange', getViewport());
     const onResize = () => {
@@ -171,16 +173,16 @@ export function observeViewport(listener) {
 
     addEventListener('resize', onResize);
     report();
-    return {
+    return keepPageHandle(onServer, {
         dispose() {
             clearTimeout(timer);
             removeEventListener('resize', onResize);
         },
-    };
+    });
 }
 
 // The breakpoint is the number of minimum widths the viewport reaches, which matches the enum's order.
-export function observeBreakpoint(listener, minWidths) {
+export function observeBreakpoint(listener, minWidths, onServer) {
     const queries = minWidths.map(width => matchMedia(`(min-width: ${width}px)`));
     let reported;
     // Crossing several breakpoints at once fires a change for each, so only a new breakpoint is reported.
@@ -194,22 +196,22 @@ export function observeBreakpoint(listener, minWidths) {
 
     queries.forEach(query => query.addEventListener('change', report));
     report();
-    return {
+    return keepPageHandle(onServer, {
         dispose() {
             queries.forEach(query => query.removeEventListener('change', report));
         },
-    };
+    });
 }
 
-/** @param {string} query */
-export function observeMediaQuery(listener, query) {
+/** @param {string} query @param {boolean} onServer */
+export function observeMediaQuery(listener, query, onServer) {
     const list = matchMedia(query);
     const report = () => callDotNet(listener, 'OnChange', list.matches);
     list.addEventListener('change', report);
     report();
-    return {
+    return keepPageHandle(onServer, {
         dispose() {
             list.removeEventListener('change', report);
         },
-    };
+    });
 }

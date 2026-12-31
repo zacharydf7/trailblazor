@@ -11,6 +11,7 @@ import { firstTabbable } from './focus-scope.js';
 import { discard } from './debounced-input.js';
 import { ignoreHeldKey } from './held-key.js';
 import { canMoveTo, movableOptions } from './option-reasons.js';
+import { keepHandle } from './handles.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
 export function createSelect(combobox, listbox, toggle) {
@@ -557,7 +558,7 @@ export function createSelect(combobox, listbox, toggle) {
         open();
     }
 
-    return {
+    return keepHandle(combobox, {
         // Returns whether the list ended up open, since a disabled or read-only select won't open.
         setOpen(value) {
             if (value) {
@@ -595,5 +596,5 @@ export function createSelect(combobox, listbox, toggle) {
             control.removeEventListener('click', onControlClick);
             label?.removeEventListener('click', onLabelClick);
         },
-    };
+    });
 }

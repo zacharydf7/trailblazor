@@ -3,6 +3,7 @@ import { onPagesChange, otherPages } from './pages.js';
 import { setRegionWindow } from './dialog.js';
 import { alwaysUsable, hold, release } from './inert.js';
 import { collect, ownParts } from './overlay.js';
+import { keepHandle } from './handles.js';
 
 // The regions that block, oldest first. The newest one the user can reach is in force: everything outside it is
 // inert, an older region included, and the one before it is in force again when it goes.
@@ -122,10 +123,10 @@ export function blockOutside(element, outsidePopups, autoFocus, allow) {
     regions.push(region);
     apply();
     element.dataset.ready = '';
-    return {
+    return keepHandle(element, {
         dispose() {
             regions.splice(regions.indexOf(region), 1);
             apply();
         },
-    };
+    });
 }

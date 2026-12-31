@@ -1,5 +1,6 @@
 import { isComposing } from './composing.js';
 import { onEachPage, watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 // A formatted number field is a text box acting as a spin button, so Up and Down step it rather than move the caret.
 // Text the user edited commits first, so the step starts from it; unedited text matches the rendered aria-valuetext,
 // and committing that would round the value to what the format shows. A duration field says its value in words, so it
@@ -221,12 +222,12 @@ export function watchWidth(input) {
     // A clear button that comes or goes changes the input's room but not the box's size.
     const contents = new MutationObserver(() => fitStepButtons(control));
     contents.observe(control, { childList: true, subtree: true });
-    return {
+    return keepHandle(input, {
         dispose() {
             fits.unobserve(control);
             contents.disconnect();
         },
-    };
+    });
 }
 
 // A static or prerendered box has no session to call watchWidth, so the page watches each one it shows, on load and

@@ -1,4 +1,5 @@
 import { alwaysUsable, hold, release } from './inert.js';
+import { keepHandle } from './handles.js';
 
 // Besides Blazor's own parts and the popups the app names, the live regions, toasts and dialogs stay usable whatever
 // an overlay covers. An inert live region says nothing.
@@ -55,7 +56,7 @@ export function blockBehind(overlay, contained, outsidePopups) {
         overlay.querySelector(':scope > [data-part="content"]')?.focus({ preventScroll: true });
     }
 
-    return {
+    return keepHandle(overlay, {
         dispose() {
             release(elements);
             const now = overlay.ownerDocument;
@@ -64,5 +65,5 @@ export function blockBehind(overlay, contained, outsidePopups) {
                 focused.focus({ preventScroll: true });
             }
         },
-    };
+    });
 }

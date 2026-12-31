@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { currentPage, onPagesChange } from './pages.js';
+import { keepHandle } from './handles.js';
 // Toasts never take focus themselves, so F8 brings focus to the newest one and Escape sends it back.
 export function attachToaster(toaster, events) {
     // Blazor passes null for an element that was removed before this call arrived.
@@ -124,7 +125,7 @@ export function attachToaster(toaster, events) {
     // Marks that F8 and the pause on hover or focus work, which tests wait for.
     toaster.dataset.ready = '';
 
-    return {
+    return keepHandle(toaster, {
         // Runs after every render: shows or hides the toaster and keeps focus when the toast holding it closes.
         sync() {
             // A closing toast stays inert while it fades, so focus inside it is as lost as in a removed one.
@@ -166,5 +167,5 @@ export function attachToaster(toaster, events) {
                 toaster.hidePopover();
             }
         },
-    };
+    });
 }

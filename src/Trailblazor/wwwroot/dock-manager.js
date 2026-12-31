@@ -7,6 +7,7 @@ import { autofocusTarget, getTabbables } from './focus-scope.js';
 import { hold, release } from './inert.js';
 import { showInWindow } from './pop-out.js';
 import { nextTab, scrollTabIntoRow, startsWithControl } from './tabs.js';
+import { keepHandle } from './handles.js';
 
 const sides = ['x', 'y', 'width', 'height'];
 
@@ -1394,7 +1395,7 @@ export function attachDock(root, reporter) {
     stateLimits();
     // Marks that the keys and drags work, which tests wait for.
     root.dataset.ready = '';
-    return {
+    return keepHandle(root, {
         // The layout saved under the key, as text. Storage can be turned off.
         saved(key) {
             try {
@@ -1599,5 +1600,5 @@ export function attachDock(root, reporter) {
             tabDrag.dispose();
             stripDrag.dispose();
         },
-    };
+    });
 }

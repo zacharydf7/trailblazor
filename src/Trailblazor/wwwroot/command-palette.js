@@ -1,5 +1,6 @@
 import { isComposing } from './composing.js';
 import { pointerMoved } from './resting-pointer.js';
+import { keepHandle } from './handles.js';
 
 const searchBox = '.tb-command-palette__input';
 
@@ -210,12 +211,12 @@ export function attachPalette(scope) {
     input.dataset.ready = '';
     enterWhenCaughtUp();
 
-    return {
+    return keepHandle(scope, {
         dispose() {
             observer.disconnect();
             input.removeEventListener('keydown', onKeyDown);
             listbox.removeEventListener('pointerdown', onPointerDown);
             listbox.removeEventListener('pointermove', onPointerMove);
         },
-    };
+    });
 }

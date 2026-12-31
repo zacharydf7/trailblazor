@@ -38,6 +38,7 @@ import './anchored-position.js';
 import './composing.js';
 import './dotnet-call.js';
 import './focus-scope.js';
+import { letGoOfOldHandles } from './handles.js';
 import './grip-drag.js';
 import './held-key.js';
 import './pages.js';
@@ -115,6 +116,11 @@ const checkStaticStylesheets = () => {
         }
     }
 };
+
+// Blazor calls onCircuitClosed once a circuit is gone for good, such as just before it resumes the page on a new one.
+export function beforeServerStart(options) {
+    options.circuitHandlers = [...options.circuitHandlers ?? [], { onCircuitClosed: letGoOfOldHandles }];
+}
 
 // Blazor Web Apps call afterWebStarted; standalone WebAssembly and older hosts call afterStarted.
 export function afterWebStarted(blazor) {

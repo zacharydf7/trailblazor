@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { keepHandle } from './handles.js';
 // The pad follows the pointer at once; the server hears the new saturation and brightness when the drag ends, and at
 // most every reportEvery milliseconds before then, with whether the drag has ended. While dragging, the position goes
 // on the thumb, whose style the server's renders never overwrite, until the server has the final position.
@@ -65,7 +66,7 @@ export function createColorPad(pad, events) {
     pad.addEventListener('pointercancel', onPointerUp);
     // Marks that a drag on the pad is heard, which tests wait for.
     pad.dataset.ready = '';
-    return {
+    return keepHandle(pad, {
         dispose() {
             clearTimeout(timer);
             pad.removeEventListener('pointerdown', onPointerDown);
@@ -73,5 +74,5 @@ export function createColorPad(pad, events) {
             pad.removeEventListener('pointercancel', onPointerUp);
             pad.removeEventListener('pointermove', move);
         },
-    };
+    });
 }

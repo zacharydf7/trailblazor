@@ -3,6 +3,7 @@ import { typedInSelector } from './pointer-origin.js';
 import { frontModal, isWindowHeld } from './dialog.js';
 import { isApple } from './platform.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
+import { keepHandle } from './handles.js';
 
 // Every hotkey on the page, heard through one listener so that only one of those with the same keys fires.
 const hotkeys = new Set();
@@ -133,7 +134,7 @@ export function attachHotkey(marker, keys, scope) {
     // Marks which keys work, so a test waits for the ones the app set last.
     owners.set(marker, hotkey);
     marker.dataset.ready = keys;
-    return {
+    return keepHandle(marker, {
         dispose() {
             hotkeys.delete(hotkey);
             if (owners.get(marker) === hotkey) {
@@ -141,5 +142,5 @@ export function attachHotkey(marker, keys, scope) {
                 delete marker.dataset.ready;
             }
         },
-    };
+    });
 }

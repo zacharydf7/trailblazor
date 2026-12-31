@@ -1,6 +1,7 @@
 import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
 import { watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // How much a pixel of wheel movement zooms, as a power, so each notch zooms by the same ratio.
 const wheelZoom = 0.002;
@@ -225,7 +226,7 @@ export function attachViewport(root, reporter) {
     surface.addEventListener('pointerup', onPointerUp);
     surface.addEventListener('pointercancel', onPointerUp);
     surface.addEventListener('dragstart', onDragStart);
-    return {
+    return keepHandle(root, {
         // The server's zoom, fit and limits; a fit works out its own zoom. Returns the zoom applied.
         update(nextZoom, nextFit, min, max, step, dragToPan) {
             limits = { min, max, step };
@@ -248,5 +249,5 @@ export function attachViewport(root, reporter) {
             surface.removeEventListener('pointercancel', onPointerUp);
             surface.removeEventListener('dragstart', onDragStart);
         },
-    };
+    });
 }

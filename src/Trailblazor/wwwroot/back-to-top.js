@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { viewOf } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // Shows the button once the page, or the element that scrolls, is past the threshold, and takes it back to the top.
 // It tells .NET the first time the button shows, which is when people can first see it.
@@ -30,7 +31,7 @@ export function attachBackToTop(root, events, scrollContainer, threshold) {
     update();
     root.dataset.ready = '';
 
-    return {
+    return keepHandle(root, {
         set(newScrollContainer, newThreshold) {
             settings = { scrollContainer: newScrollContainer, threshold: newThreshold };
             update();
@@ -53,5 +54,5 @@ export function attachBackToTop(root, events, scrollContainer, threshold) {
         dispose() {
             document.removeEventListener('scroll', update, { capture: true });
         },
-    };
+    });
 }

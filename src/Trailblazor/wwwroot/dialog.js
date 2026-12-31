@@ -7,6 +7,7 @@ import { callDotNet } from './dotnet-call.js';
 import { watchDrawerSwipe } from './drawer.js';
 import { currentPage, frames, onPagesChange, otherPages, pagesChanged, watchSizes }
     from './pages.js';
+import { keepHandle } from './handles.js';
 
 // Open dialogs, back to front; keys go to the frontmost, or to a modeless one that has focus, so a nested dialog closes
 // before the one beneath it.
@@ -722,7 +723,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
             new Promise(resolve => setTimeout(resolve, longest + 100))]);
     }
 
-    return {
+    return keepHandle(dialog, {
         // A place or size chosen from the Move or Resize menu replaces where the dialog was dragged or sized to.
         moveTo(from, to) {
             delete dialog.dataset.placed;
@@ -833,7 +834,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
                 hide(dialog);
             }
         },
-    };
+    });
 }
 
 // The frontmost open modal in a window, on either layer; one that has started to close has already left the stack.

@@ -5,6 +5,7 @@ import { isApple } from './platform.js';
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
 import { createFind, scrollToRange } from './rich-text-find.js';
 import { createFloatingToolbar } from './rich-text-floating-toolbar.js';
+import { keepHandle } from './handles.js';
 // The rich text editor's engine. The browser types, composes and spellchecks natively and the engine reads the result
 // back; every other edit the engine makes on its own model and renders. It never uses document.execCommand.
 // A paragraph is { kind, level, runs }, never changed in place; a run is { text, marks in MARKS order, link or null };
@@ -123,7 +124,7 @@ export function attachRichTextEditor(root, value, options) {
     const editor = new Editor(root, toolbar, label, value, options);
     // Read by the Playwright helper, since the editing area's markup isn't the canonical HTML.
     root.tbHtml = () => editor.value();
-    return {
+    return keepHandle(root, {
         setValue: html => editor.setValue(html),
         setOptions: changed => editor.setOptions(changed),
         setLink: (url, text) => editor.setLink(url, text),
@@ -149,7 +150,7 @@ export function attachRichTextEditor(root, value, options) {
         // Sends the value now, as a change event that reaches .NET before this call returns.
         flush: () => editor.send(),
         dispose: () => editor.dispose(),
-    };
+    });
 }
 
 class Editor {

@@ -258,6 +258,23 @@
             <a href="components/tree-view#prerendered-children">Open rows on a prerendered page</a> and the scheduler's
             <a href="components/scheduler#prerendered-events">Events from a prerendered page</a> explain.
         </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            After a long break, an open dialog has closed or a data grid is back on its first page
+        </TbText>
+        <TbText>
+            When a laptop sleeps for more than a few minutes, the server drops the page's circuit. Blazor then resumes
+            the page on a new circuit, where every component starts again. Parts of the page that run in WebAssembly
+            keep their state.
+        </TbText>
+        <TbText>
+            Put what should come back in a public property marked <code>[PersistentState]</code>: the <code>bool</code>
+            bound to a dialog's <code>Open</code>, the <code>GridState</code> bound to a data grid's
+            <a href="components/data-grid#save-state"><code>State</code></a>, or a form's model. A dialog opened from
+            code has to be opened again. The server keeps this state for two hours unless the app sets another time;
+            after that, the page reloads and starts over. Microsoft's
+            <a href="https://learn.microsoft.com/aspnet/core/blazor/state-management/server">Blazor server-side state
+            management</a> shows how to keep it longer or across servers.
+        </TbText>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>

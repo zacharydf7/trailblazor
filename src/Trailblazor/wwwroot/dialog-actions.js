@@ -1,4 +1,5 @@
 import { watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // Keeps a field that takes focus clear of a bar that a message makes taller than its one row of buttons: the element
 // that scrolls behind the bar gets the bar's height as its scroll padding, with the room the styles leave above it.
@@ -14,10 +15,10 @@ export function attachDialogActions(bar) {
     });
     observer.observe(bar);
 
-    return {
+    return keepHandle(bar, {
         dispose() {
             observer.disconnect();
             scroller.style.scrollPaddingBlockEnd = '';
         },
-    };
+    });
 }

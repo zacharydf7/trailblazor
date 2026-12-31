@@ -63,6 +63,10 @@ An issue is done when all of these hold:
   `localName` or `nodeType`, not `instanceof`, since an element made in another window isn't an instance of the
   page's classes. `ScriptWindowsTests` fails when a script asks the page's own `document` or `window` instead; a
   script or a line whose subject is the page goes in its lists, with the reason.
+- A script function that gives .NET a handle returns it through `keepHandle` from `handles.js`, with the component's own
+  element, or through `keepPageHandle` when it serves the whole page. When Blazor resumes the page on a new circuit,
+  that lets go of the handles the old circuit can't dispose of. The element has left the page by then, so `dispose` has
+  to undo everything even when a popup is no longer open. `ScriptHandlesTests` fails for a function that does neither.
 - The scripts pass TypeScript's checker with the settings in `jsconfig.json`. CI runs
   `npx --yes --package typescript@7.0.2 tsc -p jsconfig.json`, and an editor that reads `jsconfig.json` shows the same
   errors as you type. Where the checker can't know what a value is, such as an event's target or an element a selector

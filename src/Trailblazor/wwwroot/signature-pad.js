@@ -1,3 +1,5 @@
+import { keepHandle } from './handles.js';
+
 export { toPng } from './svg-to-png.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -75,7 +77,7 @@ export function createSignaturePad(surface) {
     surface.addEventListener('pointercancel', end);
     drawn.observe(ink, { childList: true });
     surface.setAttribute('data-ready', '');
-    return {
+    return keepHandle(surface, {
         dispose() {
             surface.removeEventListener('pointerdown', start);
             surface.removeEventListener('pointermove', move);
@@ -84,5 +86,5 @@ export function createSignaturePad(surface) {
             drawn.disconnect();
             surface.removeAttribute('data-ready');
         },
-    };
+    });
 }

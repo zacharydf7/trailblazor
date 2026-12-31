@@ -1,4 +1,5 @@
 import { markScrollEdges } from './scroll-edges.js';
+import { keepHandle } from './handles.js';
 
 // Marks the sides of the board that have more columns past them, which the board fades. Space on a card's body selects
 // or opens the card, so it doesn't scroll the page too.
@@ -15,10 +16,10 @@ export function attachKanban(board) {
         }
     };
     board.addEventListener('keydown', onKeyDown);
-    return {
+    return keepHandle(board, {
         dispose() {
             edges?.dispose();
             board.removeEventListener('keydown', onKeyDown);
         },
-    };
+    });
 }

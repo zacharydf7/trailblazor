@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { viewOf } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // The browser's speech recognition, under its standard name or Safari's and Chrome's prefixed one.
 const Recognition = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -40,7 +41,7 @@ export function attachSpeechToText(root, events, records) {
     // Each recording under way or stopping, until it has handed its audio over, with how to stop it and throw it away.
     const recordings = new Set();
 
-    return {
+    return keepHandle(root, {
         start(language, continuous, session, interim) {
             letGo(recognition);
             const current = recognition = new (Recognition())();
@@ -155,5 +156,5 @@ export function attachSpeechToText(root, events, records) {
             recognition = null;
             recordings.forEach(each => each.throwAway());
         },
-    };
+    });
 }

@@ -59,6 +59,7 @@ Nothing of its own beyond the keyboard and focus events it listens to. With `Blo
 - [x] One of the app's other windows that holds an allowed region is held piece by piece, with no scrim and the region usable, while a window without one is held whole. That goes for a dock panel's own window while the scope is on the page, and for the page while the scope is in a panel's window. What joins such a window later, beside an allowed region or one of its ancestors, is held too. `BlockingScopeTests.Scope_ShouldHoldAWindowWithAnAllowedRegionPieceByPiece_WhenItBlocksInAnotherWindow`
 - [x] `Allow` counts only for its own scope's hold: a modal dialog holds every other window whole, allowed regions included, and they are usable again when it closes. `BlockingScopeTests.Scope_ShouldHoldAWindowWithAnAllowedRegionPieceByPiece_WhenItBlocksInAnotherWindow`
 - [x] A selector in `Allow` that isn't valid CSS fails as the hold starts, before anything is held, as one in `OutsidePopups` does. `blocking-region.js`
+- [x] When Blazor resumes the page on a new circuit during a hold, everything the scope held takes input again, including static parts of the page, which don't render again. `ResumeTests.Page_ShouldTakeInputAgain_WhenItResumesWhileAPartBlocksTheRest`
 
 ## Changing while it is there
 

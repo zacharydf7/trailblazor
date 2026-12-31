@@ -37,7 +37,8 @@ internal sealed class ThemeWatch : ComponentBase, IAsyncDisposable
                 Theme.SetDeviceDark(dark);
                 return Task.CompletedTask;
             }));
-            _handle = await module.InvokeAsync<IJSObjectReference>("watch", _listener);
+            _handle = await module.InvokeAsync<IJSObjectReference>("watch", _listener,
+                !OperatingSystem.IsBrowser());
         }
         catch (JSDisconnectedException)
         {

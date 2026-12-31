@@ -53,7 +53,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         await (await ImportAsync()).InvokeVoidAsync("scrollToTop", container, smooth);
 
     public async Task<IAsyncDisposable> LockScrollAsync() =>
-        new Observation(await (await ImportAsync()).InvokeAsync<IJSObjectReference>("lockScroll"));
+        new Observation(await (await ImportAsync()).InvokeAsync<IJSObjectReference>("lockScroll", OnServer));
 
     public async Task<TimeZoneInfo?> GetTimeZoneAsync() =>
         TimeZoneInfo.TryFindSystemTimeZoneById(await (await ImportAsync()).InvokeAsync<string>("getTimeZone"),
@@ -70,12 +70,16 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     public Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange) =>
         ObserveAsync("observeMediaQuery", onChange, query);
 
+    // Once a server circuit is gone, the script stops what that circuit asked for.
+    private static bool OnServer => !OperatingSystem.IsBrowser();
+
     private async Task<IAsyncDisposable> ObserveAsync<T>(string function, Func<T, Task> onChange, params object[] args)
     {
         var listener = DotNetObjectReference.Create(new BrowserListener<T>(LogFailure, onChange));
         try
         {
-            var handle = await (await ImportAsync()).InvokeAsync<IJSObjectReference>(function, [listener, .. args]);
+            var handle = await (await ImportAsync()).InvokeAsync<IJSObjectReference>(function,
+                [listener, .. args, OnServer]);
             return new Observation(handle, listener);
         }
         catch

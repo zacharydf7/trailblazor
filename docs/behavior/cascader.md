@@ -46,6 +46,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 - [x] The popup fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 - [x] When no path matches, the message describes the results list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbCascaderTests.Typing_ShouldSayNothingMatches_WhenNoPathHasTheText`
 - [x] With no choices, the first list says so, or what `Labels.Empty` says, in a message that describes the list. `TbCascaderTests.Render_ShouldSayThereIsNothingToChooseFrom_WhenItHasNoItems`
+- [x] A cascader that leaves the page while its lists are open, as when Blazor resumes the page on a new circuit, leaves Escape to the rest of the page. `ResumeTests.Dialog_ShouldStillCloseWithEscape_WhenThePageResumesWithACascaderOpen`
 
 ## Telemetry
 

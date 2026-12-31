@@ -2,6 +2,7 @@ import { isComposing } from './composing.js';
 import { isApple } from './platform.js';
 import { keepScrollStops } from './scroll-stops.js';
 import { fits } from './text-count.js';
+import { keepHandle } from './handles.js';
 
 // A markdown editor's toolbar and shortcuts. Each edit replaces the text area's selection through insertText, so the
 // browser's undo history keeps it and the text area raises input as it does for typing.
@@ -78,13 +79,13 @@ export function createMarkdownEditor(editor) {
     editor.addEventListener('keydown', onKeyDown);
     const dropScrollStops = keepScrollStops(editor);
 
-    return {
+    return keepHandle(editor, {
         dispose() {
             dropScrollStops();
             editor.removeEventListener('click', onClick);
             editor.removeEventListener('keydown', onKeyDown);
         },
-    };
+    });
 }
 
 // The same shortcuts as the rich text editor; the digits come from event.code, since Shift changes the key they

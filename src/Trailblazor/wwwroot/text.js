@@ -1,6 +1,7 @@
 import { callDotNet } from './dotnet-call.js';
 import { watchSizes } from './pages.js';
 import { textHolders } from './tooltip.js';
+import { keepHandle } from './handles.js';
 
 const characters = new Intl.Segmenter();
 
@@ -52,13 +53,13 @@ export function watchTextCut(text, events, measure, middle) {
 
     check();
 
-    return {
+    return keepHandle(text, {
         dispose() {
             sizes.disconnect();
             changes.disconnect();
             delete text.dataset.middleShown;
         },
-    };
+    });
 }
 
 // Shows the whole text, or, when it doesn't fit, the most characters that fit, half from its start and half from its

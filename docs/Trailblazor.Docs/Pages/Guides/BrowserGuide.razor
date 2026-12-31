@@ -140,7 +140,8 @@
                 <code>LockScrollAsync</code> stops the page from scrolling behind an overlay you build yourself, as a
                 modal dialog does for its own, and keeps the page in place by padding it where the scrollbar was. Keep
                 what it returns while the overlay is open and dispose it when the overlay closes; the page stays locked
-                until every lock is disposed.
+                until every lock is disposed. On Interactive Server, a lock also ends when Blazor resumes the page on a
+                new circuit, so an overlay that comes back open takes a new one.
             </li>
             <li>A smooth scroll jumps instead for users who ask for reduced motion.</li>
             <li>

@@ -4,6 +4,7 @@ import { announceMatches, filterOptions, optionChanges } from './option-filter.j
 import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
 import { movableOptions } from './option-reasons.js';
+import { keepHandle } from './handles.js';
 
 // How many option ids go to the server in one call, to stay within a circuit's message size limit.
 const rangeBatch = 100;
@@ -322,7 +323,7 @@ export function attachListBox(listbox, events) {
     body.addEventListener('keydown', onFilterKeyDown);
     // Text may have been typed into the filter before the script attached.
     applyFilter();
-    return {
+    return keepHandle(listbox, {
         dispose() {
             unnamed.disconnect();
             removals.disconnect();
@@ -337,5 +338,5 @@ export function attachListBox(listbox, events) {
             body.removeEventListener('input', onFilterInput);
             body.removeEventListener('keydown', onFilterKeyDown);
         },
-    };
+    });
 }

@@ -1,0 +1,7 @@
+@page "/per-page-modes"
+@attribute [ExcludeFromInteractiveRouting]
+@using Trailblazor.BrowserTests.Host.PerPage
+
+@* One part runs on the server's circuit, which can be replaced, and the other in the browser. *@
+<KeyCounter Name="server" Keys="F8" @rendermode="InteractiveServer" />
+<KeyCounter Name="browser" Keys="F9" @rendermode="InteractiveWebAssembly" />

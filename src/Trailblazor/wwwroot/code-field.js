@@ -1,4 +1,5 @@
 import { isComposing } from './composing.js';
+import { keepHandle } from './handles.js';
 
 // Any decimal digit becomes its ASCII digit, as TbCodeField does. Each run of digits in Unicode counts 0 to 9 in order,
 // so a digit's value is its distance from the start of its run, modulo 10.
@@ -92,7 +93,7 @@ export function attachCodeField(input) {
     input.addEventListener('blur', commit);
     input.addEventListener('keydown', onKeyDown);
     input.dataset.ready = '';
-    return {
+    return keepHandle(input, {
         dispose() {
             input.removeEventListener('beforeinput', onBeforeInput);
             input.removeEventListener('paste', onPaste);
@@ -102,5 +103,5 @@ export function attachCodeField(input) {
             input.removeEventListener('blur', commit);
             input.removeEventListener('keydown', onKeyDown);
         },
-    };
+    });
 }

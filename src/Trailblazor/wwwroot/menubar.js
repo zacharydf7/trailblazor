@@ -1,4 +1,5 @@
 import { createRovingFocus } from './roving-focus.js';
+import { keepHandle } from './handles.js';
 
 // A menubar's keys (WAI-ARIA menubar pattern): Tab reaches the bar at one item, Left and Right move along it, Home and
 // End go to its ends, and Left and Right in an open menu close it and open the menu beside it. Each menu's own script
@@ -56,11 +57,11 @@ export function createMenubar(root) {
     root.addEventListener('keydown', onKeyDown);
     root.addEventListener('pointerover', onPointerOver);
 
-    return {
+    return keepHandle(root, {
         dispose() {
             focus.dispose();
             root.removeEventListener('keydown', onKeyDown);
             root.removeEventListener('pointerover', onPointerOver);
         },
-    };
+    });
 }

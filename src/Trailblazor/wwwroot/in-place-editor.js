@@ -1,6 +1,7 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { firstFocusable, firstTabbable, followFocus } from './focus-scope.js';
+import { keepHandle } from './handles.js';
 
 const textEntry = 'input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -36,7 +37,7 @@ export function attachInPlaceEditor(root, events) {
     const focus = followFocus(root);
     root.dataset.ready = '';
 
-    return {
+    return keepHandle(root, {
         // The first control takes focus, so typing starts at once. Where a tree or grid keeps every control out of the
         // tab order, the field's text entry takes it, not a button the field keeps out of Tab, such as a step button.
         focusEditor() {
@@ -57,5 +58,5 @@ export function attachInPlaceEditor(root, events) {
             focus.dispose();
             root.removeEventListener('keydown', onKeyDown);
         },
-    };
+    });
 }

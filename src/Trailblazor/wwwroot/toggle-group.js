@@ -1,4 +1,5 @@
 import { createRovingFocus } from './roving-focus.js';
+import { keepHandle } from './handles.js';
 
 // The group is one tab stop, starting on the first pressed item; the arrow keys move between its items.
 export function attachToggleGroup(group) {
@@ -21,5 +22,5 @@ export function attachToggleGroup(group) {
     });
     // Marks that the keys work, which tests wait for.
     group.dataset.ready = '';
-    return focus;
+    return keepHandle(group, focus);
 }

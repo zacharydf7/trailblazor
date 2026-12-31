@@ -1,0 +1,20 @@
+@page "/resume"
+
+@* Blazor keeps whether the dialog is open when it resumes the page on a new circuit. *@
+<TbButton OnClick="() => Open = true">Open</TbButton>
+<TbDialog @bind-Open="Open" Title="Notes">Pack water and a map.</TbDialog>
+
+@* Lists that are still open when the new circuit draws the page. *@
+<TbButton OnClick="() => _listsShown = true">Show trailheads</TbButton>
+<TbCascader TValue="string" @bind-Open="_listsShown" Label="Trailhead" Items="Trailheads" />
+<TbAutocomplete TValue="string" Label="Trail" Items="@(["Pine Hollow", "Eagle Ridge"])" />
+
+@code {
+    [PersistentState]
+    public bool Open { get; set; }
+
+    private static readonly CascaderItem<string>[] Trailheads =
+        [new("North ridge", "north") { Children = [new("Pine Hollow", "pine")] }];
+
+    private bool _listsShown;
+}

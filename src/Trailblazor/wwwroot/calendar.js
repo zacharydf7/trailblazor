@@ -1,6 +1,7 @@
 import { addMonths, browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
+import { keepHandle } from './handles.js';
 
 // Months and years sit in rows of four.
 const columns = 4;
@@ -186,7 +187,7 @@ export function createCalendar(grid, events) {
     grid.addEventListener('pointerleave', preview.drop);
     document.addEventListener('pointerdown', onPointerDown, true);
 
-    return {
+    return keepHandle(grid, {
         today: browserToday,
         dispose() {
             renders.disconnect();
@@ -199,5 +200,5 @@ export function createCalendar(grid, events) {
             grid.removeEventListener('pointerleave', preview.drop);
             document.removeEventListener('pointerdown', onPointerDown, true);
         },
-    };
+    });
 }

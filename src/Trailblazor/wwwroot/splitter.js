@@ -2,6 +2,7 @@ import { callDotNet } from './dotnet-call.js';
 import { firstTabbable } from './focus-scope.js';
 import { createGripDrag } from './grip-drag.js';
 import { frames, watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 // Dragging, the keys and the grip's menu resize panes in the browser, keeping every pane's share, and report the new
 // sizes when they stop; Enter asks the server to collapse or restore. `reporter` hears both, and the panes' order in
 // the markup. Panes are named by id in every report.
@@ -282,7 +283,7 @@ export function attachSplitter(root, reporter) {
     measure().then(() => {
         root.dataset.ready = '';
     });
-    return {
+    return keepHandle(root, {
         // The layout saved under the key, for the server to apply. Anything else under the key, such as a layout
         // from an older version or another splitter, is ignored.
         saved(key) {
@@ -324,5 +325,5 @@ export function attachSplitter(root, reporter) {
             root.removeEventListener('focusout', onFocusOut);
             grips.dispose();
         },
-    };
+    });
 }

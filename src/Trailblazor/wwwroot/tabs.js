@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { isTabbable } from './focus-scope.js';
+import { keepHandle } from './handles.js';
 import { watchSizes } from './pages.js';
 import { createPointerDrag } from './pointer-drag.js';
 import { markScrollEdges } from './scroll-edges.js';
@@ -406,7 +407,7 @@ export function attachTabs(list, order, followsSelection) {
     list.addEventListener('focusout', onFocusOut);
     root.addEventListener('focusout', onPanelFocusOut);
     list.dataset.ready = '';
-    const handle = DotNet.createJSObjectReference({
+    const handle = DotNet.createJSObjectReference(keepHandle(list, {
         // Called when the app refuses a change, which leaves focus on the tab the user chose.
         focusSelected() {
             if (list.contains(list.ownerDocument.activeElement)) {
@@ -428,7 +429,7 @@ export function attachTabs(list, order, followsSelection) {
             root.removeEventListener('click', onScrollerClick);
             root.removeEventListener('mousedown', onScrollerPress);
         },
-    });
+    }));
     return { handle };
 }
 

@@ -1,4 +1,5 @@
 import { isComposing } from './composing.js';
+import { keepHandle } from './handles.js';
 
 // Fits a field's text to its masks as it is typed, the way TextMask.cs fits it on the server: 0 takes a digit, a a
 // letter and * either, a ? after a token lets its slot stay empty, \ makes the next character literal, and every other
@@ -198,5 +199,5 @@ export function createMask(input, patterns, appTokens) {
         },
     };
     current.set(input, mask);
-    return mask;
+    return keepHandle(input, mask);
 }

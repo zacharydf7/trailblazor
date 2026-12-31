@@ -3,6 +3,7 @@ import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
 import { giveFocusBack, pathOf } from './focus-scope.js';
+import { keepHandle } from './handles.js';
 
 const itemSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 // A pointer passing over an item on its way elsewhere doesn't open or close a submenu.
@@ -77,7 +78,7 @@ export function createMenu(root, menu, options, events) {
     trigger.addEventListener('keydown', onTriggerKeyDown);
     lists.replay();
 
-    return {
+    return keepHandle(root, {
         setOpen: lists.setOpen,
         // Opens the menu for a click made before it was on the page. In WebAssembly this can run before the browser
         // acts on that click, which would close the menu again, so it waits for the browser to have its turn. Over a
@@ -98,7 +99,7 @@ export function createMenu(root, menu, options, events) {
             lists.dispose();
             trigger.removeEventListener('keydown', onTriggerKeyDown);
         },
-    };
+    });
 }
 
 // Opens the menu where the target is right-clicked or long-pressed, or at its focused element on Shift+F10 or the
@@ -317,7 +318,7 @@ export function createContextMenu(target, menu, events) {
     // Set once the page is interactive, so tests know a right-click opens the menu.
     target.dataset.ready = '';
 
-    return {
+    return keepHandle(target, {
         dispose() {
             delete target.dataset.ready;
             cancelPress();
@@ -336,7 +337,7 @@ export function createContextMenu(target, menu, events) {
             window.removeEventListener('scroll', onScroll, { capture: true });
             menu.removeEventListener('keydown', onMenuEscape);
         },
-    };
+    });
 }
 
 // The keys, pointer handling, focus and placement of a menu and its submenus. The hooks handle what differs for the

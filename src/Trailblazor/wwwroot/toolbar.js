@@ -1,6 +1,7 @@
 import { createRovingFocus } from './roving-focus.js';
 import { callDotNet } from './dotnet-call.js';
 import { frames, watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // A disabled link stays out unless it was kept focusable, and a select's combobox is its control unless it's turned off.
 export const controls = 'button, a[href], a[data-kept-focusable], input:not([type="hidden"]), select, textarea, '
@@ -104,7 +105,7 @@ export function attachToolbar(toolbar, more, overflow) {
     // Marks that the keys work and the first fit is done, which tests wait for.
     toolbar.dataset.ready = '';
 
-    return {
+    return keepHandle(toolbar, {
         // Moved buttons come back, so a script attached in its place starts from the toolbar as rendered.
         dispose() {
             frame.cancel();
@@ -116,5 +117,5 @@ export function attachToolbar(toolbar, more, overflow) {
             delete toolbar.dataset.ready;
             delete toolbar.dataset.fitting;
         },
-    };
+    });
 }

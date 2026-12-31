@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { frames, watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // An action column: each row's actions are one Tab stop whose arrow keys move between them, and the header's hidden
 // ruler, which holds every action, tells the server each one's width and the room in a row. One measure serves every
@@ -105,7 +106,7 @@ export function attachActionColumn(ruler, listener) {
     // Marks that the arrow keys work, which tests wait for.
     ruler.dataset.ready = '';
 
-    return {
+    return keepHandle(ruler, {
         // Call after the actions change, since a new label may not change the ruler's size. It reports even when the
         // numbers match the last report, since the server keeps widths by action and new actions need theirs.
         measure: () => {
@@ -120,5 +121,5 @@ export function attachActionColumn(ruler, listener) {
             delete ruler.dataset.ready;
             delete ruler.dataset.measured;
         },
-    };
+    });
 }

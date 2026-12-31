@@ -1,5 +1,6 @@
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
 import { fits } from './text-count.js';
+import { keepHandle } from './handles.js';
 
 // A mention input's suggestions, which mention-suggestions.js runs: this finds the trigger before the caret, places
 // the mark the list opens under, and puts a chosen suggestion into the text. Focus never leaves the field, as with a
@@ -91,14 +92,14 @@ export function createMentionInput(input, listbox, events) {
     // Marks that the suggestions work, which tests wait for.
     input.dataset.ready = '';
 
-    return {
+    return keepHandle(input, {
         dispose() {
             suggestions.dispose();
             input.removeEventListener('input', onInput);
             input.removeEventListener('keydown', onKeyDown);
             document.removeEventListener('selectionchange', onSelectionChange);
         },
-    };
+    });
 }
 
 // Where a character of the field's text sits, relative to the field's border box, measured in a hidden copy that wraps

@@ -1,0 +1,39 @@
+@inject IBrowserService Browser
+
+<TbHotkey Keys="@Keys" OnPress="() => _presses++" />
+<output data-testid="@Name">@Keys pressed @_presses times in a window @_width wide</output>
+<TbButton OnClick="() => _scope = true">Scope in the @Name part</TbButton>
+@if (_scope)
+{
+    <TbFocusScope Blocking>
+        <TbButton OnClick="() => _scope = false">Done</TbButton>
+    </TbFocusScope>
+}
+<TbButton OnClick="() => _overlay = true">Overlay in the @Name part</TbButton>
+<TbOverlay Open="_overlay" Blocking />
+
+@code {
+    private int _presses;
+    private int _width;
+    private bool _scope;
+    private bool _overlay;
+
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    public string Keys { get; set; } = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Browser.ObserveViewportAsync(viewport =>
+            {
+                _width = (int)viewport.Width;
+                StateHasChanged();
+                return Task.CompletedTask;
+            });
+        }
+    }
+}

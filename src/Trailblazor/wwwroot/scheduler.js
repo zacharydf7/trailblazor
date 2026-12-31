@@ -2,6 +2,7 @@ import { callDotNet } from './dotnet-call.js';
 import { dayTarget } from './date-grid.js';
 import { attachMoves, shownSlots } from './scheduler-move.js';
 import { timelineOf, watchTimeline } from './scheduler-timeline.js';
+import { keepHandle } from './handles.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
 const toDate = iso => new Date(`${iso}T00:00:00Z`);
@@ -512,7 +513,7 @@ export function attachScheduler(grid, events) {
             - above;
     }
 
-    return {
+    return keepHandle(grid, {
         dispose() {
             moves.dispose();
             windows.dispose();
@@ -527,5 +528,5 @@ export function attachScheduler(grid, events) {
             page.removeEventListener('pointermove', onPointerMove);
             page.removeEventListener('pointerup', onPointerUp);
         },
-    };
+    });
 }

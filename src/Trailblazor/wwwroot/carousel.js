@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { watchSwipe } from './swipe.js';
+import { keepHandle } from './handles.js';
 // Tells the server when focus enters or leaves a carousel whose slides turn by themselves, and when keyboard focus lands
 // anywhere in it, which stops the turning until the user starts it again (WAI-ARIA carousel pattern). Focus from a
 // pointer press only pauses it. It also tells the server when a move between slides ends, and turns the slides when a
@@ -67,7 +68,7 @@ export function createCarousel(section, events) {
         onFocusIn({ target: focused, relatedTarget: null });
     }
 
-    return {
+    return keepHandle(section, {
         // Someone who asks the system for reduced motion gets slides that start still.
         prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
         dispose() {
@@ -76,5 +77,5 @@ export function createCarousel(section, events) {
             section.removeEventListener('focusin', onFocusIn);
             section.removeEventListener('focusout', onFocusOut);
         },
-    };
+    });
 }

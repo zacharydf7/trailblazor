@@ -6,6 +6,7 @@ import { frames, viewOf, watchSizes } from './pages.js';
 import { createRovingFocus } from './roving-focus.js';
 import { attachKeyTips } from './ribbon-key-tips.js';
 import { controls } from './toolbar.js';
+import { keepHandle } from './handles.js';
 
 // A ribbon tab's row of commands is one tab stop whose arrow keys move between its controls, across its groups. When
 // the row is too narrow, its groups collapse one at a time into a button that opens the group's controls as a popup:
@@ -207,7 +208,7 @@ export function attachRibbon(toolbar) {
     // Marks that the keys work and the first fit is done, which tests wait for.
     toolbar.dataset.ready = '';
 
-    return {
+    return keepHandle(toolbar, {
         // Collapsed groups come back, so a script attached in its place starts from the row as rendered.
         dispose() {
             frame.cancel();
@@ -222,7 +223,7 @@ export function attachRibbon(toolbar) {
             delete toolbar.dataset.ready;
             delete toolbar.dataset.fitting;
         },
-    };
+    });
 }
 
 // A ribbon collapsed to its tabs. Ctrl+F1 in the ribbon and a double-click on a tab ask the server to collapse it or
@@ -320,7 +321,7 @@ export function attachRibbonRoot(root, events) {
     const detachKeyTips = attachKeyTips(root);
     root.dataset.ready = '';
 
-    return {
+    return keepHandle(root, {
         dispose() {
             root.removeEventListener('click', onClick);
             root.removeEventListener('dblclick', onDoubleClick);
@@ -332,5 +333,5 @@ export function attachRibbonRoot(root, events) {
             delete root.dataset.ready;
             delete root.dataset.peek;
         },
-    };
+    });
 }

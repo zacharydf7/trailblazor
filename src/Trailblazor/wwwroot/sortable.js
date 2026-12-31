@@ -4,6 +4,7 @@ import { frames, rowsNearView, watchSizes } from './pages.js';
 import { beforeMiddle, createGroupDrop, createReasons, groupListAt, inRow, nearest, onBothAxes, rightToLeft }
     from './move-group.js';
 import { cellIndent, outerDrop, treeDrop } from './tree-drop.js';
+import { keepHandle } from './handles.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 // A tree grid's handle moves its row past its neighbors, into the row above or out of its parent, as Alt+Shift with
@@ -331,7 +332,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     scheduleView();
 
     list.closest('.tb-sortable, .tb-drop-zone')?.setAttribute('data-ready', '');
-    return {
+    return keepHandle(list, {
         // Blazor may move the item's element, which takes focus off its handle, so the server gives it back here. An
         // item that can't move from its new place has no handle, so it takes focus itself.
         focusHandle(key) {
@@ -351,5 +352,5 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             pointerDrag.dispose();
             reasons.hideAll();
         },
-    };
+    });
 }

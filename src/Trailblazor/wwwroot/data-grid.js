@@ -5,6 +5,7 @@ import { frames, viewOf, watchSizes } from './pages.js';
 import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 import { isCutOff } from './tooltip.js';
+import { keepHandle } from './handles.js';
 
 const resizeShortcut = parseShortcut('Alt+R');
 
@@ -871,7 +872,7 @@ export function createDataGrid(table, waitForReorder) {
     // Decided before data-ready is set, so whoever waits for that mark finds the stop settled.
     syncScrollStop();
     setReady(!waitForReorder);
-    return {
+    return keepHandle(table, {
         setReady,
         // After a delete in a plain table, which has no cells to focus, focus goes to the Delete button of the row in
         // the deleted one's place, or to the table's empty row when none is left, or the table when no row left can be
@@ -993,7 +994,7 @@ export function createDataGrid(table, waitForReorder) {
             table.removeEventListener('selectstart', keepTextUnselected);
             table.removeEventListener('click', extendFromBox);
         },
-    };
+    });
 }
 
 // With cell navigation the grid is one stop for Tab; fields in popups, such as a filter menu, keep their usual keys and

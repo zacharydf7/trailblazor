@@ -1,6 +1,7 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { frames, viewOf, watchSizes } from './pages.js';
+import { keepHandle } from './handles.js';
 
 // Follows the pointer and the keys over a chart that .NET has already drawn. Every place, value and position is read
 // from the markup, so moving over the chart costs the server nothing; .NET hears only that a point was activated.
@@ -592,7 +593,7 @@ export function attachChart(plot, events, point, noValue, activates) {
     // Marks that the pointer and the keys are followed, which tests wait for.
     plot.toggleAttribute('data-ready', true);
 
-    return {
+    return keepHandle(plot, {
         update(point, noValue, activates) {
             options = { point, noValue, activates };
             model = null;
@@ -622,5 +623,5 @@ export function attachChart(plot, events, point, noValue, activates) {
             hide();
             plot.removeAttribute('data-ready');
         },
-    };
+    });
 }
