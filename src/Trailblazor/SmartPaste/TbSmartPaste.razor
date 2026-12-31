@@ -17,7 +17,8 @@
     <label for="@TextId" data-part="label" class="tb-smart-paste__label">
         @Text(Labels.Text, TbStrings.SmartPasteText)
     </label>
-    <textarea id="@TextId" rows="6" data-part="text" class="tb-smart-paste__text" @bind="_draft"></textarea>
+    <textarea id="@TextId" rows="6" data-part="text" class="tb-smart-paste__text tb-free-text"
+              @bind="_draft"></textarea>
     <TbDialogActions>
         <TbButton Variant="Variant.Outlined" Tone="Tone.Neutral" OnClick="() => SetBoxOpen(false)" data-part="cancel">
             @Text(Labels.Cancel, TbStrings.SmartPasteCancel)

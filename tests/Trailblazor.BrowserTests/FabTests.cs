@@ -60,6 +60,52 @@ public class FabTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Fab_ShouldLeaveAFocusedControlInView_WhenItCoversWhereTheControlIs(string browser)
+    {
+        var page = await OpenAsync(browser, "/fab");
+        // A button at the end of the page's text, scrolled to the last line of the window, right under the button.
+        var covered = page.GetByRole(AriaRole.Button, new() { Name = "Show the map" });
+        await page.GetByLabel("Last action").EvaluateAsync("""
+            output => {
+                const button = document.createElement('button');
+                button.textContent = 'Show the map';
+                button.style.cssText = 'position: absolute; right: 1rem; top: 200vh; height: 24px';
+                output.after(button);
+                scrollTo(0, button.getBoundingClientRect().bottom + scrollY - innerHeight + 20);
+            }
+            """);
+        await page.WaitForFunctionAsync("() => scrollY > 0");
+
+        await covered.FocusAsync();
+
+        var (top, box) = ((await Compose(page).BoundingBoxAsync())!.Y, (await covered.BoundingBoxAsync())!);
+        Assert.True(box.Y + box.Height <= top, $"The focused button ends at {box.Y + box.Height}, under {top}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Fab_ShouldLeaveAFocusedControlInView_WhenItIsAtTheTop(string browser)
+    {
+        var page = await OpenAsync(browser, "/fab?position=TopEnd");
+        var covered = page.GetByRole(AriaRole.Button, new() { Name = "Show the map" });
+        await page.GetByLabel("Last action").EvaluateAsync("""
+            output => {
+                const button = document.createElement('button');
+                button.textContent = 'Show the map';
+                button.style.cssText = 'position: absolute; right: 1rem; top: 200vh; height: 24px';
+                output.after(button);
+                scrollTo(0, button.getBoundingClientRect().top + scrollY - 20);
+            }
+            """);
+        await page.WaitForFunctionAsync("() => scrollY > 0");
+
+        await covered.FocusAsync();
+
+        var (button, box) = ((await Compose(page).BoundingBoxAsync())!, (await covered.BoundingBoxAsync())!);
+        Assert.True(box.Y >= button.Y + button.Height,
+            $"The focused button starts at {box.Y}, under {button.Y + button.Height}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Fab_ShouldSitOnTheLeft_WhenThePageIsRightToLeft(string browser)
     {
         var page = await OpenAsync(browser, "/fab");

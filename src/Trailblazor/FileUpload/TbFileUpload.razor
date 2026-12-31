@@ -16,7 +16,7 @@
     <div data-part="zone" data-dragging="@(_dragging ? "" : null)" aria-hidden="@(Hidden ? "true" : null)"
          class="@ClassNames.Join(DropZone ? "tb-file-upload__zone" : "tb-file-upload__button",
                     Hidden ? "tb-visually-hidden" : null, Classes?.Control)">
-        <span data-part="prompt" class="tb-file-upload__prompt" aria-hidden="true">
+        <span data-part="prompt" id="@PromptId" class="tb-file-upload__prompt" aria-hidden="true">
             @if (!DropZone)
             {
                 @ChooseLabel

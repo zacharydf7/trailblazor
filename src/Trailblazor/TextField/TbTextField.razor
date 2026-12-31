@@ -220,7 +220,7 @@
         builder.AddAttribute(19, "aria-describedby",
             ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null,
                 _mask is null || Errors.Count > 0 ? null : MaskId], " "));
-        builder.AddAttribute(20, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddAttribute(20, "class", ClassNames.Join("tb-field__input", "tb-free-text", Classes?.Input));
         // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text. With a mask,
         // the mask's script sets it once it has attached.
         builder.AddAttribute(21, "data-static", PostsInvariant ? "" : null);

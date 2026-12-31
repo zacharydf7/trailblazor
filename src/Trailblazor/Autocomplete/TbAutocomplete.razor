@@ -142,7 +142,7 @@
         builder.AddAttribute(21, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(22, "aria-describedby",
             ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null], " "));
-        builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", "tb-free-text", Classes?.Input));
         builder.AddAttribute(24, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
         builder.AddAttribute(25, "data-count", ShowCount ? CountId : null);
         if (ShowCount && MaxLength is not null)

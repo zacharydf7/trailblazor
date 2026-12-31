@@ -1901,6 +1901,15 @@
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Borrar formato</value>
   </data>
+  <data name="RichTextEditor.FormatOn" xml:space="preserve">
+    <value>{0}: activado</value>
+  </data>
+  <data name="RichTextEditor.FormatOff" xml:space="preserve">
+    <value>{0}: desactivado</value>
+  </data>
+  <data name="RichTextEditor.FormattingCleared" xml:space="preserve">
+    <value>Formato borrado</value>
+  </data>
   <data name="RichTextEditor.Source" xml:space="preserve">
     <value>Código fuente HTML</value>
   </data>

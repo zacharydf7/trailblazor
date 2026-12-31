@@ -101,8 +101,8 @@ public partial class TbFileUpload
     [Parameter]
     public bool DropZone { get; set; } = true;
 
-    /// <summary>Content for the drop zone instead of its text, such as an icon and a hint about the files to drop.
-    /// </summary>
+    /// <summary>Content for the drop zone instead of its text, such as an icon and a hint about the files to drop. Its
+    /// words follow the label in the input's accessible name, so keep them short.</summary>
     [Parameter]
     public RenderFragment? ZoneContent { get; set; }
 
@@ -165,7 +165,14 @@ public partial class TbFileUpload
     private bool ListIsStop =>
         ListScrolls && (Disabled || ReadOnly || Files.Count == 0 && !OnSavedFileRemove.HasDelegate);
 
+    // A fallback for a field with no label whose ZoneContent has no words, so aria-labelledby gives no name.
     private string? AccessibleName => ShownLabel is null ? ChooseLabel : null;
+
+    private string PromptId => $"{FieldId}-prompt";
+
+    // The prompt's words follow the label's in the name, so voice control finds the field by what it shows.
+    private object NamedBy => ControlAttributes?.GetValueOrDefault("aria-labelledby")
+        ?? (ShownLabel is null ? PromptId : $"{LabelId} {PromptId}");
 
     private string RejectedId => $"{FieldId}-rejected";
 
@@ -249,23 +256,24 @@ public partial class TbFileUpload
         builder.AddAttribute(7, "multiple", TakesSeveral);
         builder.AddAttribute(8, "disabled", Disabled || ReadOnly);
         builder.AddAttribute(9, "aria-label", AccessibleName);
-        builder.AddAttribute(10, "aria-required", AriaRequired);
-        builder.AddAttribute(11, "aria-invalid", ShowsInvalid ? "true" : null);
-        builder.AddAttribute(12, "aria-describedby", Description);
-        builder.AddAttribute(13, "data-static", AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null);
-        builder.AddAttribute(14, "data-prerender",
+        builder.AddAttribute(10, "aria-labelledby", NamedBy);
+        builder.AddAttribute(11, "aria-required", AriaRequired);
+        builder.AddAttribute(12, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(13, "aria-describedby", Description);
+        builder.AddAttribute(14, "data-static", AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null);
+        builder.AddAttribute(15, "data-prerender",
             AssignedRenderMode is not null && !RendererInfo.IsInteractive ? "" : null);
-        builder.AddAttribute(15, "webkitdirectory", Folder);
-        builder.AddAttribute(16, "data-ready", _ready && (_tracked || !(Appends || Folder)) ? "" : null);
-        builder.AddAttribute(17, "tabindex", Hidden ? "-1" : null);
-        builder.AddComponentParameter(18, nameof(ListeningInputFile.OnListening),
+        builder.AddAttribute(16, "webkitdirectory", Folder);
+        builder.AddAttribute(17, "data-ready", _ready && (_tracked || !(Appends || Folder)) ? "" : null);
+        builder.AddAttribute(18, "tabindex", Hidden ? "-1" : null);
+        builder.AddComponentParameter(19, nameof(ListeningInputFile.OnListening),
             EventCallback.Factory.Create(this, () => _ready = true));
-        builder.AddAttribute(19, "ondragenter", EventCallback.Factory.Create(this, () => _dragging = true));
-        builder.AddAttribute(20, "ondragleave", EventCallback.Factory.Create(this, () => _dragging = false));
-        builder.AddAttribute(21, "ondrop", EventCallback.Factory.Create(this, () => _dragging = false));
-        builder.AddAttribute(22, "class", ClassNames.Join("tb-file-upload__input", Classes?.Input));
-        builder.AddAttribute(23, "data-drop-target", Folder || string.IsNullOrWhiteSpace(DropTarget) ? null : DropTarget);
-        builder.AddComponentReferenceCapture(24, component => _input = (ListeningInputFile)component);
+        builder.AddAttribute(20, "ondragenter", EventCallback.Factory.Create(this, () => _dragging = true));
+        builder.AddAttribute(21, "ondragleave", EventCallback.Factory.Create(this, () => _dragging = false));
+        builder.AddAttribute(22, "ondrop", EventCallback.Factory.Create(this, () => _dragging = false));
+        builder.AddAttribute(23, "class", ClassNames.Join("tb-file-upload__input", Classes?.Input));
+        builder.AddAttribute(24, "data-drop-target", Folder || string.IsNullOrWhiteSpace(DropTarget) ? null : DropTarget);
+        builder.AddComponentReferenceCapture(25, component => _input = (ListeningInputFile)component);
         builder.CloseComponent();
     };
 

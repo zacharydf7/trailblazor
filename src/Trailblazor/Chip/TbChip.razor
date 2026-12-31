@@ -166,7 +166,7 @@
                         data-part="icon" />
             }
             @* Kept on one line, since a line break after the span would end up in the chip's TextContent. *@
-            <span data-part="label" class="tb-chip__label">@ChildContent@(ChildContent is null ? Text : null)</span>@if (EndIcon is { } endIcon)
+            <span data-part="label" class="tb-chip__label" dir="auto">@ChildContent@(ChildContent is null ? Text : null)</span>@if (EndIcon is { } endIcon)
             {<TbIcon Icon="endIcon" Size="Size.Small" data-part="end-icon" />}</text>;
 
     /// <inheritdoc />

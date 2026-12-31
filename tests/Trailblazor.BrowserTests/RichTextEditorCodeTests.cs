@@ -1,4 +1,5 @@
 using Deque.AxeCore.Playwright;
+using Trailblazor.Testing.Playwright;
 using static Trailblazor.BrowserTests.RichTextEditorTests;
 
 namespace Trailblazor.BrowserTests;
@@ -31,6 +32,7 @@ public class RichTextEditorCodeTests(BrowserFixture fixture) : BrowserTest(fixtu
         await page.Keyboard.TypeAsync("```sh");
         await page.Keyboard.PressAsync("Enter");
         await HoldsAsync(notes, "<pre><code></code></pre>");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Code block");
         await page.Keyboard.PressAsync("ControlOrMeta+z");
         await HoldsAsync(notes, "<p>```sh</p>");
         await page.Keyboard.PressAsync("ControlOrMeta+Shift+z");
@@ -41,6 +43,7 @@ public class RichTextEditorCodeTests(BrowserFixture fixture) : BrowserTest(fixtu
         await page.Keyboard.PressAsync("Enter");
         await HoldsAsync(notes, "<pre><code>if a &lt; b\n  run\n\n</code></pre>");
         await page.Keyboard.PressAsync("Enter");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Paragraph");
         await page.Keyboard.TypeAsync("Done");
 
         const string value = "<pre><code>if a &lt; b\n  run</code></pre><p>Done</p>";

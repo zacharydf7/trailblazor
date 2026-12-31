@@ -160,7 +160,9 @@
             A bar held over the content can hide the field that has focus, which WCAG 2.2's Focus Not Obscured (2.4.11)
             asks you to avoid. Give the box that scrolls, or <code>html</code> when the page scrolls, a
             <code>scroll-padding-block-end</code> as tall as a bottom bar, or a <code>scroll-padding-block-start</code>
-            as tall as a top bar, so the browser scrolls a focused field clear of it.
+            as tall as a top bar, so the browser scrolls a focused field clear of it. Trailblazor does this on
+            <code>html</code> for the app bar and the bottom bar of an <a href="components/app-shell">app shell</a>,
+            and for a <a href="components/floating-action-button">floating button</a> fixed to the window.
         </TbText>
         <CodeBlock Label="A form with its actions held at the bottom" Code="@Sticky" />
         <CodeBlock Label="In your stylesheet" Code="@StickyCss" Language="CodeLanguage.Css" />

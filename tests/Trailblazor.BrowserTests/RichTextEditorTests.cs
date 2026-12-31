@@ -218,6 +218,41 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Formats_ShouldBeSaid_WhenAKeyOrAButtonSetsThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<p>word</p>", "word");
+        await SelectAsync(notes, 0, 0, 0, 4);
+
+        // A button gives the focus back to the text before it acts, so its own pressed state isn't heard.
+        await page.GetByRole(AriaRole.Toolbar).First.GetByRole(AriaRole.Button, new() { Name = "Italic" }).ClickAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+i");
+        await page.Keyboard.PressAsync("ControlOrMeta+b");
+        await page.Keyboard.PressAsync("ControlOrMeta+\\");
+        await page.Keyboard.PressAsync("ControlOrMeta+Alt+1");
+
+        await Expect(page.Tb().Announcements.Polite).ToHaveTextAsync(
+            ["Italic on", "Italic off", "Bold on", "Formatting cleared", "Heading 1"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Blocks_ShouldBeSaid_WhenTypingOrAKeyStartsOrEndsThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        await SelectAsync(await SetAsync(page, "<p>word</p>", "word"), 0, 0, 0, 4);
+
+        // A quote that Backspace ends, and a list whose empty item Enter ends.
+        await page.Keyboard.TypeAsync("> ");
+        await page.Keyboard.PressAsync("Backspace");
+        await page.Keyboard.TypeAsync("- one");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Tb().Announcements.Polite).ToHaveTextAsync(
+            ["Quote", "Paragraph", "Bulleted list", "Paragraph"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Shortcuts_ShouldTakeCommand_WhenChromiumOnAMacReportsItsPlatformAsMacOS(string browser)
     {
         Assert.SkipWhen(Popped, LeavesThePage);

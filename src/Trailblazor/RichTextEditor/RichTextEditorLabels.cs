@@ -83,8 +83,9 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorHighlight"/>.</summary>
     public string? Highlight { get; init; }
 
-    /// <summary>Names the slash command that turns a heading, quote or list item back into a plain paragraph. Leave
-    /// it null for the app's text for <see cref="TbStrings.RichTextEditorParagraph"/>.</summary>
+    /// <summary>Names the slash command that turns a heading, quote or list item back into a plain paragraph, and is
+    /// read out when that happens. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorParagraph"/>.</summary>
     public string? Paragraph { get; init; }
 
     /// <summary>Names the heading 1 button. Leave it null for the app's text for <see
@@ -170,6 +171,18 @@ public sealed record RichTextEditorLabels
     /// <summary>Names the clear formatting button. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorClearFormatting"/>.</summary>
     public string? ClearFormatting { get; init; }
+
+    /// <summary>Read out as a format is turned on, with <c>{0}</c> for its button's name. Leave it null for the app's
+    /// text for <see cref="TbStrings.RichTextEditorFormatOn"/>.</summary>
+    public string? FormatOn { get; init; }
+
+    /// <summary>Read out as a format is turned off, with <c>{0}</c> for its button's name. Leave it null for the
+    /// app's text for <see cref="TbStrings.RichTextEditorFormatOff"/>.</summary>
+    public string? FormatOff { get; init; }
+
+    /// <summary>Read out as the formats are taken off the text. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorFormattingCleared"/>.</summary>
+    public string? FormattingCleared { get; init; }
 
     /// <summary>Names the link button. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorLink"/>.</summary>

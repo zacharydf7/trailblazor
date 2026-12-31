@@ -272,7 +272,7 @@
         builder.AddAttribute(8, "data-input-delay", FilterDelay);
         builder.AddAttribute(9, "data-filtered", _filter?.Trim() ?? "");
         builder.AddAttribute(10, "ontbtreefilterdown", EventCallback.Factory.Create(this, FilterDownAsync));
-        builder.AddAttribute(11, "class", "tb-select__filter tb-tree-select__filter");
+        builder.AddAttribute(11, "class", "tb-select__filter tb-tree-select__filter tb-free-text");
         builder.CloseElement();
     };
 

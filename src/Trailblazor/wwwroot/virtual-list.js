@@ -1,4 +1,4 @@
-import { getTabbables } from './focus-scope.js';
+import { focusBeyond } from './focus-scope.js';
 import { typedInSelector } from './pointer-origin.js';
 import { keepHandle } from './handles.js';
 
@@ -140,12 +140,7 @@ export function createVirtualList(feed) {
         }
     };
     // Ctrl+End goes to the first control after the feed, and Ctrl+Home to the last one before it.
-    const leave = forward => {
-        const outside = getTabbables(feed.ownerDocument.body).filter(element => !feed.contains(element));
-        const following = element => feed.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
-        const target = forward ? outside.find(following) : outside.filter(element => !following(element)).at(-1);
-        target?.focus();
-    };
+    const leave = forward => focusBeyond(feed, forward);
     const onFocusIn = event => {
         inside = true;
         const focused = itemOf(event.target);

@@ -37,6 +37,14 @@ public class TbChipTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldLetTheTextSetItsOwnDirection_WhenCalled()
+    {
+        var cut = Render<TbChip>(parameters => parameters.Add(chip => chip.Text, "Invoices"));
+
+        Assert.Equal("auto", cut.Find("[data-part=label]").GetAttribute("dir"));
+    }
+
+    [Fact]
     public void Render_ShouldPutTheEndIconAfterTheText_WhenGivenOne()
     {
         var cut = Render<TbChip>(parameters => parameters.Add(chip => chip.Text, "Approved")

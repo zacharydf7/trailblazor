@@ -65,6 +65,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus stays on it. `FileUploadTests.CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed`
 - [x] Screen readers hear when each file is sent or fails, and nothing when one is canceled or as its progress moves. `TbFileUploadSendTests.Upload_ShouldShowProgressThenUploaded_WhenTheUploadSucceeds`, `TbFileUploadSendTests.Retry_ShouldSendTheFileAgain_WhenItsUploadFailed`, `TbFileUploadSendTests.Cancel_ShouldStopTheUploadAndOfferRetry_WhenPressed`
 - [x] In forced colors, the drop zone keeps its dashed border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
+- [x] The input's name is the field's label and then the words shown in the zone or on the button, such as "Photos Choose files", so voice control finds it by either. Without a label it's those words, and an `aria-labelledby` of the app's replaces both. `TbFileUploadTests.Name_ShouldHoldTheWordsShownInTheField_WhenItHasALabelOrNot`, `TbFileUploadTests.Name_ShouldBeTheApps_WhenItGivesAriaLabelledBy`
 
 ## Uploading
 

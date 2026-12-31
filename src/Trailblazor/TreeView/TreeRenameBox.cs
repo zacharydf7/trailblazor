@@ -55,7 +55,7 @@ internal sealed class TreeRenameBox : ComponentBase
         builder.OpenElement(4, "input");
         builder.AddAttribute(5, "type", "text");
         builder.AddAttribute(6, "data-part", "rename");
-        builder.AddAttribute(7, "class", "tb-tree__rename-input");
+        builder.AddAttribute(7, "class", "tb-tree__rename-input tb-free-text");
         builder.AddAttribute(8, "aria-label", Label);
         builder.AddAttribute(9, "autocomplete", "off");
         builder.AddAttribute(10, "aria-invalid", Error is null ? null : "true");

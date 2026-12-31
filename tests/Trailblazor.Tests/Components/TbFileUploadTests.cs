@@ -498,6 +498,29 @@ public class TbFileUploadTests : BunitContext
         Assert.Null(cut.Find("[data-part=rejected]").Closest("[aria-hidden]"));
     }
 
+    [Theory]
+    [InlineData("Photos", false, "Photos Choose files")]
+    [InlineData("Photos", true, "Photos Drop files here, or click to choose them.")]
+    [InlineData(null, true, "Drop files here, or click to choose them.")]
+    public void Name_ShouldHoldTheWordsShownInTheField_WhenItHasALabelOrNot(string? label, bool zone, string name)
+    {
+        var cut = Render<TbFileUpload>(parameters => parameters.Add(upload => upload.Label, label)
+            .Add(upload => upload.DropZone, zone));
+
+        var ids = cut.Find("[data-part=input]").GetAttribute("aria-labelledby")!.Split(' ');
+
+        Assert.Equal(name, string.Join(' ', ids.Select(id => cut.Find($"[id='{id}']").TextContent.Trim())));
+    }
+
+    [Fact]
+    public void Name_ShouldBeTheApps_WhenItGivesAriaLabelledBy()
+    {
+        var cut = Render<TbFileUpload>(parameters => parameters.Add(upload => upload.Label, "Photos")
+            .Add(upload => upload.InputAttributes, new Dictionary<string, object> { ["aria-labelledby"] = "heading" }));
+
+        Assert.Equal("heading", cut.Find("[data-part=input]").GetAttribute("aria-labelledby"));
+    }
+
     [Fact]
     public void Render_ShouldBeAButtonNamedByItsText_WhenThereIsNoDropZoneOrLabel()
     {

@@ -479,6 +479,41 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(trips).ToHaveAttributeAsync("aria-current", "page");
     }
 
+    // How far a link's text runs past each side of the link, or 0 where it doesn't.
+    private static Task<double[]> OverrunAsync(ILocator link, string text) => link.EvaluateAsync<double[]>("""
+        (link, text) => {
+            const label = link.querySelector('[data-part=label]');
+            label.textContent = text;
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const [inner, outer] = [range.getBoundingClientRect(), link.getBoundingClientRect()];
+            return [outer.left - inner.left, inner.right - outer.right, outer.top - inner.top,
+                inner.bottom - outer.bottom].map(past => Math.max(0, past));
+        }
+        """, text);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Navigation_ShouldShowAllOfALongLabel_WhenCollapsedToARail(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Navigation" }).ClickAsync();
+        await Expect(page.Locator(".tb-app-shell--collapsed")).ToBeVisibleAsync();
+
+        var link = Beside(page).GetByRole(AriaRole.Link, new() { Name = "Trips" });
+
+        Assert.All(await OverrunAsync(link, "Administration and saved places"), past => Assert.InRange(past, 0, 0.5));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BottomNavigation_ShouldShowALabelOnTwoLines_WhenItIsTooLongForOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?bottom=true", Narrow);
+
+        var link = page.Locator("[data-part=bottom-navigation]").GetByRole(AriaRole.Link, new() { Name = "Trips" });
+
+        Assert.All(await OverrunAsync(link, "Trips we saved for later"), past => Assert.InRange(past, 0, 0.5));
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task BottomNavigation_ShouldBeHidden_WhenTheWindowIsWide(string browser)
     {

@@ -36,13 +36,20 @@ export function createFocusScope(container, options) {
     let guardWrapsForward = true;
     const scope = { dispose, focusMarkedIfUnmoved, setTrapped, noteFocus, holdEnded, container };
     // Asked for each time: the container can move to another window, which has a focused element of its own.
-    const focusedNow = () => container.ownerDocument.activeElement;
+    // Focus inside a web component is on the control in its shadow root.
+    const focusedNow = () => {
+        let focused = container.ownerDocument.activeElement;
+        while (focused?.shadowRoot?.activeElement) {
+            focused = focused.shadowRoot.activeElement;
+        }
+        return focused;
+    };
 
     setTrapped(options.trapped);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('focusin', onFocusIn);
 
-    if (options.autoFocus && !container.contains(focusedNow())) {
+    if (options.autoFocus && !holds(container, focusedNow())) {
         (autofocusTarget(container) ?? getTabbables(container)[0] ?? container).focus();
     }
 
@@ -92,7 +99,7 @@ export function createFocusScope(container, options) {
     // Don't take focus back if the user has already moved it somewhere else on purpose.
     function giveFocusBack(target) {
         const focused = focusedNow();
-        const focusIsInsideOrLost = container.contains(focused) || focused === container.ownerDocument.body;
+        const focusIsInsideOrLost = holds(container, focused) || focused === container.ownerDocument.body;
         if (options.restoreFocus && focusIsInsideOrLost && target?.isConnected) {
             target.focus();
         }
@@ -129,7 +136,7 @@ export function createFocusScope(container, options) {
         const first = tabbables[0];
         const last = tabbables.at(-1);
         const focused = focusedNow();
-        const focusIsOutside = !container.contains(focused);
+        const focusIsOutside = !holds(container, focused);
         // Focus stays on a player while Tab moves through its own controls, so the browser takes the key.
         if (!focusIsOutside && focused.matches(players) && focused === (event.shiftKey ? first : last)) {
             placeGuard(focused, !event.shiftKey);
@@ -167,10 +174,10 @@ export function createFocusScope(container, options) {
             const tabbables = getTabbables(container);
             (guardWrapsForward ? tabbables[0] : tabbables.at(-1))?.focus();
         } else if (container.contains(event.target)) {
-            lastFocusedInside = event.target;
+            lastFocusedInside = event.composedPath()[0];
         } else if (isActiveTrap()) {
             // The last focused element may have been removed by a re-render since it had focus.
-            const target = container.contains(lastFocusedInside) ? lastFocusedInside : getTabbables(container)[0];
+            const target = holds(container, lastFocusedInside) ? lastFocusedInside : getTabbables(container)[0];
             (target ?? container).focus();
         }
     }
@@ -250,10 +257,43 @@ export function followFocus(root) {
     };
 }
 
+// Moves focus to the first control after an element, or to the last one before it.
+export function focusBeyond(element, forward) {
+    const outside = getTabbables(element.ownerDocument.body).filter(each => !holds(element, each));
+    const following = each => element.compareDocumentPosition(inPage(each)) & Node.DOCUMENT_POSITION_FOLLOWING;
+    const target = forward ? outside.find(following) : outside.filter(each => !following(each)).at(-1);
+    target?.focus();
+}
+
+// The element, or the web component of the page whose shadow root holds it.
+function inPage(element) {
+    const host = element.getRootNode().host;
+    return host ? inPage(host) : element;
+}
+
+function holds(container, element) {
+    return !!element && container.contains(inPage(element));
+}
+
+// The elements inside a parent, in the order Tab goes through them: a web component's shadow root stands in for its
+// children, which show where its slots are. A negative tabindex on the component takes it all out of the order.
+function* elementsIn(parent) {
+    const slotted = parent.localName === 'slot' ? parent.assignedElements() : [];
+    for (const child of slotted.length ? slotted : (parent.shadowRoot ?? parent).children) {
+        yield child;
+        if (!child.shadowRoot || !(child.getAttribute('tabindex') < 0)) {
+            yield* elementsIn(child);
+        }
+    }
+}
+
 // The controls Tab reaches in the container, in order. A radio group is one stop: its checked radio, or its first when
 // none is checked.
 export function getTabbables(container) {
-    const tabbables = [...container.querySelectorAll(focusableSelector)].filter(isTabbable);
+    const hasShadow = [container, ...container.querySelectorAll('*')].some(element => element.shadowRoot);
+    const elements = hasShadow ? [...elementsIn(container)] : [...container.querySelectorAll(focusableSelector)];
+    // A component that hands its focus to a control inside it isn't a stop of its own.
+    const tabbables = elements.filter(element => isTabbable(element) && !element.shadowRoot?.delegatesFocus);
     return tabbables.filter(element => {
         if (element.type !== 'radio') {
             return true;
@@ -267,7 +307,7 @@ export function getTabbables(container) {
 // Radios with the same name in the same form take one stop between them.
 function sameStop(one, other) {
     return one === other || one.type === 'radio' && other.type === 'radio' && one.name !== ''
-        && one.name === other.name && one.form === other.form;
+        && one.name === other.name && one.form === other.form && one.getRootNode() === other.getRootNode();
 }
 
 // An element and its ancestors, each with its place among its parent's children, so focus can go to what takes the
@@ -392,6 +432,6 @@ export function isTabbable(element) {
 }
 
 function canFocus(element) {
-    return !element.matches(':disabled') && !element.closest('[inert]')
+    return !element.matches(':disabled') && !element.closest('[inert]') && !inPage(element).closest('[inert]')
         && element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
 }

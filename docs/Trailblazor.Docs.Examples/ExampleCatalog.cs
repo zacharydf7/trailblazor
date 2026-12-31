@@ -5588,6 +5588,9 @@ public static class ExampleCatalog
                     + "after the content it acts on.",
                 "A fixed button can cover the end of the page. Leave room at the bottom of a scrolling page, as much "
                     + "as the button and its `--tb-fab-offset`, so nothing stays hidden under it.",
+                "While a button is fixed to the window, a control reached with Tab or Shift+Tab scrolls to rest clear "
+                    + "of it rather than under it, through the page's `scroll-padding-block-end`, or "
+                    + "`scroll-padding-block-start` for a button at the top.",
                 "A `Disabled` floating button with a `DisabledReason` stays a tab stop, marked `aria-disabled`, and "
                     + "the reason is its description.",
             ],
@@ -5595,6 +5598,10 @@ public static class ExampleCatalog
             [
                 "Give each screen one floating button at most, and a `Label` that says what it does.",
                 "Leave room under the page's last content for a fixed button.",
+                "If you change `--tb-fab-offset`, set it on the root, so the room kept for a focused control follows "
+                    + "it.",
+                "Give a box under the button that scrolls on its own a `scroll-padding-block-end` as tall as the "
+                    + "button and its offset.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -5684,12 +5691,15 @@ public static class ExampleCatalog
                 "Until the page scrolls down, the button is hidden, so Tab and screen readers pass over it.",
                 "Pressing it moves focus to the top as well, by default to the page's `main` landmark, so keyboard and "
                     + "screen reader users don't stay at the bottom while the page scrolls up.",
+                "A control reached with Tab scrolls to rest above the round button, as it does above any "
+                    + "[floating button](components/floating-action-button#accessibility).",
             ],
             AppDuties =
             [
                 "Point `FocusTarget` at the page's title or first heading, if the page has no `main` landmark.",
                 "With `ChildContent`, use a real button, so Enter and Space press it, give it a name that says it "
-                    + "goes back to the top, and place it yourself.",
+                    + "goes back to the top, and place it yourself. If you fix it along the bottom of the window, give "
+                    + "`html` a `scroll-padding-block-end` as tall as the button and its offset.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -9212,7 +9222,9 @@ public static class ExampleCatalog
                     + "focus, focus moves to the page's content, where the skip link sends it.",
                 "Below the breakpoint, a control focused under the bar along the bottom, such as by Tab, scrolls out "
                     + "from under it: the shell sets the page's `scroll-padding-block-end` to the bar's height, "
-                    + "`--tb-app-shell-bottom-height` (4rem).",
+                    + "`--tb-app-shell-bottom-height` (4rem), or more while a floating button is fixed there too.",
+                "A long label in the rail wraps onto more lines rather than being cut short, and a long word breaks "
+                    + "with a hyphen where the browser can hyphenate the page's `lang`.",
                 "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight, "
                     + "and so does the button of a closed group holding it.",
                 "In a row, a group's button controls its popup with `aria-expanded` and `aria-controls`, as the "
@@ -9256,8 +9268,8 @@ public static class ExampleCatalog
                     + "or keep the navigation beside the page.") { Pitfall = true },
                 new("In a row, a group inside a group opens in place, inside its popup."),
                 new("Put only links in `BottomNavigation`, three to five of them, each with an icon and a short "
-                    + "label. A `TbNavGroup` doesn't fit the bar, and a long label is cut short there, though screen "
-                    + "readers still hear all of it.") { Pitfall = true },
+                    + "label. A `TbNavGroup` doesn't fit the bar, and a label longer than two lines is cut short "
+                    + "there, though screen readers still hear all of it.") { Pitfall = true },
                 new("The shell lives in the app's layout, so a page fills the aside through Blazor's sections: a "
                     + "`SectionOutlet` in `Aside` and the page's own `SectionContent` with the same name. Keep "
                     + "`AsideOpen` where both the layout and the page reach it, such as a scoped service that raises "
@@ -9623,6 +9635,7 @@ public static class ExampleCatalog
                 "In forced-colors mode, such as Windows high contrast, every chip keeps an outline and a selected "
                     + "one is outlined in the system's highlight color.",
                 "A chip's hover and selected fills fade in briefly; with reduced motion they change at once.",
+                "A chip's text runs the way its first letter does, whichever way the page runs.",
             ],
             AppDuties =
             [
@@ -12187,6 +12200,8 @@ public static class ExampleCatalog
                 "The show-password button is named \"Show password\", or `Labels.ShowPassword`, described by the "
                     + "field's label, and pressed while the password shows. It stays in the tab order, so keyboard "
                     + "users can reach it, and a press with the pointer leaves focus and the caret in the field.",
+                "Typed text runs the way its first letter does, so Hebrew or Arabic reads correctly on a left-to-right "
+                    + "page, and English on a right-to-left one. A `dir` of your own on the field turns this off.",
                 "The `Filled` variant keeps a line with 3:1 contrast along the box's bottom, red when the field is invalid "
                     + "and dashed when it's read only.",
             ],
@@ -12811,6 +12826,12 @@ public static class ExampleCatalog
                 "A validation message that appears as someone edits the field is read out once, as on every field.",
                 "Each format, block, alignment and direction button's state is announced through `aria-pressed`, and "
                     + "it follows the selection as the caret moves.",
+                "What a key or a button does to the text is read out, since the focus is in the text:\n"
+                    + "- A format turned on or off, such as \"Bold on\".\n"
+                    + "- The kind of block the text becomes, such as \"Heading 1\", also when typing \"# \" makes "
+                    + "it.\n"
+                    + "- \"Formatting cleared\".\n\n"
+                    + "`Labels` changes the words.",
                 "The Text color menu's button doesn't say the selection's color; as the menu opens, that color "
                     + "is its checked item, with none checked when the selection has more than one.",
                 "As mention suggestions come in, their count is read out when it changes, such as \"Suggestions: "
@@ -16163,8 +16184,9 @@ public static class ExampleCatalog
                     + "`InputAttributes`. With `RejectOtherTypes=\"false\"`, they only filter the picker, and your app "
                     + "checks the types that arrive, such as with `Validation`.", typeof(FileUploadOtherTypesExample)),
                 new("zone-content", "Drop zone content", "`ZoneContent` replaces the zone's text, such as with a hint "
-                    + "about the files to drop. It sits under the input and is hidden from screen readers, so nothing "
-                    + "in it can be clicked, and anything people need to know belongs in `HelperText`.",
+                    + "about the files to drop. It sits under the input, so nothing in it can be clicked. Its words "
+                    + "follow the label in the field's name, so keep them short, and put anything else people need to "
+                    + "know in `HelperText`.",
                     typeof(FileUploadZoneExample)),
                 new("own-button", "Your own button", "`Hidden` keeps the field out of sight, the tab order and the "
                     + "reading order, apart from the reasons any files were left out and its messages. Your button then "
@@ -16256,7 +16278,9 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "It is the browser's own file input, named by the `Label`, laid over the drop zone.",
+                "It is the browser's own file input, laid over the drop zone or the button, and named by the `Label` "
+                    + "and then the words shown there, such as \"Photos Choose files\", so people using voice control "
+                    + "can say either.",
                 "The listed files are a `list`, and each has a \"Remove\" button named with its file. A saved file has "
                     + "one only with `OnSavedFileRemove`, and its link, when it has an `Href`, is named by the file "
                     + "and says that it opens in a new tab.",
@@ -20745,8 +20769,8 @@ public static class ExampleCatalog
             [
                 "A focus scope adds no role or name of its own, so give a panel a `role` and an `aria-label`, as these "
                     + "examples do.",
-                "Like the browser's own Tab, it counts an editable region and a media player with controls as tab "
-                    + "stops.",
+                "Like the browser's own Tab, it counts an editable region, a media player with controls, and each "
+                    + "control inside a web component as tab stops. The component's shadow root must be open.",
                 "With `Blocking`, what is outside the scope is `inert`: it can't be focused, pressed or read by a "
                     + "screen reader. A region named in `Allow` is left as it is, so Tab moves on from the scope "
                     + "into it and a screen reader reads it.",

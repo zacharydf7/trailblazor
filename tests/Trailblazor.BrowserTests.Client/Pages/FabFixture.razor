@@ -1,10 +1,12 @@
 @page "/fab"
 
-@* A page taller than the window, with a button in one bottom corner and a speed dial in the other. *@
+@* A page taller than the window, with a button in one bottom corner, or where the address says, and a speed dial in the
+   other. *@
 <div style="block-size: 300vh; padding: 2rem">
     <output aria-label="Last action">@_last</output>
 </div>
-<TbFab Icon="Square" Label="Compose" OnClick="@(() => _last = "Composing.")" />
+<TbFab Icon="Square" Label="Compose" Position="Enum.Parse<FabPosition>(Position ?? nameof(FabPosition.BottomEnd))"
+       OnClick="@(() => _last = "Composing.")" />
 <TbSpeedDial Label="Add" Position="FabPosition.BottomStart">
     <TbMenuItem Icon="Square" OnClick="@(() => _last = "Added a trail.")">Trail</TbMenuItem>
     <TbMenuItem Icon="Square" OnClick="@(() => _last = "Added a folder.")">Folder</TbMenuItem>
@@ -15,4 +17,7 @@
     private static readonly Icon Square = new("<path d=\"M5 5h14v14H5z\" />");
 
     private string? _last;
+
+    [SupplyParameterFromQuery]
+    public string? Position { get; set; }
 }

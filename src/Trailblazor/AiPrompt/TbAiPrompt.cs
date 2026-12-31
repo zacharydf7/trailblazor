@@ -219,7 +219,7 @@ public partial class TbAiPrompt
         builder.AddAttribute(3, "rows", 2);
         builder.AddAttribute(4, "placeholder", Placeholder);
         builder.AddAttribute(5, "disabled", Disabled);
-        builder.AddAttribute(6, "class", "tb-ai-prompt__input");
+        builder.AddAttribute(6, "class", "tb-ai-prompt__input tb-free-text");
         builder.AddAttribute(7, "value", _draft);
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, Type));
         builder.SetUpdatesAttributeName("value");

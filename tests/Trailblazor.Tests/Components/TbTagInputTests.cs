@@ -44,6 +44,7 @@ public class TbTagInputTests : BunitContext
             cut.FindAll("[data-part=remove]").Select(button => button.GetAttribute("aria-label")));
         Assert.All(cut.FindAll("[data-part=remove]"), button => Assert.Equal("-1", button.GetAttribute("tabindex")));
         Assert.Equal(["Shade", "Water"], cut.Tb().TagInput("Features").Tags);
+        Assert.All(cut.FindAll(".tb-chip__label"), text => Assert.Equal("auto", text.GetAttribute("dir")));
     }
 
     [Fact]

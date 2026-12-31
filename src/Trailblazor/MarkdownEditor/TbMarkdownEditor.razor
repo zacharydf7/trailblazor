@@ -73,7 +73,7 @@
         builder.AddAttribute(16, "hidden", _previewing);
         builder.AddAttribute(17, "spellcheck", "true");
         builder.AddAttribute(18, "class",
-            ClassNames.Join("tb-field__input", "tb-markdown-editor__input", Classes?.Input));
+            ClassNames.Join("tb-field__input", "tb-free-text", "tb-markdown-editor__input", Classes?.Input));
         builder.AddAttribute(19, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
         builder.AddAttribute(20, "data-count", ShowCount ? CountId : null);
         // Without a count too, since a format that doesn't fit raises it.

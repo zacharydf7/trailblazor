@@ -19,7 +19,7 @@
                 <li @key="key" data-part="tag"
                     class="tb-chip tb-chip--small tb-chip--soft tb-chip--neutral tb-tag-input__tag">
                     <span class="tb-chip__action" aria-disabled="@(Disabled ? "true" : null)">
-                        <span class="tb-chip__label">@Tags[at]</span>
+                        <span class="tb-chip__label" dir="auto">@Tags[at]</span>
                     </span>
                     @if (Editable)
                     {
@@ -51,7 +51,7 @@
            placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
            aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
            aria-describedby="@Described"
-           class="@ClassNames.Join("tb-field__input", "tb-tag-input__input", Classes?.Input)"
+           class="@ClassNames.Join("tb-field__input", "tb-free-text", "tb-tag-input__input", Classes?.Input)"
            @oninput="TypedHandler" @ontbtagadd="OnAddAsync" @ontbtagremove="OnRemoveKeyAsync" />
     @if (Editable)
     {

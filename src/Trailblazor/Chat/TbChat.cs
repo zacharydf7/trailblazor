@@ -386,7 +386,7 @@ public partial class TbChat
         builder.AddAttribute(3, "rows", 1);
         builder.AddAttribute(4, "placeholder", Placeholder);
         builder.AddAttribute(5, "disabled", Disabled);
-        builder.AddAttribute(6, "class", "tb-chat__input");
+        builder.AddAttribute(6, "class", "tb-chat__input tb-free-text");
         builder.AddAttribute(7, "data-text-commits", RendererInfo.IsInteractive ? _textCommits : null);
         builder.AddAttribute(8, "value", _draft);
         builder.AddAttribute(9, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, TypeAsync));

@@ -1805,6 +1805,15 @@
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Formatierung entfernen</value>
   </data>
+  <data name="RichTextEditor.FormatOn" xml:space="preserve">
+    <value>{0} ein</value>
+  </data>
+  <data name="RichTextEditor.FormatOff" xml:space="preserve">
+    <value>{0} aus</value>
+  </data>
+  <data name="RichTextEditor.FormattingCleared" xml:space="preserve">
+    <value>Formatierung entfernt</value>
+  </data>
   <data name="RichTextEditor.Source" xml:space="preserve">
     <value>HTML-Quelltext</value>
   </data>

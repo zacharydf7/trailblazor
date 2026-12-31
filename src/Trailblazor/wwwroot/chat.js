@@ -1,5 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
-import { followFocus, getTabbables } from './focus-scope.js';
+import { focusBeyond, followFocus } from './focus-scope.js';
 import { keepScrollStops } from './scroll-stops.js';
 import { keepHandle } from './handles.js';
 
@@ -161,10 +161,7 @@ export function createChat(root, events) {
     // A key can come before the scroll event of the move it follows, so the newest-messages button is settled first.
     const leave = forward => {
         onScroll();
-        const outside = getTabbables(feed.ownerDocument.body).filter(element => !feed.contains(element));
-        const following = element => feed.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
-        const target = forward ? outside.find(following) : outside.filter(element => !following(element)).at(-1);
-        target?.focus();
+        focusBeyond(feed, forward);
     };
     const onFocusIn = event => {
         const message = event.target.closest?.('[data-part=message]');

@@ -66,7 +66,7 @@ public class TbStylesTests : BunitContext
         var source = Path.Combine(Repository.Root, "src", "Trailblazor");
         var others = Directory.GetFiles(source, "*.razor", SearchOption.AllDirectories)
             .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"<[^>]*data-part=""text""[^>]*>"))
-            .Select(tag => Regex.Match(tag.Value, @"class=""(tb-[a-z-]+__[a-z-]+)""").Groups[1].Value)
+            .Select(tag => Regex.Match(tag.Value, @"class=""(tb-[a-z-]+__[a-z-]+)[ ""]").Groups[1].Value)
             .Where(name => name != "tb-tree__text").Distinct().Order().ToList();
         var css = File.ReadAllText(Path.Combine(source, "wwwroot", "trailblazor.css"));
 

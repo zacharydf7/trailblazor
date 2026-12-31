@@ -122,18 +122,19 @@ internal sealed class SelectDisplay : ComponentBase
             builder.AddAttribute(8, "class", "tb-chip__action");
             builder.OpenElement(9, "span");
             builder.AddAttribute(10, "class", "tb-chip__label");
-            builder.AddContent(11, content => AddContent(content, option));
+            builder.AddAttribute(11, "dir", "auto");
+            builder.AddContent(12, content => AddContent(content, option));
             builder.CloseElement();
             builder.CloseElement();
             if (!Disabled && !option.Disabled)
             {
-                builder.OpenElement(12, "span");
-                builder.AddAttribute(13, "data-part", "chip-remove");
-                builder.AddAttribute(14, "aria-hidden", "true");
-                builder.AddAttribute(15, "class", "tb-chip__remove");
-                builder.OpenComponent<TbIcon>(16);
-                builder.AddComponentParameter(17, nameof(TbIcon.Icon), BuiltInIcons.Close);
-                builder.AddComponentParameter(18, nameof(TbIcon.Size), Size.Small);
+                builder.OpenElement(13, "span");
+                builder.AddAttribute(14, "data-part", "chip-remove");
+                builder.AddAttribute(15, "aria-hidden", "true");
+                builder.AddAttribute(16, "class", "tb-chip__remove");
+                builder.OpenComponent<TbIcon>(17);
+                builder.AddComponentParameter(18, nameof(TbIcon.Icon), BuiltInIcons.Close);
+                builder.AddComponentParameter(19, nameof(TbIcon.Size), Size.Small);
                 builder.CloseComponent();
                 builder.CloseElement();
             }
@@ -143,10 +144,10 @@ internal sealed class SelectDisplay : ComponentBase
 
         if (more is not null)
         {
-            builder.OpenElement(19, "span");
-            builder.AddAttribute(20, "data-part", "more");
-            builder.AddAttribute(21, "class", "tb-select__more");
-            builder.AddContent(22, more);
+            builder.OpenElement(20, "span");
+            builder.AddAttribute(21, "data-part", "more");
+            builder.AddAttribute(22, "class", "tb-select__more");
+            builder.AddContent(23, more);
             builder.CloseElement();
         }
 

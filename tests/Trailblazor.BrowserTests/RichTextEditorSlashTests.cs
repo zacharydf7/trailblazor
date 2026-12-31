@@ -54,6 +54,7 @@ public class RichTextEditorSlashTests(BrowserFixture fixture) : BrowserTest(fixt
 
         // The slash and what was typed after it are gone, and the paragraph is the heading.
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<h2>Plan&nbsp;</h2>");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Heading 2");
         await Expect(List(page)).ToBeHiddenAsync();
         await Expect(notes).ToBeFocusedAsync();
         await page.Keyboard.TypeAsync("B");

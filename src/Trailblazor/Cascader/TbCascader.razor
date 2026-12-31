@@ -106,7 +106,7 @@
         builder.AddAttribute(20, "aria-required", AriaRequired);
         builder.AddAttribute(21, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(22, "aria-describedby", InputDescribedBy);
-        builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", "tb-free-text", Classes?.Input));
         builder.AddElementReferenceCapture(24, input => _input = input);
         builder.CloseElement();
     };

@@ -110,7 +110,7 @@ function caretPoint(field, index) {
     for (const name of ['boxSizing', 'width', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing',
         'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth',
         'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'textTransform', 'textIndent', 'tabSize',
-        'wordSpacing', 'direction', 'textAlign']) {
+        'wordSpacing', 'direction', 'unicodeBidi', 'textAlign']) {
         copy.style[name] = style[name];
     }
 

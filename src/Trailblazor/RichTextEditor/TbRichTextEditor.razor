@@ -197,8 +197,8 @@
                  data-none="@Word(Labels.FindNoResults, TbStrings.RichTextEditorFindNoResults)"
                  data-replaced="@Word(Labels.Replaced, TbStrings.RichTextEditorReplaced)">
                 <div class="tb-rich-text-editor__find-row">
-                    <input data-find="text" class="tb-rich-text-editor__find-input" type="text" autocomplete="off"
-                           spellcheck="false" enterkeyhint="search"
+                    <input data-find="text" class="tb-rich-text-editor__find-input tb-free-text" type="text"
+                           autocomplete="off" spellcheck="false" enterkeyhint="search"
                            aria-label="@Word(Labels.Find, TbStrings.RichTextEditorFind)"
                            placeholder="@Word(Labels.Find, TbStrings.RichTextEditorFind)" />
                     <span data-find="count" role="status" class="tb-rich-text-editor__find-count"></span>
@@ -216,8 +216,8 @@
                                   AriaLabel="@Word(Labels.CloseFind, TbStrings.RichTextEditorCloseFind)" />
                 </div>
                 <div class="tb-rich-text-editor__find-row">
-                    <input data-find="with" class="tb-rich-text-editor__find-input" type="text" autocomplete="off"
-                           spellcheck="false"
+                    <input data-find="with" class="tb-rich-text-editor__find-input tb-free-text" type="text"
+                           autocomplete="off" spellcheck="false"
                            aria-label="@Word(Labels.ReplaceWith, TbStrings.RichTextEditorReplaceWith)"
                            placeholder="@Word(Labels.ReplaceWith, TbStrings.RichTextEditorReplaceWith)" />
                     <TbButton Size="Size.Small" Variant="Trailblazor.Variant.Outlined" Tone="Tone.Neutral"
@@ -236,7 +236,7 @@
            wait for. *@
         <div @attributes="ControlAttributes" @ref="_content" @ontbrichtextchange="OnChangedAsync"
              @ontbrichtextlink="OnLinkAsync" @ontbrichtextpaste="OnPasteAsync" @ontbrichtextused="OnUsed"
-             @ontbrichtextimage="OnImageFileAsync" data-part="input"
+             @ontbrichtextimage="OnImageFileAsync" @ontbrichtextformat="OnFormatSet" data-part="input"
              id="@InputId" role="textbox" aria-autocomplete="@(Suggests ? "list" : null)"
              aria-controls="@(Suggests ? MentionListId : null)"
              data-slash-commands="@(SlashCommands && RendererInfo.IsInteractive ? string.Empty : null)"
@@ -1437,6 +1437,25 @@
             ?? Labels.DefaultLanguage ?? Localizer[TbStrings.RichTextEditorDefaultLanguage];
         Announcer.Polite(string.Format(System.Globalization.CultureInfo.CurrentCulture,
             Labels.LanguageChosen ?? Localizer[TbStrings.RichTextEditorLanguageChosen], name));
+    }
+
+    // Says what a key or a button did to the text, as the button's pressed state would.
+    private void OnFormatSet(RichTextFormatEventArgs args)
+    {
+        var text = args switch
+        {
+            { Name: "" } => Labels.FormattingCleared ?? Localizer[TbStrings.RichTextEditorFormattingCleared],
+            { Name: "paragraph" } => Labels.Paragraph ?? Localizer[TbStrings.RichTextEditorParagraph],
+            { On: { } on } when Tools.FirstOrDefault(tool => tool.Format == args.Name) is { } format =>
+                string.Format(System.Globalization.CultureInfo.CurrentCulture, on
+                    ? Labels.FormatOn ?? Localizer[TbStrings.RichTextEditorFormatOn]
+                    : Labels.FormatOff ?? Localizer[TbStrings.RichTextEditorFormatOff], format.Label),
+            _ => Tools.FirstOrDefault(tool => tool.Block == args.Name)?.Label,
+        };
+        if (text is not null)
+        {
+            Announcer.Polite(text);
+        }
     }
 
     // The table menu's commands fit where the caret is as it opens.

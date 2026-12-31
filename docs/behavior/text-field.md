@@ -32,6 +32,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] A time typed as Canadian French writes it, such as 21 h 45, keeps its minutes. `TbTextFieldTests.Change_ShouldKeepTheMinutes_WhenATimeIsTypedAsCanadianFrenchWritesIt`
 - [x] In a read-only field, the keys move the caret but change nothing. `ReadOnlyTests.ReadOnlyField_ShouldKeepItsValueButTakeFocus_WhenTheUserTriesToEditIt`
 - [ ] In Safari, Enter in a masked field commits the fitted text before `OnEnter` runs or the form submits; `TextFieldTests.OnEnter_ShouldSeeTheFittedText_WhenEnterIsPressedInAMaskedField` checks it once WebKit runs it. UNCONFIRMED
+- [x] Typed text runs the way its first letter does, whichever way the page runs, and lines up on the right of a right-to-left page, digits included. A `dir` on the field turns this off, and an empty field still shows its placeholder. `TextDirectionTests.Text_ShouldRunTheWayItsFirstLetterDoes_WhenThePageRunsTheOtherWay`, `TextDirectionTests.Text_ShouldRunTheAppsWay_WhenTheFieldHasADirectionOfItsOwn`, `TextDirectionTests.Placeholder_ShouldStillShow_WhenAnEmptyFieldIsOnARightToLeftPage`
 
 ## Pointer
 

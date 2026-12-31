@@ -75,7 +75,7 @@
     {
         builder.OpenElement(0, "input");
         builder.AddAttribute(1, "type", "text");
-        builder.AddAttribute(2, "class", "tb-field__input");
+        builder.AddAttribute(2, "class", "tb-field__input tb-free-text");
         builder.AddAttribute(3, "value", Value?.TypedName);
         builder.AddAttribute(4, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, TypeAsync));
         builder.SetUpdatesAttributeName("value");

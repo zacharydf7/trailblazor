@@ -7,9 +7,10 @@ public sealed record FileUploadLabels
     /// <see cref="TbStrings.FileUploadZoneFolder"/> with <c>Folder</c>.</summary>
     public string? Zone { get; init; }
 
-    /// <summary>The button's text when there is no drop zone, and the input's name when the field has no label. Leave
-    /// it null for the app's text for <see cref="TbStrings.FileUploadChoose"/>, or
-    /// <see cref="TbStrings.FileUploadChooseFolder"/> with <c>Folder</c>.</summary>
+    /// <summary>The button's text when there is no drop zone, which is also in the input's name. With a drop zone, it
+    /// names only a field that has no label and whose <c>ZoneContent</c> has no words. Leave it null for the app's text
+    /// for <see cref="TbStrings.FileUploadChoose"/>, or <see cref="TbStrings.FileUploadChooseFolder"/> with
+    /// <c>Folder</c>.</summary>
     public string? Choose { get; init; }
 
     /// <summary>Names a file's remove button, with <c>{0}</c> for the file's name. Leave it null for the app's text for

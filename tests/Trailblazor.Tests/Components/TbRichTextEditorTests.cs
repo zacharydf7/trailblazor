@@ -1955,6 +1955,46 @@ public class TbRichTextEditorTests : BunitContext
             cut.FindAll("[data-table-command]").Select(item => item.GetAttribute("data-table-command")));
     }
 
+    [Theory]
+    [InlineData("bold", true, "Bold on")]
+    [InlineData("bold", false, "Bold off")]
+    [InlineData("key-term", true, "Key term on")]
+    [InlineData("heading1", null, "Heading 1")]
+    [InlineData("codeblock", null, "Code block")]
+    [InlineData("paragraph", null, "Paragraph")]
+    [InlineData("", null, "Formatting cleared")]
+    public async Task Format_ShouldBeAnnounced_WhenItIsSet(string name, bool? on, string spoken)
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.Blocks, RichTextBlocks.Headings | RichTextBlocks.CodeBlocks)
+            .Add(editor => editor.Marks, [new RichTextMark("key-term") { Label = "Key term" }]));
+
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextformat",
+            new RichTextFormatEventArgs { Name = name, On = on });
+
+        Assert.Equal(spoken, announcer.Find("[role=status] p").TextContent);
+    }
+
+    [Fact]
+    public async Task Format_ShouldBeAnnouncedInTheEditorsWords_WhenGivenLabels()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.Labels, new RichTextEditorLabels
+            {
+                Bold = "Strong", FormatOn = "Now {0}", FormatOff = "No longer {0}", FormattingCleared = "Plain text",
+            }));
+        var area = cut.Find("[data-part=input]");
+
+        await area.TriggerEventAsync("ontbrichtextformat", new RichTextFormatEventArgs { Name = "bold", On = true });
+        await area.TriggerEventAsync("ontbrichtextformat", new RichTextFormatEventArgs { Name = "bold", On = false });
+        await area.TriggerEventAsync("ontbrichtextformat", new RichTextFormatEventArgs());
+
+        Assert.Equal(["Now Strong", "No longer Strong", "Plain text"],
+            announcer.FindAll("[role=status] p").Select(message => message.TextContent));
+    }
+
     [Fact]
     public async Task TableMenu_ShouldTurnItsCommandsOff_WhenItOpensAgainWithTheCaretOutsideATable()
     {

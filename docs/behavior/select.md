@@ -100,6 +100,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] As the filter changes how many options match, the new count is read out, such as "Results: 3"; "No matches" is read when none do. A virtualized list's count isn't read. `SelectExtrasTests.Filter_ShouldReadOutHowManyOptionsMatch_WhenTheCountChanges`
 - [x] The list fades in. In Chrome and Edge it fades out once closed, inert and hidden from screen readers and role queries, with focus still on the field and the testing helpers reading it as closed; other browsers take it away at once. With reduced motion it opens and closes at once. `MotionTests.Popup_ShouldStartFaded_WhenItOpens`, `MotionTests.Popup_ShouldStayShownButInertHiddenAndClosedWhileItFadesOut_WhenEscapeIsPressed`, `MotionTests.Popup_ShouldCloseAtOnce_WhenTheBrowserCantHoldItWhileItFades`, `MotionTests.Popup_ShouldOpenAndCloseAtOnce_WhenMotionIsReduced`
 - [x] A list with no options shows its message in place of them, and the message describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbSelectTests.Render_ShouldDescribeTheListByAMessageThatIsntAnOption_WhenItHasNoOptions`
+- [x] A chip's text runs the way its first letter does. `SelectExtrasTests.Chips_ShouldShowEachChoiceAndRemoveTheOneTheScriptReports_WhenOn`
 
 ## Testing helpers
 

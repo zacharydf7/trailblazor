@@ -62,6 +62,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] A failed search shows and reads its message and raises `OnSearchFailed`, and typing again searches again. `TbTagInputSuggestionsTests.Search_ShouldShowAndSayItFailedAndRaiseOnSearchFailed_WhenTheSearchThrows`
 - [x] Both testing kits search, read the suggestions and choose one, and a suggestion the list doesn't show throws with the names it does. `TagInputTests.TagInput_ShouldChooseSuggestionsWithoutTheAddedTags_WhenTheTestingHelperSearches`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldThrowListingTheSuggestions_WhenNoneHasTheName`
 - [x] The message shown in place of suggestions describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbTagInputSuggestionsTests.Render_ShouldDescribeTheListByTheMessageInsteadOfAnOption_WhenNothingMatches`
+- [x] A tag's text runs the way its first letter does. `TbTagInputTests.Render_ShouldListEachTagWithANamedRemoveButtonOutOfTheTabOrder_WhenGivenTags`
 
 ## Telemetry
 

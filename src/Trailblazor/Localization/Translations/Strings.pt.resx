@@ -1994,6 +1994,15 @@
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Limpar formatação</value>
   </data>
+  <data name="RichTextEditor.FormatOn" xml:space="preserve">
+    <value>{0}: ativado</value>
+  </data>
+  <data name="RichTextEditor.FormatOff" xml:space="preserve">
+    <value>{0}: desativado</value>
+  </data>
+  <data name="RichTextEditor.FormattingCleared" xml:space="preserve">
+    <value>Formatação limpa</value>
+  </data>
   <data name="RichTextEditor.Source" xml:space="preserve">
     <value>Código-fonte HTML</value>
   </data>

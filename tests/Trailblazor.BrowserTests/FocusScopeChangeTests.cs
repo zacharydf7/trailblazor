@@ -48,6 +48,71 @@ public class FocusScopeChangeTests(BrowserFixture fixture) : BrowserTest(fixture
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scope_ShouldKeepTabInsideAndReachEveryControl_WhenItEndsWithAWebComponent(string browser)
+    {
+        var page = await OpenScopeAsync(browser);
+        var (trap, edit) = (Button(page, "Trap"), Button(page, "Edit"));
+        // Its own buttons are around one the page gave it, and one it holds can't be used. Of the two after it, one
+        // hands the focus it gets to the button inside it, and the other is out of the tab order with all it holds.
+        await page.GetByRole(AriaRole.Region, new() { Name = "Editor" }).EvaluateAsync("""
+            scope => {
+                const map = document.createElement('trail-map');
+                map.innerHTML = '<button>Legend</button>';
+                map.attachShadow({ mode: 'open' }).innerHTML =
+                    '<button>Zoom in</button><slot></slot><button>Zoom out</button><button disabled>Print</button>';
+                const search = document.createElement('trail-search');
+                search.tabIndex = 0;
+                search.attachShadow({ mode: 'open', delegatesFocus: true }).innerHTML = '<button>Find</button>';
+                const layers = document.createElement('trail-layers');
+                layers.tabIndex = -1;
+                layers.attachShadow({ mode: 'open' }).innerHTML = '<button>Layers</button>';
+                scope.append(map, search, layers);
+            }
+            """);
+        await trap.ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Region, new() { Name = "Editor" }))
+            .ToHaveAttributeAsync("data-trapped", "");
+
+        await edit.FocusAsync();
+        foreach (var name in new[] { "Zoom in", "Legend", "Zoom out", "Find", "Trap" })
+        {
+            await page.Keyboard.PressAsync("Tab");
+            await Expect(Button(page, name)).ToBeFocusedAsync();
+        }
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(Button(page, "Find")).ToBeFocusedAsync();
+
+        // Focus that code takes out of the scope comes back to the control that had it.
+        await Button(page, "After").EvaluateAsync("button => button.focus()");
+        await Expect(Button(page, "Find")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scope_ShouldGiveTheFocusBack_WhenAHoldEndsWithTheFocusInAWebComponent(string browser)
+    {
+        var page = await OpenScopeAsync(browser);
+        var (block, outside) = (Button(page, "Block"), Button(page, "Outside"));
+        await page.GetByRole(AriaRole.Region, new() { Name = "Editor" }).EvaluateAsync("""
+            scope => {
+                const map = document.createElement('trail-map');
+                map.attachShadow({ mode: 'open' }).innerHTML = '<button>Save</button>';
+                scope.append(map);
+            }
+            """);
+
+        // A click from script leaves the focus where it is, so the hold starts from outside the scope.
+        await outside.FocusAsync();
+        await block.DispatchEventAsync("click");
+        await Expect(page.Locator("[data-tb-blocked]").First).ToBeAttachedAsync();
+        await Button(page, "Save").FocusAsync();
+        await block.DispatchEventAsync("click");
+
+        await Expect(page.Locator("[data-tb-blocked]")).ToHaveCountAsync(0);
+        await Expect(outside).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Scope_ShouldHoldWhatIsOutsideAndGiveItBack_WhenBlockingChangesAfterItStarted(string browser)
     {
         var page = await OpenScopeAsync(browser);

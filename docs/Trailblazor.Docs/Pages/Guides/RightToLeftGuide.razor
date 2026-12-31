@@ -129,6 +129,14 @@
         </TbText>
         <ul>
             <li>
+                In the boxes people type text into, such as a <a href="components/text-field">text field</a>, a filter
+                or a chat's message box, each line runs the way its first letter does, with nothing to set. On a
+                right-to-left page the text still lines up on the right. A chip's text follows its first letter too.
+                Give a text field that always holds one direction, such as a file path, its own <code>dir</code>: on the
+                field, <code>dir="ltr"</code> turns its label and help text too, and in <code>InputAttributes</code>
+                only the box.
+            </li>
+            <li>
                 In a <a href="components/rich-text-editor#mixed-directions">rich text editor</a> with
                 <code>AllowDirection</code>, the Left-to-right and Right-to-left buttons give the selected paragraphs a
                 direction, which the value keeps as <code>dir</code> on each one, so they line up the same wherever

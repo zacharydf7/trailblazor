@@ -1933,7 +1933,8 @@ public static class TbStrings
     /// <summary>"Highlight": names a rich text editor's highlight button.</summary>
     public const string RichTextEditorHighlight = "RichTextEditor.Highlight";
 
-    /// <summary>"Paragraph": names a rich text editor's slash command for a plain paragraph.</summary>
+    /// <summary>"Paragraph": names a rich text editor's slash command for a plain paragraph, and is read out as a block
+    /// is turned back into one.</summary>
     public const string RichTextEditorParagraph = "RichTextEditor.Paragraph";
 
     /// <summary>"Heading 1": names a rich text editor's top-level heading button.</summary>
@@ -2003,6 +2004,15 @@ public static class TbStrings
     /// <summary>"Clear formatting": names a rich text editor's button that takes the formats off the selection.
     /// </summary>
     public const string RichTextEditorClearFormatting = "RichTextEditor.ClearFormatting";
+
+    /// <summary>"{0} on": read out as a rich text editor's format is turned on; {0} is its button's name.</summary>
+    public const string RichTextEditorFormatOn = "RichTextEditor.FormatOn";
+
+    /// <summary>"{0} off": read out as a rich text editor's format is turned off; {0} is its button's name.</summary>
+    public const string RichTextEditorFormatOff = "RichTextEditor.FormatOff";
+
+    /// <summary>"Formatting cleared": read out as the formats are taken off a rich text editor's text.</summary>
+    public const string RichTextEditorFormattingCleared = "RichTextEditor.FormattingCleared";
 
     /// <summary>"HTML source": names a rich text editor's button that shows its value's HTML to edit.</summary>
     public const string RichTextEditorSource = "RichTextEditor.Source";
@@ -3913,6 +3923,9 @@ public static class TbStrings
         [RichTextEditorLanguageChosen] = "Language: {0}",
         [RichTextEditorPageBreak] = "Page break",
         [RichTextEditorClearFormatting] = "Clear formatting",
+        [RichTextEditorFormatOn] = "{0} on",
+        [RichTextEditorFormatOff] = "{0} off",
+        [RichTextEditorFormattingCleared] = "Formatting cleared",
         [RichTextEditorSource] = "HTML source",
         [RichTextEditorFindAndReplace] = "Find and replace",
         [RichTextEditorPrint] = "Print",

@@ -39,7 +39,7 @@
         builder.AddAttribute(9, "spellcheck", "false");
         builder.AddAttribute(10, "placeholder", Placeholder ?? Localizer[TbStrings.CommandPalettePlaceholder]);
         builder.AddAttribute(11, "data-part", "input");
-        builder.AddAttribute(12, "class", "tb-command-palette__input");
+        builder.AddAttribute(12, "class", "tb-command-palette__input tb-free-text");
         builder.AddAttribute(13, "value", _query);
         builder.AddAttribute(14, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnQueryInput));
         builder.SetUpdatesAttributeName("value");

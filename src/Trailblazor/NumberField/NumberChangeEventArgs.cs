@@ -80,6 +80,19 @@ public sealed class RichTextUsedEventArgs : EventArgs
     public string Action { get; set; } = "";
 }
 
+/// <summary>A format or kind of block set in a rich text editor, sent by its script so a screen reader can hear it.
+/// Raised by <see cref="TbRichTextEditor"/>'s editing area; consumers don't normally handle it.</summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public sealed class RichTextFormatEventArgs : EventArgs
+{
+    /// <summary>The format's name, such as <c>bold</c>, or the name of the kind of block the text became, such as
+    /// <c>heading1</c>. Empty when the formats were cleared.</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>Whether the format is now on; null for a kind of block.</summary>
+    public bool? On { get; set; }
+}
+
 /// <summary>A text field's counter crossing one of its thresholds near the limit, sent by its script. Raised by
 /// <see cref="TbTextField{TValue}"/>'s input; consumers don't normally handle it.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -122,6 +135,8 @@ public sealed class CharactersLeftEventArgs : EventArgs
     enablePreventDefault: true)]
 [EventHandler("ontbrichtextimage", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbrichtextused", typeof(RichTextUsedEventArgs), enableStopPropagation: true,
+    enablePreventDefault: true)]
+[EventHandler("ontbrichtextformat", typeof(RichTextFormatEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbtagadd", typeof(TagAddEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbtagremove", typeof(TagRemoveEventArgs), enableStopPropagation: true, enablePreventDefault: true)]

@@ -1481,6 +1481,7 @@ class Editor {
         }
         if (!target.runs.length && target.kind !== 'paragraph' && !headingTag(target.kind)) {
             this.doc[from.block] = outdented(target);
+            this.sayKind(from.block, target.kind);
             return;
         }
 
@@ -1493,6 +1494,7 @@ class Editor {
                 paragraph([], 'paragraph', 0, undefined, undefined, target.lang));
             const caret = { block: from.block + 1, offset: 0 };
             this.selection = { anchor: caret, head: caret };
+            this.say('paragraph');
             return;
         }
 
@@ -1503,6 +1505,7 @@ class Editor {
             this.doc[from.block] = paragraph([], 'codeblock', 0, undefined, undefined, target.lang);
             this.selection = { anchor: { block: from.block, offset: 0 }, head: { block: from.block, offset: 0 } };
             this.storedMarks = null;
+            this.say('codeblock');
             return;
         }
 
@@ -1533,8 +1536,10 @@ class Editor {
         if (target.kind === 'quote' || isListItem(target.kind) || isOwnBlock(target.kind)
             || (block === 0 && headingTag(target.kind))) {
             this.edit(() => this.doc[block] = outdented(target));
+            this.sayKind(block, target.kind);
         } else if (isCode(target)) {
             this.edit(() => this.doc.splice(block, 1, ...linesOf(target)));
+            this.sayKind(block, target.kind);
         } else if (block > 0 && isCell(this.doc[block - 1])) {
             const caret = { block: block - 1, offset: length(this.doc[block - 1].runs) };
             this.selection = { anchor: caret, head: caret };
@@ -1586,9 +1591,11 @@ class Editor {
             const current = this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset);
             this.storedMarks = current.includes(mark) ? current.filter(m => m !== mark) : withMark(current, mark);
             this.updateToolbar();
+            this.say(mark, this.storedMarks.includes(mark));
             return;
         }
-        const add = this.markState(mark) !== 'on';
+        const before = this.markState(mark);
+        const add = before !== 'on';
         this.edit(() => {
             for (let block = from.block; block <= to.block; block++) {
                 const start = block === from.block ? from.offset : 0;
@@ -1597,6 +1604,19 @@ class Editor {
                     run => ({ ...run, marks: add ? withMark(run.marks, mark) : run.marks.filter(m => m !== mark) })) };
             }
         });
+        // A selection with no text takes no format.
+        if (this.markState(mark) !== before) this.say(mark, add);
+    }
+
+    // Says the kind of block an edit turned a paragraph into, if it did.
+    sayKind(block, before) {
+        if (this.doc[block].kind !== before) this.say(this.doc[block].kind);
+    }
+
+    // Has .NET say a format, which is on or off, or a kind of block, since the focus isn't on the toolbar button that
+    // shows it. An empty name says that the formats were cleared.
+    say(name, on = null) {
+        this.root.dispatchEvent(new CustomEvent('tb-rich-text-format', { bubbles: true, detail: { name, on } }));
     }
 
     markState(mark) {
@@ -1650,6 +1670,7 @@ class Editor {
             this.selection = { anchor: moved(selection.anchor), head: moved(selection.head) };
             if (next === 'codeblock') this.storedMarks = null;
         });
+        this.say(next);
     }
 
     // The kind of block the text before the caret starts, as heading1 for '#'; null outside a plain paragraph, or for a
@@ -1679,6 +1700,7 @@ class Editor {
             const caret = { block: from.block, offset: 0 };
             this.selection = { anchor: caret, head: caret };
         });
+        this.say(kind);
     }
 
     blockState(kind) {
@@ -1991,8 +2013,10 @@ class Editor {
         const { from, to } = this.range();
         const unformatted = marks => marks.filter(isLanguage);
         if (compare(from, to) === 0) {
-            this.storedMarks = unformatted(this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset));
+            const marks = this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset);
+            this.storedMarks = unformatted(marks);
             this.updateToolbar();
+            if (this.storedMarks.length < marks.length) this.say('');
             return;
         }
         const runs = this.paragraphsIn(from, to).flatMap(target => target.runs);
@@ -2005,6 +2029,7 @@ class Editor {
                     run => ({ ...run, marks: unformatted(run.marks) })) };
             }
         });
+        this.say('');
     }
 
     // Moves a caret just before the given block off a rule, page break or image:
@@ -2024,6 +2049,7 @@ class Editor {
         const blocks = this.doc.slice(first, end).map(target => !isListItem(target.kind) ? target
             : change > 0 ? { ...target, level: target.level + 1, start: undefined, list: undefined }
                 : outdented(target));
+        const before = this.doc[first].kind;
         // An item that can't move, such as a list's first, keeps its place and its number.
         const moves = normalizeBlocks([...this.doc.slice(0, first), ...blocks]).slice(first)
             .map((target, i) => target.level !== this.doc[first + i].level
@@ -2033,6 +2059,7 @@ class Editor {
         this.edit(() => blocks.forEach((target, i) => {
             if (moves[i]) this.doc[first + i] = target;
         }));
+        this.sayKind(first, before);
     }
 
     // Typing over a selection keeps the formatting of its first character.

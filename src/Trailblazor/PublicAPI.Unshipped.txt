@@ -11,8 +11,20 @@ Trailblazor.FieldSettings.AnnotationText.get -> System.Func<System.Type!, string
 Trailblazor.FieldSettings.AnnotationText.set -> void
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.set -> void
+Trailblazor.Internal.Events.RichTextFormatEventArgs
+Trailblazor.Internal.Events.RichTextFormatEventArgs.Name.get -> string!
+Trailblazor.Internal.Events.RichTextFormatEventArgs.Name.set -> void
+Trailblazor.Internal.Events.RichTextFormatEventArgs.On.get -> bool?
+Trailblazor.Internal.Events.RichTextFormatEventArgs.On.set -> void
+Trailblazor.Internal.Events.RichTextFormatEventArgs.RichTextFormatEventArgs() -> void
 Trailblazor.PropertyGridLabels.CheckFailed.get -> string?
 Trailblazor.PropertyGridLabels.CheckFailed.init -> void
+Trailblazor.RichTextEditorLabels.FormatOff.get -> string?
+Trailblazor.RichTextEditorLabels.FormatOff.init -> void
+Trailblazor.RichTextEditorLabels.FormatOn.get -> string?
+Trailblazor.RichTextEditorLabels.FormatOn.init -> void
+Trailblazor.RichTextEditorLabels.FormattingCleared.get -> string?
+Trailblazor.RichTextEditorLabels.FormattingCleared.init -> void
 Trailblazor.SchedulerLabels.CalendarActions.get -> string?
 Trailblazor.SchedulerLabels.CalendarActions.init -> void
 Trailblazor.SchedulerLabels.SlotMenuHint.get -> string?
@@ -33,6 +45,9 @@ const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
 const Trailblazor.TbStrings.RichTextEditorCodeBlock = "RichTextEditor.CodeBlock" -> string!
+const Trailblazor.TbStrings.RichTextEditorFormatOff = "RichTextEditor.FormatOff" -> string!
+const Trailblazor.TbStrings.RichTextEditorFormatOn = "RichTextEditor.FormatOn" -> string!
+const Trailblazor.TbStrings.RichTextEditorFormattingCleared = "RichTextEditor.FormattingCleared" -> string!
 const Trailblazor.TbStrings.SchedulerCalendarActions = "Scheduler.CalendarActions" -> string!
 const Trailblazor.TbStrings.SchedulerSlotMenuHint = "Scheduler.SlotMenuHint" -> string!
 const Trailblazor.TbStrings.TabsCloseNamed = "Tabs.CloseNamed" -> string!

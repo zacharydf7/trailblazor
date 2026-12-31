@@ -342,6 +342,10 @@ function registerEvents(blazor) {
         browserEventName: 'tb-rich-text-used',
         createEventArgs: event => ({ action: event.detail.action }),
     });
+    register('tbrichtextformat', {
+        browserEventName: 'tb-rich-text-format',
+        createEventArgs: event => ({ name: event.detail.name, on: event.detail.on }),
+    });
     register('tbtagadd', {
         browserEventName: 'tb-tag-add',
         createEventArgs: event => ({ text: event.detail.text }),

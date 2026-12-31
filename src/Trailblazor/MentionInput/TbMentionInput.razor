@@ -63,7 +63,7 @@
         builder.AddAttribute(22, "data-triggers", Triggers);
         builder.AddAttribute(23, "data-text-commits", interactive ? _textCommits : null);
         builder.AddAttribute(24, "class",
-            ClassNames.Join("tb-field__input", "tb-mention-input__input", Classes?.Input));
+            ClassNames.Join("tb-field__input", "tb-free-text", "tb-mention-input__input", Classes?.Input));
         builder.AddAttribute(25, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
         builder.AddAttribute(26, "data-count", ShowCount ? CountId : null);
         // Without a count too, since a mention that doesn't fit raises it.

@@ -135,6 +135,7 @@ public class SelectExtrasTests : BunitContext
 
         Assert.Equal(["Pine Hollow", "Cedar Flats"], cut.FindAll("[data-part=chip]").Select(chip => chip.TextContent));
         Assert.Equal(2, cut.FindAll("[data-part=chip-remove]").Count);
+        Assert.All(cut.FindAll(".tb-chip__label"), text => Assert.Equal("auto", text.GetAttribute("dir")));
         await cut.InvokeAsync(() => Toggle().OnRemoveChip(OptionId(cut, 0), "Pine Hollow"));
 
         Assert.Equal([Trails[2]], chosen);
