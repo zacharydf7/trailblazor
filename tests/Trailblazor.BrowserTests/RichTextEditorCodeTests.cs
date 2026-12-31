@@ -49,6 +49,64 @@ public class RichTextEditorCodeTests(BrowserFixture fixture) : BrowserTest(fixtu
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Text_ShouldGoAboveAndBelowCode_WhenUpOrDownIsPressedAtTheEdgeOfTheText(string browser)
+    {
+        var (page, notes) = await StartAsync(browser, Build, "dotnet build");
+        await CaretAsync(notes, 0, Build.Length - "<pre><code></code></pre>".Length);
+
+        await page.Keyboard.PressAsync("ArrowUp");
+        await HoldsAsync(notes, Build);
+        await page.Keyboard.PressAsync("ArrowUp");
+        await page.Keyboard.TypeAsync("up");
+        await HoldsAsync(notes, $"<p>up</p>{Build}");
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await HoldsAsync(notes, $"<p>up</p>{Build}");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.TypeAsync("down");
+        await HoldsAsync(notes, $"<p>up</p>{Build}<p>down</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UpAndDown_ShouldMoveThroughTheLinesOfWrappedCode_WhenItIsAllTheText(string browser)
+    {
+        var line = string.Join(' ', Enumerable.Repeat("dotnet", 60));
+        var (page, notes) = await StartAsync(browser, $"<pre><code>{line}</code></pre>", "dotnet");
+
+        // Down from the start goes to the start of the second line, which is also the first one's end.
+        await CaretAsync(notes, 0, 0);
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowUp");
+        await CaretAsync(notes, 0, line.Length);
+        await page.Keyboard.PressAsync("ArrowUp");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("ArrowDown");
+
+        await HoldsAsync(notes, $"<pre><code>{line}</code></pre>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarButtons_ShouldLookOff_WhenTheyDoNothingWhereTheCaretIs(string browser)
+    {
+        var (_, notes) = await StartAsync(browser,
+            "<ul><li>item</li></ul><table><tbody><tr><td>cell</td></tr></tbody></table><p>text</p>", "text");
+        string[] quote = ["Quote", "Bulleted list"], indent = ["Indent", "Outdent"];
+
+        await CaretAsync(notes, 1, 1);
+        foreach (var name in quote.Concat(indent)) await OffAsync(name, off: true);
+        await CaretAsync(notes, 2, 1);
+        foreach (var name in quote) await OffAsync(name, off: false);
+        foreach (var name in indent) await OffAsync(name, off: true);
+        await CaretAsync(notes, 0, 1);
+        foreach (var name in quote.Concat(indent)) await OffAsync(name, off: false);
+
+        Task OffAsync(string name, bool off) => off
+            ? Expect(Tool(notes, name)).ToHaveAttributeAsync("aria-disabled", "true")
+            : Expect(Tool(notes, name)).Not.ToHaveAttributeAsync("aria-disabled", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Code_ShouldTakeEachParagraphAsALineAndGiveThemBack_WhenItsButtonIsPressedTwice(string browser)
     {
         const string start = "<h2>one</h2><p><strong>tw</strong>o</p><p>three</p>";

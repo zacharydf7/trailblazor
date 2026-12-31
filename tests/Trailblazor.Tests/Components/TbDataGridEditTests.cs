@@ -141,9 +141,13 @@ public class TbDataGridEditTests : BunitContext
         Assert.Equal("Pine Hollow loop", Cell(cut, 1, "Name").TextContent.Trim());
     }
 
-    [Fact]
-    public async Task Enter_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText()
+    // The grid's own editors leave out the app's ConvertEmptyStringToNull, which their property may not take.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Enter_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText(bool appConverts)
     {
+        this.AddTrailblazor(options => options.Fields.ConvertEmptyStringToNull = appConverts);
         var cut = RenderHikes();
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
 

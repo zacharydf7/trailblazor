@@ -81,10 +81,12 @@
                         <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel" Size="Size.Small"
                                       Variant="Trailblazor.Variant.Text" data-part="previous-month"
                                       BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(-1)"
+                                      Disabled="!CanShowMonths(-1)" FocusableWhenDisabled
                                       class="tb-date-range__flip" />
                         <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
                                       Variant="Trailblazor.Variant.Text" data-part="next-month"
                                       BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(1)"
+                                      Disabled="!CanShowMonths(1)" FocusableWhenDisabled
                                       class="tb-date-range__flip" />
                     </div>
                     <div class="tb-date-range__months">

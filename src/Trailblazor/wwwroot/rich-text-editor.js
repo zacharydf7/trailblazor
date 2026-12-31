@@ -323,9 +323,13 @@ class Editor {
         }, this.abort.signal);
         this.load(value);
         this.observer.observe(root, { childList: true, characterData: true, subtree: true });
-        // A button added later, such as Undo when the app turns it on, has no state until this gives it one.
+        // A button added later, such as Undo when the app turns it on, has no state until this gives it one, and .NET
+        // takes the state off the buttons it turns on again, as when the HTML source closes.
         this.toolbarObserver = new MutationObserver(() => this.updateToolbar());
-        if (toolbar) this.toolbarObserver.observe(toolbar, { childList: true, subtree: true });
+        if (toolbar) {
+            this.toolbarObserver.observe(toolbar,
+                { childList: true, subtree: true, attributeFilter: ['data-disabled'] });
+        }
     }
 
     setOptions(options) {
@@ -906,6 +910,13 @@ class Editor {
             return;
         }
 
+        const up = event.key === 'ArrowUp';
+        if ((up || event.key === 'ArrowDown') && !event.shiftKey && !event.ctrlKey && !event.metaKey
+            && this.caretIn(isCode) && this.writeBeyond(up)) {
+            event.preventDefault();
+            return;
+        }
+
         // Ctrl+Enter (Cmd+Enter on macOS) breaks the page, as in word processors, where page breaks are allowed;
         // elsewhere it does nothing, rather than letting the browser start a paragraph.
         if (event.key === 'Enter' && mod && !event.shiftKey) {
@@ -974,6 +985,39 @@ class Editor {
         this.readBack();
         this.selection = this.readSelection() ?? this.selection;
         return !this.readOnly && test(this.doc[this.range().from.block]);
+    }
+
+    // Up in the first line of code that starts the text, or Down in the last line of code that ends it, adds an empty
+    // paragraph there, since the caret has nowhere else to go.
+    writeBeyond(up) {
+        const { from } = this.range();
+        const outermost = up ? 0 : this.doc.length - 1;
+        if (from.block !== outermost || this.hasRange() || !this.onEdgeLine(from, up)) return false;
+        this.edit(() => {
+            const block = up ? 0 : this.doc.length;
+            this.doc.splice(block, 0, paragraph([]));
+            this.selection = { anchor: { block, offset: 0 }, head: { block, offset: 0 } };
+        });
+        return true;
+    }
+
+    // Whether the caret is on the first or last line its block shows, counting each line that long text wraps to.
+    onEdgeLine({ block, offset }, first) {
+        const text = textOf(this.doc[block].runs);
+        if ((first ? text.slice(0, offset) : text.slice(offset)).includes('\n')) return false;
+        // Where a line wraps, the caret can show at the end of one line or the start of the next. The character after
+        // it rules out the first line, and the one before it the last.
+        const beside = (first ? [offset, offset - 1] : [offset - 1, offset]).find(at => text[at] && text[at] !== '\n');
+        if (beside === undefined) return true;
+        const element = this.blockElements()[block];
+        const boxOf = at => {
+            const range = this.root.ownerDocument.createRange();
+            range.setStart(...pointAt(element, at));
+            range.setEnd(...pointAt(element, at + 1));
+            return range.getBoundingClientRect();
+        };
+        const [caret, edge] = [boxOf(beside), boxOf(first ? 0 : text.length - 1)];
+        return Math.abs(caret.top - edge.top) < caret.height / 2;
     }
 
     // Tab selects the next cell's text, or adds a row from the last cell, and Shift+Tab selects the previous cell's.
@@ -1096,8 +1140,9 @@ class Editor {
     // nodes, where typing takes the line break before them too.
     spansBlocks(from, to) {
         const { anchorNode, focusNode, isCollapsed } = this.root.ownerDocument.getSelection();
-        return from.block !== to.block || [anchorNode, focusNode].some(node => node
-            && (this.blockOf(node) < 0 || (!isCollapsed && node.nodeType !== Node.TEXT_NODE)));
+        return from.block !== to.block || endBeforeBreak(this.doc, from, to) !== to
+            || [anchorNode, focusNode].some(node => node
+                && (this.blockOf(node) < 0 || (!isCollapsed && node.nodeType !== Node.TEXT_NODE)));
     }
 
     // Whether a point is on a rule or image, or between paragraphs beside one, where a caret crossing it lands.
@@ -1259,9 +1304,25 @@ class Editor {
     // of. In Chromium and WebKit a triple-click on a line selects up to that block, as a click on an image does in any
     // browser, and what goes in would join it. All of the text can end that way too, in an empty paragraph, which goes.
     deleteForReplacing(from, to) {
+        if (isAllText(this.doc, from, to)) {
+            this.deleteRange(from, to);
+            return false;
+        }
+        to = endBeforeBreak(this.doc, from, to);
         const above = this.doc[to.block - 1];
-        const apart = from.block < to.block && !to.offset && !isAllText(this.doc, from, to)
-            && startsLine(this.doc[from.block], from.offset) && (holdsText(above) || from.block === to.block - 1);
+        // When the last thing selected is a rule, image or table, the blocks are deleted whole, and what's left of the
+        // first one, or an empty paragraph, takes their place.
+        if (from.block < to.block - 1 && !to.offset && !holdsText(above) && holdsText(this.doc[to.block])) {
+            const first = this.doc[from.block];
+            const place = holdsText(first) ? { ...first, runs: slice(first.runs, 0, from.offset) } : paragraph([]);
+            this.deleteRange({ block: from.block, offset: 0 }, to);
+            const caret = { block: this.selection.anchor.block, offset: length(place.runs) };
+            this.doc.splice(caret.block, 0, place);
+            this.selection = { anchor: caret, head: caret };
+            return true;
+        }
+        const apart = from.block < to.block && !to.offset && startsLine(this.doc[from.block], from.offset)
+            && (holdsText(above) || from.block === to.block - 1);
         this.deleteRange(from, apart ? { block: to.block - 1, offset: length(above.runs) } : to);
         return apart;
     }
@@ -1435,13 +1496,14 @@ class Editor {
         this.storedMarks = after.length ? null : marks;
     }
 
-    // Backspace at the start of a list item or quote takes its list or quote away first, as word processors do, and at
-    // the start of code turns each line into a paragraph.
+    // Backspace at the start of a list item or quote takes its list or quote away first, as word processors do. It
+    // turns a heading that starts the text into a paragraph, and code into a paragraph for each line.
     // At a cell's start it does nothing, and just after a table it moves into the last cell, since cells never merge.
     backspaceAtStart(block) {
         const target = this.doc[block];
         if (isCell(target)) return;
-        if (target.kind === 'quote' || isListItem(target.kind) || isOwnBlock(target.kind)) {
+        if (target.kind === 'quote' || isListItem(target.kind) || isOwnBlock(target.kind)
+            || (block === 0 && headingTag(target.kind))) {
             this.edit(() => this.doc[block] = outdented(target));
         } else if (isCode(target)) {
             this.edit(() => this.doc.splice(block, 1, ...linesOf(target)));
@@ -1930,18 +1992,18 @@ class Editor {
     indent(change) {
         if (this.readOnly) return;
         this.readBack();
-        const { from, to } = this.range();
-        const blocks = this.doc.slice(from.block, to.block + 1).map(target => !isListItem(target.kind) ? target
+        const [first, end] = this.selectedBlocks();
+        const blocks = this.doc.slice(first, end).map(target => !isListItem(target.kind) ? target
             : change > 0 ? { ...target, level: target.level + 1, start: undefined, list: undefined }
                 : outdented(target));
         // An item that can't move, such as a list's first, keeps its place and its number.
-        const moves = normalizeBlocks([...this.doc.slice(0, from.block), ...blocks]).slice(from.block)
-            .map((target, i) => target.level !== this.doc[from.block + i].level
-                || target.kind !== this.doc[from.block + i].kind);
+        const moves = normalizeBlocks([...this.doc.slice(0, first), ...blocks]).slice(first)
+            .map((target, i) => target.level !== this.doc[first + i].level
+                || target.kind !== this.doc[first + i].kind);
         if (!moves.includes(true)) return;
 
         this.edit(() => blocks.forEach((target, i) => {
-            if (moves[i]) this.doc[from.block + i] = target;
+            if (moves[i]) this.doc[first + i] = target;
         }));
     }
 
@@ -2330,12 +2392,20 @@ class Editor {
                 : this.blockState(button.dataset.block);
             button.setAttribute('aria-pressed', state === 'mixed' ? 'mixed' : String(state === 'on'));
         }
-        // Formats and links are off in code. A button .NET turned off, as in a read-only editor, stays off.
-        const inCode = this.onlyCode();
-        for (const button of this.toolbar?.querySelectorAll('[data-format], [data-command="link"], '
-            + '[data-command="clear"], [data-part="color-menu"] > [data-part="trigger"]') ?? []) {
-            if (inCode) button.setAttribute('aria-disabled', 'true');
-            else if (!('disabled' in button.dataset)) button.removeAttribute('aria-disabled');
+        // Turns off the buttons that would do nothing to the selection, such as formats and links in code, or headings
+        // in a table. One .NET turned off, as in a read-only editor, stays off.
+        const selected = this.doc.slice(...this.selectedBlocks());
+        for (const [names, works] of [
+            ['[data-format], [data-command="link"], [data-command="clear"], [data-part="color-menu"] > '
+                + '[data-part="trigger"]', !this.onlyCode()],
+            ['[data-block]', selected.some(holdsText)],
+            ['[data-alignment], [data-direction]', selected.some(canAlign)],
+            ['[data-command="indent"], [data-command="outdent"]', selected.some(target => isListItem(target.kind))],
+        ]) {
+            for (const button of this.toolbar?.querySelectorAll(names) ?? []) {
+                if (!works) button.setAttribute('aria-disabled', 'true');
+                else if (!('disabled' in button.dataset)) button.removeAttribute('aria-disabled');
+            }
         }
         this.toolbar?.querySelector('[data-command="undo"]')
             ?.setAttribute('aria-disabled', String(!this.undoStack.length));
@@ -2402,6 +2472,11 @@ const isTableStart = target => isCell(target) && target.cell.row === 0 && target
 // A heading, quote, list item, block of code or plain paragraph, which a block button can change.
 const holdsText = target => !isAtom(target) && !isCell(target);
 const startsLine = (target, offset) => !offset || textOf(target.runs)[offset - 1] === '\n';
+// When something replaces a whole line selected with its line break, as a triple-click selects it, the range ends
+// before the break. Otherwise what goes in would join the next line. A break that ends the block has no line below it.
+const endBeforeBreak = (doc, from, to) => compare(from, to) && to.offset && to.offset < length(doc[to.block].runs)
+    && startsLine(doc[from.block], from.offset) && startsLine(doc[to.block], to.offset)
+    ? { block: to.block, offset: to.offset - 1 } : to;
 // Whether a range is all of the text and ends in an empty last paragraph, which goes with the rest.
 const isAllText = (doc, from, to) => from.block === 0 && !from.offset && to.block === doc.length - 1
     && !doc[to.block].runs.length;

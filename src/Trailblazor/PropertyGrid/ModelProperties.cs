@@ -104,6 +104,28 @@ internal static class ModelProperties
         return null;
     }
 
+    // Whether the property can be null, and its attributes refuse an empty text but take null, as an optional
+    // [EmailAddress] does.
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "As above.")]
+    internal static bool TakesNullForEmptyText(object owner, PropertyInfo property, IServiceProvider services)
+    {
+        if (!CanBeNull(property))
+        {
+            return false;
+        }
+
+        var context = new ValidationContext(owner, services, null) { MemberName = property.Name };
+        var attributes = property.GetCustomAttributes<ValidationAttribute>(inherit: true)
+            .Where(attribute => !AsyncAnnotations.Waits(attribute)).ToList();
+        return attributes.Any(attribute => attribute.GetValidationResult("", context) is not null)
+            && attributes.All(attribute => attribute.GetValidationResult(null, context) is null);
+    }
+
+    // A trimmed app can leave this information out, and then a property counts as one that can't be null.
+    private static bool CanBeNull(PropertyInfo property) =>
+        (!AppContext.TryGetSwitch("System.Reflection.NullabilityInfoContext.IsSupported", out var kept) || kept)
+        && new NullabilityInfoContext().Create(property).WriteState != NullabilityState.NotNull;
+
     // The property's own message from one of its attributes; the default ones give way to the app's texts.
     internal static string? MessageOf<TAttribute>(PropertyInfo? property, string label)
         where TAttribute : ValidationAttribute =>

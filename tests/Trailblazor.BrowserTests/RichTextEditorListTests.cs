@@ -297,4 +297,28 @@ public class RichTextEditorListTests(BrowserFixture fixture) : BrowserTest(fixtu
         await Expect(value).ToHaveTextAsync(
             "<ol><li>1</li></ol><p>2</p><p>x</p><ol start=\"2\"><li>a</li></ol>");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tab_ShouldLeaveAnItemWhereItIs_WhenTheSelectionEndsAtItsStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<ul><li>a</li><li>b</li><li>c</li></ul>", "c");
+        await SelectAsync(notes, 1, 0, 2, 0);
+
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Backspace_ShouldMakeTheFirstHeadingAParagraph_WhenPressedAtItsStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<h2>one</h2><p>next</p>", "next");
+        await CaretAsync(notes, 0, 0);
+
+        await page.Keyboard.PressAsync("Backspace");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>one</p><p>next</p>");
+    }
 }

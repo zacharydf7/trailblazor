@@ -12003,6 +12003,13 @@ public static class ExampleCatalog
                     + "adds a button that empties the field, and `Labels.Clear` names that button. The button sets "
                     + "the value to `null`, while deleting the text by hand leaves an empty string.",
                     typeof(TextFieldSearchExample)),
+                new("empty-values", "Empty values", "Deleting a field's text leaves an empty string. With "
+                    + "`ConvertEmptyStringToNull`, it sets the value to `null` instead. An optional property needs "
+                    + "that when it has `[EmailAddress]`, `[Phone]` or `[Url]`, which accept `null` but refuse an "
+                    + "empty string. Here, delete the backup email and leave the field, and the value turns to `null`.\n\n"
+                    + "To do it in the whole app, set `options.Fields.ConvertEmptyStringToNull` in `AddTrailblazor`, "
+                    + "and set the parameter to `false` on a field whose property can't be `null`.",
+                    typeof(TextFieldEmptyExample)),
                 new("start-and-end", "Start and end content", "`Start` and `End` hold an icon, a prefix or a unit beside "
                     + "the input. Every boxed field has them, except the code field and the editors, whose boxes have "
                     + "no room. On a select, tree select, autocomplete, cascader, tag "
@@ -12138,6 +12145,8 @@ public static class ExampleCatalog
                 "A static form post binds a `Mask`ed field's text as it was sent, so check it on the model too, with a "
                     + "`[RegularExpression]` for example. The page it sends back shows that text fitted to the mask, "
                     + "or to the one of the `Masks` it matches, as the browser would have.",
+                "`ConvertEmptyStringToNull` applies only once the page is interactive. A static form post binds an "
+                    + "emptied field as Blazor reads it.",
             ],
             Notes =
             [
@@ -12312,6 +12321,8 @@ public static class ExampleCatalog
                     + "button turns the selected paragraphs into one block of code, with a line for each, and back. "
                     + "Typing three backticks and then Enter in a plain paragraph starts one too.\n\n"
                     + "- Enter adds a line, and on an empty last line it leaves the code.\n"
+                    + "- When the code comes first in the text, Up in its first line adds a paragraph above it. When "
+                    + "it comes last, Down in its last line adds one below.\n"
                     + "- Tab leaves the editor, as it does from a paragraph, so indent with spaces. A pasted tab "
                     + "becomes four spaces.\n"
                     + "- The text is plain: formats, your own marks, links, mentions and slash commands are off inside "
@@ -12599,6 +12610,10 @@ public static class ExampleCatalog
                 {
                     When = "At the start of a list item, quote paragraph or block of your own",
                 },
+                new(["Backspace"], "Turns the heading into a plain paragraph.")
+                {
+                    When = "At the start of a heading that comes first",
+                },
                 new(["Backspace", "Delete"], "Takes away the rule, page break or image before or after the paragraph.")
                 {
                     When = "At the start or end of a paragraph next to a rule, page break or image",
@@ -12621,6 +12636,14 @@ public static class ExampleCatalog
                 new(["Backspace"], "Turns each line of the code into a plain paragraph.")
                 {
                     When = "At the start of a block of code",
+                },
+                new(["Up"], "Adds a paragraph above the code.")
+                {
+                    When = "In the first line of a block of code that starts the text",
+                },
+                new(["Down"], "Adds a paragraph below the code.")
+                {
+                    When = "In the last line of a block of code that ends the text",
                 },
                 new(["Shift+Enter"], "Breaks the line within the paragraph."),
                 new(["Ctrl+Z"], "Undoes the last change, a word at a time while typing."),
@@ -12762,6 +12785,9 @@ public static class ExampleCatalog
                     + "pressed the same way. The Link button has `aria-haspopup=\"dialog\"`.",
                 "The Undo and Redo buttons are `aria-disabled` while they have nothing to do. The arrow keys still "
                     + "reach them, so the toolbar's order never changes.",
+                "Buttons that would do nothing to the selection are `aria-disabled` too, and the arrow keys still "
+                    + "reach them: the block buttons in a table cell, Indent and Outdent outside a list, and the "
+                    + "alignment and direction buttons in a list item, a table cell or a block of code.",
                 "The link and image dialogs are modal [dialogs](components/dialog) with labeled fields. Focus returns "
                     + "to the editor, with the selection it had, when the link dialog closes, and when the image dialog "
                     + "does after a paste or a drop.",
@@ -18339,6 +18365,8 @@ public static class ExampleCatalog
                     + "- With the form's `DataAnnotations`, `[Required]` marks a field that can be left empty as "
                     + "required, and each annotation's message shows under its field, including an enum's list and a "
                     + "date or time that can't be empty. On .NET 11, an `AsyncValidationAttribute` works too.\n"
+                    + "- Deleting a field's text sets an empty string, or `null` in a `string?` property whose "
+                    + "annotations refuse an empty string but accept `null`, as an optional `[EmailAddress]` does.\n"
                     + "- `Columns` lays the fields out side by side; they stack when there's no room.\n"
                     + "- `OnChange` gets the name of each property the user changes, after its new value is set.",
                     typeof(ModelFieldsExample)),

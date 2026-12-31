@@ -579,9 +579,13 @@ public class TbPropertyGridTests : BunitContext
         Assert.Equal(["Name is required."], name.Errors);
     }
 
-    [Fact]
-    public async Task Change_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText()
+    // The grid's own editors leave out the app's ConvertEmptyStringToNull, which their property may not take.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Change_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText(bool appConverts)
     {
+        this.AddTrailblazor(options => options.Fields.ConvertEmptyStringToNull = appConverts);
         _booking.Contact = "ada@example.com";
         var cut = RenderBooking();
         var contact = cut.Tb().PropertyGrid("Booking").TextField("Contact");

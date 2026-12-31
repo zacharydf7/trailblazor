@@ -870,8 +870,8 @@
                             <TbTextField TValue="string"
                                          Label="@FieldLabel(cell)" AriaLabel="@CellLabel(cell)" Size="Size.Small"
                                          AutoFocus="cell.Column == edit.Start" UpdateOnInput
-                                         Value="@(cell.Value as string)" ValueChanged="text => cell.Value = text"
-                                         Error="@cell.Error" />
+                                         ConvertEmptyStringToNull="false" Value="@(cell.Value as string)"
+                                         ValueChanged="text => cell.Value = text" Error="@cell.Error" />
                             break;
                     }
                 </CascadingValue>

@@ -324,5 +324,8 @@ public class RichTextEditorLayoutTests(BrowserFixture fixture) : BrowserTest(fix
         Assert.Equal(RichTextAlignment.Center, await notes.AlignmentOfAsync("Title"));
         Assert.Equal(RichTextAlignment.Justify, await notes.AlignmentOfAsync("Line\ntwo"));
         await Assert.ThrowsAsync<InvalidOperationException>(() => notes.AlignmentOfAsync("Missing"));
+
+        await SetAsync(page, "<ul><li>Item</li></ul>", "Item");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => notes.AlignAsync("Item", RichTextAlignment.Center));
     }
 }

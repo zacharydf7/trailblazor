@@ -18,12 +18,13 @@ public class RichTextEditorReplacingTests(BrowserFixture fixture) : BrowserTest(
     private static Task HoldsAsync(IPage page, string html) =>
         Expect(page.GetByTestId("notes")).ToHaveJSPropertyAsync("textContent", html);
 
-    // A triple-click near the end of the element, so on its last line.
-    private static async Task TripleClickAsync(ILocator line)
+    // A triple-click on the block's last line, or its first.
+    private static async Task TripleClickAsync(ILocator block, bool firstLine = false)
     {
-        await Expect(line.Locator("xpath=ancestor::*[@data-part='input']")).ToHaveAttributeAsync("data-ready", "");
-        var box = (await line.BoundingBoxAsync())!;
-        await line.ClickAsync(new() { ClickCount = 3, Position = new() { X = 14, Y = box.Height - 12 } });
+        await Expect(block.Locator("xpath=ancestor::*[@data-part='input']")).ToHaveAttributeAsync("data-ready", "");
+        var box = (await block.BoundingBoxAsync())!;
+        var y = firstLine ? 12 : box.Height - 12;
+        await block.ClickAsync(new() { ClickCount = 3, Position = new() { X = 14, Y = y } });
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -52,6 +53,27 @@ public class RichTextEditorReplacingTests(BrowserFixture fixture) : BrowserTest(
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Typing_ShouldTakeThePlaceOfAllTheText_WhenItEndsWithARuleOrAnEmptyLine(string browser)
+    {
+        var (page, notes) = await StartAsync(browser, "<h2>one</h2><hr>", "one");
+        await CaretAsync(notes, 0, 0);
+        await ReplaceAllAsync("x");
+        await HoldsAsync(page, "<h2>x</h2>");
+
+        await SetAsync(page, "<p>two</p><pre><code>four</code></pre>", "twofour");
+        await CaretAsync(notes, 1, 4);
+        await page.Keyboard.PressAsync("Enter");
+        await ReplaceAllAsync("y");
+        await HoldsAsync(page, "<p>y</p>");
+
+        async Task ReplaceAllAsync(string typed)
+        {
+            await page.Keyboard.PressAsync("ControlOrMeta+a");
+            await page.Keyboard.TypeAsync(typed);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Replacing_ShouldLeaveTheNextBlockAlone_WhenALineIsTripleClicked(string browser)
     {
         var (page, notes) = await StartAsync(browser,
@@ -66,6 +88,34 @@ public class RichTextEditorReplacingTests(BrowserFixture fixture) : BrowserTest(
 
         await HoldsAsync(page,
             "<h2>Title</h2><p>two<br>typed</p><pre><code>four\npasted</code></pre><p>next</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Replacing_ShouldKeepTheLineBreakBelow_WhenALineAboveOneIsTripleClicked(string browser)
+    {
+        var (page, notes) = await StartAsync(browser, "<p>two<br>three</p><pre><code>four\nfive</code></pre>", "five");
+
+        await TripleClickAsync(notes.Locator("p"), firstLine: true);
+        await page.Keyboard.TypeAsync("typed");
+        await TripleClickAsync(notes.Locator("pre"), firstLine: true);
+        await PasteAsync(notes, null, "pasted");
+
+        await HoldsAsync(page, "<p>typed<br>three</p><pre><code>pasted\nfive</code></pre>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Typing_ShouldLeaveTheNextBlockAlone_WhenTheSelectedBlocksEndWithARule(string browser)
+    {
+        var (page, notes) = await StartAsync(browser, "<p>top</p><h2>one</h2><hr><p>next</p>", "next");
+
+        await SelectAsync(notes, 1, 0, 3, 0);
+        await page.Keyboard.TypeAsync("xy");
+        await HoldsAsync(page, "<p>top</p><h2>xy</h2><p>next</p>");
+
+        await SetAsync(page, "<p>top</p><h2>two</h2><hr><p>last</p>", "last");
+        await SelectAsync(notes, 1, 1, 3, 0);
+        await page.Keyboard.TypeAsync("xy");
+        await HoldsAsync(page, "<p>top</p><h2>txy</h2><p>last</p>");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

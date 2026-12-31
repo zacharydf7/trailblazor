@@ -444,6 +444,8 @@ public class TbDateRangePickerTests : BunitContext
 
         await cut.Find("[data-part=next-month]").ClickAsync(new());
 
+        Assert.Equal("true", cut.Find("[data-part=next-month]").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find("[data-part=previous-month]").GetAttribute("aria-disabled"));
         Assert.Equal(["November 9999", "December 9999"],
             cut.FindAll("[data-part=title]").Select(title => title.TextContent.Trim()));
         Assert.Equal("9999-12-31", cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
@@ -462,6 +464,8 @@ public class TbDateRangePickerTests : BunitContext
 
         await cut.Find("[data-part=previous-month]").ClickAsync(new());
 
+        Assert.Equal("true", cut.Find("[data-part=previous-month]").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find("[data-part=next-month]").GetAttribute("aria-disabled"));
         Assert.Equal("0001-01-02", cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
         await cut.FindAll("[data-part=title]")[1].ClickAsync(new());
         await cut.Find("[data-part=month][data-date='0001-01-01']").ClickAsync(new());

@@ -139,6 +139,13 @@
             holds the validator's other messages, such as the one <code>[EmailAddress]</code> gives an empty field.
         </TbText>
         <TbText>
+            An optional property with <code>[EmailAddress]</code>, <code>[Phone]</code> or <code>[Url]</code> accepts
+            <code>null</code>, but refuses the empty string a text field gives when its text is deleted. Set
+            <code>ConvertEmptyStringToNull</code> on the field, or in <code>options.Fields</code> for the whole app, and
+            the field gives <code>null</code>. <code>TbModelFields</code> does so by itself for a property declared as
+            <code>string?</code>.
+        </TbText>
+        <TbText>
             Annotations stop at the model's own properties. To check nested objects too, add the
             <code>Microsoft.Extensions.Validation</code> package, call <code>AddValidation</code>, and mark the model
             <code>[ValidatableType]</code>. Its source generator reads only public, top-level classes in a

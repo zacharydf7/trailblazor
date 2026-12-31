@@ -34,7 +34,7 @@
                     {
                         <TbTextField TValue="string" Size="Size" UpdateOnInput Disabled="Disabled"
                                      Label="@Format(FilterLabel, AvailableTitle)"
-                                     @bind-Value="_filterAvailable" />
+                                     ConvertEmptyStringToNull="false" @bind-Value="_filterAvailable" />
                     }
                     <TbMultiListBox @ref="_available" TItem="TItem" Label="@AvailableTitle" Labels="ListLabels"
                                     Rows="Rows" Size="Size"
@@ -75,7 +75,7 @@
                     {
                         <TbTextField TValue="string" Size="Size" UpdateOnInput Disabled="Disabled"
                                      Label="@Format(FilterLabel, ChosenTitle)"
-                                     @bind-Value="_filterChosen" />
+                                     ConvertEmptyStringToNull="false" @bind-Value="_filterChosen" />
                     }
                     <TbMultiListBox TItem="TItem" Label="@ChosenTitle" Labels="ListLabels" Rows="Rows" Size="Size"
                                     Disabled="Disabled"

@@ -196,6 +196,13 @@ from both.
 
 #### 2027-01-02
 
+- `TbTextField` takes `ConvertEmptyStringToNull`, which gives `null` instead of an empty string when the user deletes the text, and `options.Fields.ConvertEmptyStringToNull` turns it on for the whole app. It lets an optional property with `[EmailAddress]`, `[Phone]` or `[Url]` be emptied, since these refuse an empty string. `TbModelFields` does so by itself for a `string?` property whose annotations accept `null` but not an empty string (#1231).
+- In `TbRichTextEditor`, Up in the first line of a block of code that starts the text, or Down in the last line of one that ends it, adds a paragraph there. There was no way to write above one, and only Enter on an empty last line led below it (#1231).
+- Backspace at the start of a heading that comes first in a `TbRichTextEditor` turns it into a paragraph, where it did nothing (#1231).
+- In `TbRichTextEditor`, Tab, Indent and Outdent no longer move a list item that the selection only ends at the start of (#1231).
+- In `TbRichTextEditor`, toolbar buttons that would do nothing to the selection are now off (`aria-disabled`): the block buttons in a table cell, Indent and Outdent outside a list, and the alignment and direction buttons in a list item, a table cell or a block of code (#1231).
+- Typing over a selection that ends with an image, rule or table no longer joins the block after it in `TbRichTextEditor`, and in Chromium and Safari, replacing a triple-clicked line keeps the line break below it (#1231).
+- The month buttons of a `TbDateRangePicker` turn off at the first and last months a date can have, as a calendar's do (#1231).
 - On .NET 11, a `TbForm` with `DataAnnotations` waits for annotations built on `AsyncValidationAttribute` before a submit, and so do `ValidateAsync()` and `TbModelFields`. Before, a submit asked for an answer at once, which such an annotation often refuses by throwing. With `ShowValidationStatus`, the field shows "Checking…" and then the result, as for its own `ValidationAsync`. An annotation that throws keeps the form from submitting. The submit also waits for the async rules a validator component adds with `AddAsyncValidator`. The packages are still built for .NET 10 (#1113).
 - A `TbForm` that is reset, gets another `Model` or `EditContext`, or has `ResetValidationAsync()` called while a submit or `ValidateAsync()` waits for a check no longer counts as valid. That submit used to go ahead; now `OnInvalidSubmit` runs. When the user leaves the form instead, neither submit callback runs (#1113).
 - `TbTreeSelect` and `TbMultiTreeSelect` take `ItemKeywords`, and a `CascaderItem` takes `Keywords`: other words that find an item when typed, such as a code or an old name (#1230).

@@ -343,6 +343,40 @@ public class TbTextFieldTests : BunitContext
             .Add(field => field.Clearable, true)));
     }
 
+    [Theory]
+    [InlineData(null, false, "")]
+    [InlineData(true, false, null)]
+    [InlineData(null, true, null)]
+    [InlineData(false, true, "")]
+    public void Change_ShouldGiveNullForAnEmptiedText_WhenTheFieldOrElseTheAppConvertsIt(bool? field, bool app,
+        string? expected)
+    {
+        this.AddTrailblazor(options => options.Fields.ConvertEmptyStringToNull = app);
+        string? value = "tea";
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(self => self.Value, value)
+            .Add(self => self.ValueChanged, changed => value = changed)
+            .Add(self => self.ConvertEmptyStringToNull, field));
+
+        cut.Find("input").Change("");
+
+        Assert.Equal(expected, value);
+        cut.Find("input").Change(" ");
+        Assert.Equal(" ", value);
+    }
+
+    [Fact]
+    public void Change_ShouldGiveNullForAnEmptiedMask_WhenTheFieldConvertsIt()
+    {
+        string? value = "5550100";
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(self => self.Value, value)
+            .Add(self => self.ValueChanged, changed => value = changed).Add(self => self.Mask, "000-0000")
+            .Add(self => self.ConvertEmptyStringToNull, true));
+
+        cut.Find("input").Change("-");
+
+        Assert.Null(value);
+    }
+
     [Fact]
     public void Render_ShouldLeaveOutTheClearButton_WhenThePageIsStatic()
     {

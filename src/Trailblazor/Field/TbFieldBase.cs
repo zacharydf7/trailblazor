@@ -476,7 +476,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private protected bool ShowsStatus => ShowValidationStatus ?? FieldSettings.ShowValidationStatus;
 
-    private FieldSettings FieldSettings => Options.Value.Fields;
+    private protected FieldSettings FieldSettings => Options.Value.Fields;
 
     private bool ValidatesOnBlur => (Form?.ValidateOn ?? FieldSettings.ValidateOn) == ValidateOn.Blur;
 

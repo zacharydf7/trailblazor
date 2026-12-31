@@ -133,6 +133,11 @@ public sealed partial class TbModelFields<
 
     private async Task ChangeAsync(PropertyGridField field, object? value)
     {
+        if (value is "" && ModelProperties.TakesNullForEmptyText(Model!, field.Property!, Services))
+        {
+            value = null;
+        }
+
         field.Set?.Invoke(value);
         Telemetry.Used(TelemetryName, "change");
         await OnChange.InvokeAsync(field.Name);

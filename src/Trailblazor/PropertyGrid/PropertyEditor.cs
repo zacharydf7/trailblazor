@@ -150,6 +150,8 @@ internal sealed record PropertyEditor(PropertyGridField Field, string Label, str
             field.AddComponentParameter(20, nameof(TbTextField<string>.Placeholder), Field.Placeholder);
             field.AddComponentParameter(21, nameof(TbTextField<string>.Type), Field.TextType);
             field.AddComponentParameter(22, nameof(TbTextField<string>.Lines), Field.Lines);
+            // The property may not take null, whatever the app's option says.
+            field.AddComponentParameter(23, nameof(TbTextField<string>.ConvertEmptyStringToNull), false);
         });
 
     private void AddNumber<[DynamicallyAccessedMembers(Component)] TValue>(RenderTreeBuilder builder, object receiver) =>

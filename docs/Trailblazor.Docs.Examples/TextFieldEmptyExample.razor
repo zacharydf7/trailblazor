@@ -1,0 +1,17 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbForm Model="_profile" DataAnnotations aria-label="Profile" Style="max-inline-size: 24rem">
+    <TbTextField Label="Backup email" @bind-Value="_profile.BackupEmail" Type="TextFieldType.Email"
+                 HelperText="Optional. We use it if your main address stops working." ConvertEmptyStringToNull />
+    <output>Backup email: @(_profile.BackupEmail ?? "null")</output>
+</TbForm>
+
+@code {
+    private readonly Profile _profile = new();
+
+    private sealed class Profile
+    {
+        [EmailAddress(ErrorMessage = "Enter an email address, such as robin@example.com.")]
+        public string? BackupEmail { get; set; } = "robin@example.com";
+    }
+}

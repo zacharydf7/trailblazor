@@ -103,6 +103,9 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(notes).ToBeVisibleAsync();
         await Expect(notes.Locator("em")).ToHaveTextAsync("Ridge");
         await Expect(toggle).ToHaveAttributeAsync("aria-pressed", "false");
+        // The buttons come back on, except those that do nothing in a paragraph.
+        await Expect(Tool(notes, "Quote")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(Tool(notes, "Indent")).ToHaveAttributeAsync("aria-disabled", "true");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -1952,7 +1955,8 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await CaretAsync(table, 0, 1);
         await Tool(table, "Heading 1").ClickAsync();
         await CaretAsync(table, 4, 0);
-        await Tool(table, "Heading 1").ClickAsync();
+        await Expect(Tool(table, "Heading 1")).ToHaveAttributeAsync("aria-disabled", "true");
+        await Tool(table, "Heading 1").ClickAsync(new() { Force = true });
 
         await Expect(page.GetByTestId("table"))
             .ToHaveTextAsync(Trails(pine: "Pinex<br>y<br>z").Replace("<p>a</p>", "<h1>a</h1>"));

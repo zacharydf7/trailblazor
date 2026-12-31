@@ -148,11 +148,12 @@ public class RichTextEditorDirectionTests(BrowserFixture fixture) : BrowserTest(
             + "<p data-tb-align=\"end\" dir=\"rtl\">نص</p><ul><li>Item</li></ul>");
         await Expect(Tool(notes, "Left-to-right")).ToHaveAttributeAsync("aria-pressed", "false");
 
-        // In a list item neither button is pressed or does anything, and undo brings the direction back.
+        // In a list item both buttons are off and do nothing, and undo brings the direction back.
         await CaretAsync(notes, 2, 2);
         await Expect(Tool(notes, "Right-to-left")).ToHaveAttributeAsync("aria-pressed", "false");
         await Expect(Tool(notes, "Left-to-right")).ToHaveAttributeAsync("aria-pressed", "false");
-        await Tool(notes, "Right-to-left").ClickAsync();
+        await Expect(Tool(notes, "Right-to-left")).ToHaveAttributeAsync("aria-disabled", "true");
+        await Tool(notes, "Right-to-left").ClickAsync(new() { Force = true });
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<h2>عنوان</h2>"
             + "<p data-tb-align=\"end\" dir=\"rtl\">نص</p><ul><li>Item</li></ul>");
         Assert.Equal(3, await page.EvaluateAsync<int>("() => window.used.length"));
@@ -249,6 +250,10 @@ public class RichTextEditorDirectionTests(BrowserFixture fixture) : BrowserTest(
         Assert.Equal(RichTextDirection.LeftToRight, await notes.DirectionOfAsync("Line\ntwo"));
         Assert.Equal(RichTextDirection.Auto, await notes.DirectionOfAsync("Last"));
         await Assert.ThrowsAsync<InvalidOperationException>(() => notes.DirectionOfAsync("Missing"));
+
+        await SetAsync(page, "<ul><li>Item</li></ul>", "Item");
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => notes.SetDirectionAsync("Item", RichTextDirection.RightToLeft));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

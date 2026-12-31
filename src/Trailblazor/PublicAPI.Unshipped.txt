@@ -1,8 +1,12 @@
 #nullable enable
 Trailblazor.CascaderItem<TValue>.Keywords.get -> System.Collections.Generic.IEnumerable<string!>!
 Trailblazor.CascaderItem<TValue>.Keywords.init -> void
+Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
+Trailblazor.FieldSettings.ConvertEmptyStringToNull.set -> void
 Trailblazor.TbRibbonTab.DisabledReason.get -> string?
 Trailblazor.TbRibbonTab.DisabledReason.set -> void
+Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.get -> bool?
+Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!

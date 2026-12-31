@@ -162,7 +162,7 @@
                   @onsubmit:preventDefault>
                 <TbDialogDescription>@Text(Labels.PasswordDescription, TbStrings.PdfViewerPasswordDescription)</TbDialogDescription>
                 <TbTextField Label="@Text(Labels.Password, TbStrings.PdfViewerPassword)" Type="TextFieldType.Password"
-                             @bind-Value="_password" UpdateOnInput AutoFocus
+                             @bind-Value="_password" ConvertEmptyStringToNull="false" UpdateOnInput AutoFocus
                              Error="@(prompt.Incorrect ? Text(Labels.PasswordIncorrect, TbStrings.PdfViewerPasswordIncorrect) : null)" />
                 <TbDialogActions>
                     <TbButton Variant="Variant.Outlined" OnClick="CancelPasswordAsync">

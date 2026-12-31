@@ -134,6 +134,20 @@ public class TextFieldExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task EmptyExample_ShouldAcceptNoEmail_WhenItIsDeleted()
+    {
+        var cut = Render<TextFieldEmptyExample>();
+        var email = cut.Tb().TextField("Backup email");
+
+        await email.EnterAsync("robin");
+        Assert.StartsWith("Enter an email address", email.Error);
+        await email.EnterAsync("");
+
+        Assert.Null(email.Error);
+        Assert.Contains("Backup email: null", cut.Markup);
+    }
+
+    [Fact]
     public void StatesExample_ShouldMarkEachField_WhenRendered()
     {
         var cut = Render<TextFieldStatesExample>();

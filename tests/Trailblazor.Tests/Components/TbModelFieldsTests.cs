@@ -66,6 +66,20 @@ public class TbModelFieldsTests : BunitContext
         public string? Badge { get; set; }
     }
 
+    public sealed class Contact
+    {
+        [EmailAddress]
+        public string? Email { get; set; } = "robin@example.com";
+
+        [Required, EmailAddress]
+        public string? Login { get; set; } = "robin@example.com";
+
+        [EmailAddress]
+        public string Work { get; set; } = "robin@example.com";
+
+        public string? Notes { get; set; } = "Steep";
+    }
+
     public sealed class Outing
     {
         [AllowedValues(Pace.Brisk, ErrorMessage = "Only brisk outings")]
@@ -215,6 +229,24 @@ public class TbModelFieldsTests : BunitContext
                 (int?)trip.Hikers, trip.Leaves, trip.Duration, trip.Break, trip.Nights));
         Assert.Empty(cut.Tb().DurationField("Break").Errors);
         Assert.Equal(["Nights away runs from 1 to 9"], cut.Tb().NumberField("Nights away").Errors);
+    }
+
+    [Theory]
+    [InlineData(nameof(Contact.Email), null)]
+    [InlineData(nameof(Contact.Login), "")]
+    [InlineData(nameof(Contact.Work), "")]
+    [InlineData(nameof(Contact.Notes), "")]
+    public void Field_ShouldGiveNullForAnEmptiedText_WhenItsAnnotationsTakeOnlyThat(string property, string? expected)
+    {
+        var contact = new Contact();
+        var cut = Render<TbForm>(form => form.Add(self => self.Model, contact).Add(self => self.DataAnnotations, true)
+            .AddChildContent<TbModelFields<Contact>>(fields => fields.Add(self => self.Model, contact)));
+
+        cut.Find($"[data-name={property}] input").Change("");
+
+        Assert.Equal(expected, typeof(Contact).GetProperty(property)!.GetValue(contact));
+        Assert.Equal(property is nameof(Contact.Login) or nameof(Contact.Work),
+            cut.FindAll("[data-part=error]").Count > 0);
     }
 
     [Fact]

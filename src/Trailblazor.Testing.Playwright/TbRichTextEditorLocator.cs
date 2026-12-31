@@ -68,7 +68,8 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// editor needs <c>AllowDirection</c> and its toolbar.</summary>
     public async Task SetDirectionAsync(string paragraph, RichTextDirection direction)
     {
-        var current = (await ParagraphWithAsync(paragraph)).Direction;
+        var found = await ParagraphWithAsync(paragraph);
+        var current = found.Direction;
         var pressed = (direction == RichTextDirection.Auto ? current : direction) == RichTextDirection.RightToLeft
             ? "rtl" : "ltr";
         var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
@@ -84,6 +85,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
             return;
         }
 
+        ThrowIfFixed(found);
         await SelectInAsync(paragraph);
         await button.ClickAsync();
         await BlurAndWaitAsync();
@@ -149,15 +151,28 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     {
         var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
             .Locator($"[data-part=toolbar] button[data-alignment='{alignment.ToString().ToLowerInvariant()}']");
-        await SelectInAsync(paragraph);
+        await FoundAsync();
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The editor has no alignment buttons: it needs AllowAlignment and "
                 + "its toolbar.");
         }
 
+        ThrowIfFixed(await ParagraphWithAsync(paragraph));
+        await SelectInAsync(paragraph);
         await button.ClickAsync();
         await BlurAndWaitAsync();
+    }
+
+    // The alignment and direction buttons are off there, so a click would wait for one until it timed out.
+    private static void ThrowIfFixed(RichTextParagraph paragraph)
+    {
+        if (paragraph.Cell is not null || paragraph.Kind is RichTextParagraphKind.BulletedItem
+            or RichTextParagraphKind.NumberedItem or RichTextParagraphKind.CodeBlock)
+        {
+            throw new InvalidOperationException($"\"{paragraph.Text}\" is a list item, a table cell or a block of "
+                + "code, which can't be aligned or given a direction.");
+        }
     }
 
     /// <summary>Puts a page break after the paragraph with this text, as Ctrl+Enter (Cmd+Enter on macOS) at its end

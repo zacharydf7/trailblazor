@@ -340,16 +340,17 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
     private Task ShowMonthsAsync(int months)
     {
-        var first = FirstShown(_firstMonth, months);
-        if (first == _firstMonth)
+        if (!CanShowMonths(months))
         {
             return Task.CompletedTask;
         }
 
-        _firstMonth = first;
+        _firstMonth = FirstShown(_firstMonth, months);
         _focus = _focus.AddMonths(months);
         return ReportMonthAsync();
     }
+
+    private bool CanShowMonths(int months) => FirstShown(_firstMonth, months) != _firstMonth;
 
     // The first of the two months to show, months after the date's own, kept where both fit in years 1 to 9999.
     private static DateOnly FirstShown(DateOnly date, int months = 0)

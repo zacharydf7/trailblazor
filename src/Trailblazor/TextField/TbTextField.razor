@@ -55,6 +55,13 @@
     [Parameter]
     public string? Placeholder { get; set; }
 
+    /// <summary>Gives <c>null</c> when the user deletes the field's text, in place of an empty string, so that an
+    /// optional property's <c>[EmailAddress]</c>, <c>[Phone]</c> or <c>[Url]</c> accepts the emptied field. It applies
+    /// to a <c>string</c> value on an interactive page. Set it to false for a property that can't be <c>null</c>. Left
+    /// unset, it follows the app's <see cref="FieldSettings.ConvertEmptyStringToNull"/>.</summary>
+    [Parameter]
+    public bool? ConvertEmptyStringToNull { get; set; }
+
     /// <summary>Shows a button that empties the field while it holds text and can be changed, on an interactive page.
     /// Focus goes back to the input. A value type has to be nullable, such as <c>int?</c>.</summary>
     [Parameter]
@@ -518,6 +525,12 @@
 
     private bool ParseText(string? text, out TValue? value, out string? error)
     {
+        if (text is "" && typeof(TValue) == typeof(string)
+            && (ConvertEmptyStringToNull ?? FieldSettings.ConvertEmptyStringToNull))
+        {
+            text = null;
+        }
+
         if (!OwnFormat || string.IsNullOrEmpty(text))
         {
             return base.TryParse(text, out value, out error);

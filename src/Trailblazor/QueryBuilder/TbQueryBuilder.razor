@@ -176,7 +176,7 @@
             </TbSelect>,
         _ =>
             @<TbTextField TValue="string" AriaLabel="@label" Size="Size.Small" Value="@(value as string)"
-                          ReadOnly="IsReadOnly" Disabled="IsDisabled"
+                          ReadOnly="IsReadOnly" Disabled="IsDisabled" ConvertEmptyStringToNull="false"
                           ValueChanged="text => set(text)" data-part="condition-value" />,
     };
 
