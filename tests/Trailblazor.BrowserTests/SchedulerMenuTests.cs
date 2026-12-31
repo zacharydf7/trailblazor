@@ -5,6 +5,8 @@ namespace Trailblazor.BrowserTests;
 // The menus of events and slots with the app's own items, in a scheduler inside another context menu's area.
 public class SchedulerMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool HoldsTheMouse => true;
+
     private static ILocator Choir(IPage page) => page.Locator("[data-part=event][data-text=Choir]");
 
     private static ILocator Slot(IPage page, int slot) => page.Locator($"[role=gridcell][data-slot='{slot}']");
