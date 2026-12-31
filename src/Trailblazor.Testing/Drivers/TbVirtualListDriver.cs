@@ -18,6 +18,20 @@ public sealed class TbVirtualListDriver
     /// </summary>
     public int Count => int.Parse(_find().GetAttribute("data-count")!, CultureInfo.InvariantCulture);
 
+    /// <summary>The first drawn item whose text contains this, whatever its case. bUnit runs no script, so the list
+    /// draws only the items its first view holds; one it hasn't drawn throws; test that one with the Playwright driver,
+    /// which scrolls to it.</summary>
+    public IElement Item(string text)
+    {
+        var drawn = _find().QuerySelectorAll(":scope > [data-part=item]");
+        var words = Choices.Collapse(text);
+        return drawn.FirstOrDefault(item => Choices.Collapse(item.TextContent)
+                .Contains(words, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException($"None of the {drawn.Length} drawn items contains \"{text}\", of "
+                + $"{Count} in all. bUnit runs no script, so the list draws only the items its first view holds; test "
+                + "a far item with the Playwright driver.");
+    }
+
     /// <summary>The item at this index, from 0. bUnit runs no script, so the list draws only the items its first
     /// view holds; an item it hasn't drawn throws; test that one with the Playwright driver, which scrolls to it.
     /// </summary>

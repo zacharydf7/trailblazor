@@ -623,8 +623,9 @@
                         <td>
                             Returns the item at an index, from 0, and <code>Count</code> reads how many items the list
                             has, or with a <code>PageProvider</code> that hasn't said where they end, how many have
-                            loaded. bUnit runs no script, so the list draws only its first items, and a far one throws;
-                            test it with the Playwright driver, which scrolls to it.
+                            loaded. <code>Item(text)</code> returns the first drawn item that contains the text. bUnit
+                            runs no script, so the list draws only its first items, and a far one throws; test it with
+                            the Playwright driver, which scrolls to it.
                         </td>
                     </tr>
                     <tr>
@@ -1237,8 +1238,9 @@
         </ul>
         <DocsCallout Tone="Tone.Warning" Title="One TbRoot per test">
             <code>ShowDialogAsync</code> renders one for you, and a second call in the same test opens its dialog in
-            that same <code>TbRoot</code>. A test that renders its own, such as one beside the page it tests, calls
-            <code>root.ShowDialogAsync&lt;TDialog&gt;()</code> on it instead, so the dialog shows once.
+            that same <code>TbRoot</code>. <code>RenderWithRoot</code> uses it too. A test that renders its own, such as
+            one beside the page it tests, calls <code>root.ShowDialogAsync&lt;TDialog&gt;()</code> on it instead, so the
+            dialog shows once.
         </DocsCallout>
         <CodeBlock Label="Testing a dialog in bUnit" Code="@BunitDialog" />
 
@@ -1313,8 +1315,9 @@
             </li>
         </ul>
         <TbText>
-            To use a dialog's own controls, render a <code>TbRoot</code> before the page, as a layout does. The dialog
-            shows in the root's markup, so <code>root.Tb()</code> finds its fields, and
+            To use a dialog's own controls, render the page with <code>this.RenderWithRoot&lt;TPage&gt;()</code>, which
+            renders a <code>TbRoot</code> before it, as a layout does, and returns both. The dialog shows in the
+            root's markup, so <code>root.Tb()</code> finds its fields, and
             <code>root.Tb().Dialog(title)</code> clicks its buttons by name, clicks its header's close button with
             <code>CloseAsync()</code>, or dismisses it as Escape does.
         </TbText>
@@ -1420,6 +1423,12 @@
                 was entered, since nothing would give it the new value.
             </li>
             <li>
+                A component renders on a static or prerendered page without calling a script. A field bound with
+                <code>@@bind-Value</code> gives its input a <code>name</code> there, so a plain form posts its value.
+                A static form posts nothing for the rich text editor, tree select, signature pad, recurrence editor or
+                transfer list.
+            </li>
+            <li>
                 Once removed from the page, a component leaves nothing running: no handler on Trailblazor's services,
                 no callback the browser can still make, and no timer that later calls your page.
             </li>
@@ -1455,6 +1464,10 @@
             the numeric types, <code>DateOnly</code>, <code>TimeOnly</code>, <code>DateTime</code>,
             <code>DateTimeOffset</code>, <code>TimeSpan</code>, enums with two or more values and Trailblazor's own
             value types: date and slider ranges, the grid's state, sorts and filters, and a query builder's query.
+        </TbText>
+        <TbText>
+            One rule renders the component as a static page does. If your component is meant only for interactive pages,
+            leave that rule out with <code>setup.InteractiveOnly()</code>.
         </TbText>
         <CodeBlock Label="Checking your own component" Code="@Contract" />
 
@@ -1760,6 +1773,13 @@
             this setup; see <a href="guides/getting-started#template">Start from the template</a>.
         </TbText>
         <TbText>
+            Use the same version of this package as of <code>Trailblazor</code> in the app under test, since a helper
+            may look for a part that another version doesn't have. <code>TbRoot</code> gives the page's version in
+            <code>data-tb-version</code> on its <code>[data-part=announcer]</code>. When a helper can't find its
+            component, or waits in vain for it to be ready or for the app to answer, and the page runs another version,
+            the message says so.
+        </TbText>
+        <TbText>
             Every helper's <code>Element</code> is a locator for its component's root, so you don't need its selector
             to assert on it with <code>Expect</code>, take a screenshot of it or check it with axe, as in
             <code>await Expect(page.Tb().Select("Size").Element).ToBeVisibleAsync()</code>. Parts you'd use on their
@@ -1855,15 +1875,13 @@
                     <tr>
                         <th scope="row">A component</th>
                         <td>
-                            <code>data-ready</code>, an empty attribute, on the element the table below names, such as
-                            a tree, a data grid, a select's combobox, a tab list, a menu's trigger or a number field's
-                            input. The helpers wait for it too, and it stays the same between versions. A component
-                            with <code>AttachOnFirstUse</code>, such as every move handle in a sortable list or a data
-                            grid, gets it only once it's focused, pointed at or clicked, and carries
-                            <code>data-attach-on-use</code> until then. Until then, such a menu's items aren't on the
-                            page either. Wait for
-                            <code>[data-ready], [data-attach-on-use]</code>, which says the page is interactive; if it
-                            carries <code>data-attach-on-use</code>, focus it, then wait for <code>data-ready</code>.
+                            <code>page.Tb().ReadyAsync(locator)</code>, with the element the table below names, such
+                            as a tree, a data grid, a select's combobox, a tab list, a menu's trigger or a number
+                            field's input. It waits for <code>data-ready</code> there, as the helpers do, and the mark
+                            stays the same between versions. A component with <code>AttachOnFirstUse</code>, such as
+                            every move handle in a sortable list or a data grid, gets the mark only once it's focused,
+                            pointed at or clicked. Until then it carries <code>data-attach-on-use</code>, and a menu's
+                            items aren't on the page. <code>ReadyAsync</code> focuses it for you.
                         </td>
                     </tr>
                     <tr>
@@ -2443,7 +2461,9 @@
             bUnit's <code>MarkupMatches</code> compares what the markup means, and leaves out the attributes Blazor adds
             for itself, such as <code>blazor:elementReference</code>, which holds a new Guid on each run. A snapshot
             library such as Verify compares the text of <code>cut.Markup</code>, so scrub that attribute before it
-            compares, along with any ids your own components make from a Guid.
+            compares, along with any ids your own components make from a Guid. A snapshot that includes
+            <code>TbRoot</code> also has <code>data-tb-version</code>, which changes with each version of Trailblazor,
+            so scrub that too.
         </TbText>
         <CodeBlock Label="A Verify scrubber" Code="@VerifyScrubber" />
 
@@ -2758,10 +2778,25 @@
         <TbText>
             A <code>Hidden</code> file upload that your own button or menu item opens still has its label, so
             <code>FileUpload(label).ChooseAsync(path)</code> gives it files in both packages. To check that the button
-            opens the browser's file dialog, wait for the field's input to carry <code>data-ready</code>, then click
-            the button inside Playwright's <code>RunAndWaitForFileChooserAsync</code> and set the files on the chooser.
+            opens the browser's file dialog, wait for the field's input with <code>ReadyAsync</code>, then click the
+            button inside Playwright's <code>RunAndWaitForFileChooserAsync</code> and set the files on the chooser.
         </TbText>
         <CodeBlock Label="A file upload opened from a button" Code="@HiddenUpload" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">An accessibility check with axe</TbText>
+        <TbText>
+            Trailblazor's own tests check every example with axe, through the
+            <code>Deque.AxeCore.Playwright</code> package, and yours can check your pages the same way. Add the package
+            to the test project; the app itself doesn't need it. Name the rules to run by tag: the five below are WCAG
+            2.2 at levels A and AA. Settle the page first, since the colors of something still fading in can fail the
+            contrast rule.
+        </TbText>
+        <TbText>
+            axe skips what's hidden, so check a page again with its dialogs, menus and other tabs open, and in the dark
+            theme if the app has one. To leave out a problem you know of, add the line the test printed for it to the
+            <code>Except</code> list. Don't turn the rule off, or the check will miss the next problem it would have
+            found. axe finds only part of what can go wrong: also try the page with the keyboard and a screen reader.
+        </TbText>
+        <CodeBlock Label="Checking a page with axe" Code="@Axe" />
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">One tab's fields when every panel renders</TbText>
         <TbText>
             With <code>RenderAllPanels</code>, every tab's panel is in the page, so a field that each panel has matches
@@ -3179,7 +3214,8 @@
             "`AllAsync<TbSelectLocator>()` lists each one in the scope, in document order, or none. See "
             + "[Find components](guides/testing#finding)."),
         new("Virtual list", "Its name, or none for the only one", "`VirtualList(name).ItemAsync(index)` scrolls "
-            + "the list to the item at an index, as a user does, and returns it once drawn; `CountAsync()` reads how "
+            + "the list to the item at an index, as a user does, and returns it once drawn; `ItemAsync(text)` "
+            + "scrolls through it until it finds an item that contains the text; `CountAsync()` reads how "
             + "many items there are, once a provider has answered, or those loaded so far while a `PageProvider` "
             + "hasn't said where they end."),
         new("Nav menu", "Its navigation landmark's name, or none for the only one shown",
@@ -3427,6 +3463,7 @@
         Assert.Equal(["Use at least 3 letters."], Services.GetRequiredService<FakeAnnouncer>().Polite);
 
         // Playwright
+        await page.Tb().InteractiveAsync();
         await page.GetByLabel("Search trails").FillAsync("ridge");
         await page.Tb().Announcements.ExpectAnnouncedAsync("3 results");
         """;
@@ -3493,8 +3530,7 @@
         """;
 
     private const string PageDialogControls = """
-        var root = Render<TbRoot>();
-        var page = Render<TrailsPage>();
+        var (root, page) = this.RenderWithRoot<TrailsPage>();
 
         var click = page.Find("button.edit").ClickAsync(new());
         await root.Tb().Select("Region").ChooseAsync("North ridge");
@@ -3541,7 +3577,9 @@
     private const string Waiting = """
         // The test, once the page has loaded, when Routes is interactive
         await page.Tb().InteractiveAsync();
-        await Expect(page.Locator(".tb-tree[data-ready]")).ToBeVisibleAsync();
+
+        // Before keys or clicks of your own on a component
+        await page.Tb().ReadyAsync(page.GetByRole(AriaRole.Tree, new() { Name = "Trails by region" }));
         """;
 
     private const string TestDefaults = """
@@ -3658,10 +3696,30 @@
         await page.Tb().FileUpload("Import a route").ChooseAsync("ridge.gpx");
 
         // Playwright: the button opens the browser's file dialog.
-        await Expect(page.GetByLabel("Import a route")).ToHaveAttributeAsync("data-ready", "");
+        await page.Tb().ReadyAsync(page.GetByLabel("Import a route"));
         var chooser = await page.RunAndWaitForFileChooserAsync(
             () => page.GetByRole(AriaRole.Button, new() { Name = "Import a route" }).ClickAsync());
         await chooser.SetFilesAsync("ridge.gpx");
+        """;
+
+    private const string Axe = """
+        using Deque.AxeCore.Commons;
+        using Deque.AxeCore.Playwright;
+
+        var wcag = new AxeRunOptions
+        {
+            RunOnly = new() { Type = "tag", Values = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+        };
+        await page.GotoAsync("/trips");
+        await page.Tb().Button("Plan a trip").ClickAsync();
+        await page.Tb().SettleAsync();
+
+        var result = await page.RunAxe(wcag);
+
+        var found = result.Violations.SelectMany(rule => rule.Nodes.Select(node => $"{rule.Id}: {node.Target}"));
+        // Known, in issue 42: the map's credit is too pale.
+        var left = found.Except(["color-contrast: .map-credit"]).ToList();
+        Assert.True(left.Count == 0, string.Join("\n", left));
         """;
 
     private const string OneTab = """
@@ -3710,9 +3768,12 @@
         """;
 
     private const string Locators = """
+        await page.Tb().InteractiveAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await page.GetByLabel("Name").FillAsync("Ada");
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Size" }).ClickAsync();
+        var size = page.GetByRole(AriaRole.Combobox, new() { Name = "Size" });
+        await page.Tb().ReadyAsync(size);
+        await size.ClickAsync();
         await page.GetByRole(AriaRole.Dialog, new() { Name = "Rename" })
             .GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         var polite = page.Locator("[data-part=polite] p");

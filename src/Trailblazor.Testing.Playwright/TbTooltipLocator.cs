@@ -29,7 +29,7 @@ public sealed class TbTooltipLocator(ILocator trigger)
     /// already showing is closed first.</summary>
     public async Task<string> TextAsync()
     {
-        await Assertions.Expect(Anchor).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Anchor);
         if (await Scope.IsOpenAsync(Bubble))
         {
             return (await Bubble.InnerTextAsync()).Trim();

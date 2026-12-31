@@ -116,8 +116,7 @@
         """;
 
     private const string Test = """
-        var root = Render<TbRoot>();
-        var editor = Render<TrailEditor>();
+        var (root, editor) = this.RenderWithRoot<TrailEditor>();
 
         editor.Find("button.save").Click();
 

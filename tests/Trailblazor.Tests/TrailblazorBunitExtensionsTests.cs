@@ -261,6 +261,56 @@ public class TrailblazorBunitExtensionsTests : BunitContext
     }
 
     [Fact]
+    public async Task RenderWithRoot_ShouldGiveTheRootThatShowsWhatThePageOpens_WhenThePageOpensADialog()
+    {
+        this.AddTrailblazor();
+        var (root, page) = this.RenderWithRoot<DistancePage>();
+
+        var click = page.Find("button").ClickAsync(new());
+        await root.Tb().NumberField("Distance").EnterAsync("12");
+        await root.Find("[data-testid=save]").ClickAsync(new());
+        await click;
+
+        Assert.Equal("12 km", page.Find("output").TextContent);
+    }
+
+    [Fact]
+    public async Task RenderWithRoot_ShouldUseOneRootWithEachPagesParameters_WhenTheTestShowsMoreThanOne()
+    {
+        this.AddTrailblazor();
+        var first = this.RenderWithRoot<TbText>(parameters => parameters.AddChildContent("Pine Hollow"));
+        var second = this.RenderWithRoot<TbText>(parameters => parameters.AddChildContent("Lake camp"));
+        var dialog = await this.ShowDialogAsync<NoticeDialog>("Trail notice");
+
+        Assert.Equal(("Pine Hollow", "Lake camp"),
+            (first.Page.Find(".tb-text").TextContent, second.Page.Find(".tb-text").TextContent));
+        Assert.Same(first.Root, second.Root);
+        Assert.Same(first.Root, dialog.Root);
+    }
+
+    [Fact]
+    public void RenderWithRoot_ShouldThrow_WhenTheTestRenderedARootOfItsOwn()
+    {
+        this.AddTrailblazor();
+        Render<TbRoot>();
+
+        var error = Assert.Throws<InvalidOperationException>(() => this.RenderWithRoot<DistancePage>());
+
+        Assert.Equal("The test has rendered a TbRoot of its own, so render the page with Render. Otherwise a dialog "
+            + "would show in both roots.", error.Message);
+    }
+
+    [Fact]
+    public void RenderWithRoot_ShouldThrow_WhenThePageHoldsARootOfItsOwn()
+    {
+        this.AddTrailblazor();
+
+        var error = Assert.Throws<InvalidOperationException>(() => this.RenderWithRoot<TbRoot>());
+
+        Assert.StartsWith("The test or the page has rendered a TbRoot of its own", error.Message);
+    }
+
+    [Fact]
     public async Task ShowDialogAsync_ShouldThrow_WhenTheTestRendersARootOfItsOwnAfterTheFirstCall()
     {
         this.AddTrailblazor();

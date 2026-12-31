@@ -288,6 +288,7 @@
         await cut.Tb().Select("Size").ChooseAsync("Large");
 
         // Playwright
+        await page.Tb().InteractiveAsync();
         await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" }).FillAsync("Ridge loop");
         await page.Tb().Select("Size").ChooseAsync("Large");
         """;
@@ -298,6 +299,7 @@
         var message = cut.Find("[data-part=error] [data-part=message]").TextContent;
 
         // Playwright
+        await page.Tb().InteractiveAsync();
         var messages = page.Locator("[data-part=error] [data-part=message]");
         await page.GetByLabel("Trail color").FillAsync("#ffffff");
         await Expect(messages).ToHaveTextAsync("White doesn't show on the map.");

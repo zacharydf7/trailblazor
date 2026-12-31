@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -45,7 +44,7 @@ public sealed class TbLinkLocator(ILocator scope, string name)
         }
 
         // A prerendered link is replaced once the page is interactive, and would lose the click's OnClick.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(Element);
         await ThrowIfDisabledAsync();
         await Commit.ClickedAsync(Element);
     }
@@ -58,7 +57,7 @@ public sealed class TbLinkLocator(ILocator scope, string name)
                 .And(scope.Locator(".tb-link")), "link", name);
         }
 
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
     }
 
     private async Task ThrowIfDisabledAsync()

@@ -43,7 +43,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
         }
 
         // A prerendered field is replaced once the page is interactive, so the typing waits for the boxes that read it.
-        await Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+"));
+        await Ready.ReadsDatesAsync(Group);
         var format = await Group.GetAttributeAsync("data-format");
         var culture = GregorianCulture.Named(await Group.GetAttributeAsync("data-culture"));
         // Each box commits on its own, and text a box already holds raises no change for the app to answer.
@@ -102,7 +102,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     /// month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field throws, and so
     /// does a read-only or disabled one.</summary>
     public async Task EnterAsync(string text) => await Dates.EnterAsync(await DateBoxAsync(), text,
-        () => Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+")));
+        () => Ready.ReadsDatesAsync(Group));
 
     /// <summary>The date and time the field holds, or null when it has none. For a statically rendered field, this
     /// reads the browser's own date and time box.</summary>
@@ -114,7 +114,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
         if (text is null)
         {
             // A prerendered field has no value of its own to report until the page is interactive.
-            await Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+"));
+            await Ready.ReadsDatesAsync(Group);
             text = await Group.GetAttributeAsync("data-value")
                 ?? throw new InvalidOperationException("This date-time picker doesn't report its value.");
         }

@@ -35,6 +35,18 @@ public class TbRootTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldSayTheLibrarysVersion_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbRoot>();
+
+        var version = typeof(TbRoot).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!;
+        Assert.Equal(version.InformationalVersion.Split('+')[0],
+            cut.Find("[data-tb-version]").GetAttribute("data-tb-version"));
+    }
+
+    [Fact]
     public void Render_ShouldMarkThePageInteractive_WhenTheRootRendersInteractively()
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));

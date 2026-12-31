@@ -865,6 +865,6 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
                 + "the page interactively to use it.");
         }
 
-        await Assertions.Expect(Body).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Body);
     }
 }

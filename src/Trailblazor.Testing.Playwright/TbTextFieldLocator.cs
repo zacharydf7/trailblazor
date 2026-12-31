@@ -47,7 +47,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the text.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             // A mask or a code field can change what's typed, so wait only when the fill changed the value.
@@ -83,7 +83,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
             return;
         }
 
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         // Enter first commits text typed but not yet committed, so it has a count of its own.
         await Commit.CountedAsync(input, "data-enter", async () =>
         {
@@ -129,7 +129,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
 
         // The button does nothing until a prerendered page is interactive or a static page's script has loaded.
         await (await Input.GetAttributeAsync("data-static") is null
-            ? Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "")
+            ? Ready.MarkedAsync(Input)
             : Assertions.Expect(Scope.Document(Input)).ToHaveAttributeAsync("data-tb-script", ""));
         await button.ClickAsync();
         await Assertions.Expect(button).ToHaveAttributeAsync("aria-pressed", shown ? "true" : "false");

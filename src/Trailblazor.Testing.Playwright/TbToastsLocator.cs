@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -74,7 +73,7 @@ public sealed class TbToastsLocator(ILocator scope)
     // A button counts the clicks it has finished handling. The toast starts to fade as the click is handled.
     private static async Task ClickAsync(ILocator button)
     {
-        await Assertions.Expect(button).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(button);
         await Commit.ClickedAsync(button);
     }
 }

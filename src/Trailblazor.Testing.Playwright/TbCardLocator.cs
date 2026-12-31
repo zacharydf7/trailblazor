@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -22,7 +21,7 @@ public sealed class TbCardLocator(ILocator scope, string title)
     /// page for one with only an <c>OnClick</c>, where it does nothing.</summary>
     public async Task ClickAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var action = Element.Locator($"{Title} > [data-part=link], {Title} > [data-part=button]");
         if (await action.CountAsync() == 0)
         {
@@ -42,7 +41,7 @@ public sealed class TbCardLocator(ILocator scope, string title)
         }
 
         // A prerendered card is replaced once the page is interactive, and would lose the click's OnClick.
-        await Assertions.Expect(action).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(action);
         await Commit.ClickedAsync(action);
     }
 }

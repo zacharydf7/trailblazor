@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -27,6 +26,7 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
     /// instead.</summary>
     public async Task OpenAsync()
     {
+        await Ready.FoundAsync(Marker, WaitForSelectorState.Attached);
         if (await Marker.GetAttributeAsync("data-shortcut") is null)
         {
             throw new InvalidOperationException(
@@ -35,16 +35,16 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
 
         if (await IsOpenAsync())
         {
-            await Assertions.Expect(Search).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Search);
             return;
         }
 
         // The app can change the shortcut as the page turns interactive, so it's read again once a hotkey is ready,
         // and the helper waits for that shortcut's hotkey.
         var hotkey = Marker.Locator("[data-part=hotkey]");
-        await Assertions.Expect(hotkey).ToHaveAttributeAsync("data-ready", new Regex("."));
+        await Ready.StartedAsync(hotkey);
         var shortcut = (await Marker.GetAttributeAsync("data-shortcut"))!;
-        await Assertions.Expect(hotkey).ToHaveAttributeAsync("data-ready", shortcut);
+        await Ready.MarkedAsync(hotkey, shortcut);
         var presses = await hotkey.GetAttributeAsync("data-commits");
         await scope.Page.Keyboard.PressAsync(string.Join('+', shortcut.Split('+').Select(KeyOf)));
         // The hotkey counts its press once the app's OpenChanged has finished. Commit's waits would end as the
@@ -55,7 +55,7 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
         }
 
         await Assertions.Expect(Search).ToBeFocusedAsync();
-        await Assertions.Expect(Search).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Search);
     }
 
     /// <summary>Types this text in the open palette's search box, as the user does, and waits until the results are

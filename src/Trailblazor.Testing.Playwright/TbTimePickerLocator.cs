@@ -36,7 +36,7 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the time.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             // Only text the box doesn't show raises a change, and the box may leave out seconds, showing 09:30 for
@@ -74,7 +74,7 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the text.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             var changes = await input.InputValueAsync() != text;

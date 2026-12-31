@@ -319,6 +319,11 @@ from both.
 - `TbTreeSelect` and `TbMultiTreeSelect` take `Virtualize`, which renders only the rows in view, for a tree of thousands of rows (#1245).
 - `TbTreeSelect` opens its tree at the chosen item, as a select opens its list: the branches above the item open, and the tree scrolls to it. It used to open at the top, or at the row that last had focus. The filter box stays in view above a long tree that scrolls (#1245).
 - `TbListBox`, `TbMultiListBox` and `TbTransferList` take `Virtualize`, which draws only the options in view, so lists of thousands of `Items` stay quick. The keys, typing, the filter and a range chosen with Shift reach the rest, and so do the Playwright helpers (#1245).
+- `TbContract.VerifyAsync` also renders the component as a static page does, and reports one that calls a script while it renders, throws, or takes a `ValueExpression` but renders no input with a `name`. A check that passed before can fail on it; `setup.InteractiveOnly()` leaves the rule out for a component meant only for interactive pages (#1248).
+- In bUnit, `var (root, page) = this.RenderWithRoot<TrailsPage>()` renders a page together with the `TbRoot` its dialogs and toasts show in, and `VirtualList(name).Item(text)` finds a drawn item by its text (#1248).
+- In Playwright, `page.Tb().ReadyAsync(locator)` waits until a component takes clicks and keys, for a test that uses Playwright's own methods on it, and `VirtualList(name).ItemAsync(text)` scrolls until it finds an item by its text (#1248).
+- `TbRoot` has the library's version in `data-tb-version` on its `[data-part=announcer]`, so a markup snapshot that includes `TbRoot` changes now and with each new version. When a Playwright helper can't find its component, or waits in vain for it to be ready or for the app to answer, on a page of another version than the kit's, the message says so (#1248).
+- In Playwright, `ChooseAsync` and `EnterAsync` on the date range picker's helper work on a field that has a popover in its `End`, where they used to press the popover's button instead of the calendar's (#1248).
 
 #### 2027-01-01
 

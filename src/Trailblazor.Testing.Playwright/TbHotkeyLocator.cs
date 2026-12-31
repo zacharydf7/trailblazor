@@ -31,8 +31,9 @@ public sealed class TbHotkeyLocator(ILocator scope, string keys)
     public async Task PressAsync()
     {
         var marker = Element;
+        await Ready.FoundAsync(marker, WaitForSelectorState.Attached);
         var listed = (await marker.GetAttributeAsync("data-keys"))!;
-        await Assertions.Expect(marker).ToHaveAttributeAsync("data-ready", listed);
+        await Ready.MarkedAsync(marker, listed);
         // Playwright names the platform's own modifier ControlOrMeta.
         var parts = Chords.Split(' ')[0].Split('+').Select(part => part.ToUpperInvariant() switch
         {

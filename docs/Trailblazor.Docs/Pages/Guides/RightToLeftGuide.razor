@@ -313,6 +313,7 @@
 
     private const string Test = """
         await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+        await page.Tb().ReadyAsync(page.GetByRole(AriaRole.Tablist, new() { Name = "Trail sections" }));
         await page.GetByRole(AriaRole.Tab, new() { Name = "Route" }).FocusAsync();
 
         await page.Keyboard.PressAsync("ArrowLeft");

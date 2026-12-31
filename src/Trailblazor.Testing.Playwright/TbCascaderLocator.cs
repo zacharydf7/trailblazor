@@ -64,7 +64,7 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
         }
 
         // A click on the field opens its lists once its script has attached, which data-ready marks.
-        await Assertions.Expect(Control).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Control);
         if (!await Control.IsEditableAsync())
         {
             throw new InvalidOperationException("This cascader is disabled or read-only, so its lists can't open.");
@@ -109,7 +109,7 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
     public async Task ClearAsync()
     {
         await FoundAsync();
-        await Assertions.Expect(Control).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Control);
         var clear = Control.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=clear]");
         if (await clear.CountAsync() == 0)
         {

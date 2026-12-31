@@ -52,7 +52,7 @@ public sealed class TbListLocator(ILocator scope, string? name)
 
         // A prerendered item is replaced once the page is interactive, and its button would lose the click. An item
         // with no OnClick has no count, so following its link doesn't wait.
-        await Assertions.Expect(row).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(row);
         await Commit.CountedAsync(row, "data-commits", async () =>
         {
             await action.ClickAsync();

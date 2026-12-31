@@ -28,7 +28,7 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     public async Task TypeAsync(string text)
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         var listbox = scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']");
         var searched = await listbox.GetAttributeAsync("data-results-for");
         // Filling raises an input even with the text the field holds, unless both are empty.

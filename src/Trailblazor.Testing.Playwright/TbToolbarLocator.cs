@@ -54,7 +54,7 @@ public sealed class TbToolbarLocator(ILocator scope, string? name)
 
     private async Task FittedAsync()
     {
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         // A resize refits the toolbar a frame later and can move a button into the overflow menu, so this waits a frame
         // for the toolbar's resize observer to mark the fit, then for that fit to finish.
         await Element.EvaluateAsync("toolbar => new Promise(done => requestAnimationFrame(() => setTimeout(done)))");

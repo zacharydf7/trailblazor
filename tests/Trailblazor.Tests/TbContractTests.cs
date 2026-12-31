@@ -2,7 +2,9 @@ using System.Linq.Expressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
 
 namespace Trailblazor.Tests;
@@ -258,6 +260,139 @@ public class TbContractTests
         public EventCallback<SliderRange<double>> DistanceChanged { get; set; }
     }
 
+    public enum StaticFlaw
+    {
+        None,
+        CallsAScript,
+        LosesItsName,
+        Throws,
+    }
+
+    // A field for a form on a static page: it passes its ValueExpression on, unless its flaw is to lose it.
+    private sealed class PostedField : ComponentBase
+    {
+        [Inject]
+        private IJSRuntime Script { get; set; } = default!;
+
+        [Parameter]
+        public string? Value { get; set; }
+
+        [Parameter]
+        public EventCallback<string?> ValueChanged { get; set; }
+
+        [Parameter]
+        public Expression<Func<string?>>? ValueExpression { get; set; }
+
+        [Parameter]
+        public StaticFlaw Flaw { get; set; }
+
+        protected override async Task OnInitializedAsync()
+        {
+            if (Flaw is StaticFlaw.CallsAScript)
+            {
+                await Script.InvokeVoidAsync("remember");
+            }
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (Flaw is StaticFlaw.Throws && !RendererInfo.IsInteractive)
+            {
+                throw new NotSupportedException("Only on an interactive page.");
+            }
+
+            builder.OpenComponent<TbTextField<string>>(0);
+            builder.AddComponentParameter(1, nameof(TbTextField<string>.Label), "Name");
+            builder.AddComponentParameter(2, nameof(TbTextField<string>.Value), Value);
+            builder.AddComponentParameter(3, nameof(TbTextField<string>.ValueChanged), ValueChanged);
+            if (Flaw is not StaticFlaw.LosesItsName)
+            {
+                builder.AddComponentParameter(4, nameof(TbTextField<string>.ValueExpression), ValueExpression);
+            }
+
+            builder.CloseComponent();
+        }
+    }
+
+    private sealed class InteractiveServerAttribute(bool prerender = true) : RenderModeAttribute
+    {
+        public override IComponentRenderMode Mode => new InteractiveServerRenderMode(prerender);
+    }
+
+    // Interactive by its own render mode. It needs a cascading value, and its map needs a service the test hasn't got.
+    [InteractiveServer]
+    private sealed class RegionBanner : ComponentBase
+    {
+        [CascadingParameter]
+        public TrailNames Names { get; set; } = default!;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.AddContent(0, Names.First);
+            builder.OpenComponent<RegionMap>(1);
+            builder.CloseComponent();
+        }
+    }
+
+    private sealed class RegionMap : ComponentBase
+    {
+        protected override void OnInitialized() => throw new NotSupportedException("There's no map service.");
+    }
+
+    // Reads from a script only once interactive: TbAsyncContent waits for that, and the map isn't prerendered.
+    [InteractiveServer]
+    private sealed class LiveConditions(IJSRuntime script) : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbAsyncContent>(0);
+            builder.AddComponentParameter(1, nameof(TbAsyncContent.Label), "conditions");
+            builder.AddComponentParameter(2, nameof(TbAsyncContent.Load),
+                (Func<CancellationToken, Task>)(token => script.InvokeVoidAsync("readConditions", token).AsTask()));
+            builder.CloseComponent();
+            builder.OpenComponent<LiveMap>(3);
+            builder.CloseComponent();
+        }
+    }
+
+    [InteractiveServer(prerender: false)]
+    private sealed class LiveMap(IJSRuntime script) : ComponentBase
+    {
+        protected override Task OnInitializedAsync() => script.InvokeVoidAsync("drawMap").AsTask();
+    }
+
+    // Shows its field once it has loaded, which waits on the clock.
+    private sealed class SlowField(TimeProvider time) : ComponentBase
+    {
+        private bool _loaded;
+
+        [Parameter]
+        public Expression<Func<string?>>? ValueExpression { get; set; }
+
+        protected override async Task OnInitializedAsync()
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), time);
+            _loaded = true;
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (_loaded)
+            {
+                builder.OpenComponent<TbTextField<string>>(0);
+                builder.AddComponentParameter(1, nameof(TbTextField<string>.Label), "Name");
+                builder.AddComponentParameter(2, nameof(TbTextField<string>.ValueExpression), ValueExpression);
+                builder.CloseComponent();
+            }
+        }
+    }
+
+    // Trailblazor's announcer is a scoped service.
+    private sealed class SpokenNotice(IAnnouncer announcer) : ComponentBase
+    {
+        protected override void OnAfterRender(bool firstRender) => announcer.Polite("The trail is open.");
+    }
+
     private sealed class TrailNames
     {
         public string First => "Pine";
@@ -374,6 +509,73 @@ public class TbContractTests
 
         Assert.Equal(["LingeringWatch left a reference to LingeringWatch that the browser can still call.",
             "LingeringWatch called its parent after it was disposed."], error.Failures);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ShouldPass_WhenAFieldPostsItsValueFromAStaticPage()
+    {
+        await TbContract.VerifyAsync<PostedField>();
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ShouldRenderTheStaticPageAsTheTestIsSetUp_WhenItCascadesAValueAndStubsAComponent()
+    {
+        await TbContract.VerifyAsync<RegionBanner>(setup => setup.Context(context =>
+        {
+            context.RenderTree.Add<CascadingValue<TrailNames>>(parameters => parameters
+                .Add(cascade => cascade.Value, new TrailNames()));
+            context.ComponentFactories.AddStub<RegionMap>();
+        }));
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ShouldPass_WhenAConstructorTakesAScopedService()
+    {
+        await TbContract.VerifyAsync<SpokenNotice>();
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ShouldPass_WhenScriptsAreCalledOnlyWhereARenderModeAllowsThem()
+    {
+        await TbContract.VerifyAsync<LiveConditions>(setup => setup.Context(context =>
+        {
+            context.JSInterop.SetupVoid("readConditions", _ => true).SetVoidResult();
+            context.JSInterop.SetupVoid("drawMap", _ => true).SetVoidResult();
+        }));
+    }
+
+    [Fact]
+    public async Task CheckStaticAsync_ShouldWaitForTheField_WhenAComponentLoadsBeforeShowingIt()
+    {
+        var time = new FakeTimeProvider();
+        await using var context = new TbContractSetup().CreateContext(time);
+
+        Assert.Empty(await ContractRules.CheckStaticAsync(context, time, typeof(SlowField), []));
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ShouldLeaveOutTheStaticPage_WhenTheComponentIsInteractiveOnly()
+    {
+        await TbContract.VerifyAsync<PostedField>(setup => setup.InteractiveOnly()
+            .Parameter(nameof(PostedField.Flaw), StaticFlaw.LosesItsName));
+    }
+
+    [Theory]
+    [InlineData(StaticFlaw.CallsAScript, "PostedField called the script remember while it rendered, which throws on a "
+        + "static or prerendered page. Call it from OnAfterRenderAsync.")]
+    [InlineData(StaticFlaw.LosesItsName, "PostedField takes a ValueExpression, but renders no input with a name on a "
+        + "static page, so a form there wouldn't post its value. Pass the ValueExpression on to the field inside, or "
+        + "call InteractiveOnly if it isn't meant for a static page.")]
+    [InlineData(StaticFlaw.Throws, "PostedField failed on a static page: System.NotSupportedException: Only on an "
+        + "interactive page.")]
+    public async Task VerifyAsync_ShouldReportWhatFailsOnAStaticPage_WhenGivenAFieldThatOnlyWorksWhenInteractive(
+        StaticFlaw flaw, string expected)
+    {
+        var error = await Assert.ThrowsAsync<TbContractException>(() => TbContract.VerifyAsync<PostedField>(setup =>
+            setup.Parameter(nameof(PostedField.Flaw), flaw)
+                .Context(context => context.JSInterop.SetupVoid("remember").SetVoidResult())));
+
+        Assert.StartsWith(expected, Assert.Single(error.Failures), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -15,7 +15,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <summary>The columns' titles, left to right.</summary>
     public async Task<IReadOnlyList<string>> ColumnsAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Lookup.NamesAsync(
             Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]"));
     }
@@ -61,7 +61,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
 
     private async Task<ILocator> CardAsync(string card)
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var found = TbSortableLocator.Named(Element, "[data-sortable] > [data-part=item]", card);
         return await found.CountAsync() is var count and not 1
             ? throw new InvalidOperationException($"Expected one card named \"{card}\", found {count}.") : found;
@@ -73,7 +73,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public async Task<IReadOnlyList<string>> LanesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Lookup.NamesAsync(Element.Locator(":scope > [data-part=lanes] > [data-part=lane]"));
     }
 
@@ -150,7 +150,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// </summary>
     public async Task<IReadOnlyList<string>> SelectedCardsAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.Locator("[data-sortable] > [data-part=item]:has([data-part=select]:checked)")
             .EvaluateAllAsync<string[]>($"cards => cards.map({TbSortableLocator.NameOfItem})");
     }

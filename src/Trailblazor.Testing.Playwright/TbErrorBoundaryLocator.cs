@@ -26,7 +26,7 @@ public sealed class TbErrorBoundaryLocator(ILocator scope)
         }
 
         // A prerendered message has no Retry button until the page is interactive.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         var retry = Element.Locator("[data-part=retry]");
         if (await retry.CountAsync() == 0)
         {

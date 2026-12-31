@@ -48,7 +48,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     public async Task SelectAsync(string tab)
     {
         // Clicks on the tabs reach the server only once the page is interactive, which data-ready marks.
-        await Assertions.Expect(List).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(List);
         var button = List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true });
         await Commit.WaitAsync(List, async () =>
         {
@@ -70,7 +70,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     /// </summary>
     public async Task AddAsync()
     {
-        await Assertions.Expect(List).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(List);
         await Commit.WaitAsync(List, async () =>
         {
             await List.Locator("xpath=../*[@class='tb-tabs__actions']").Locator("[data-part=add]").ClickAsync();
@@ -85,7 +85,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     /// is disabled, or <paramref name="index"/> is past the last tab.</summary>
     public async Task MoveAsync(string tab, int index)
     {
-        await Assertions.Expect(List).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(List);
         if (await List.GetAttributeAsync("data-reorderable") is null)
         {
             throw new InvalidOperationException("The tabs can't be moved: they aren't Reorderable, or the page isn't "
@@ -153,7 +153,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     /// </summary>
     public async Task CloseAsync(string tab)
     {
-        await Assertions.Expect(List).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(List);
         await Commit.WaitAsync(List, async () =>
         {
             await List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }).Locator("[data-part=close]")

@@ -105,5 +105,5 @@ public sealed class TbMarkdownEditorLocator(ILocator scope, ILocator input) : Tb
     }
 
     // The toolbar works once the editor's script has attached.
-    private Task ReadyAsync() => Assertions.Expect(Editor).ToHaveAttributeAsync("data-ready", "");
+    private Task ReadyAsync() => Ready.MarkedAsync(Editor);
 }

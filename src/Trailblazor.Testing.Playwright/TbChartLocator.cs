@@ -52,7 +52,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// two value axes, the names leave out the axis titles that the data table's headings add.</summary>
     public async Task<IReadOnlyList<string>> SeriesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] thead tr > :not(:first-child)')]"
             + ".map(heading => heading.dataset.series ?? heading.textContent)");
@@ -61,7 +61,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// <summary>What the chart's items are called along it, in order.</summary>
     public async Task<IReadOnlyList<string>> PlacesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] tbody th')].map(heading => heading.textContent)");
     }
@@ -70,7 +70,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// the chart lists them under its data table. A chart without any gives an empty list.</summary>
     public async Task<IReadOnlyList<string>> ReferencesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=references] li')].map(item => item.textContent)");
     }
@@ -132,7 +132,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     private async Task SetHiddenAsync(string series, bool hidden)
     {
         // A prerendered legend has no buttons until the page is interactive.
-        await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Plot);
         if (await IsSeriesHiddenAsync(series) == hidden)
         {
             return;
@@ -157,7 +157,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// value and a chart with no <c>OnPointClick</c>.</summary>
     public async Task ClickPointAsync(string series, string place)
     {
-        await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Plot);
         if (await Plot.GetAttributeAsync("data-activates") is null)
         {
             throw new InvalidOperationException("The chart has no OnPointClick, so a click on a point does nothing.");
@@ -185,11 +185,11 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// interactive first.</summary>
     public async Task<string?> ViewAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         // A prerendered chart has no zoom buttons until the page is interactive.
         if (await Plot.GetAttributeAsync("data-static") is null)
         {
-            await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Plot);
         }
 
         return await Element.EvaluateAsync<string?>(
@@ -199,7 +199,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// <summary>Whether a zoomable chart shows only part of its scale.</summary>
     public async Task<bool> IsZoomedAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Plot.GetAttributeAsync("data-zoomed") is not null;
     }
 
@@ -230,14 +230,14 @@ public sealed class TbChartLocator(ILocator scope, string? name)
 
     private async Task PressZoomAsync(string part, string cannot)
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         if (await Plot.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("The chart has no zoom buttons: the page is static.");
         }
 
         // A prerendered chart has no zoom buttons until the page is interactive.
-        await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Plot);
         var button = Element.Locator($"[data-part=zoom] [data-part={part}]");
         if (await button.CountAsync() == 0)
         {

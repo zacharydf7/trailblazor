@@ -13,7 +13,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     /// pages under its address, so when several are current, it's the one with the longest address.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var current = await Element.Locator("[data-part=link][aria-current=page]").EvaluateAllAsync<string[][]>(
             "links => links.map(link => [link.getAttribute('href'), "
             + "(" + Lookup.Name + ")(link.querySelector(':scope > [data-part=label]'))])");
@@ -49,7 +49,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     public async Task<bool> IsExpandedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var within = Element;
         foreach (var group in path[..^1])
         {
@@ -86,7 +86,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     // Opens the groups in order and returns the list of the last one's items, or the menu when given no groups.
     private async Task<ILocator> OpenAsync(string[] groups)
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var within = Element;
         foreach (var group in groups)
         {
@@ -121,7 +121,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
                 + $"{(expanded ? "open" : "close")}; render the page interactively to use it.");
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         await Commit.CountedAsync(toggle, "data-commits", async () =>
         {
             await toggle.ClickAsync();

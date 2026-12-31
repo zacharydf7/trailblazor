@@ -138,7 +138,7 @@ internal static class SliderThumb
         }
 
         // A prerendered slider is replaced once the page is interactive, and would lose the move.
-        await Assertions.Expect(thumb).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(thumb);
         // The move's input and change events each count once the app's handler for it has run.
         await Commit.WaitAsync(thumb, async () =>
         {

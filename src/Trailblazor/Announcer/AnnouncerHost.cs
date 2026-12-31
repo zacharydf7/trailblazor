@@ -35,8 +35,10 @@ internal sealed class AnnouncerHost : ComponentBase, IDisposable
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", "tb-visually-hidden");
         builder.AddAttribute(2, "data-part", "announcer");
-        AddRegion(builder, 3, "status", "polite", Announcer.PoliteMessages);
-        AddRegion(builder, 10, "alert", "assertive", Announcer.AssertiveMessages);
+        // When a wait fails, the Playwright helpers name this version beside their own if the two differ.
+        builder.AddAttribute(3, "data-tb-version", Dialog is null ? TelemetryInstruments.Version : null);
+        AddRegion(builder, 4, "status", "polite", Announcer.PoliteMessages);
+        AddRegion(builder, 11, "alert", "assertive", Announcer.AssertiveMessages);
         builder.CloseElement();
     }
 

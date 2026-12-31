@@ -26,7 +26,7 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
         }
 
         // A prerendered field is replaced once the page is interactive, so the typing waits for the box that reads it.
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+"));
+        await Ready.ReadsDatesAsync(Input);
         var format = await Input.GetAttributeAsync("data-format");
         var culture = GregorianCulture.Named(await Input.GetAttributeAsync("data-culture"));
         var text = date?.ToString(format, culture) ?? "";
@@ -71,7 +71,7 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
     /// the app's <c>MonthChanged</c> has run. A statically rendered field, whose date box is the browser's own, throws,
     /// and so does a read-only or disabled one.</summary>
     public Task EnterAsync(string text) => OnceFoundAsync(() => Dates.EnterAsync(Input, text,
-        () => Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+"))));
+        () => Ready.ReadsDatesAsync(Input)));
 
     /// <summary>The date the field holds, or null when it has none. For a statically rendered field, this reads the
     /// browser's own date box.</summary>
@@ -84,7 +84,7 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
         }
 
         // A prerendered field has no value of its own to report until the page is interactive.
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+"));
+        await Ready.ReadsDatesAsync(Input);
         return ReadIso(await Input.GetAttributeAsync("data-value")
             ?? throw new InvalidOperationException("This date picker doesn't report its date."));
     }
@@ -113,7 +113,7 @@ internal static class Dates
         }
 
         // A prerendered field has no button until the page is interactive.
-        await Assertions.Expect(Trigger(box)).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Trigger(box));
         await Commit.ToggledAsync(Counter(box), async () =>
         {
             var opens = !await IsOpenAsync(box);
@@ -148,7 +148,7 @@ internal static class Dates
     private static ILocator Control(ILocator box) => box.Locator("xpath=ancestor::*[@data-part='control'][1]");
 
     // The calendar's own button, not one of a popover in the field's Start or End.
-    private static ILocator Trigger(ILocator box) => Control(box).Locator(
+    public static ILocator Trigger(ILocator box) => Control(box).Locator(
         "[data-tb-field-anchor] > [data-part=trigger], [data-part=end] > [data-part=trigger]");
 
     // A date range picker's button counts its own opens and closes; the others' popover does.

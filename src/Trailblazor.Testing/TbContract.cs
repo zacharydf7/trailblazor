@@ -19,6 +19,9 @@ public static class TbContract
     /// <item>Each of its parts takes its events again after the component renders again, so a test can use an element
     /// it found before. A trigger marked <c>data-attach-on-use</c> or <c>data-draw-on-use</c> listens for its first
     /// use only, and may drop its focus and click handlers together with the mark.</item>
+    /// <item>On a static or prerendered page it renders without calling a script, and if it takes a
+    /// <c>ValueExpression</c>, it renders an input with a <c>name</c>, so a form posts its value. Call
+    /// <see cref="TbContractSetup.InteractiveOnly"/> for a component that isn't meant for such a page.</item>
     /// </list>
     /// Each rule renders the component afresh. Throws a <see cref="TbContractException"/> listing every failure,
     /// including any bound type that needs a <see cref="TbContractSetup.Sample{T}"/>.</summary>
@@ -29,6 +32,7 @@ public static class TbContract
         setup?.Invoke(given);
         var component = typeof(TComponent);
         var failures = new List<string>();
+        var filledIn = new Dictionary<string, object>(given.Values);
 
         foreach (var parameter in ContractRules.BoundParameters(component))
         {
@@ -39,6 +43,11 @@ public static class TbContract
                 failures.Add($"Call {nameof(TbContractSetup.Sample)} with two {ContractRules.NameOf(type)} values, so "
                     + $"{parameter} can be set from the parent.");
                 continue;
+            }
+
+            if (parameter == "Value")
+            {
+                filledIn.TryAdd(parameter, samples.First);
             }
 
             await using var context = given.CreateContext(new FakeTimeProvider());
@@ -73,6 +82,13 @@ public static class TbContract
             var cut = context.Render<DynamicComponent>(parameters => parameters.Add(host => host.Type, component)
                 .Add(host => host.Parameters, new Dictionary<string, object>(given.Values)));
             failures.AddRange(await ContractRules.CheckHandlersAsync(cut));
+        }
+
+        if (given.ChecksStaticPage)
+        {
+            time = new FakeTimeProvider();
+            await using var context = given.CreateContext(time);
+            failures.AddRange(await ContractRules.CheckStaticAsync(context, time, component, filledIn));
         }
 
         if (failures.Count > 0)

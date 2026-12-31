@@ -38,7 +38,7 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
     /// <summary>The labels of the chart's items, in order, those that have no slice too.</summary>
     public async Task<IReadOnlyList<string>> SlicesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] tbody th')].map(heading => heading.textContent)");
     }
@@ -64,7 +64,7 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
     /// doesn't have throws, and so do an item with no slice and a chart with no <c>OnSliceClick</c>.</summary>
     public async Task ClickSliceAsync(string slice)
     {
-        await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Plot);
         if (await Plot.GetAttributeAsync("data-activates") is null)
         {
             throw new InvalidOperationException("The chart has no OnSliceClick, so a click on a slice does nothing.");

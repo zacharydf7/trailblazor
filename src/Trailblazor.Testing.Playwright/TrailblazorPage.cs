@@ -44,19 +44,6 @@ internal static class Scope
     // A component's name for a message, or nothing for one found without a name.
     public static string Called(string? name) => name is null ? "" : $" \"{name}\"";
 
-    // A trigger that waits for its first use, such as a move handle's menu, is marked once interactive and starts its
-    // script on focus; blurring first makes sure a trigger that already has focus fires a focus event.
-    public static async Task ReadyAsync(ILocator scope, ILocator trigger)
-    {
-        await trigger.And(scope.Locator("[data-ready], [data-attach-on-use]")).WaitForAsync();
-        if (await trigger.GetAttributeAsync("data-attach-on-use") is not null)
-        {
-            await trigger.BlurAsync();
-            await trigger.FocusAsync();
-        }
-
-        await Assertions.Expect(trigger).ToHaveAttributeAsync("data-ready", "");
-    }
 }
 
 /// <summary>The Trailblazor components on a page, or in one part of it.</summary>
@@ -525,9 +512,17 @@ public sealed class TrailblazorPage(ILocator scope)
     /// takes it off, and this method passes over it from then on, even when the mark first renders after the
     /// navigation. So after one, wait for the new page to show, then call this to wait for that page's
     /// <c>TbInteractiveMark</c>. With no mark on the page, the wait times out.</summary>
-    public Task InteractiveAsync() => Scope.Document(scope)
+    public Task InteractiveAsync() => VersionHint.WaitAsync(scope.Page, () => Scope.Document(scope)
         .Locator("xpath=.//*[@data-tb-interactive][not(@data-tb-session) or not(ancestor::html[@data-tb-navigated])]")
-        .First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        .First.WaitForAsync(new() { State = WaitForSelectorState.Attached }));
+
+    /// <summary>Waits until a component on an interactive page takes clicks and keys, for a test that uses Playwright's
+    /// own methods on it: <c>await page.Tb().ReadyAsync(page.GetByLabel("Photos"))</c>. The helpers here wait by
+    /// themselves. Give it the element that gets <c>data-ready</c>, which the Testing section of the component's page
+    /// names; for a component without one, such as a button, wait with <see cref="InteractiveAsync"/>. A trigger with
+    /// <c>AttachOnFirstUse</c> gets focus, which starts its script. With an element that never gets the mark, as on a
+    /// static page, the wait times out.</summary>
+    public Task ReadyAsync(ILocator component) => Ready.StartedAsync(component);
 
     /// <summary>Waits until the page looks as it will stay, for a screenshot. It moves the pointer off the page (by way of
     /// its top left corner when something still shows as hovered half a second later, as can happen in Firefox), then
@@ -798,7 +793,7 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     {
         if (await HasTriggerAsync() && await Trigger.GetAttributeAsync("data-static") is null)
         {
-            await Scope.ReadyAsync(scope, Trigger);
+            await Ready.StartedAsync(Trigger);
         }
 
         return Panel;
@@ -1007,7 +1002,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         await FoundAsync();
         var control = Control;
         await NativeSelect.ThrowIfStaticAsync(control);
-        await Scope.ReadyAsync(scope, control);
+        await Ready.StartedAsync(control);
         var clear = control.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=clear]");
         if (await clear.CountAsync() == 0)
         {
@@ -1120,7 +1115,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         var control = Control;
         await NativeSelect.ThrowIfStaticAsync(control, "open its list");
         // The keys work once the select's script has attached.
-        await Scope.ReadyAsync(scope, control);
+        await Ready.StartedAsync(control);
         if (await control.EvaluateAsync<bool>(Choices.Disabled)
             || await control.GetAttributeAsync("aria-readonly") == "true")
         {
@@ -1223,7 +1218,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     {
         var control = Control;
         // The keys and clicks work once the select's script has attached.
-        await Scope.ReadyAsync(scope, control);
+        await Ready.StartedAsync(control);
         var listbox = await ListboxAsync(control);
         var wasOpen = await Scope.IsOpenAsync(listbox);
         var multiple = await listbox.GetAttributeAsync("aria-multiselectable") == "true";
@@ -1374,7 +1369,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the click.
-        await Assertions.Expect(Control).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Control);
         var clear = Control.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=clear]");
         if (await clear.CountAsync() == 0)
         {
@@ -1438,7 +1433,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         }
 
         // Typing opens the list once the field's script has attached.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         // A user types only into a field in view, and the list opens beside it. WebKit's fill doesn't scroll the field
         // into view, and a list in the top layer can't be scrolled to, so its options would be out of reach.
         await input.ScrollIntoViewIfNeededAsync();
@@ -1575,7 +1570,7 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
         }
 
         // A press before the pad's script is ready would draw nothing.
-        await Assertions.Expect(surface).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(surface);
         // The mouse only reaches what's in view.
         await surface.ScrollIntoViewIfNeededAsync();
         var box = (await surface.BoundingBoxAsync())!;
@@ -1719,7 +1714,7 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
 
         // A prerendered field is replaced once the page is interactive, and its script listens only once
         // data-ready is set.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             await choose(input);
@@ -1755,7 +1750,7 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
         }
 
         // A prerendered field is replaced once the page is interactive, so the calendar's script is waited for.
-        await Assertions.Expect(group.Locator("[data-part=trigger]")).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Dates.Trigger(boxes.First));
         var format = await group.GetAttributeAsync("data-format");
         var culture = GregorianCulture.Named(await group.GetAttributeAsync("data-culture"));
         // Each box commits on its own, and text a box already holds raises no change for the app to answer.
@@ -1807,8 +1802,7 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
             if (text is not null)
             {
                 // The boxes read typed text once the calendar's script is ready, which marks the trigger.
-                await Dates.EnterAsync(box, text, () => Assertions.Expect(group.Locator("[data-part=trigger]"))
-                    .ToHaveAttributeAsync("data-ready", ""));
+                await Dates.EnterAsync(box, text, () => Ready.MarkedAsync(Dates.Trigger(boxes.First)));
             }
         }
     }
@@ -1852,7 +1846,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     public async Task<IReadOnlyList<string>> TextsAsync()
     {
         // Wait for the tree, not a row, since a tree with no rows has none.
-        await Tree.WaitForAsync();
+        await Ready.FoundAsync(Tree);
         await Assertions.Expect(Tree).Not.ToHaveAttributeAsync("aria-busy", "true");
         return await Tree.EvaluateAsync<string[]>($"(tree, key) => ({ShownRows})(tree, key)"
             + ".map(row => row.dataset.text ?? '')", await BranchKeyAsync());
@@ -1958,7 +1952,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// becomes a leaf, and the helper returns.</summary>
     public async Task ExpandAsync(params string[] path)
     {
-        await Assertions.Expect(Tree).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Tree);
         var full = Full(path);
         for (var depth = 1; depth <= full.Length; depth++)
         {
@@ -1982,7 +1976,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// <summary>Closes the row at this path, as clicking its toggle does. It must be showing.</summary>
     public async Task CollapseAsync(params string[] path)
     {
-        await Assertions.Expect(Tree).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Tree);
         var row = await RowAsync(path);
         if (await row.GetAttributeAsync("aria-expanded") == "true")
         {
@@ -2144,7 +2138,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     // A drag near the window's edge scrolls the page, so the target is brought to the middle first.
     private async Task DragAsync(string[] row, string[] target, float at, bool branch = false)
     {
-        await Assertions.Expect(Tree).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Tree);
         var sourceKey = await Key(Full(row));
         var source = await RowByKeyAsync(sourceKey);
         if (await source.GetAttributeAsync("data-draggable") is null)
@@ -2482,7 +2476,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     {
         var field = Field;
         // The keys and clicks work once the listbox's script has attached.
-        await Assertions.Expect(field).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(field);
         var multiple = await field.GetAttributeAsync("aria-multiselectable") == "true";
         if (choose)
         {
@@ -2864,7 +2858,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>Deletable</c> and an <c>OnBatchSave</c>, or when <c>RowDeletable</c> returns false for the row.</summary>
     public async Task DeleteRowAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = (await FindRowAsync(row)).Locator(":scope > td > [data-part=delete]");
         if (await button.CountAsync() == 0)
         {
@@ -2880,7 +2874,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>RowDeletable</c> returns false for it, or the grid deletes no rows.</summary>
     public async Task<bool> IsDeletableAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         return await (await FindRowAsync(row)).Locator(":scope > td > [data-part=delete]").CountAsync() > 0;
     }
 
@@ -2889,7 +2883,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>Editable</c>.</summary>
     public async Task<bool> IsEditableAsync(GridRowMatch row, string column)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         return await (await CellAsync(row, column)).GetAttributeAsync("data-editable") is not null;
     }
 
@@ -2897,7 +2891,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>RowSelectable</c> returns false for it, or the grid's rows can't be selected.</summary>
     public async Task<bool> IsSelectableAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         return await (await FindRowAsync(row)).Locator("[data-part=select] input:enabled").CountAsync() > 0;
     }
 
@@ -2994,7 +2988,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     // replace the first before the rows show it.
     private async Task<ILocator> RowActionsOfAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var table = await Table.ElementHandleAsync();
         await (await table.OwnerFrameAsync())!.WaitForFunctionAsync("""
             table => [...table.querySelectorAll(':scope > thead [data-part=actions-ruler]')].every(ruler =>
@@ -3008,7 +3002,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// empty text clears the search. Throws when the grid has no search field.</summary>
     public async Task SearchAsync(string text)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var search = Root.Locator(":scope > [data-part=toolbar] [data-part=search]");
         if (await search.CountAsync() == 0)
         {
@@ -3032,7 +3026,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// the form's dialog. Throws when the grid offers no Add row button.</summary>
     public async Task AddRowAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = Root.Locator(":scope > [data-part=toolbar] [data-part=add-row]");
         if (await button.CountAsync() == 0)
         {
@@ -3059,7 +3053,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public async Task PasteAsync(GridRowMatch row, string column, string text)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         if (await Table.GetAttributeAsync("data-paste") is null)
         {
             throw new InvalidOperationException("The grid doesn't take pasted cells; set its EditMode to Batch or "
@@ -3130,7 +3124,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private async Task PressOnCellAsync(string keys, bool needsRange = false)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         if (await Table.GetAttributeAsync("data-batch") is null)
         {
             throw new InvalidOperationException("The grid doesn't edit in batches; set its EditMode to Batch.");
@@ -3195,7 +3189,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private async Task EndCellEditAsync(GridRowMatch row, string column, Func<TrailblazorPage, Task> fill, string key)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var cell = await CellAsync(row, column);
         if (await cell.GetAttributeAsync("data-editable") is null)
         {
@@ -3272,7 +3266,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// edit those with <see cref="EditCellAsync"/>.</summary>
     public async Task<TbGridRowEditLocator> EditRowAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var keyed = await FindRowAsync(row);
         var rowKey = (await keyed.GetAttributeAsync("data-key"))!;
         var cell = keyed.Locator(":scope > td[data-editable]").First;
@@ -3338,7 +3332,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     // if it's still disabled, since clicking a disabled button would wait forever.
     private async Task<ILocator> BatchButtonAsync(string part)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = Root.Locator($"[data-part=batch-bar] [data-part={part}]");
         if (await button.CountAsync() == 0)
         {
@@ -3397,7 +3391,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private async Task SetGroupOpenAsync(string[] path, bool open)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var rows = Table.Locator(":scope > tbody > tr[data-part=group]");
         var found = await rows.EvaluateAllAsync<int[]>(GroupsNamed, path);
         var named = string.Join(" > ", path);
@@ -3454,7 +3448,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>RowClickSelects</c>, selects the row.</summary>
     public async Task ClickRowAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var found = await FindRowAsync(row);
         var cells = row.Text is { } text
             ? found.Locator(":scope > td").Filter(new() { HasTextRegex = new($"^\\s*{Regex.Escape(text)}\\s*$") })
@@ -3549,7 +3543,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private async Task<ILocator> TreeHandleAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var trigger = Handle(await FindRowAsync(row));
         return await Table.Locator(":scope > tbody[data-move-positions]").CountAsync() > 0
             && await trigger.CountAsync() > 0 ? trigger : throw new InvalidOperationException("The tree grid's rows "
@@ -3560,7 +3554,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     // waits for an answer only when the script marked a row to drop on.
     private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, float at)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         if (at == 0.5f || await Table.Locator(":scope > tbody[data-move-positions]").CountAsync() > 0)
         {
             var trigger = await TreeHandleAsync(row);
@@ -3602,7 +3596,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// order, and waits for a <c>DataProvider</c>'s rows.</summary>
     public async Task SortAsync(string column, bool descending = false)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var header = Header(column);
         var wanted = descending ? "descending" : "ascending";
         // A plain click sorts by the column alone; after that it reverses the order, then stops sorting by the column.
@@ -3627,7 +3621,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// returns false for the row.</summary>
     public async Task SelectAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var found = await FindRowAsync(row);
         var box = found.Locator("[data-part=select] input");
         // A row already selected raises no change for the app to answer.
@@ -3654,7 +3648,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>RowSelectable</c> returns false for the row.</summary>
     public async Task UnselectAsync(GridRowMatch row)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var found = await FindRowAsync(row);
         var box = found.Locator("[data-part=select] input[type=checkbox]");
         // A row already unselected raises no change for the app to answer.
@@ -3674,7 +3668,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// Throws when no row can be selected.</summary>
     public async Task SelectAllAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var box = Table.Locator(":scope > thead [data-part=select-all]");
         try
         {
@@ -3704,7 +3698,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// clears the filter.</summary>
     public async Task FilterAsync(string column, string text)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var menu = Menu(column);
         if (await menu.CountAsync() > 0)
         {
@@ -3750,7 +3744,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>DataProvider</c>'s rows. A second condition the menu holds is removed first.</summary>
     public async Task FilterAsync(string column, string condition, string text)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var panel = await OpenAsync(Menu(column));
         await RemoveSecondConditionAsync(panel);
         await SetConditionAsync(panel, 0, condition, text);
@@ -3762,7 +3756,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// second condition the menu holds is removed first.</summary>
     public async Task FilterAsync(string column, string condition, string from, string to)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var panel = await OpenAsync(Menu(column));
         await RemoveSecondConditionAsync(panel);
         await SetConditionAsync(panel, 0, condition, from);
@@ -3776,7 +3770,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public async Task FilterAsync(string column, string condition, string text, FilterJoin join,
         string secondCondition, string secondText)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var panel = await OpenAsync(Menu(column));
         if (await panel.Locator("[data-part=filter-add-condition]").CountAsync() > 0)
         {
@@ -3820,7 +3814,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// </summary>
     public async Task FilterChoicesAsync(string column, params string[] choices)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var menu = Menu(column);
         if (await menu.CountAsync() == 0)
         {
@@ -3934,7 +3928,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// </summary>
     public async Task<int> PageAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var pages = Root.Locator(":scope > [data-part=pager] nav");
         return await pages.CountAsync() == 0 ? 1
             : int.Parse((await pages.GetAttributeAsync("data-page"))!, CultureInfo.InvariantCulture);
@@ -3944,7 +3938,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// </summary>
     public async Task<string?> RangeTextAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var summary = Root.Locator(":scope > [data-part=pager] > [data-part=summary]");
         return await summary.CountAsync() == 0 ? null : (await summary.TextContentAsync())!.Trim();
     }
@@ -4057,7 +4051,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private async Task<ILocator> ResizableHeaderAsync(string column)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var header = Header(column);
         return await header.Locator("[data-part=resize]").CountAsync() > 0 ? header
             : throw new InvalidOperationException($"The \"{column}\" column can't be resized; set the grid's "
@@ -4162,7 +4156,7 @@ public sealed class TbPaginationLocator(ILocator scope, string? name)
         if (await Navigation.Locator("a[data-part=page]").CountAsync() == 0
             || await Navigation.Locator("[data-part=page-box]").CountAsync() > 0)
         {
-            await Assertions.Expect(Navigation).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Navigation);
         }
     }
 

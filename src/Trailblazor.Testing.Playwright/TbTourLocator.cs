@@ -55,7 +55,7 @@ public sealed class TbTourLocator(ILocator scope)
     private async Task PressAsync(string part)
     {
         // The step's buttons work once the tour's script has placed it.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         var button = Element.Locator($"[data-part={part}]");
         if (await button.CountAsync() == 0)
         {

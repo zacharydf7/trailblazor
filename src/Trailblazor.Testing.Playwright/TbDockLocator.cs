@@ -34,7 +34,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     // that fills the dock can't be clicked, so this throws rather than let the click wait until it times out.
     private async Task<ILocator> ReachableAsync(string panel)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         // A covered tab is hidden from screen readers, so it is found by its title rather than by role.
         var covered = Root.Locator(":scope > .tb-dock__group--covered .tb-dock__tab")
             .Filter(new() { Has = Title(panel) });
@@ -56,7 +56,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     // The row of the window that holds a panel, once the dock's script has attached.
     private async Task<ILocator> WindowRowAsync(string panel)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         // A panel on a strip is in no window, so it isn't slid out to look for one.
         if (await StripButton(panel).CountAsync() > 0)
         {
@@ -323,7 +323,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// browser window, which <see cref="ReopenAsync"/> presses.</summary>
     public async Task RevealAsync(string panel)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = StripButton(panel);
         if (await button.CountAsync() == 0)
         {
@@ -351,7 +351,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// Throws when no panel is slid out.</summary>
     public async Task ConcealAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var tab = Root.Locator(":scope > .tb-dock__group--revealed .tb-dock__tab");
         if (await tab.CountAsync() == 0)
         {
@@ -395,7 +395,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// </summary>
     public async Task<IReadOnlyList<string>> OpensInWindowAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         const string Reopens = "[data-pop] > [data-part=title]";
         return [.. await Lookup.NamesAsync(Root.Locator($":scope > .tb-dock__group .tb-dock__tab{Reopens}")),
             .. await Lookup.NamesAsync(Frame.Locator($":scope > [data-part=strip] > {Reopens}"))];
@@ -406,7 +406,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// what <see cref="OpensInWindowAsync"/> gives.</summary>
     public async Task<ILocator> ReopenAsync(string panel)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         // A panel that is slid out opens its window from its tab, as its button slides it back.
         var stowed = StripButton(panel).And(Root.Page.Locator("[aria-expanded=false]"));
         var pressed = await stowed.CountAsync() > 0 ? stowed : await ReachableAsync(panel);
@@ -524,7 +524,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// the app's <c>LayoutChanged</c> has run. Throws when no group fills the dock.</summary>
     public async Task RestoreAsync()
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = Root.Locator(":scope > .tb-dock__group[data-maximized] [data-part=restore]");
         if (await button.CountAsync() == 0)
         {
@@ -570,7 +570,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     public async Task ResizeAsync(string separator, int percent)
     {
         // The keys work, and the separator states its limits, once the dock's script has attached.
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var bar = Separator(separator);
         var least = int.Parse(await bar.GetAttributeAsync("aria-valuemin") ?? "", CultureInfo.InvariantCulture);
         var most = int.Parse(await bar.GetAttributeAsync("aria-valuemax") ?? "", CultureInfo.InvariantCulture);

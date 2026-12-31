@@ -17,14 +17,14 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
     /// <summary>The steps' titles, in order.</summary>
     public async Task<IReadOnlyList<string>> StepsAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Lookup.NamesAsync(Titles);
     }
 
     /// <summary>The title of the current step, or null when no step is current.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var current = Element.Locator(":scope > [data-part=step] > [aria-current=step] [data-part=title]");
         return await current.CountAsync() == 0 ? null : await current.EvaluateAsync<string>(Lookup.Name);
     }
@@ -57,7 +57,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
                 + "the current step in a linear stepper.");
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         // Clicking the current step changes nothing, so the app has nothing to answer.
         await Commit.CountedAsync(Element, "data-commits", async () =>
         {
@@ -107,7 +107,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
 
     private async Task PressAsync(string part, string name)
     {
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         var button = Navigation.Locator($":scope > [data-part={part}]");
         if (await button.CountAsync() == 0)
         {

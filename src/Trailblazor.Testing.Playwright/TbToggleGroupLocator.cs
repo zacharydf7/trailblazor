@@ -65,7 +65,7 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
                 + "to allow that.");
         }
 
-        await Assertions.Expect(Group).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Group);
         // A theme picker is busy until it has read the page's theme and pressed the matching item.
         await Assertions.Expect(Group).Not.ToHaveAttributeAsync("aria-busy", "true");
         var state = pressed ? "true" : "false";

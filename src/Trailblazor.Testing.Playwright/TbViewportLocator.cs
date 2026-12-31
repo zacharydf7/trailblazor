@@ -45,7 +45,7 @@ public sealed class TbViewportLocator(ILocator scope, string? label)
 
     private async Task ClickAsync(string part)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var button = Root.Locator($"[data-part=controls] [data-part={part}]");
         if (await button.GetAttributeAsync("aria-disabled") == "true")
         {
@@ -60,7 +60,7 @@ public sealed class TbViewportLocator(ILocator scope, string? label)
     // The menu's trigger is named for the zoom, so it's found inside the viewport, and its items by their place.
     private async Task ChooseAsync(string item, string fit)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Root);
         var trigger = Root.Locator("[data-part=zoom-menu] [aria-haspopup=menu]");
         var menu = Scope.Document(scope).Locator($"[id='{await trigger.GetAttributeAsync("aria-controls")}']");
         var name = (await menu.Locator(item).TextContentAsync())!.Trim();

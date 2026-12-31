@@ -159,9 +159,9 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     {
         if (!await IsDrawnAsync())
         {
-            await Trigger.And(scope.Locator("[aria-controls], [data-attach-on-use]")).WaitForAsync();
+            await Ready.FoundAsync(Trigger.And(scope.Locator("[aria-controls], [data-attach-on-use]")));
             await Trigger.DispatchEventAsync("pointerenter");
-            await Trigger.And(scope.Locator("[aria-controls]")).WaitForAsync();
+            await Ready.FoundAsync(Trigger.And(scope.Locator("[aria-controls]")));
         }
 
         return await MenuAsync();
@@ -176,7 +176,7 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         var scripted = await Trigger.GetAttributeAsync("data-static") is null;
         if (scripted)
         {
-            await Scope.ReadyAsync(scope, Trigger);
+            await Ready.StartedAsync(Trigger);
         }
 
         var menu = await MenuAsync();

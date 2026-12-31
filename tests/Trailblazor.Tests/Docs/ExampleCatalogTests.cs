@@ -141,7 +141,8 @@ public partial class ExampleCatalogTests
     {
         var steps = ExampleCatalog.Find("tooltip")!.Target!.Steps;
 
-        Assert.Equal("await page.GetByRole(AriaRole.Button, new() { Name = \"Add\" }).HoverAsync();\n"
+        Assert.Equal("await page.Tb().InteractiveAsync();\n"
+            + "await page.GetByRole(AriaRole.Button, new() { Name = \"Add\" }).HoverAsync();\n"
             + "page.GetByRole(AriaRole.Tooltip, new() { Name = \"Add an item\" })", steps);
     }
 
@@ -150,7 +151,8 @@ public partial class ExampleCatalogTests
     {
         var steps = ExampleCatalog.Find("back-to-top")!.Target!.Steps;
 
-        Assert.Equal("await page.GetByRole(AriaRole.Region, new() { Name = \"Trail log\" })"
+        Assert.Equal("await page.Tb().InteractiveAsync();\n"
+            + "await page.GetByRole(AriaRole.Region, new() { Name = \"Trail log\" })"
             + ".EvaluateAsync(\"element => element.scrollTop = element.scrollHeight\");\n"
             + "page.GetByRole(AriaRole.Button, new() { Name = \"Back to top\" })", steps);
     }

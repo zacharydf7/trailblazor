@@ -13,7 +13,7 @@ public sealed class TbFormLocator(ILocator scope, string? name)
     /// <summary>The messages the form's fields show, in order.</summary>
     public async Task<IReadOnlyList<string>> ErrorsAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return [.. (await Element.Locator("[data-part=error] [data-part=message]").AllTextContentsAsync())
             .Select(text => text.Trim())];
     }
@@ -26,7 +26,7 @@ public sealed class TbFormLocator(ILocator scope, string? name)
     /// posts with the browser, without the wait.</summary>
     public async Task SubmitAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         const string Submit = "form => form.requestSubmit()";
         if (await Element.GetAttributeAsync("data-static") is not null)
         {
@@ -35,7 +35,8 @@ public sealed class TbFormLocator(ILocator scope, string? name)
         }
 
         // A prerendered form is replaced once the page is interactive, and would lose the submit.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-submits", new Regex(@"^\d+$"));
+        await VersionHint.WaitAsync(scope.Page,
+            () => Assertions.Expect(Element).ToHaveAttributeAsync("data-submits", new Regex(@"^\d+$")));
         await Commit.CountedAsync(Element, "data-submits", async () =>
         {
             await Element.EvaluateAsync(Submit);

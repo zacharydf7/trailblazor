@@ -112,7 +112,7 @@ public sealed class TbContextMenuLocator
             throw new InvalidOperationException("This context menu is disabled.");
         }
 
-        await Assertions.Expect(_target).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(_target);
         // The element can render after the area turns ready, as rows the app loads do.
         try
         {

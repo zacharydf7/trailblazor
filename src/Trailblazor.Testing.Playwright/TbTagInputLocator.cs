@@ -29,7 +29,7 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     {
         await FoundAsync();
         // A prerendered field is replaced once the page is interactive, and would lose the text.
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         await Commit.WaitAsync(Input, async () =>
         {
             await Input.FillAsync(text);
@@ -56,7 +56,7 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     public async Task ClearAsync()
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         var clear = Field.Locator("[data-part=clear]");
         if (await clear.CountAsync() == 0)
         {
@@ -121,7 +121,7 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     private async Task<ILocator> ListboxAsync()
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         var list = await Input.GetAttributeAsync("aria-controls") ?? throw new InvalidOperationException(
             "This tag input suggests nothing: give it Items or a Search.");
         return Scope.Document(scope).Locator($"[id='{list}']");

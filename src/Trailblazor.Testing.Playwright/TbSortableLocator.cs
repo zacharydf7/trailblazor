@@ -267,7 +267,7 @@ internal static class HandleMoves
     {
         await ThrowIfLockedAsync(trigger, name);
         // The menu's id changes as the page turns interactive, so it's read once the trigger is ready.
-        await Scope.ReadyAsync(trigger.Locator("xpath=.."), trigger);
+        await Ready.StartedAsync(trigger);
         var menu = Scope.Document(answers).Locator($"[id='{await trigger.GetAttributeAsync("aria-controls")}']");
         var step = (await (await pick(menu)).TextContentAsync())!.Trim();
         await Commit.WaitAsync(answers, async () =>
@@ -295,7 +295,7 @@ internal static class HandleMoves
         float at, bool alongSource, bool answered, string name, Func<Task<bool>>? landing = null)
     {
         await ThrowIfLockedAsync(trigger, name);
-        await Assertions.Expect(ready).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(ready);
         await Commit.WaitAsync(answers, async () =>
         {
             await target.EvaluateAsync("target => target.scrollIntoView({ block: 'center' })");

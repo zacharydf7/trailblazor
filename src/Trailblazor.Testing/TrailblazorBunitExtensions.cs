@@ -70,23 +70,47 @@ public static class TrailblazorBunitExtensions
     /// the dialog would also show.</exception>
     public static Task<TestDialog<TDialog, TResult>> ShowDialogAsync<TDialog, TResult>(this BunitContext context,
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent<TResult>
+        where TDialog : TbDialogContent<TResult> => RootOf(context, "call ShowDialogAsync on it instead")
+        .ShowDialogAsync<TDialog, TResult>(title, parameters, options);
+
+    /// <summary>Renders a <see cref="TbRoot"/> and then a page, as the app's layout does, for a test of a page that
+    /// opens dialogs or toasts: <c>var (root, page) = this.RenderWithRoot&lt;TrailsPage&gt;();</c>. Find the page's own
+    /// parts through <c>Page</c>, and the dialogs and toasts it opens through <c>Root</c>. Call
+    /// <see cref="AddTrailblazor"/> first. Later calls in the same test, and <c>this.ShowDialogAsync</c>, use the same
+    /// <see cref="TbRoot"/>.</summary>
+    /// <exception cref="InvalidOperationException">The test, or the page itself, has rendered another
+    /// <see cref="TbRoot"/>, in which the dialogs would also show.</exception>
+    public static (IRenderedComponent<TbRoot> Root, IRenderedComponent<TPage> Page) RenderWithRoot<TPage>(
+        this BunitContext context, Action<ComponentParameterCollectionBuilder<TPage>>? parameters = null)
+        where TPage : IComponent
     {
-        var cached = Roots.TryGetValue(context, out var root) && !root.IsDisposed;
-        if (!cached && context.Services.GetRequiredService<DialogService>().Hosts.Count > 0)
-        {
-            throw new InvalidOperationException("The test has rendered a TbRoot of its own, so call ShowDialogAsync "
-                + "on it instead. Otherwise the dialog would show in both roots.");
-        }
-
-        if (!cached)
-        {
-            root = context.Render<TbRoot>();
-            Roots.AddOrUpdate(context, root);
-        }
-
-        return root!.ShowDialogAsync<TDialog, TResult>(title, parameters, options);
+        const string Otherwise = "render the page with Render";
+        var root = RootOf(context, Otherwise);
+        var page = context.Render(parameters ?? (_ => { }));
+        return context.Services.GetRequiredService<DialogService>().Hosts.Count > 1
+            ? throw AnotherRoot("The test or the page", Otherwise) : (root, page);
     }
+
+    // The root these helpers render for the test, once.
+    private static IRenderedComponent<TbRoot> RootOf(BunitContext context, string otherwise)
+    {
+        if (Roots.TryGetValue(context, out var root) && !root.IsDisposed)
+        {
+            return root;
+        }
+
+        if (context.Services.GetRequiredService<DialogService>().Hosts.Count > 0)
+        {
+            throw AnotherRoot("The test", otherwise);
+        }
+
+        root = context.Render<TbRoot>();
+        Roots.AddOrUpdate(context, root);
+        return root;
+    }
+
+    private static InvalidOperationException AnotherRoot(string who, string otherwise) => new(
+        $"{who} has rendered a TbRoot of its own, so {otherwise}. Otherwise a dialog would show in both roots.");
 
     /// <summary>Opens a dialog in a <see cref="TbRoot"/> the test rendered itself, such as one beside the page it
     /// tests, as <c>this.ShowDialogAsync</c> does in the root it renders for you.</summary>

@@ -54,7 +54,7 @@ internal static class Ticks
         }
 
         // A prerendered field is replaced once the page is interactive, which would undo the click.
-        await Assertions.Expect(root).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(root);
         await Commit.WaitAsync(box, async () =>
         {
             if (await box.IsCheckedAsync() == on)

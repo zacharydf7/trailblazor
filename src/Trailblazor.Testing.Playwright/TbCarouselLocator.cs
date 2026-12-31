@@ -15,7 +15,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     /// <summary>How many slides there are.</summary>
     public async Task<int> CountAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Slides.CountAsync();
     }
 
@@ -23,7 +23,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     /// a move between slides, it's the slide arriving.</summary>
     public async Task<int> ActiveIndexAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.EvaluateAsync<int>("carousel => [...carousel.querySelectorAll("
             + "':scope > [data-part=slides] > [data-part=slide]')].findIndex(slide => !slide.hidden && !slide.inert)");
     }
@@ -104,7 +104,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
         }
 
         // A prerendered carousel is replaced once the page is interactive, and its buttons would lose the click.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
 
         // Slides that turn by themselves could turn before the click lands, so the pointer pauses them first.
         if (await Element.Locator(":scope > [data-part=controls] > [data-part=rotation]").CountAsync() > 0)

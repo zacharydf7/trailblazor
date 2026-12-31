@@ -17,7 +17,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     {
         await FoundAsync();
         // Until the script has attached, the editing area is plain markup that a paste would bypass.
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         await Commit.WaitAsync(Input, () => PasteAsync(html));
     }
 
@@ -26,7 +26,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     public async Task<string> HtmlAsync()
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         return await Input.EvaluateAsync<string>("editor => editor.tbHtml()");
     }
 
@@ -215,7 +215,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     private async Task<ILocator> StepButtonAsync(string step)
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
             .Locator($"[data-part=toolbar] button[data-part={step}]");
         return await button.CountAsync() > 0 ? button : throw new InvalidOperationException(
@@ -238,7 +238,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     private async Task SelectInAsync(string paragraph, string? text = null)
     {
         await FoundAsync();
-        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Input);
         var found = await Input.EvaluateAsync<int>("""
             (editor, [text, part]) => {
                 const nested = node => /^(UL|OL)$/.test(node.nodeName);

@@ -37,7 +37,7 @@ public sealed class TbAccordionItemLocator(ILocator scope, ILocator item)
     private async Task SetAsync(bool expanded)
     {
         // A prerendered item is replaced once the page is interactive, and would lose the click.
-        await Assertions.Expect(Trigger).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Trigger);
         var state = expanded ? "true" : "false";
         if (await Trigger.GetAttributeAsync("aria-expanded") != state)
         {

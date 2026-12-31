@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Linq.Expressions;
 using System.Reflection;
 using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
 using Bunit;
 using Bunit.Rendering;
 using Microsoft.AspNetCore.Components;
@@ -163,6 +165,55 @@ internal static class ContractRules
         }
 
         return failures.Distinct().ToList();
+    }
+
+    // On a static or prerendered page a component renders without a browser: a script it calls while it renders throws
+    // there, and a form posts only the inputs that have a name. A field needs a value here, since one with none may
+    // rightly have nothing to post.
+    public static async Task<List<string>> CheckStaticAsync(BunitContext context, FakeTimeProvider time, Type component,
+        Dictionary<string, object> values)
+    {
+        var bound = component.GetProperty("ValueExpression") is { } property
+            && property.IsDefined(typeof(ParameterAttribute)) ? property : null;
+        values = new(values);
+        if (bound is not null)
+        {
+            var type = bound.PropertyType.GetGenericArguments()[0].GetGenericArguments()[0];
+            var model = Expression.Constant(Activator.CreateInstance(typeof(Bound<>).MakeGenericType(type)));
+            values.TryAdd(bound.Name, Expression.Lambda(Expression.Property(model, "Value")));
+        }
+
+        // The setup may have called scripts already.
+        var called = context.JSInterop.Invocations.CountBy(call => call.Identifier).ToList();
+        await using var page = new StaticPage(context, time);
+        string html;
+        try
+        {
+            html = await page.RenderAsync(component, values);
+        }
+        catch (Exception exception)
+        {
+            return [$"{component.Name} failed on a static page: {exception}"];
+        }
+
+        var failures = context.JSInterop.Invocations.CountBy(call => call.Identifier).Except(called)
+            .Select(call => $"{component.Name} called the script {call.Key} while it rendered, which throws on a "
+                + "static or prerendered page. Call it from OnAfterRenderAsync.").ToList();
+        if (bound is not null && new HtmlParser().ParseDocument(html).QuerySelectorAll("input, select, textarea")
+            .All(input => string.IsNullOrEmpty(input.GetAttribute("name"))))
+        {
+            failures.Add($"{component.Name} takes a ValueExpression, but renders no input with a name on a static "
+                + "page, so a form there wouldn't post its value. Pass the ValueExpression on to the field inside, or "
+                + $"call {nameof(TbContractSetup.InteractiveOnly)} if it isn't meant for a static page.");
+        }
+
+        return failures;
+    }
+
+    // What a page binds a field to, for its ValueExpression.
+    private sealed class Bound<T>
+    {
+        public T? Value { get; set; }
     }
 
     // Focuses, clicks, changes, types in and presses Enter on every control the component shows.

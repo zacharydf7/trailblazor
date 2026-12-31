@@ -48,7 +48,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         }
 
         // A prerendered ribbon shows its commands until the page is interactive, whatever Collapsed says.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         return await Element.GetAttributeAsync("data-collapsed") is not null;
     }
 
@@ -116,7 +116,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
             throw new ArgumentException($"A key tip is one letter or digit, and \"{wrong}\" isn't.", nameof(keyTips));
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         var keyboard = Element.Page.Keyboard;
         var showing = Element.Page.Locator("[data-part=ribbon][data-key-tips]");
         // Alt would only hide key tips that a tab's key left showing in an earlier call, so they're put away first.
@@ -213,7 +213,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
                 + "interactively to use them.");
         }
 
-        await Assertions.Expect(Commands).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Commands);
         // A fit still to come may collapse the button's group, or bring it back. The row gets data-fitting only once
         // the browser has reported its new size, a frame after the change, so this waits two frames before it waits
         // for the mark to clear.

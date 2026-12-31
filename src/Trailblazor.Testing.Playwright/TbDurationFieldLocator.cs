@@ -50,7 +50,7 @@ public sealed class TbDurationFieldLocator(ILocator scope, ILocator field) : TbF
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the text.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             var changes = await input.InputValueAsync() != text;
@@ -73,7 +73,7 @@ public sealed class TbDurationFieldLocator(ILocator scope, ILocator field) : TbF
             throw new InvalidOperationException("This field is read-only, disabled or static, so it can't be stepped.");
         }
 
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         for (var step = 0; step < Math.Abs(count); step++)
         {
             await Commit.WaitAsync(input, async () =>

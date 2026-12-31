@@ -125,7 +125,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         if (await Trigger.GetAttributeAsync("aria-controls") is not null
             && await Trigger.GetAttributeAsync("data-static") is null)
         {
-            await Assertions.Expect(Trigger).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Trigger);
         }
     }
 
@@ -174,7 +174,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
             throw Closed();
         }
 
-        await Assertions.Expect(Trigger).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Trigger);
         if (await Trigger.IsDisabledAsync())
         {
             throw Closed();
@@ -197,7 +197,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         // The script sets aria-expanded on toggle, which fires a task after the panel shows, and IsOpenAsync reads it.
         await Assertions.Expect(Trigger).ToHaveAttributeAsync("aria-expanded", "true");
         // A tree drawn as it opened takes keys once its own script has attached.
-        await Assertions.Expect(panel.Locator(".tb-tree")).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(panel.Locator(".tb-tree"));
         return new TbTreeLocator(panel, panel.Locator(".tb-tree"));
     }
 

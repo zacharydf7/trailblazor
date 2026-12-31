@@ -58,7 +58,7 @@ public sealed class TbRatingLocator(ILocator scope, ILocator rating) : TbFieldLo
             return;
         }
 
-        await Assertions.Expect(Rating).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Rating);
         await Commit.WaitAsync(chosen, async () =>
         {
             await chosen.ClickAsync();

@@ -265,6 +265,32 @@ public class VirtualListTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldScrollToAnItemByItsText_WhenItIsntDrawnYet(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list");
+
+        var post = await page.Tb().VirtualList("Posts").ItemAsync("mark post 60 read");
+        var entry = await page.Tb().VirtualList("Trail log").ItemAsync("Entry 57");
+        var before = await page.Tb().VirtualList("Trail log").ItemAsync("Entry 9");
+
+        await Expect(post).ToHaveAccessibleNameAsync("Post 60");
+        await Expect(post).ToBeInViewportAsync();
+        await Expect(before).ToHaveAccessibleNameAsync("Entry 9");
+        await Expect(entry).Not.ToBeAttachedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldSayThatNoItemHasTheText_WhenItReachesTheEndWithoutOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list");
+
+        var missing = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().VirtualList("Trail log").ItemAsync("Entry 61"));
+
+        Assert.Equal("None of the list's 60 items contains \"Entry 61\".", missing.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldCountNoItems_WhenTheListIsEmpty(string browser)
     {
         var page = await OpenAsync(browser, "/examples/virtual-list");
@@ -280,10 +306,12 @@ public class VirtualListTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var count = await reports.CountAsync();
         var last = await reports.ItemAsync(499);
+        var named = await reports.ItemAsync("report 500");
         var past = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reports.ItemAsync(500));
 
         Assert.Equal((500, "index"), (count, past.ParamName));
         await Expect(last).ToHaveTextAsync("Report 500");
+        await Expect(named).ToHaveTextAsync("Report 500");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

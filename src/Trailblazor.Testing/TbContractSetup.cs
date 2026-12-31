@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -17,6 +18,8 @@ public sealed class TbContractSetup
     internal Dictionary<string, object> Values { get; } = [];
 
     internal Dictionary<Type, (object First, object Second)> Samples { get; } = [];
+
+    internal bool ChecksStaticPage { get; private set; } = true;
 
     /// <summary>Gives every render of the component this parameter, such as one it requires.</summary>
     public TbContractSetup Parameter(string name, object value)
@@ -51,6 +54,14 @@ public sealed class TbContractSetup
         return this;
     }
 
+    /// <summary>Leaves out the rule for static pages, for a component that only works once its page is interactive,
+    /// such as a field built on a <see cref="TbSignaturePad"/>, whose value a static form doesn't post.</summary>
+    public TbContractSetup InteractiveOnly()
+    {
+        ChecksStaticPage = false;
+        return this;
+    }
+
     // The samples given for a bound type: those of the type itself, or else of one it accepts, such as an array for a
     // list.
     internal (object First, object Second)? SampleFor(Type type) =>
@@ -63,6 +74,9 @@ public sealed class TbContractSetup
     {
         var context = new BunitContext();
         context.Services.AddSingleton<TimeProvider>(time);
+        // The context's own provider, since the one a singleton is given can't resolve scoped services.
+        context.Services.AddSingleton<IComponentActivator>(
+            _ => new StaticPage.Activator(context.Services, context.ComponentFactories));
         foreach (var register in _registrations)
         {
             register(context.Services);

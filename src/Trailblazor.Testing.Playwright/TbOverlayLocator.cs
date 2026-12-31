@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -36,7 +35,7 @@ public sealed class TbOverlayLocator(ILocator scope, string? name)
         var overlay = await OpenOverlayAsync();
         // The layer script marks the overlay ready once Escape is wired to close it, which it is only with
         // CloseOnClick.
-        await Assertions.Expect(overlay).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(overlay);
         await overlay.Page.Keyboard.PressAsync("Escape");
         await Assertions.Expect(overlay).ToHaveCountAsync(0);
     }
@@ -58,7 +57,7 @@ public sealed class TbOverlayLocator(ILocator scope, string? name)
                 + "interactively to use it.");
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(Element);
         return Element;
     }
 }

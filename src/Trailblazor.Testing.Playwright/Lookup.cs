@@ -92,8 +92,8 @@ internal static class Lookup
         return new($@"^\s*{string.Join(@"\s*", words)}\s*$");
     }
 
-    private static async Task WaitAsync(ILocator found, string missing, Func<Task<string[]>> present, string kind,
-        string verb)
+    private static Task WaitAsync(ILocator found, string missing, Func<Task<string[]>> present, string kind,
+        string verb) => VersionHint.WaitAsync(found.Page, async () =>
     {
         try
         {
@@ -107,7 +107,7 @@ internal static class Lookup
             throw new TimeoutException($"{missing} appeared within {Wait.TotalSeconds} seconds."
                 + Present(kind, verb, await present()), error);
         }
-    }
+    });
 
     private static string Present(string kind, string verb, IEnumerable<string> names)
     {

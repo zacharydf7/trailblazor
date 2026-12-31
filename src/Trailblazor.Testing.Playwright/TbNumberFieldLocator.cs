@@ -39,7 +39,7 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
         }
 
         // A prerendered field is replaced once the page is interactive, and would lose the text.
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         await Commit.WaitAsync(input, async () =>
         {
             var changes = await input.InputValueAsync() != text;
@@ -64,7 +64,7 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
             throw new InvalidOperationException("This field is read-only, disabled or static, so it can't be stepped.");
         }
 
-        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(input);
         var button = input.Locator("xpath=ancestor::*[@data-part='control'][1]")
             .Locator(count < 0 ? "[data-part=decrement]" : "[data-part=increment]");
         for (var step = 0; step < Math.Abs(count); step++)

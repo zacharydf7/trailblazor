@@ -16,14 +16,14 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     /// button aren't included.</summary>
     public async Task<IReadOnlyList<string>> ItemsAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Lookup.NamesAsync(Element.Locator(Labels));
     }
 
     /// <summary>The text of the item marked as the current page, or null when none is.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var current = Element.Locator(Labels).And(scope.Locator("[aria-current=page]"));
         return await current.CountAsync() == 0 ? null : await current.EvaluateAsync<string>(Lookup.Name);
     }
@@ -35,7 +35,7 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     /// button is chosen from its menu. It throws for a plain-text item.</summary>
     public async Task FollowAsync(string item)
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var labels = await Lookup.NamedAsync(Element.Locator(Labels), item);
         var count = labels.Count;
         var fold = Element.Locator("[data-part=breadcrumb-fold] [aria-haspopup=menu]");

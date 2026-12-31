@@ -1,9 +1,11 @@
 #nullable enable
+static Trailblazor.Testing.TrailblazorBunitExtensions.RenderWithRoot<TPage>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TPage>!>? parameters = null) -> (Bunit.IRenderedComponent<Trailblazor.TbRoot!>! Root, Bunit.IRenderedComponent<TPage>! Page)
 Trailblazor.Testing.RowActionInfo.DisabledReason.get -> string?
 Trailblazor.Testing.RowActionInfo.DisabledReason.init -> void
 Trailblazor.Testing.TbCardDriver
 Trailblazor.Testing.TbCardDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCardDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbContractSetup.InteractiveOnly() -> Trailblazor.Testing.TbContractSetup!
 Trailblazor.Testing.TbDatePickerDriver.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDatePickerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDatePickerDriver.IsOpen.get -> bool
@@ -20,4 +22,5 @@ Trailblazor.Testing.TbGridDriver.FilterDatesAsync(string! column, System.DateOnl
 Trailblazor.Testing.TbPaginationDriver.RangeText.get -> string?
 Trailblazor.Testing.TbTransferListDriver.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTransferListDriver.MoveUpAsync(params string![]! items) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbVirtualListDriver.Item(string! text) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TrailblazorMarkup.Card(string! title) -> Trailblazor.Testing.TbCardDriver!

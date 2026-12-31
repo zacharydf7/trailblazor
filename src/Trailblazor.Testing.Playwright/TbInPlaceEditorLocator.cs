@@ -30,7 +30,7 @@ public sealed class TbInPlaceEditorLocator(ILocator scope, string label)
     /// finished and the editor shows with focus in it, so the test can type straight away.</summary>
     public async Task EditAsync()
     {
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         await PressAsync("display");
         await Assertions.Expect(Element.Locator("[data-part=editor]:focus-within")).ToHaveCountAsync(1);
     }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Trailblazor.Tests.Contract;
 
@@ -101,8 +102,11 @@ public class ComponentContractTests : BunitContext
         [typeof(TbMediaQuery)] = (nameof(TbMediaQuery.Query), "(hover: none)"),
     };
 
+    private readonly FakeTimeProvider _time = new();
+
     public ComponentContractTests()
     {
+        Services.AddSingleton<TimeProvider>(_time);
         this.AddTrailblazor();
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
     }
@@ -123,6 +127,39 @@ public class ComponentContractTests : BunitContext
     };
 
     internal sealed class SampleContent : TbDialogContent<string>;
+
+    [Theory, MemberData(nameof(Components))]
+    public async Task Render_ShouldCallNoScriptAndNameItsInput_WhenThePageIsStatic(Type component)
+    {
+        var values = ValueContractTests.BaseParameters(component);
+        if (component.GetProperty("ValueExpression") is not null
+            && component.GetProperty("Value")?.PropertyType is { } type
+            && ContractRules.Samples(Nullable.GetUnderlyingType(type) ?? type) is { } samples)
+        {
+            values.TryAdd("Value", samples.First);
+        }
+
+        if (ValueContractTests.Content.TryGetValue(component, out var content))
+        {
+            values[content.Name] = content.Value;
+        }
+
+        var failures = await ContractRules.CheckStaticAsync(this, _time, component, values);
+        if (PostsNothing.Contains(component))
+        {
+            Assert.Contains("a form there wouldn't post its value", Assert.Single(failures));
+            return;
+        }
+
+        Assert.Empty(failures);
+    }
+
+    // Fields whose pages say that a static form posts nothing for them.
+    private static readonly Type[] PostsNothing =
+    [
+        typeof(TbMultiTreeSelect<string, string>), typeof(TbRecurrenceEditor), typeof(TbRichTextEditor),
+        typeof(TbSignaturePad), typeof(TbTransferList<string>), typeof(TbTreeSelect<string, string>),
+    ];
 
     [Theory, MemberData(nameof(Components))]
     public void Render_ShouldPutClassStyleAndAttributesOnTheRootElement_WhenTheyArePassed(Type component)

@@ -243,7 +243,13 @@ public sealed record TestTarget(string Role, string? Name = null)
         ? $"page.GetByRole(AriaRole.{RoleName}, new() {{ Name = \"{Name}\" }})"
         : $"page.GetByRole(AriaRole.{RoleName}).Filter(new() {{ HasText = \"{Text}\" }})";
 
-    public string Steps => OpenedBy is null ? Locator : $"await {OpenedBy.Locator}.{Opening};\n{Locator}";
+    // The opener is itself the element that gets data-ready, as a popover's trigger is.
+    public bool OpenerGetsReady { get; init; }
+
+    public string Steps => OpenedBy is null ? Locator
+        : OpenerGetsReady ? $"var opener = {OpenedBy.Locator};\nawait page.Tb().ReadyAsync(opener);\n"
+            + $"await opener.{Opening};\n{Locator}"
+        : $"await page.Tb().InteractiveAsync();\nawait {OpenedBy.Locator}.{Opening};\n{Locator}";
 
     private string Opening => OpenOnScroll ? $"EvaluateAsync(\"{ScrollToEnd}\")"
         : OpenOnHover ? "HoverAsync()" : "ClickAsync()";
@@ -3183,14 +3189,16 @@ public static class ExampleCatalog
                 "`await page.Tb().VirtualList(\"Trail reports\").ItemAsync(500)` from "
                     + "`Trailblazor.Testing.Playwright` scrolls the list to an item, as a user does, and returns it "
                     + "once drawn. On a list with an `InitialIndex`, it waits for the list to open at that item first.",
+                "`ItemAsync(\"Report 501\")` scrolls through the list until it finds an item that contains the text, "
+                    + "ignoring case. It reads every item on the way, so go to a far one by its index.",
                 "`CountAsync()` reads how many items there are, once a provider has answered; with a `PageProvider` "
                     + "that hasn't said where they end, it reads those loaded so far, and `ItemAsync` reaches a page "
                     + "past them.",
                 "After a failed load, find the message in `[data-part=\"failed\"]` and press its Retry button by its "
                     + "name inside the list. The list is a `group` until a load succeeds, which "
                     + "`VirtualList(name)` allows for. When the first load fails, the count is 0.",
-                "In bUnit, `cut.Tb().VirtualList(\"Trail reports\")` reads `Count`, and `Item(index)` returns a "
-                    + "drawn item.",
+                "In bUnit, `cut.Tb().VirtualList(\"Trail reports\")` reads `Count`, and `Item(index)` or "
+                    + "`Item(text)` returns a drawn item.",
                 "bUnit runs no script, so only the first items are drawn and a far one throws; test far items in "
                     + "Playwright.",
                 "`page.Tb().ContextMenu(\"Sighting actions\").On(item).ChooseAsync(\"Star\")` chooses from the context "
@@ -10033,8 +10041,8 @@ public static class ExampleCatalog
                 "To drag without the helpers, move the mouse from the handle to the lower half of the item it should "
                     + "follow, or in a `Row` to the half that comes last in reading order: the right half, or the left "
                     + "in right-to-left text.",
-                "A handle gets `data-ready`, and its keys start working, once it's focused, pointed at or clicked: "
-                    + "wait for `[data-ready], [data-attach-on-use]`, focus it, then wait for `data-ready`.",
+                "A handle gets `data-ready`, and its keys start working, once it's focused, pointed at or clicked. "
+                    + "`page.Tb().ReadyAsync(handle)` focuses it and waits for that.",
                 "In bUnit, the sortable's own `MoveAsync(from, to)` moves an item as an app's button would: it asks "
                     + "`CanMove` and raises `OnMove`, but doesn't check `Disabled`, and telemetry doesn't count it.",
             ],
@@ -13052,7 +13060,7 @@ public static class ExampleCatalog
                     + "change event.",
                 "In Playwright, `page.Tb().RichTextEditor(label).EnterAsync(html)` pastes the HTML, leaves the "
                     + "editor and waits until the app has the value.",
-                "To type instead, wait for `Input` to have its `data-ready` attribute, then type into it. The value "
+                "To type instead, wait for `Input` with `page.Tb().ReadyAsync(…)`, then type into it. The value "
                     + "reaches .NET when focus leaves, or as it's typed with `UpdateOnInput`.",
                 "In Playwright, `page.Tb().RichTextEditor(label).SlashCommandAsync(\" /pack\", \"Packing list\")` "
                     + "types the start of a slash command at the end of the text, chooses the command, and waits "
@@ -14199,8 +14207,8 @@ public static class ExampleCatalog
                 "A range slider's thumbs are named \"Elevation Minimum\" and \"Elevation Maximum\".",
                 "A multi slider's thumbs are named by the label and each thumb's name, such as \"Grade boundaries "
                     + "Pass\", or \"Grade boundaries Value 1\" without `ThumbLabel`.",
-                "With `GetByRole(AriaRole.Slider).FillAsync(\"80\")` alone, `ToHaveValueAsync(\"80\")` passes before "
-                    + "the app hears of the change.",
+                "After Playwright's own `FillAsync` on a thumb, `ToHaveValueAsync(\"80\")` passes before the app "
+                    + "hears of the change, so use `SetAsync`.",
                 "In bUnit, `cut.Tb().Slider(\"Map brightness\").SetAsync(80)` moves the slider as a drag does, "
                     + "landing on the nearest step, and `Value` reads it.",
                 "In bUnit, `Range` reads a range slider's thumbs.",
@@ -18275,9 +18283,9 @@ public static class ExampleCatalog
             [
                 "In Playwright, `EnterAsync` waits until the page is interactive and the field filters what's typed, "
                     + "then returns once the app has the code and, for a whole code, your `OnComplete` has finished.",
-                "By hand in Playwright, wait for the input's `data-ready`, then fill it by its label: `var code = "
-                    + "page.GetByLabel(\"Verification code\"); await "
-                    + "Expect(code).ToHaveAttributeAsync(\"data-ready\", \"\"); await code.FillAsync(\"246810\");`.",
+                "By hand in Playwright, wait until the input is ready, then fill it: `var code = "
+                    + "page.GetByLabel(\"Verification code\"); await page.Tb().ReadyAsync(code); await "
+                    + "code.FillAsync(\"246810\");`.",
                 "In bUnit, raise one input event with the whole code, as the browser reports it: "
                     + "`cut.Find(\"[data-part=input]\").Input(\"246810\")`.",
                 "A `Masked` field is a password input, which has no `textbox` role, so find it by its label rather "
@@ -20440,8 +20448,9 @@ public static class ExampleCatalog
                 "In bUnit, `this.ShowDialogAsync<TDialog, TResult>(title)` from `Trailblazor.Testing` hosts and "
                     + "opens a dialog in one call, or `this.ShowDialogAsync<TDialog>(title)` for a dialog with no "
                     + "result.",
-                "In bUnit, `root.Tb().Dialog(\"Delete report?\")` finds an open dialog in the markup of the `TbRoot` "
-                    + "that shows it.",
+                "In bUnit, render a page that opens dialogs with `var (root, page) = "
+                    + "this.RenderWithRoot<TrailsPage>()`; `root.Tb().Dialog(\"Delete report?\")` then finds the open "
+                    + "dialog.",
                 "In bUnit and Playwright, `Dialog()` with no title finds the only open dialog.",
                 "In Playwright, the dialog's `ChooseAsync(\"Delete\")` clicks a button, `CloseAsync()` clicks the "
                     + "close button in its header, however it's labeled, and `CancelAsync()` presses Escape.",
@@ -21056,7 +21065,10 @@ public static class ExampleCatalog
                     + "its own width."),
             ],
             Ready = new("[data-part=trigger]", "the trigger"),
-            Target = new("dialog", "Filter the report") { OpenedBy = new("button", "Filters") },
+            Target = new("dialog", "Filter the report")
+            {
+                OpenedBy = new("button", "Filters"), OpenerGetsReady = true,
+            },
             Blocks = ["tb-popover"],
             DataParts =
             [
@@ -21175,7 +21187,10 @@ public static class ExampleCatalog
                     + "until the page is interactive.",
             ],
             Ready = new("[data-part=trigger]", "the trigger"),
-            Target = new("dialog", "Delete Pine Hollow loop?") { OpenedBy = new("button", "Delete trail") },
+            Target = new("dialog", "Delete Pine Hollow loop?")
+            {
+                OpenedBy = new("button", "Delete trail"), OpenerGetsReady = true,
+            },
             Blocks = ["tb-popconfirm", "tb-popover"],
             DataParts =
             [
@@ -24372,9 +24387,8 @@ public static class ExampleCatalog
                     + "separated by a space. Blank and Not blank have no text of their own, so either one alone "
                     + "leaves `data-value` empty.",
                 "Without the helpers, wait for the table's `aria-busy` to clear before clicking a row.",
-                "A row's move handle gets `data-ready` only once it's focused, pointed at or clicked: wait for "
-                    + "`[data-ready], [data-attach-on-use]`, focus it, then wait for `data-ready` before pressing its "
-                    + "keys.",
+                "A row's move handle gets `data-ready` only once it's focused, pointed at or clicked. Before pressing "
+                    + "its keys, call `page.Tb().ReadyAsync(handle)`, which focuses it and waits for that.",
                 "In bUnit, `ClickRowAsync(\"Cedar Flats\")` clicks a row as the browser reports it, raising "
                     + "`OnRowClick` and, with `RowClickSelects`, selecting it. A plain `Click()` on the row doesn't.",
                 "`Page` and `RangeText` (`PageAsync()` and `RangeTextAsync()` in Playwright) read the pager's page "
@@ -25128,9 +25142,10 @@ public static class ExampleCatalog
                 "`NextAsync()`, `BackAsync()` and `FinishAsync()` press the navigation's buttons and, in Playwright, "
                     + "wait until the stepper has answered. A form or `CanChange` can keep the step, so read the "
                     + "current step afterward.",
-                "To test Enter in a step's field, press it in Playwright with `page.Keyboard.PressAsync(\"Enter\")`; "
-                    + "in bUnit, call `NextAsync()` or `FinishAsync()`. A form's `SubmitAsync()` submits the form and "
-                    + "doesn't move the stepper on.",
+                "To test Enter in a step's field, wait for the page with `page.Tb().InteractiveAsync()`, focus the "
+                    + "field and call `page.Keyboard.PressAsync(\"Enter\")` in Playwright; in bUnit, call "
+                    + "`NextAsync()` or `FinishAsync()`. A form's `SubmitAsync()` submits the form and doesn't move "
+                    + "the stepper on.",
                 "With `KeepAlive`, `[data-part=content]` matches the content of each step people have been to, so find "
                     + "the current step's with `[data-part=content]:not([hidden])`.",
             ],

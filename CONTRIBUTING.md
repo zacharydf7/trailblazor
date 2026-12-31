@@ -289,7 +289,8 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
 ### Testing, telemetry and styling
 
 - [ ] Testing gives the role-based locator, the `Trailblazor.Testing` helpers for bUnit and Playwright where they
-      exist, and any wait the component needs, as short items rather than one paragraph.
+      exist, and any wait the component needs, as short items rather than one paragraph. `ReadyWaitTests` fails for a
+      tip or guide sample that acts with Playwright's own methods before it shows a wait.
 - [ ] Testing shows a whole test of one of the page's examples in bUnit and in Playwright (`Scenario`), or in the one
       package that can check it (`Only`): a task a user would do, driven through the helpers where the component has
       them, with the same steps in both when there are two and assertions on what the user sees.

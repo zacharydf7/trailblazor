@@ -22,7 +22,7 @@ public sealed class TbInsertDividerLocator(ILocator scope, string label)
                 + "interactively to use it.");
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         var insert = Element.Locator("[data-part=insert]");
         if (await insert.IsDisabledAsync())
         {

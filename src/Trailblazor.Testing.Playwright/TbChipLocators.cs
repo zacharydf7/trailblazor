@@ -96,7 +96,7 @@ public sealed class TbChipLocator
         }
 
         // A prerendered chip is replaced once the page is interactive, and its buttons would lose the click.
-        await Assertions.Expect(chip).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(chip);
         return chip;
     }
 }

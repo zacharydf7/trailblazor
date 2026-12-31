@@ -196,7 +196,7 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
     // A prerendered calendar is replaced once the page is interactive, so the calendar's script is waited for.
     private async Task<string?> UnlockedAsync()
     {
-        await Assertions.Expect(Grid).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Grid);
         if (await Grid.GetAttributeAsync("aria-readonly") == "true"
             || await Grid.GetAttributeAsync("aria-disabled") == "true")
         {

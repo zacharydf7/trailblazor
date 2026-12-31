@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -92,7 +91,7 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     public async Task ClickAsync()
     {
         await FoundAsync();
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         if (await Element.GetAttributeAsync("data-static") is not null)
         {
             // A link, or a form's submit or reset button, still works without the app.
@@ -113,7 +112,7 @@ public sealed class TbButtonLocator(ILocator scope, string name)
         }
 
         // A prerendered button is replaced once the page is interactive, and would lose the click.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(Element);
         await Assertions.Expect(Element).Not.ToHaveAttributeAsync("aria-busy", "true");
         // Behind a dialog its handler opened, and just after, the button ignores clicks without showing busy.
         await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-running", "");

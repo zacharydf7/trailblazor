@@ -368,6 +368,7 @@ public class ComponentPageTests : DocsTest
         var steps = ComponentPage("dialog").Find("[role=region][aria-label='Finding it in Playwright']");
 
         Assert.Equal("""
+            await page.Tb().InteractiveAsync();
             await page.GetByRole(AriaRole.Button, new() { Name = "Rename report" }).ClickAsync();
             page.GetByRole(AriaRole.Dialog, new() { Name = "Rename report" })
             """.ReplaceLineEndings("\n"), steps.TextContent);

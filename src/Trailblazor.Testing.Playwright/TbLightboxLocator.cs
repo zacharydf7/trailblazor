@@ -23,7 +23,7 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
     /// <summary>The shown image's caption, or null when it has none, read once the lightbox is open.</summary>
     public async Task<string?> CaptionAsync()
     {
-        await Part("image").WaitForAsync();
+        await Ready.FoundAsync(Part("image"));
         var caption = Part("caption");
         return await caption.CountAsync() == 0 ? null : (await caption.TextContentAsync())!.Trim();
     }

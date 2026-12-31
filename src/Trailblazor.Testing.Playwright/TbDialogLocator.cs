@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -153,7 +152,7 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
         }
 
         // A prerendered button is replaced once the page is interactive, and would lose the click.
-        await Assertions.Expect(button).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Ready.CountsClicksAsync(button);
         await Commit.CountedAsync(dialog, "data-window-commits", async () =>
         {
             await button.ClickAsync();

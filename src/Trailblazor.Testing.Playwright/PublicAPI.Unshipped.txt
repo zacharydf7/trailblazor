@@ -22,4 +22,6 @@ Trailblazor.Testing.Playwright.TbGridLocator.FitColumnAsync(string! column) -> S
 Trailblazor.Testing.Playwright.TbPaginationLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveUpAsync(params string![]! items) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbVirtualListLocator.ItemAsync(string! text) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Card(string! title) -> Trailblazor.Testing.Playwright.TbCardLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.ReadyAsync(Microsoft.Playwright.ILocator! component) -> System.Threading.Tasks.Task!

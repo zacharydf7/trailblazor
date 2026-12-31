@@ -14,7 +14,7 @@ public sealed class TbMenubarLocator(ILocator scope, string? name)
     /// <summary>The names of the bar's menus, in order.</summary>
     public async Task<IReadOnlyList<string>> MenusAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return [.. (await Triggers.AllInnerTextsAsync()).Select(text => text.Trim())];
     }
 

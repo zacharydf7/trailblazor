@@ -29,6 +29,61 @@ public class ReadyMarkTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Ready_ShouldStartATriggerThatWaitsForItsFirstUse_WhenTheTestActsOnItItself(string browser)
+    {
+        var page = await OpenAsync(browser, "/select-on-use");
+        var trail = page.GetByRole(AriaRole.Combobox, new() { Name = "Trail" });
+        await Expect(trail).ToHaveAttributeAsync("data-attach-on-use", "");
+
+        await page.Tb().ReadyAsync(trail);
+
+        Assert.Equal("", await trail.GetAttributeAsync("data-ready"));
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(trail).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Ready_ShouldWaitForATriggerToShow_WhenItsPanelIsStillHidden(string browser)
+    {
+        var page = await OpenAsync(browser, "/select-on-use");
+        var trail = page.Locator("[role=combobox]");
+        await Expect(trail).ToHaveAttributeAsync("data-attach-on-use", "");
+        await trail.EvaluateAsync("trigger => trigger.closest('[data-commits]').hidden = true");
+
+        var ready = page.Tb().ReadyAsync(trail);
+        await page.WaitForTimeoutAsync(300);
+        await trail.EvaluateAsync("trigger => trigger.closest('[data-commits]').hidden = false");
+        await ready;
+
+        await Expect(trail).ToHaveAttributeAsync("data-ready", "");
+    }
+
+    public static TheoryData<string> MarkedOpeners => new(ExampleCatalog.All
+        .Where(example => example.Target is { OpenerGetsReady: true }).Select(example => example.Name));
+
+    [Theory, MemberData(nameof(MarkedOpeners))]
+    public async Task Example_ShouldMarkItsOpener_WhenThePagesStepsWaitForIt(string name)
+    {
+        var page = await OpenAsync("chromium", $"/examples/{name}");
+        var opener = ExampleTargetTests.Find(page, ExampleCatalog.Find(name)!.Target!.OpenedBy!);
+
+        await page.Tb().ReadyAsync(opener);
+
+        await Expect(opener).ToHaveAttributeAsync("data-ready", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Ready_ShouldTakeAnyValueOfTheMark_WhenAHotkeysMarkHoldsItsKeys(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/hotkeys");
+
+        await page.Tb().ReadyAsync(page.Tb().Hotkey("Alt+Shift+S").Element);
+        await page.Keyboard.PressAsync("Alt+Shift+S");
+
+        await Expect(page.GetByRole(AriaRole.Status, new() { Name = "Last shortcut" })).ToHaveTextAsync("Saved");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Interactive_ShouldReturnOnceThePageHandlesEvents_WhenTheHostsStartInteractively(string browser)
     {
         // Opened without waiting for the layout's own mark, so only the helper's wait stands between load and click.

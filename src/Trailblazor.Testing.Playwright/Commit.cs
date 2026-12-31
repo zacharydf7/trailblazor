@@ -22,9 +22,10 @@ internal static class Commit
     // Waits until data-open-commits catches up with data-open-sent, where a script counts each open and close as it
     // reports it, for a list that opens and closes by itself as the user types. A counter that left the page has
     // nothing left to wait for.
-    public static Task ReportedAsync(ILocator counter) => Assertions.Expect(counter.Locator(
-        "xpath=self::*[@data-open-sent and not(number(@data-open-commits) >= number(@data-open-sent))]"))
-        .ToHaveCountAsync(0);
+    public static Task ReportedAsync(ILocator counter) => VersionHint.WaitAsync(counter.Page,
+        () => Assertions.Expect(counter.Locator(
+            "xpath=self::*[@data-open-sent and not(number(@data-open-commits) >= number(@data-open-sent))]"))
+            .ToHaveCountAsync(0));
 
     // Marks the counter a wait is on and the dialogs open before the action, and reads the count so far.
     private const string MarkAndRead = """
@@ -132,7 +133,8 @@ internal static class Commit
     // Ends when the awaited element meets the landed condition or leaves the page, or when a dialog opens. The wait
     // looks through the frame rather than the element, so it can still see the element leave.
     private static Task EndAsync(IFrame frame, string mark, string landed, string awaited = "data-tb-awaited") =>
-        Assertions.Expect(frame.Locator($"xpath=/html[not(.//*[@{awaited}='{mark}'])]"
+        VersionHint.WaitAsync(frame.Page, () => Assertions.Expect(frame.Locator(
+            $"xpath=/html[not(.//*[@{awaited}='{mark}'])]"
             + $" | //*[@{awaited}='{mark}'][{landed}]"
-            + $" | //dialog[@open][not(@data-tb-open-before='{mark}')]").First).ToBeAttachedAsync();
+            + $" | //dialog[@open][not(@data-tb-open-before='{mark}')]").First).ToBeAttachedAsync());
 }

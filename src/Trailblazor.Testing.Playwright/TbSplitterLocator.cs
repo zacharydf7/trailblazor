@@ -25,7 +25,7 @@ public sealed class TbSplitterLocator(ILocator scope, string separator)
     {
         await ThrowIfStackedAsync();
         // The keys work once the splitter's script has attached.
-        await Assertions.Expect(Splitter).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Splitter);
         var presses = await SeparatorKeys.PressesAsync(Separator, percent - await SizeAsync());
         await Separator.FocusAsync();
         foreach (var press in presses)
@@ -82,7 +82,7 @@ public sealed class TbSplitterLocator(ILocator scope, string separator)
     {
         await ThrowIfStackedAsync();
         // Enter works once the splitter's script has attached.
-        await Assertions.Expect(Splitter).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Splitter);
         var pane = await ToggledPaneAsync();
         // A pane already as asked is left alone, so the app has nothing to answer.
         await Commit.CountedAsync(Splitter, "data-commits", async () =>

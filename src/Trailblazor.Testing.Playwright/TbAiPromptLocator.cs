@@ -19,7 +19,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     /// <summary>Each response's text, newest first.</summary>
     public async Task<IReadOnlyList<string>> ResponsesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Outputs.EvaluateAllAsync<string[]>(
             "outputs => outputs.map(output => output.querySelector('[data-part=text]').textContent.trim())");
     }
@@ -27,7 +27,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     /// <summary>Each response's status, newest first.</summary>
     public async Task<IReadOnlyList<AiPromptStatus>> StatusesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var statuses = await Outputs.EvaluateAllAsync<string[]>("outputs => outputs.map(output => output.dataset.status)");
         return [.. statuses.Select(status => Enum.Parse<AiPromptStatus>(status, ignoreCase: true))];
     }
@@ -68,7 +68,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
 
         // The button opens the prompt once the page is interactive and the prompt's script has attached.
         var panel = Scope.Document(scope).Locator($"[id='{await Trigger.GetAttributeAsync("aria-controls")}']");
-        await Assertions.Expect(panel).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(panel);
         await Commit.ClickedAsync(Trigger);
         await Assertions.Expect(Element.Locator(":scope > [data-part=composer] [data-part=input]")).ToBeFocusedAsync();
     }
@@ -115,13 +115,13 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     /// nothing generating throws.</summary>
     public async Task StopAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         if (await Element.GetAttributeAsync("data-generating") is null)
         {
             throw new InvalidOperationException("Nothing is generating in this AI prompt.");
         }
 
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         await Element.Locator(":scope > [data-part=composer] [data-part=generate]").PressAsync("Escape");
         await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-generating", "");
     }
@@ -180,7 +180,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
             throw new InvalidOperationException("This AI prompt is closed; open it with OpenAsync first.");
         }
 
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
         if (await input.IsDisabledAsync())
         {
@@ -193,13 +193,13 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
         }
 
         // Enter generates only once the script has attached, which data-ready marks.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         return input;
     }
 
     private async Task<ILocator> ButtonAsync(int index, string part, string name)
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var count = await Outputs.CountAsync();
         if (index < 0 || index >= count)
         {

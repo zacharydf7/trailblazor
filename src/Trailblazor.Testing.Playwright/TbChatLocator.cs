@@ -16,7 +16,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     // A Markdown message's blocks come one to a line, as screen readers hear it.
     private async Task<string[][]> AuthorsAndBodiesAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         return await Element.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[][]>("""
             messages => messages.map(message => {
                 const body = message.querySelector('[data-part=body]');
@@ -44,7 +44,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     /// <summary>Who the chat says is typing, such as <c>"Robin is typing…"</c>, or null when no one is.</summary>
     public async Task<string?> TypingAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var typing = Element.Locator(":scope > [data-part=typing]");
         return await typing.CountAsync() == 0 ? null : (await typing.TextContentAsync())?.Trim();
     }
@@ -131,7 +131,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // A click counts only once the page is interactive, which data-ready marks.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await retry.ClickAsync();
@@ -144,7 +144,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     /// one. A chat without <c>HasOlder</c> or <c>OnLoadOlder</c> throws.</summary>
     public async Task LoadOlderAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var feed = Element.Locator(":scope > [data-part=messages]");
         if (await feed.GetAttributeAsync("data-older") is null)
         {
@@ -153,7 +153,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // The script asks for older messages only once it has attached, which data-ready marks.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             // A feed already at its top fires no scroll event of its own.
@@ -217,7 +217,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
 
     private async Task<ILocator> BoxAsync()
     {
-        await Element.WaitForAsync();
+        await Ready.FoundAsync(Element);
         var input = Element.Locator(":scope > [data-part=composer] > [data-part=input]");
         return await input.CountAsync() > 0 ? input
             : throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
@@ -232,7 +232,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // Enter sends only once the script has attached, which data-ready marks.
-        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Ready.MarkedAsync(Element);
         return input;
     }
 }

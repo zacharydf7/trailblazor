@@ -33,7 +33,7 @@ public sealed class TbTextLocator(ILocator scope, string text)
     {
         if (await Element.GetAttributeAsync("data-measures") is not null)
         {
-            await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Element);
         }
 
         return await Element.EvaluateAsync<bool>("""
@@ -49,7 +49,7 @@ public sealed class TbTextLocator(ILocator scope, string text)
     {
         if (await Element.GetAttributeAsync("data-measures") is not null)
         {
-            await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+            await Ready.MarkedAsync(Element);
         }
 
         return await Element.EvaluateAsync<string>("""

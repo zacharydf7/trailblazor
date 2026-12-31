@@ -3442,6 +3442,19 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public void VirtualList_ShouldFindADrawnItemByItsText_WhenGivenPartOfItInAnyCase()
+    {
+        var list = RenderReports().Tb().VirtualList();
+
+        var first = list.Item("report  1").TextContent;
+        var far = Assert.Throws<InvalidOperationException>(() => list.Item("Report 1000"));
+
+        Assert.Equal("Report 1", first);
+        Assert.Matches("^None of the \\d+ drawn items contains \"Report 1000\", of 1000 in all. .*Playwright",
+            far.Message);
+    }
+
+    [Fact]
     public void VirtualList_ShouldReachEveryItem_WhenThePageIsStatic()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
