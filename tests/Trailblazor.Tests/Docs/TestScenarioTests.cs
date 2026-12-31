@@ -6,14 +6,8 @@ namespace Trailblazor.Tests.Docs;
 
 public class TestScenarioTests : DocsTest
 {
-    // The pages still without a test of their own to show (#696). A page leaves this list when it gets its scenario;
-    // a new page ships with one instead of joining it.
-    private static readonly string[] Owed =
-    [
-        "mention-input", "query-builder", "tour",
-    ];
-
-    // The pages with nothing for a user to do or for a test to check, such as a spacer's, which need no scenario.
+    // The pages with nothing for a user to do or for a test to check, such as a spacer's, which need no scenario. Any
+    // other page ships with one.
     private static readonly string[] NotOwed =
     [
         "kbd", "qr-code", "watermark", "divider", "surface", "stack", "spacer", "field-row", "grid", "masonry",
@@ -24,11 +18,11 @@ public class TestScenarioTests : DocsTest
         new(ExampleCatalog.All.Where(example => example.Scenario is not null).Select(example => example.Name));
 
     [Fact]
-    public void Scenario_ShouldBeOnEveryPageThatIsntOwedOne_WhenTheCatalogIsRead()
+    public void Scenario_ShouldBeOnEveryPageButThoseThatNeedNone_WhenTheCatalogIsRead()
     {
         var without = ExampleCatalog.All.Where(example => example.Scenario is null).Select(example => example.Name);
 
-        Assert.Equal(Owed.Concat(NotOwed).Order(), without.Order());
+        Assert.Equal(NotOwed.Order(), without.Order());
     }
 
     [Theory, MemberData(nameof(WithScenario))]

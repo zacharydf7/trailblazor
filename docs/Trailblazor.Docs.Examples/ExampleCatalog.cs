@@ -13292,6 +13292,8 @@ public static class ExampleCatalog
                 new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
                 new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),
             ],
+            Scenario = new("basic", "it mentions a person and a trail, then takes both out, and checks who the app says "
+                + "is mentioned."),
             TestingTips =
             [
                 "In bUnit, `cut.Tb().MentionInput(label)` finds the field: `TypeAsync(\"Thanks @an\")` types and waits "
@@ -18535,25 +18537,27 @@ public static class ExampleCatalog
                     + "DynamicallyAccessedMemberTypes.PublicProperties, typeof(Address))]` on the constructor of `T`.")
                     { Pitfall = true },
             ],
+            Scenario = new("conditions", "it writes two conditions, joins them with Or and removes one, checking "
+                + "which trails the grid shows after each step."),
             TestingTips =
             [
-                "In Playwright, `page.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing.Playwright` adds "
-                    + "conditions and groups with `AddConditionAsync()` and `AddGroupAsync()`, and "
-                    + "`Condition(1).Select(\"Field\").ChooseAsync(\"Region\")` fills one in. A group is named by its path "
-                    + "of numbers, so `Condition(2, 1)` is the second condition of the first inner group, and "
-                    + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its Not "
-                    + "button. A range's end is `Condition(1).NumberField(\"To\")`, and a `ValueTemplate`'s editor is "
-                    + "found the same way, such as `Condition(1).Autocomplete(\"Value\")`. `RemoveConditionAsync` and "
-                    + "`RemoveGroupAsync` remove them. The add and remove methods and `NotAsync` return once your "
-                    + "`ValueChanged` has finished, and `JoinAsync` and a condition's field helpers wait the same way, "
-                    + "through the field.",
-                "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
-                    + "and the bound `Value` holds the query to assert on.",
-                "`AddConditionAsync`, `AddGroupAsync`, `RemoveConditionAsync`, `RemoveGroupAsync` and `NotAsync` "
-                    + "throw, saying why, when the button they would click is off or isn't there, as in a read-only "
-                    + "builder. In Playwright, the add methods wait for `Fields` to load.",
-                "To test the filter itself, run `ToExpression<T>()` on a list of your own items, or compare "
-                    + "`ToODataFilter<T>()` with the text your API expects; no rendering is needed.",
+                "`QueryBuilder(\"Trail search\")` finds the query builder by its `Label`. `AddGroupAsync()` adds a group "
+                    + "and `RemoveGroupAsync(1)` removes the first one, as `AddConditionAsync()` and "
+                    + "`RemoveConditionAsync(1)` do for conditions.",
+                "A group is named by its path of numbers: `Condition(2, 1)` is the second condition of the first inner "
+                    + "group, `JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its "
+                    + "Not button.",
+                "A condition's fields are found by their labels, such as `Condition(1).NumberField(\"To\")` for the "
+                    + "end of a range. A `ValueTemplate`'s editor is found the same way, such as "
+                    + "`Condition(1).Autocomplete(\"Value\")`.",
+                "In Playwright, the add and remove methods and `NotAsync` return once your `ValueChanged` has "
+                    + "finished. `JoinAsync` and a condition's field helpers wait the same way, through the field.",
+                "The add and remove methods and `NotAsync` throw, saying why, when the button they would click is off "
+                    + "or isn't there, as in a read-only builder. In Playwright, the add methods wait instead while "
+                    + "`Fields` is empty.",
+                "Your bound `Value` holds the query to assert on. To test the filter itself, run `ToExpression<T>()` "
+                    + "on a list of your own items, or compare `ToODataFilter<T>()` with the text your API expects; no "
+                    + "rendering is needed.",
             ],
             Telemetry =
             [
@@ -20468,14 +20472,12 @@ public static class ExampleCatalog
                 + "to the first, checking what each shows, and closes the lightbox."),
             TestingTips =
             [
-                "In Playwright, `page.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing.Playwright` finds the "
-                    + "open lightbox by its title: `NextAsync()`, `ZoomInAsync()` and `RotateRightAsync()` press its "
-                    + "buttons and wait for the change, and `NextAsync()` and `PreviousAsync()` also for your "
-                    + "`ActiveIndexChanged` to finish; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, "
-                    + "`ZoomAsync()` and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with "
-                    + "Escape.",
-                "In bUnit, `cut.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing` does the same, with "
-                    + "`ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` as properties.",
+                "`Lightbox(\"Trail photos\")` finds the open lightbox by its title. `NextAsync()`, `ZoomInAsync()` and "
+                    + "`RotateRightAsync()` press its buttons, and `CloseAsync()` closes it with Escape.",
+                "In bUnit, `ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` read what it shows. In Playwright "
+                    + "they are methods, such as `AltAsync()`.",
+                "In Playwright, the methods that press a button wait for the change to show, and `NextAsync()` and "
+                    + "`PreviousAsync()` also wait for your `ActiveIndexChanged` to finish.",
                 "The images are sized to fit in the browser, so test the fit and the gestures in Playwright.",
             ],
             Telemetry =
@@ -20999,6 +21001,8 @@ public static class ExampleCatalog
                 new("next", "The button to the next step, or Done on the last."),
                 new("skip", "The button that ends the tour early."),
             ],
+            Scenario = new("basic", "it takes the tour to its end, takes it again and skips it, and checks each step's "
+                + "title and what the app is told."),
             TestingTips =
             [
                 "In bUnit, `cut.Tb().Tour()` finds the tour: `NextAsync()`, `BackAsync()` and `SkipAsync()` press its "

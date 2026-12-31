@@ -118,23 +118,12 @@ public partial class ExampleCatalogTests
 
     private const int MaxTestingTipLength = 300;
 
-    // The pages with a tip still to split (#703). A page leaves the list once its tips are short.
-    private static readonly string[] TipsToSplit = ["query-builder", "lightbox"];
-
     // The tips show as a list, so each item stays short enough to read at a glance.
     [Theory, MemberData(nameof(Names))]
     public void Example_ShouldKeepEachTestingTipShort_WhenItsPageListsThem(string name)
     {
-        var tips = ExampleCatalog.Find(name)!.TestingTipsShown;
-
-        if (TipsToSplit.Contains(name))
-        {
-            Assert.Contains(tips, tip => tip.Length > MaxTestingTipLength);
-        }
-        else
-        {
-            Assert.All(tips, tip => Assert.True(tip.Length <= MaxTestingTipLength, tip));
-        }
+        Assert.All(ExampleCatalog.Find(name)!.TestingTipsShown,
+            tip => Assert.True(tip.Length <= MaxTestingTipLength, tip));
     }
 
     [Theory, MemberData(nameof(Names))]

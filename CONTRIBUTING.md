@@ -225,9 +225,8 @@ of a test the suites run:
   package's file, and add a sentence to the scenario saying why the test is in one package alone.
 - The page shows only the test's body, so the body has to read well alone: the bUnit class is a `BunitContext` that
   calls `this.AddTrailblazor()`, and each file holds one test.
-- `TestScenarioTests` lists the pages that have no scenario yet. A page leaves the list when it gets its scenario,
-  and a new page ships with one rather than joining the list. A page with nothing for a user to do or a test to
-  check, such as a spacer's, needs no scenario; `TestScenarioTests` names those pages too.
+- A new page ships with its scenario. Only a page with nothing for a user to do or a test to check, such as a
+  spacer's, needs none; `TestScenarioTests` lists those pages, and fails for any other page without one.
 
 ## Docs checklist
 
