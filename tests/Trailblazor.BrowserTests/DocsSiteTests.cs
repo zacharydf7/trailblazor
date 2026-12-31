@@ -653,7 +653,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
         await Expect(contents).ToHaveAttributeAsync("data-ready", "");
 
-        await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Usage", "Try it", "Filter, select and open",
+        await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Try it", "Usage", "Filter, select and open",
             "Keep what's inside a match", "Multiple selection", "Checkboxes", "Independent checks", "Disabled rows",
             "Item template", "Row classes and attributes", "Rows that read page state", "Items that change often",
             "Flat data", "Data that loads again", "Type-ahead", "Children that load when opened",
@@ -670,16 +670,74 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task ComponentPage_ShouldFoldItsSectionsUnderTheTitle_WhenTheScreenIsNarrow(string browser)
+    public async Task ComponentPage_ShouldShowOnlyTheGroupInView_WhenItsContentsAreGrouped(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/data-grid",
+            new() { ViewportSize = new() { Width = 1600, Height = 900 } }, everyDemo: false);
+        var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
+        await Expect(contents).ToHaveAttributeAsync("data-ready", "");
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Edit rows" })).ToBeHiddenAsync();
+
+        await contents.GetByRole(AriaRole.Link, new() { Name = "Editing" }).ClickAsync();
+
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Edit rows" })).ToBeVisibleAsync();
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Filter menu" })).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ComponentPage_ShouldKeepItsContentsInReach_WhenANarrowScreenIsScrolled(string browser)
     {
         var page = await OpenDocsAsync(browser, "components/tree-view",
+            new() { ViewportSize = new() { Width = 390, Height = 844 } }, everyDemo: false);
+        var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
+        var bar = page.GetByText("On this page");
+        var section = page.Locator("#checkboxes");
+        await Expect(contents).ToBeHiddenAsync();
+        await section.EvaluateAsync("section => section.scrollIntoView()");
+        var top = await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top");
+
+        // A click through the locator would scroll the page first, in WebKit, since the bar is in its scroll padding.
+        var box = (await bar.BoundingBoxAsync())!;
+        await page.Mouse.ClickAsync(box.X + 20, box.Y + box.Height / 2);
+        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Checkboxes" })).ToBeInViewportAsync();
+        Assert.Equal(top, await section.EvaluateAsync<double>("section => section.getBoundingClientRect().top"), 2.0);
+        await contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" }).ClickAsync();
+
+        var heading = page.GetByRole(AriaRole.Heading, new() { Name = "Many rows" });
+        await Expect(contents).ToBeHiddenAsync();
+        await Expect(heading).ToBeFocusedAsync();
+        await Expect(heading).ToBeInViewportAsync();
+        await Expect(bar).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ContentsBar_ShouldCloseAndTakeFocusBack_WhenEscapeIsPressed(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/telemetry",
             new() { ViewportSize = new() { Width = 390, Height = 844 } });
         var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
+        var bar = page.Locator(".docs-article__folded > summary");
+        await bar.ClickAsync();
+        await contents.GetByRole(AriaRole.Link).First.FocusAsync();
+
+        await page.Keyboard.PressAsync("Escape");
 
         await Expect(contents).ToBeHiddenAsync();
-        await page.GetByText("On this page").ClickAsync();
+        await Expect(bar).ToBeFocusedAsync();
+    }
 
-        await Expect(contents.GetByRole(AriaRole.Link, new() { Name = "Checkboxes" })).ToBeVisibleAsync();
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ContentsBar_ShouldClose_WhenThePageIsPressedBesideIt(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/telemetry",
+            new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
+        await page.Locator(".docs-article__folded > summary").ClickAsync();
+        await Expect(contents).ToBeVisibleAsync();
+
+        await page.Locator("h1").ClickAsync();
+
+        await Expect(contents).ToBeHiddenAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -40,7 +40,9 @@ public class MarkdownTests
         Assert.StartsWith($"# {example.Title}\n\n{example.Summary}\n", markdown);
         Assert.All(example.Sections, section =>
         {
-            Assert.Contains($"\n## {section.Title}\n", markdown);
+            // A section in a group is a level below its group's heading.
+            var level = example.Groups.Any(group => group.Sections.Contains(section.Id)) ? "###" : "##";
+            Assert.Contains($"\n{level} {section.Title}\n", markdown);
             // A section with controls shows the markup for their starting values, not the demo that takes them.
             var code = section.Controls is { } controls ? [controls.MarkupFor(controls.Initial)]
                 : section.Sources.Select(source => source.Text.ReplaceLineEndings("\n").Trim());
@@ -100,7 +102,8 @@ public class MarkdownTests
     {
         var markdown = await MarkdownOf("components/dock-manager");
 
-        Assert.Contains("still rendered by this page.\n\nA panel whose own `AllowPopOut` is false", markdown);
+        Assert.Contains("still rendered by this page.\n\n**DockManagerPopOutExample.razor**\n", markdown);
+        Assert.Contains("\n```\n\nA panel whose own `AllowPopOut` is false", markdown);
         Assert.Contains("\nFrom code:\n\n- `PoppedOut` lists the panels that are away", markdown);
         Assert.Contains("\n- `ReturnAsync` brings a panel back.\n", markdown);
         Assert.Contains("\n| When | What happens |\n| --- | --- |\n| The panel's browser window closes, or its Return "

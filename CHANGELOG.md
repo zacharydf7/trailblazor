@@ -197,6 +197,7 @@ they run by version. The docs site's Upgrading page is built from both.
 #### 2027-01-04
 
 - Move keys pressed on a `TbSortable` or `TbKanban` item while it goes to another list, as on a slow connection or while the app saves, are no longer lost. They wait for the app's answer and then move the item on from there. Its handle there gets focus a round trip sooner, and no longer takes it from an item the user has gone on to.
+- A `TbTableOfContents` in an element that scrolls, such as a tall list beside a page, scrolls it to keep the link to the section in view showing, except while the mouse is over it
 
 #### 2027-01-03
 

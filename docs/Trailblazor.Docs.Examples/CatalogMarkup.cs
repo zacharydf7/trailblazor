@@ -32,6 +32,10 @@ public static partial class CatalogMarkup
         return blocks;
     }
 
+    // The blocks a reader needs before a demo: the first one, and the list or table it leads into.
+    public static int LeadCount(IReadOnlyList<CatalogBlock> blocks) =>
+        blocks is [CatalogParagraph paragraph, _, ..] && paragraph.Text.EndsWith(':') ? 2 : 1;
+
     private enum LineKind
     {
         Blank,

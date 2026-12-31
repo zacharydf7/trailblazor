@@ -69,6 +69,37 @@ public class TableOfContentsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldKeepTheMarkedLinkInView_WhenTheyScrollByThemselves(string browser)
+    {
+        var page = await OpenGuideAsync(browser);
+        await Contents(page).EvaluateAsync(
+            "contents => { contents.style.blockSize = '5rem'; contents.style.overflowY = 'auto'; }");
+
+        await Guide(page).EvaluateAsync("guide => guide.scrollTop = guide.scrollHeight");
+
+        await Expect(Link(page, "Camping")).ToHaveAttributeAsync("aria-current", "location");
+        await Expect(Link(page, "Camping")).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
+    // Moving the links under a mouse could swap the one its user is about to press.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldHoldStill_WhenTheMouseIsOverThem(string browser)
+    {
+        var page = await OpenGuideAsync(browser);
+        await Contents(page).EvaluateAsync(
+            "contents => { contents.style.blockSize = '5rem'; contents.style.overflowY = 'auto'; }");
+        await Contents(page).HoverAsync();
+
+        await Guide(page).EvaluateAsync("guide => guide.scrollTop = guide.scrollHeight");
+
+        await Expect(Link(page, "Camping")).ToHaveAttributeAsync("aria-current", "location");
+        Assert.Equal(0, await Contents(page).EvaluateAsync<int>("""
+            contents => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(
+                () => resolve(contents.scrollTop))))
+            """));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TableOfContents_ShouldReportTheSection_WhenAnotherComesIntoView(string browser)
     {
         var page = await OpenAsync(browser, "/examples/table-of-contents");

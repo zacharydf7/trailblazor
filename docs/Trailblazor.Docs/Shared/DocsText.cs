@@ -14,9 +14,11 @@ public static class DocsText
         CatalogMarkup.Blocks(text) is [CatalogParagraph paragraph] ? Inline(paragraph.Text) : Blocks(text);
 
     // Text for a place that holds blocks, such as a section: each paragraph a TbText, each list and table its own.
-    public static RenderFragment Blocks(string text) => builder =>
+    public static RenderFragment Blocks(string text) => Blocks(CatalogMarkup.Blocks(text));
+
+    public static RenderFragment Blocks(IEnumerable<CatalogBlock> blocks) => builder =>
     {
-        foreach (var block in CatalogMarkup.Blocks(text))
+        foreach (var block in blocks)
         {
             switch (block)
             {

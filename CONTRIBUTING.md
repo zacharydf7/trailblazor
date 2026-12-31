@@ -131,6 +131,14 @@ with an id, a title, a sentence or two and its own example component. The page s
 and its code on request, and lists the sections under "On this page". Demos sit centered in their frame; set `FullWidth`
 on an entry whose demos need the frame's width, such as a grid or a layout component.
 
+- The first section opens the page, before Usage, so it shows the component's most common use.
+- A section's first paragraph shows above its demo, along with the list or table it leads into when it ends with a
+  colon. The rest shows below the demo. Put what a reader needs to try the demo in the first paragraph, along with any
+  caveat that would cost them.
+- A page too long to scan gets `Groups`: the sections after the first, gathered by task, each group under a heading and
+  a sentence of its own. "On this page" then lists the groups, and the sections of only the group in view. A test checks
+  that every section is in one group.
+
 A demo mounts once its frame is in view or within a screen below it, after scrolling rests, so a page with many
 sections appears right away; until then the frame holds its place. An example mustn't assume it renders with the page.
 A link to a section mounts that section's demo at once, printing mounts them all, and the `preview/<name>/<section>`
@@ -147,14 +155,16 @@ test output.
 The rest of the page comes from the entry's other slots. `Api`, `WhenToUse`, `Related`, `Accessibility`, `Blocks`,
 `Target`, `Modes` and `BeforeInteractive` are required. So is `AppDuties`, except on a field's page, which gets the
 shared duty; a layout piece's says "Nothing" and why. Every other slot is optional, and an empty one renders
-nothing. "On this page" lists every H2 section, leaving out Notes and limitations when it's empty. The H3s under
+nothing. "On this page" lists every H2 section, leaving out Notes and limitations when it's empty, and each group's
+sections. On a narrow screen it's a bar that stays under the header, so it's in reach anywhere on the page. The H3s under
 Usage, Accessibility and Testing have ids of their own, such as `#keyboard` and `#whole-test`, for linking. The page
 shows the slots in this order:
 
 | Slot | Shown under | Holds |
 | --- | --- | --- |
+| `Sections`, the first | Its own heading | The most common use, with its demo |
 | `WhenToUse`, `WhenNotToUse` | Usage | When it fits, and which look-alike to use instead, linked |
-| `Sections` | A heading each | One feature each, with its demo |
+| `Sections`, the rest | A heading each, under its group's when the entry has `Groups` | One feature each, with its demo |
 | `Pattern` | Accessibility | The WAI-ARIA Authoring Practices pattern it follows, by name and URL |
 | `NoPattern` | Accessibility | Why no Authoring Practices pattern fits, for a component whose role usually has one |
 | `Keyboard` | Accessibility: Keyboard | Keys per action, grouped by `When` |

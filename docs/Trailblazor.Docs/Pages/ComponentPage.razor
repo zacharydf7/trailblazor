@@ -5,10 +5,21 @@
 {
     <PageTitle>@example.Title · Trailblazor</PageTitle>
     @* Keyed, so the next component starts with its code hidden and its contents folded. *@
-    <DocsArticle @key="example.Name">
+    <DocsArticle @key="example.Name" Class="@(example.Groups.Count > 0 ? "docs-article--grouped" : null)">
+        <Links><a href="@($"components/{example.Name}/api")">API reference</a></Links>
         <Contents>
+            <TbTableOfContentsItem TargetId="@example.Sections[0].Id" Text="@example.Sections[0].Title" />
             <TbTableOfContentsItem TargetId="usage" Text="Usage" />
-            @foreach (var section in example.Sections)
+            @foreach (var group in example.Groups)
+            {
+                <TbTableOfContentsItem TargetId="@group.Id" Text="@group.Title">
+                    @foreach (var section in SectionsOf(example, group))
+                    {
+                        <TbTableOfContentsItem TargetId="@section.Id" Text="@section.Title" />
+                    }
+                </TbTableOfContentsItem>
+            }
+            @foreach (var section in UngroupedSections(example))
             {
                 <TbTableOfContentsItem TargetId="@section.Id" Text="@section.Title" />
             }
@@ -26,6 +37,8 @@
             <ComponentHeader Example="example" />
         </Header>
         <ChildContent>
+            @SectionBody(example, example.Sections[0])
+
             <DocsHeading Id="usage" Text="Usage" Class="docs-section" />
             <DocsHeading Id="when-to-use" Text="When to use" Level="TextElement.H3" TextStyle="TextStyle.Subtitle" />
             @Notes("When to use", example.WhenToUse)
@@ -36,11 +49,18 @@
                 @Notes("When not to use", example.WhenNotToUse)
             }
 
-            @foreach (var section in example.Sections)
+            @foreach (var group in example.Groups)
             {
-                <DocsHeading Id="@section.Id" Text="@section.Title" Class="docs-section" />
-                @DocsText.Blocks(section.Description)
-                <ExampleFrame Name="@example.Name" Section="section" FullWidth="example.FullWidth" />
+                <DocsHeading Id="@group.Id" Text="@group.Title" Class="docs-section" />
+                <TbText>@group.Description</TbText>
+                @foreach (var section in SectionsOf(example, group))
+                {
+                    @SectionBody(example, section, TextElement.H3)
+                }
+            }
+            @foreach (var section in UngroupedSections(example))
+            {
+                @SectionBody(example, section)
             }
 
             <DocsHeading Id="accessibility" Text="Accessibility" Class="docs-section" />
@@ -218,7 +238,7 @@
                 <DocsHeading Id="whole-test" Text="A whole test" Level="TextElement.H3"
                              TextStyle="TextStyle.Subtitle" />
                 <TbText>
-                    @DocsText.Render($"The test covers the example under [{SectionTitle(example, scenario)}]"
+                    @DocsText.Render($"The test covers the example under [{SectionOf(example, scenario.Section).Title}]"
                         + $"(components/{example.Name}#{scenario.Section}): {scenario.Checks}")
                 </TbText>
                 @if (scenario.WithoutHelpers)
@@ -277,8 +297,15 @@ else
     [Parameter]
     public string Name { get; set; } = "";
 
-    private static string SectionTitle(Example example, TestScenario scenario) =>
-        example.Sections.Single(section => section.Id == scenario.Section).Title;
+    private static ExampleSection SectionOf(Example example, string id) =>
+        example.Sections.Single(section => section.Id == id);
+
+    private static IEnumerable<ExampleSection> SectionsOf(Example example, SectionGroup group) =>
+        group.Sections.Select(id => SectionOf(example, id));
+
+    // The first section opens the page, and on a page with groups every other one is in a group.
+    private static IEnumerable<ExampleSection> UngroupedSections(Example example) =>
+        example.Groups.Count > 0 ? [] : example.Sections.Skip(1);
 
     private static string BunitSetup(TestScenario scenario) => $"From the library's own bUnit suite, {Using(scenario)} "
         + "`Trailblazor.Testing`. The test's class is a `BunitContext` that calls `this.AddTrailblazor()`.";
@@ -297,6 +324,28 @@ else
     private static RenderFragment RightToLeft(Example example) => example.RightToLeftKeys is { } swapped
         ? @<TbText>Right to left: @DocsText.Render(swapped)</TbText>
         : _ => { };
+
+    // What a reader needs first comes before the demo, and the rest of the section's text after it.
+    private static RenderFragment SectionBody(Example example, ExampleSection section,
+        TextElement level = TextElement.H2)
+    {
+        var blocks = CatalogMarkup.Blocks(section.Description);
+        var lead = CatalogMarkup.LeadCount(blocks);
+        return @<text>
+            @if (level == TextElement.H2)
+            {
+                <DocsHeading Id="@section.Id" Text="@section.Title" Class="docs-section" />
+            }
+            else
+            {
+                <DocsHeading Id="@section.Id" Text="@section.Title" Level="level" TextStyle="TextStyle.Subtitle"
+                             Class="docs-subsection" />
+            }
+            @DocsText.Blocks(blocks.Take(lead))
+            <ExampleFrame Name="@example.Name" Section="section" FullWidth="example.FullWidth" />
+            @DocsText.Blocks(blocks.Skip(lead))
+        </text>;
+    }
 
     // A list of catalog notes, named so a test and a screen reader can tell the lists apart.
     private static RenderFragment Notes(string name, IReadOnlyList<string> notes) =>

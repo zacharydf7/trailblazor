@@ -79,12 +79,31 @@ export function attachTableOfContents(root, events) {
             }
         }, settleDelay);
     };
+    // Contents that scroll by themselves, as a long list beside the page does, keep the marked link in view, with room
+    // for the link before or after it. They hold still under a mouse, whose user may be about to press a link.
+    const reveal = section => {
+        const link = section && links().find(link => link.dataset.target === section.id);
+        const list = link ? scrollerOf(link) : null;
+        if (!list || list.contains(section) || list.matches(':hover') && matchMedia('(hover: hover)').matches) {
+            return;
+        }
+
+        const box = list.getBoundingClientRect();
+        const { top, bottom, height } = link.getBoundingClientRect();
+        if (top - height < box.top) {
+            list.scrollTop -= box.top - top + height;
+        } else if (bottom + height > box.bottom) {
+            list.scrollTop += bottom - box.bottom + height;
+        }
+    };
     let reported;
     const update = () => {
-        const id = (followed?.isConnected ? followed : inView())?.id ?? null;
+        const section = (followed?.isConnected ? followed : inView()) ?? null;
+        const id = section?.id ?? null;
         if (id !== reported) {
             reported = id;
-            callDotNet(events, 'OnActive', id);
+            // Marking a link can change the list's layout, so it scrolls once the link is marked.
+            callDotNet(events, 'OnActive', id).then(() => reveal(section));
         }
     };
     const frame = frames(root, update);

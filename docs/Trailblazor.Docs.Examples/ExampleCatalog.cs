@@ -192,8 +192,11 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     // A demo that needs the frame's whole width, such as a grid; others sit centered in it.
     public bool FullWidth { get; init; }
 
-    // One section per feature.
+    // One section per feature. The first is the page's main example, shown right after its header.
     public required IReadOnlyList<ExampleSection> Sections { get; init; }
+
+    // On a long page, the sections after the first, gathered by task under headings of their own.
+    public IReadOnlyList<SectionGroup> Groups { get; init; } = [];
 
     public IReadOnlyList<ExampleSource> Sources => [.. Sections.SelectMany(section => section.Sources)];
 }
@@ -222,6 +225,9 @@ public sealed record ExampleSection(string Id, string Title, string Description,
 
     public IReadOnlyList<ExampleSource> Sources => [.. new[] { Component }.Concat(Parts).Select(ExampleSource.Of)];
 }
+
+// Sections that serve one task, by their ids in the page's order, under a heading and a sentence on what they cover.
+public sealed record SectionGroup(string Id, string Title, string Description, params string[] Sections);
 
 // An ARIA role, as Playwright's AriaRole names it apart from case, and the accessible name of the component in the
 // example; or its text, for a role that takes no name from its content.
@@ -22748,6 +22754,38 @@ public static class ExampleCatalog
             Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu", "query-builder",
                 "sortable"],
             Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
+            Groups =
+            [
+                new("sorting-and-paging", "Sorting and paging", "Let people sort by a column and move between pages, "
+                    + "and link to a page of rows in the order they chose.", "sort-page-and-select", "links"),
+                new("filtering-and-search", "Filtering and search", "Filter by column from fields under the headers or "
+                    + "menus in them, search every column at once, or let people build a query.", "filter", "filter-menu",
+                    "filter-blank", "filter-by", "search", "query"),
+                new("selection", "Selection", "Let people choose one row, several, or a range of cells.", "row-click",
+                    "select-all-pages", "row-rules", "focus-select", "cell-selection"),
+                new("column-layout", "Column layout", "Set how wide each column is and how it reads, and what happens "
+                    + "when the columns don't all fit.", "columns", "long-text", "header-bands", "pinned-columns",
+                    "resize-columns", "stack-below"),
+                new("rows-and-cells", "Rows and cells", "Give rows actions, details and styles of their own, and let "
+                    + "people move them.", "action-column", "context-menu", "detail-rows", "row-classes", "page-state",
+                    "grid-lines", "pinned-rows", "merged-cells", "cell-navigation", "reorder-rows", "move-group"),
+                new("editing", "Editing", "Edit one cell, one row or a form at a time, or collect many changes and save "
+                    + "them together.", "edit-cells", "custom-editor", "edit-rows", "edit-forms", "edit-button",
+                    "batch-editing", "add-rows", "delete-rows", "paste", "undo", "row-version"),
+                new("grouping-and-totals", "Grouping and totals", "Gather rows under headings by a column's value, and "
+                    + "add up their numbers.", "group-rows", "group-levels", "group-template", "totals"),
+                new("height-and-virtualization", "Height and virtualization", "Give the grid a height of its own, and "
+                    + "draw only the rows and columns in view when there are many.", "height", "fill", "virtual-rows",
+                    "many-rows", "virtual-columns", "virtual-add", "virtual-details"),
+                new("data-from-a-server", "Data from a server", "Load only the rows the grid shows, sorted and filtered "
+                    + "by the server.", "server-data", "uncounted-rows", "select-matching", "server-groups",
+                    "virtual-groups", "replace-item", "prerendered-rows"),
+                new("toolbar-and-export", "Toolbar, export and saved views", "Put controls above the rows, download the "
+                    + "rows as a file, and keep the view a person set up.", "toolbar", "export", "save-state"),
+                new("states-and-text", "States and built-in text", "Choose what shows while rows load, when there are "
+                    + "none and when loading fails, and reword the grid's own text.", "empty", "loading", "failed-load",
+                    "failed-content", "labels"),
+            ],
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -25317,7 +25355,9 @@ public static class ExampleCatalog
             [
                 new("sections", "Sections and nesting", "Each `TbTableOfContentsItem` links to the element with its "
                     + "`TargetId`, and an item inside another makes a nested list. The link to the section in view is "
-                    + "marked as the page, or a scrolling panel, scrolls.", typeof(TableOfContentsExample)),
+                    + "marked as the page, or a scrolling panel, scrolls. When the contents are longer than the space "
+                    + "beside the page, put them in an element with a height and `overflow-y: auto`: it scrolls to keep "
+                    + "the marked link in view.", typeof(TableOfContentsExample)),
                 new("active", "Knowing the section in view", "`ActiveKeyChanged` gives you a section's id when a table "
                     + "of contents marks it as the section in view, and null when none is. Here the example shows the "
                     + "section's title for its id.", typeof(TableOfContentsActiveExample)),

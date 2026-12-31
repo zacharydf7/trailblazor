@@ -15,6 +15,45 @@ public class ComponentPageTests : DocsTest
     public static TheoryData<string> WithSwappedKeys =>
         new(ExampleCatalog.All.Where(example => example.RightToLeftKeys is not null).Select(example => example.Name));
 
+    [Fact]
+    public void ComponentPage_ShouldOpenWithItsFirstExampleThenItsUsage_WhenRendered()
+    {
+        var cut = ComponentPage("button");
+        var sections = ExampleCatalog.Find("button")!.Sections;
+
+        Assert.Equal([sections[0].Title, "Usage", sections[1].Title], Texts(cut.FindAll("h2")).Take(3));
+        Assert.Equal([sections[0].Title, "Usage", sections[1].Title],
+            Texts(cut.FindAll(".docs-article__rail nav a")).Take(3));
+    }
+
+    [Fact]
+    public void ComponentPage_ShouldPutWhatFollowsTheFirstParagraphAfterTheDemo_WhenASectionHasMore()
+    {
+        var cut = ComponentPage("button");
+
+        var section = cut.Find("#loading").ParentElement!;
+
+        Assert.Equal("P", section.NextElementSibling!.TagName);
+        Assert.Contains("docs-example", section.NextElementSibling.NextElementSibling!.ClassName);
+        Assert.Equal("P", section.NextElementSibling.NextElementSibling.NextElementSibling!.TagName);
+    }
+
+    [Fact]
+    public void ComponentPage_ShouldGatherItsSectionsUnderTheirGroups_WhenTheEntryHasSome()
+    {
+        var cut = ComponentPage("data-grid");
+        var group = ExampleCatalog.Find("data-grid")!.Groups[0];
+
+        var heading = cut.Find($"h2#{group.Id}");
+        var listed = cut.FindAll($".docs-article__rail li:has(> [data-target={group.Id}]) li a");
+
+        Assert.Equal(group.Title, heading.TextContent.Trim());
+        Assert.Equal(group.Description, heading.ParentElement!.NextElementSibling!.TextContent.Trim());
+        Assert.Equal(group.Sections, cut.FindAll(".docs-subsection > h3").Take(group.Sections.Length)
+            .Select(section => section.Id));
+        Assert.Equal(group.Sections, listed.Select(link => link.GetAttribute("data-target")));
+    }
+
     [Theory, MemberData(nameof(WithSwappedKeys))]
     public void ComponentPage_ShouldSayWhichKeysSwapRightToLeft_WhenTheComponentHasSome(string name)
     {
@@ -219,7 +258,7 @@ public class ComponentPageTests : DocsTest
             rows.Select(row => row.QuerySelector("th")!.TextContent));
         Assert.Equal(dialog.DataParts.Select(part => part.Description),
             rows.Select(row => row.QuerySelector("td")!.TextContent));
-        var rail = Texts(cut.FindAll(".docs-article__rail a"));
+        var rail = Texts(cut.FindAll(".docs-article__rail nav a"));
         Assert.Equal("Anatomy", rail[0]);
         Assert.Equal("Parts", rail[^1]);
     }
@@ -235,7 +274,7 @@ public class ComponentPageTests : DocsTest
     [Fact]
     public void ApiPage_ShouldListEachTypesGroupsUnderItInTheContents_WhenOpened()
     {
-        var rail = ApiPage("button").Find(".docs-article__rail");
+        var rail = ApiPage("button").Find(".docs-article__rail nav");
 
         Assert.Equal(["TbButton", "Parameters", "Content", "Events", "Methods"],
             Texts(rail.QuerySelectorAll("a")).Take(5));

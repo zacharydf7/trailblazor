@@ -1,16 +1,14 @@
-@* A wide screen keeps the page's contents beside it; a narrow one folds them above the text. *@
+@* A wide screen keeps the page's contents beside it; a narrow one folds them into a bar that stays under the header. *@
 <div class="docs-article @Class">
     <div class="docs-article__body">
         @Header
         <details class="docs-article__folded">
             <summary>On this page</summary>
-            <TbTableOfContents>@Contents</TbTableOfContents>
+            <div class="docs-article__panel">@ContentsWithLinks</div>
         </details>
         @ChildContent
     </div>
-    <div class="docs-article__rail">
-        <TbTableOfContents>@Contents</TbTableOfContents>
-    </div>
+    <div class="docs-article__rail">@ContentsWithLinks</div>
 </div>
 
 @code {
@@ -26,7 +24,19 @@
     [Parameter]
     public RenderFragment? Contents { get; set; }
 
+    /// <summary>A link to the page's other view, such as its API reference, shown above the contents.</summary>
+    [Parameter]
+    public RenderFragment? Links { get; set; }
+
     /// <summary>More classes for the article, such as <c>docs-article--guide</c>.</summary>
     [Parameter]
     public string? Class { get; set; }
+
+    private RenderFragment ContentsWithLinks => @<text>
+        @if (Links is not null)
+        {
+            <p class="docs-article__links">@Links</p>
+        }
+        <TbTableOfContents>@Contents</TbTableOfContents>
+    </text>;
 }

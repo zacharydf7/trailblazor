@@ -22,12 +22,25 @@ public partial class ExampleCatalogTests
     [Theory, MemberData(nameof(Names))]
     public void Example_ShouldGiveEachSectionAnIdOfItsOwn_WhenInTheCatalog(string name)
     {
-        var ids = ExampleCatalog.Find(name)!.Sections.Select(section => section.Id).ToList();
+        var example = ExampleCatalog.Find(name)!;
+        List<string> ids = [.. example.Sections.Select(section => section.Id),
+            .. example.Groups.Select(group => group.Id)];
 
         Assert.Equal(ids.Count, ids.Distinct().Count());
         Assert.Empty(ids.Intersect(["usage", "when-to-use", "when-not-to-use", "accessibility", "keyboard", "labeling",
             "announcements", "what-it-does", "app-duties", "before-interactive", "notes", "telemetry", "design-tokens",
             "testing", "finding-it", "whole-test", "testing-tips", "related"]));
+    }
+
+    // The page shows a grouped entry's sections through its groups, so one left out would never show.
+    [Fact]
+    public void Example_ShouldPutEachSectionAfterTheFirstInOneGroup_WhenItHasGroups()
+    {
+        var grouped = ExampleCatalog.All.Where(example => example.Groups.Count > 0).ToList();
+
+        Assert.NotEmpty(grouped);
+        Assert.All(grouped, example => Assert.Equal(example.Sections.Skip(1).Select(section => section.Id).Order(),
+            example.Groups.SelectMany(group => group.Sections).Order()));
     }
 
     [Theory, MemberData(nameof(Names))]

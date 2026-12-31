@@ -148,11 +148,11 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenDocsAsync(browser, "components/data-grid", everyDemo: false);
         await Expect(page.Locator(".docs-example__demo").First).Not.ToHaveAttributeAsync("data-waiting", "");
 
-        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Built-in text" })
+        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "States and built-in text" })
             .ClickAsync();
 
-        await SettleAsync(page, "labels");
-        Assert.InRange(await OffsetFromTheLinkAsync(page, "labels"), -2, 2);
+        await SettleAsync(page, "states-and-text");
+        Assert.InRange(await OffsetFromTheLinkAsync(page, "states-and-text"), -2, 2);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -162,13 +162,13 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator(".docs-example__demo").First).Not.ToHaveAttributeAsync("data-waiting", "");
         var main = (await page.Locator(".docs-main").BoundingBoxAsync())!;
 
-        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Built-in text" })
+        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "States and built-in text" })
             .ClickAsync();
         await page.Mouse.MoveAsync(main.X + main.Width / 2, 400);
         await page.Mouse.WheelAsync(0, -600);
 
-        await SettleAsync(page, "labels");
-        Assert.True(Math.Abs(await OffsetFromTheLinkAsync(page, "labels")) > 2,
+        await SettleAsync(page, "states-and-text");
+        Assert.True(Math.Abs(await OffsetFromTheLinkAsync(page, "states-and-text")) > 2,
             "The page should stay where the wheel took it, not go back to the linked section.");
     }
 
@@ -177,7 +177,9 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task RailLink_ShouldLeaveThePageWhereTheReaderTookIt_WhenAGuideIsScrolledWithoutInputThenResized(
         string browser)
     {
-        var page = await OpenDocsAsync(browser, "guides/telemetry", everyDemo: false);
+        // Wide enough that the resize keeps the same layout, so only going back to the section could move the page.
+        var page = await OpenDocsAsync(browser, "guides/telemetry",
+            new() { ViewportSize = new() { Width = 1500, Height = 720 } }, everyDemo: false);
         await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Log events" }).ClickAsync();
         await SettleAsync(page, "log-events");
 
