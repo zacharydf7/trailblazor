@@ -720,11 +720,13 @@ public class TbRibbonTests : BunitContext
     {
         var cut = RenderContextTabs(("Home", null));
 
-        cut.Render(parameters => parameters.Add(ribbon => ribbon.Labels, new RibbonLabels { ContextTab = "{2}" })
-            .Add(ribbon => ribbon.ChildContent, ContextTabs(("Home", null), ("Layout", "Table tools"))));
+        // Render throws the failure when it reaches the renderer that soon.
+        var thrown = Record.Exception(() => cut.Render(parameters => parameters
+            .Add(ribbon => ribbon.Labels, new RibbonLabels { ContextTab = "{2}" })
+            .Add(ribbon => ribbon.ChildContent, ContextTabs(("Home", null), ("Layout", "Table tools")))));
 
         // The announcement is made after the render, so the failure reaches the renderer rather than being lost.
-        var failure = await Renderer.UnhandledException.WaitAsync(TimeSpan.FromSeconds(5),
+        var failure = thrown ?? await Renderer.UnhandledException.WaitAsync(TimeSpan.FromSeconds(5),
             Xunit.TestContext.Current.CancellationToken);
         Assert.IsType<FormatException>(failure);
     }
