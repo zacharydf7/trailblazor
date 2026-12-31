@@ -12133,9 +12133,17 @@
         color: var(--tb-color-text);
     }
 
-    /* On its way to InitialIndex, the list keeps its place in the layout, so it can be scrolled, but isn't seen. */
+    /* On its way to InitialIndex, the list keeps its place in the layout, so it can be scrolled, but isn't seen. If the
+       script that scrolls it hasn't arrived after a few seconds, it shows from the start. */
     .tb-virtual-list[data-positioning] {
         visibility: hidden;
+        animation: tb-virtual-list-late 0s 5s forwards;
+    }
+
+    @keyframes tb-virtual-list-late {
+        to {
+            visibility: visible;
+        }
     }
 
     .tb-virtual-list--scrolls {

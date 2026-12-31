@@ -98,6 +98,35 @@ public class ScriptWaitTests : BunitContext
     }
 
     [Fact]
+    public void Overlay_ShouldMakeOneLayer_WhenItRendersAgainBeforeItsScriptArrives()
+    {
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "dismissable-layer.js", arrival.Task));
+        var cut = Render<TbOverlay>(parameters => parameters.Add(overlay => overlay.Open, true)
+            .Add(overlay => overlay.CloseOnClick, true));
+
+        cut.Render();
+        cut.Render();
+        arrival.SetResult();
+
+        cut.WaitForAssertion(() => JSInterop.VerifyInvoke("createDismissableLayer", calledTimes: 1));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Chip_ShouldBeRemoved_WhenTheScriptThatMovesFocusCantBeLoaded(bool timedOut)
+    {
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "chip-group.js", Task.FromException(
+            timedOut ? new TaskCanceledException() : new JSException("Failed to fetch the module."))));
+        var removed = 0;
+        var cut = Render<TbChipGroup>(parameters => parameters.Add(group => group.AriaLabel, "Tags")
+            .AddChildContent<TbChip>(chip => chip.AddChildContent("Muddy").Add(tag => tag.OnRemove, () => removed++)));
+
+        await cut.Tb().Chip("Muddy").RemoveAsync();
+
+        Assert.Equal(1, removed);
+    }
+
+    [Fact]
     public async Task Popover_ShouldNotWait_WhenNothingListensForItsToggles()
     {
         // The script never attaches, so a wait would take bUnit's whole timeout.
@@ -142,14 +171,14 @@ public class ScriptWaitTests : BunitContext
     }
 
     [Fact]
-    public async Task DataGrid_ShouldEndTheWaitToScroll_WhenItsScriptFailsToLoad()
+    public async Task DataGrid_ShouldEndTheWaitToScroll_WhenTheCircuitIsGoneBeforeItsScriptAttaches()
     {
         var arrival = new TaskCompletionSource();
         Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "data-grid.js", arrival.Task));
         var cut = RenderVirtualGrid();
         var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South"));
 
-        arrival.SetException(new JSException("The script couldn't be loaded."));
+        arrival.SetException(new JSDisconnectedException("The circuit is gone."));
 
         await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
     }

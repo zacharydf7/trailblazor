@@ -121,7 +121,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private ElementReference _table;
     private ElementReference _body;
     private IJSObjectReference? _handle;
-    // Completes once the script has attached or failed to, for a ScrollToAsync called before then.
+    // Completes once the script has attached, or the grid or its circuit is gone, for a ScrollToAsync called before then.
     private readonly TaskCompletionSource _attached = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IJSObjectReference? _reorder;
     private DotNetObjectReference<SortableEvents>? _moveEvents;

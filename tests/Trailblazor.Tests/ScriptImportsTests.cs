@@ -20,6 +20,27 @@ public partial class ScriptImportsTests
         Assert.Empty(missing);
     }
 
+    // Components and apps reach the first two through services whose calls throw when a script can't be loaded, and a
+    // blocking focus scope that goes before the third arrives would keep holding Tab.
+    [Theory, InlineData("theme.js"), InlineData("browser.js"), InlineData("blocking-region.js")]
+    public void Initializer_ShouldImportTheScript_WhenItMustNotArriveLate(string script) =>
+        Assert.Contains(new Uri(Initializer, script), ImportsOf(Initializer));
+
+    // The loader tries a script again when it can't be loaded; a component that imported one itself would end the
+    // circuit. The PDF viewer can't use the loader from its own package, so it has its own retry.
+    [Fact]
+    public void Components_ShouldImportScriptsThroughTheLoader_WhenTheyNeedOne()
+    {
+        var source = Path.Combine(Repository.Root, "src");
+        var importers = Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories)
+            .Where(file => Path.GetExtension(file) is ".cs" or ".razor")
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Contains("obj"))
+            .Where(file => File.ReadAllText(file).Contains("\"import\"", StringComparison.Ordinal))
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal);
+
+        Assert.Equal(["JsModuleLoader.cs", "ViewerBackend.cs"], importers);
+    }
+
     // The modules a script imports, as the browser resolves them against the script's served address.
     private static IEnumerable<Uri> ImportsOf(Uri script)
     {

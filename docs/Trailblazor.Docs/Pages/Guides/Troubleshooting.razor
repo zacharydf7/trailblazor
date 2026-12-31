@@ -276,6 +276,32 @@
             management</a> shows how to keep it longer or across servers.
         </TbText>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A menu, picker or other component does nothing for a while, and the log says its script couldn't be loaded
+        </TbText>
+        <TbText>
+            The browser asked for a component's script and got an error or no answer, as on a poor connection or while
+            the app is being deployed. The component waits, and the rest of the page goes on working. Trailblazor tries
+            the script again after 1 second, then 2, then 4 and so on, up to a minute apart, and the component starts to
+            work once it arrives. The log says so once for each script in a session, as event <code>48000</code>, or for
+            each PDF viewer, as <code>49902</code>.
+        </TbText>
+        <TbText>
+            If it never arrives, find the script's request on the Network tab of the browser's developer tools, which
+            shows its full address and the answer it got. Each further try adds <code>?retry=1</code>,
+            <code>?retry=2</code> and so on, because an older browser never asks for a failed address again. An ad
+            blocker, a proxy or a content security policy can block a script.
+        </TbText>
+        <TbText>
+            Reload a WebAssembly page that stayed open while the app was deployed with another version of Trailblazor,
+            since the script it gets on a further try is that version's.
+        </TbText>
+        <TbText>
+            A method that the app awaits for a result, such as a chart's <code>ToPngAsync</code>, doesn't wait for the
+            script. It throws a <code>JSException</code>, or a <code>TaskCanceledException</code> when the browser
+            doesn't answer in time.
+        </TbText>
+
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
             <li><a href="guides/getting-started">Getting started</a>: set up an app and check that it works.</li>

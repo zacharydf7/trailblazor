@@ -20,6 +20,11 @@ const focusWatchLimit = 10000;
 const trappedScopes = [];
 
 export function createFocusScope(container, options) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (!container) {
+        return null;
+    }
+
     // Safari leaves focus on the page when a button opens the scope, so the button pressed is where focus goes back.
     let previouslyFocused = focusOrigin(container.ownerDocument);
     // What had the focus as the newest hold on this scope started, and whether that was inside the scope.

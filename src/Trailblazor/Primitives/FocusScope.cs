@@ -12,12 +12,13 @@ internal sealed class FocusScope : IAsyncDisposable
 
     private FocusScope(IJSObjectReference handle) => _handle = handle;
 
-    public static async Task<FocusScope> CreateAsync(JsModuleLoader modules, ElementReference container,
+    // Null when the container left the page before the script could start.
+    public static async Task<FocusScope?> CreateAsync(JsModuleLoader modules, ElementReference container,
         FocusScopeOptions options)
     {
         var module = await modules.ImportAsync(ModulePath);
-        var handle = await module.InvokeAsync<IJSObjectReference>("createFocusScope", container, options);
-        return new FocusScope(handle);
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createFocusScope", container, options);
+        return handle is null ? null : new FocusScope(handle);
     }
 
     public ValueTask FocusMarkedIfUnmovedAsync() => _handle.InvokeVoidAsync("focusMarkedIfUnmoved");

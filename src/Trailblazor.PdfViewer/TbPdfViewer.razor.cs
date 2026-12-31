@@ -508,7 +508,8 @@ public partial class TbPdfViewer
             }
             return;
         }
-        var factory = Services.GetService<IViewerBackendFactory>() ?? new JsViewerBackendFactory(JS);
+        var factory = Services.GetService<IViewerBackendFactory>() ?? new JsViewerBackendFactory(JS,
+            Services.GetService<TimeProvider>(), Services.GetService<ILogger<TbPdfViewer>>());
         _sentOptions = CurrentOptions;
         _sentSubscriptions = CurrentSubscriptions;
         // Attaching releases what it set up itself if the viewer is disposed meanwhile, and then returns null.

@@ -12,6 +12,11 @@ const takesEscape = open => open.localName !== 'dialog' || open.matches(':modal,
     || open.contains(open.ownerDocument.activeElement);
 
 export function createDismissableLayer(element, trigger, dotNetReference) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (!element) {
+        return null;
+    }
+
     const layer = { element, trigger, dotNetReference, dismissPending: false, dispose };
     if (layers.length === 0) {
         document.addEventListener('keydown', onKeyDown);

@@ -24,7 +24,7 @@ internal sealed class DismissableLayer : ScriptListener, IAsyncDisposable
     {
         var dismissableLayer = new DismissableLayer(onDismiss, onException);
         var module = await modules.ImportAsync(ModulePath);
-        dismissableLayer._handle = await module.InvokeAsync<IJSObjectReference>("createDismissableLayer", layer,
+        dismissableLayer._handle = await module.InvokeAsync<IJSObjectReference?>("createDismissableLayer", layer,
             trigger, dismissableLayer._reference);
         return dismissableLayer;
     }

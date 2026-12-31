@@ -129,6 +129,11 @@ const compile = (character, pattern) => {
 };
 
 export function createMask(input, patterns, appTokens) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (!input) {
+        return null;
+    }
+
     const tokens = new Map(Object.entries({ ...builtIn, ...appTokens }).map(([character, [pattern, change]]) =>
         [character, { pattern: compile(character, pattern), change }]));
     const masks = patterns.map(pattern => parse(pattern, tokens));

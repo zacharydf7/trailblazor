@@ -521,7 +521,7 @@ public partial class TbFileUpload
 
         if (firstRender && RendererInfo.IsInteractive)
         {
-            // Loaded ahead, so OpenAsync is one call within the click's time limit; a failed load retries on that call.
+            // Loaded ahead, so OpenAsync is one call within the click's time limit.
             _ = Modules.ImportAsync(Script);
         }
 

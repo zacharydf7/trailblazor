@@ -16,4 +16,8 @@ internal static partial class PdfViewerLog
         + "it, because the stream can't seek. Return a stream that can, such as a FileStream, from the function given "
         + "to PdfSource.FromStream, so the browser fetches only the parts it needs.")]
     public static partial void StreamLoadedWhole(this ILogger logger, long size);
+
+    [LoggerMessage(49902, LogLevel.Warning, "The browser couldn't load {Script}, so TbPdfViewer can't open a "
+        + "document yet. It tries again until the script loads.")]
+    public static partial void ScriptNotLoaded(this ILogger logger, Exception exception, string script);
 }

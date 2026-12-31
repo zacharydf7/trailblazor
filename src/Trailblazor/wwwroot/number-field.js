@@ -216,6 +216,11 @@ function fitStepButtons(control) {
 }
 
 export function watchWidth(input) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (!input) {
+        return null;
+    }
+
     const control = input.closest('[data-part="control"]');
     fits.observe(control);
     // A clear button that comes or goes changes the input's room but not the box's size.

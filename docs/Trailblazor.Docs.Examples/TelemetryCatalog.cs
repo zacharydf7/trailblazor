@@ -343,9 +343,13 @@ public static class TelemetryCatalog
             + "PrerenderKey, so it loads them again once interactive."),
         new(47901, "SchedulerKeptEventsUnreadable", "Warning", "A scheduler couldn't read the events kept under its "
             + "PrerenderKey."),
+        new(48000, "ScriptNotLoaded", "Warning", "The browser couldn't load a component's script, so the component "
+            + "waits while Trailblazor tries the script again. Logged once for each script in a session."),
         new(49900, "UrlLoadedWhole", "Warning", "A PDF viewer loaded a large document from a URL whole, because the "
             + "server didn't offer range requests."),
         new(49901, "StreamLoadedWhole", "Warning", "A PDF viewer loaded a large stream source whole, because its "
             + "stream can't seek."),
+        new(49902, "ScriptNotLoaded", "Warning", "The browser couldn't load the PDF viewer's script, so the viewer "
+            + "waits and tries the script again. Logged once for each viewer."),
     ];
 }

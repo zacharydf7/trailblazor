@@ -74,6 +74,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 ## Focus
 
 - [x] A menu or submenu clicked open before its script has loaded is placed and takes focus once it has, and an opening reported twice doesn't move focus a second time. `MenuTests.Menu_ShouldPlaceItselfAndFocusTheFirstItem_WhenClickedBeforeItsScriptHasLoaded`, `MenuTests.SubMenu_ShouldPlaceItselfAndTakeFocus_WhenClickedBeforeTheScriptHasLoaded`, `MenuTests.Menu_ShouldLeaveFocusWhereItIs_WhenAnOpeningIsReportedTwice`
+- [x] When the browser can't fetch the menu's script at first, the page keeps working, and a menu clicked open meanwhile works once the script arrives. `ScriptRetryTests.Menu_ShouldOpenOnceItsScriptArrives_WhenTheBrowserCouldntLoadItAtFirst`
 - [x] A disabled menu's built-in trigger with a `DisabledReason` stays a tab stop, marked `aria-disabled` and described by the reason, and a click, Enter, Space or Down on it opens nothing. `TbMenuTests.Render_ShouldKeepTheTriggerATabStopAndSayWhy_WhenDisabledWithAReason`, `OffTriggerTests.Menu_ShouldStayClosedAndSayWhy_WhenItsBuiltInTriggerIsOffWithAReason`
 - [x] A menu opened from code and closed before its opening was reported still tells the parent it closed. `MenuTests.Menu_ShouldTellTheParentItClosed_WhenItClosesBeforeTheOpeningFromCodeIsReported`
 - [x] A click outside leaves focus where the click put it. `menu.js`

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Trailblazor.PdfViewer;
@@ -97,31 +98,23 @@ internal interface IViewerBackendFactory
 {
     /// <summary>
     /// Returns null if <paramref name="cancellationToken"/> is canceled while attaching, having released whatever it
-    /// had set up.
+    /// had set up. Canceled while it waits to try the viewer's script again, it throws instead.
     /// </summary>
     Task<IViewerBackend?> AttachAsync(ElementReference host, ViewerNotifications notifications,
         PdfViewerOptions options, ViewerSubscriptions subscriptions, CancellationToken cancellationToken);
 }
 
 /// <summary>Attaches to the viewer's JavaScript module, which the browser imports once per viewer.</summary>
-internal sealed class JsViewerBackendFactory(IJSRuntime js) : IViewerBackendFactory
+internal sealed class JsViewerBackendFactory(IJSRuntime js, TimeProvider? time = null, ILogger? logger = null)
+    : IViewerBackendFactory
 {
     private const string ModulePath = "./_content/Trailblazor.PdfViewer/tb-pdf-viewer.js";
 
     public async Task<IViewerBackend?> AttachAsync(ElementReference host, ViewerNotifications notifications,
         PdfViewerOptions options, ViewerSubscriptions subscriptions, CancellationToken cancellationToken)
     {
+        var module = await ImportAsync(cancellationToken);
         var reference = DotNetObjectReference.Create(notifications);
-        IJSObjectReference module;
-        try
-        {
-            module = await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
-        }
-        catch
-        {
-            reference.Dispose();
-            throw;
-        }
         if (cancellationToken.IsCancellationRequested)
         {
             await JsViewerBackend.ReleaseAsync(module, reference);
@@ -144,6 +137,29 @@ internal sealed class JsViewerBackendFactory(IJSRuntime js) : IViewerBackendFact
             return null;
         }
         return backend;
+    }
+
+    // A script that can't be loaded would otherwise end the circuit, so it's tried again until it arrives, each time at
+    // another address, as Trailblazor's JsModuleLoader does and explains.
+    private async Task<IJSObjectReference> ImportAsync(CancellationToken cancellationToken)
+    {
+        for (var (tries, seconds) = (0, 1); ; (tries, seconds) = (tries + 1, Math.Min(seconds * 2, 60)))
+        {
+            try
+            {
+                return await js.InvokeAsync<IJSObjectReference>("import",
+                    tries == 0 ? ModulePath : $"{ModulePath}?retry={tries}");
+            }
+            // A call to the browser that gets no answer within its time limit is canceled.
+            catch (Exception exception) when (exception is JSException or OperationCanceledException)
+            {
+                if (tries == 0 && !cancellationToken.IsCancellationRequested)
+                {
+                    logger?.ScriptNotLoaded(exception, ModulePath);
+                }
+            }
+            await Task.Delay(TimeSpan.FromSeconds(seconds), time ?? TimeProvider.System, cancellationToken);
+        }
     }
 }
 

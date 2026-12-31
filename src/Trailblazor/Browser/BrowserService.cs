@@ -96,7 +96,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         return Task.CompletedTask;
     }
 
-    private Task<IJSObjectReference> ImportAsync() => modules.ImportAsync("./_content/Trailblazor/browser.js");
+    private Task<IJSObjectReference> ImportAsync() => modules.ImportOnceAsync("./_content/Trailblazor/browser.js");
 
     private sealed class BrowserFolder(IJSObjectReference handle, string name) : IBrowserFolder
     {

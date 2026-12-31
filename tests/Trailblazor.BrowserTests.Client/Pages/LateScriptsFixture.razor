@@ -1,0 +1,25 @@
+@page "/late-scripts"
+
+@* Components whose scripts load on first use, which can be taken off the page while their script is on its way. *@
+<TbButton OnClick="() => _shown = !_shown">Show or hide</TbButton>
+<TbButton OnClick="() => _clicks++">Count</TbButton>
+<output data-testid="clicks">@_clicks</output>
+@if (_shown)
+{
+    <TbTextField @bind-Value="_phone" Label="Phone" Mask="000-0000" />
+    <TbRichTextEditor @bind-Value="_notes" Label="Notes" />
+}
+<div style="position: relative; block-size: 4rem">
+    <TbOverlay Open="_shown" CloseOnClick Contained aria-label="Cover">Saving</TbOverlay>
+</div>
+<TbVirtualList TItem="int" AriaLabel="Sightings" Items="_sightings" InitialIndex="50" Height="10rem" ItemSize="40">
+    <div>Sighting @context</div>
+</TbVirtualList>
+
+@code {
+    private readonly List<int> _sightings = [.. Enumerable.Range(0, 100)];
+    private bool _shown = true;
+    private int _clicks;
+    private string? _phone;
+    private string? _notes;
+}

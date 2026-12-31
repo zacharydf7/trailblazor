@@ -104,6 +104,11 @@
         // inert element loses the focus.
         var scope = await FocusScope.CreateAsync(Modules, _element,
             new() { Trapped = trapped, AutoFocus = AutoFocus, RestoreFocus = RestoreFocus, MarksReady = !blocking });
+        if (scope is null)
+        {
+            return;
+        }
+
         if (_disposed)
         {
             await scope.DisposeAsync();

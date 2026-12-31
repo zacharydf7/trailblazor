@@ -119,6 +119,11 @@ function partEnd(html, start) {
 // slash true where a typed slash opens commands, uploads true where .NET can store an image file, updateDelay in
 // milliseconds, and splitsValue false where a value can go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (!root) {
+        return null;
+    }
+
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
     const editor = new Editor(root, label, value, options);
     // Read by the Playwright helper, since the editing area's markup isn't the canonical HTML.

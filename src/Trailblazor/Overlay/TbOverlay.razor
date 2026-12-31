@@ -43,6 +43,7 @@
     private DismissableLayer? _layer;
     private IJSObjectReference? _block;
     private bool _blocking;
+    private bool _layering;
     private bool _disposed;
     private static long _lastOpenOrder;
     private long _openOrder;
@@ -117,30 +118,47 @@
         }
 
         await BlockAsync();
-        var wantsLayer = Open && CloseOnClick && RendererInfo.IsInteractive;
-        if (wantsLayer && _layer is null)
-        {
-            try
-            {
-                var layer = await DismissableLayer.CreateAsync(Modules, _overlay, null,
-                    EventCallback.Factory.Create<DismissReason>(this, OnDismissAsync), DispatchExceptionAsync);
-                // The overlay may have closed, or gone, while the layer was being made.
-                if (_disposed || !Open || !CloseOnClick)
-                {
-                    await layer.DisposeAsync();
-                    return;
-                }
-
-                _layer = layer;
-            }
-            catch (JSDisconnectedException)
-            {
-                // The circuit is gone, and the overlay went with it.
-            }
-        }
-        else if (!wantsLayer && _layer is not null)
+        if (!WantsLayer)
         {
             await DisposeLayerAsync();
+        }
+        else if (_layer is null && !_layering)
+        {
+            await AddLayerAsync();
+        }
+    }
+
+    private bool WantsLayer => !_disposed && Open && CloseOnClick && RendererInfo.IsInteractive;
+
+    // A render that arrives while a layer is being made mustn't make another, which would go on taking Escape after the
+    // overlay closed. An overlay that closed and opened again meanwhile is another element, which needs its own layer.
+    private async Task AddLayerAsync()
+    {
+        _layering = true;
+        try
+        {
+            while (WantsLayer && _layer is null)
+            {
+                var opened = _openOrder;
+                var layer = await DismissableLayer.CreateAsync(Modules, _overlay, null,
+                    EventCallback.Factory.Create<DismissReason>(this, OnDismissAsync), DispatchExceptionAsync);
+                if (WantsLayer && _openOrder == opened)
+                {
+                    _layer = layer;
+                }
+                else
+                {
+                    await layer.DisposeAsync();
+                }
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the overlay went with it.
+        }
+        finally
+        {
+            _layering = false;
         }
     }
 

@@ -33,6 +33,8 @@ import { restorePaletteStyle } from './theme.js';
 import { keepStylesheets } from './component-stylesheets.js';
 import { isApple } from './platform.js';
 import { checkStylesheets, checkTokens } from './stylesheet-check.js';
+// Loaded late, it would leave a blocking focus scope that has already gone holding Tab.
+import './blocking-region.js';
 // Every module that another one imports loads here too, so a component's module finds its imports already loaded.
 import './anchored-position.js';
 import './composing.js';

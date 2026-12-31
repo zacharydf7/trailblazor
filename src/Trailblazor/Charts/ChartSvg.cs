@@ -100,7 +100,7 @@ internal sealed class ChartSvg
     public static async Task<ChartStyle> StyleAsync(JsModuleLoader modules, ElementReference element,
         IEnumerable<string> colors)
     {
-        var module = await modules.ImportAsync(Script);
+        var module = await modules.ImportOnceAsync(Script);
         var resolved = await module.InvokeAsync<Dictionary<string, string>?>("resolveColors", element,
             colors.Distinct().ToArray());
         var font = await module.InvokeAsync<string?>("fontFamily", element);
@@ -111,7 +111,7 @@ internal sealed class ChartSvg
     // The browser draws the picture on a canvas of its size and returns the canvas as a PNG.
     public static async Task<byte[]> ToPngAsync(JsModuleLoader modules, string svg, int width, int height)
     {
-        var module = await modules.ImportAsync(Script);
+        var module = await modules.ImportOnceAsync(Script);
         try
         {
             return await module.InvokeBlobAsync("toPng", MaxPngSize, CancellationToken.None, svg, width, height);

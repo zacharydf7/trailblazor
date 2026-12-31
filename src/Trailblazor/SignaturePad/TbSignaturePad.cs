@@ -92,7 +92,7 @@ public partial class TbSignaturePad
             throw new InvalidOperationException("The signature pad holds no signature to turn into an image.");
         }
 
-        var module = await Modules.ImportAsync("./_content/Trailblazor/signature-pad.js");
+        var module = await Modules.ImportOnceAsync("./_content/Trailblazor/signature-pad.js");
         var svg = signature.ToSvg(StrokeColor ?? Signature.DefaultColor, StrokeWidth, Background);
         try
         {

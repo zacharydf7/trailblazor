@@ -88,4 +88,8 @@ internal static partial class TrailblazorLog
         + "PrerenderKey {Key}, so it asks its DataProvider again. The event type must serialize to JSON and back.")]
     public static partial void SchedulerKeptEventsUnreadable(this ILogger logger, Exception exception,
         string scheduler, string? key);
+
+    [LoggerMessage(48000, LogLevel.Warning, "The browser couldn't load {Script}, so the components that need it "
+        + "don't work yet. Trailblazor tries again until it loads.")]
+    public static partial void ScriptNotLoaded(this ILogger logger, Exception exception, string script);
 }

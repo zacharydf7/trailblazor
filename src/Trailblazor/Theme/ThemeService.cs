@@ -22,7 +22,7 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
 
     public async Task LoadAsync()
     {
-        var module = await modules.ImportAsync(Module);
+        var module = await modules.ImportOnceAsync(Module);
         // A bUnit test has no page to read and answers null, which keeps what the test has set.
         if (await module.InvokeAsync<string?[]?>("read") is { } shown)
         {
@@ -75,7 +75,7 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
         ArgumentNullException.ThrowIfNull(palette);
         // The CSS goes even for a palette TbThemeHead writes, so a standalone app, which has none, remembers it too.
         var css = palette.Seeds is null ? null : SeededPalette.Build(palette).ToCss();
-        var module = await modules.ImportAsync(Module);
+        var module = await modules.ImportOnceAsync(Module);
         await module.InvokeVoidAsync("applyPalette", palette.Name, css, _settings.Remember);
         Palette = palette;
         Changed?.Invoke();
@@ -90,7 +90,7 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
 
     private async Task ApplyAsync(string name, string value)
     {
-        var module = await modules.ImportAsync(Module);
+        var module = await modules.ImportOnceAsync(Module);
         await module.InvokeVoidAsync("apply", name, value, _settings.Remember);
     }
 }

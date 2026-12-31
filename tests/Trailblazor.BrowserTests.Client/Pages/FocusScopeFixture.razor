@@ -69,7 +69,7 @@
         {
             Trapped = Trapped, AutoFocus = !NoAutoFocus, RestoreFocus = !NoRestoreFocus,
         };
-        _scopes.Push(await FocusScope.CreateAsync(Modules, container, options));
+        _scopes.Push((await FocusScope.CreateAsync(Modules, container, options))!);
     }
 
     public async ValueTask DisposeAsync()

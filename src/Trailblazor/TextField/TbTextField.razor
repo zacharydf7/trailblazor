@@ -412,8 +412,13 @@
             }
 
             var module = await Modules.ImportAsync("./_content/Trailblazor/text-mask.js");
-            var handle = await module.InvokeAsync<IJSObjectReference>("createMask", _input, mask.Patterns,
+            var handle = await module.InvokeAsync<IJSObjectReference?>("createMask", _input, mask.Patterns,
                 mask.ScriptTokens);
+            if (handle is null)
+            {
+                return;
+            }
+
             // The field went, or its mask changed, while this one was being attached.
             if (_disposed || mask != _maskAttached)
             {

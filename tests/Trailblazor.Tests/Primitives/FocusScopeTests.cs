@@ -26,7 +26,7 @@ public class FocusScopeTests : BunitContext
         var handle = JSInterop.SetupModule("./_content/Trailblazor/focus-scope.js")
             .SetupModule("createFocusScope", _ => true);
         handle.SetupVoid("dispose").SetVoidResult();
-        var scope = await FocusScope.CreateAsync(new JsModuleLoader(JSInterop.JSRuntime), default, new());
+        var scope = (await FocusScope.CreateAsync(new JsModuleLoader(JSInterop.JSRuntime), default, new()))!;
 
         await scope.DisposeAsync();
         await scope.DisposeAsync();

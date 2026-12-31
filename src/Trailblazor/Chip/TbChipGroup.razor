@@ -36,8 +36,12 @@
     {
         try
         {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/chip-group.js");
+            var module = await Modules.ImportOnceAsync("./_content/Trailblazor/chip-group.js");
             await module.InvokeVoidAsync("rememberPlace", _group, chip);
+        }
+        catch (Exception exception) when (exception is JSException or OperationCanceledException)
+        {
+            // The script only moves focus, so a chip can still be removed when it can't be loaded or doesn't answer.
         }
         catch (JSDisconnectedException)
         {
@@ -63,8 +67,12 @@
         _restoreFocus = false;
         try
         {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/chip-group.js");
+            var module = await Modules.ImportOnceAsync("./_content/Trailblazor/chip-group.js");
             await module.InvokeVoidAsync("focusPlace", _group);
+        }
+        catch (Exception exception) when (exception is JSException or OperationCanceledException)
+        {
+            // As above, the chip is gone all the same.
         }
         catch (JSDisconnectedException)
         {

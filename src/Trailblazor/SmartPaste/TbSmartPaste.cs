@@ -119,7 +119,7 @@ public partial class TbSmartPaste
     {
         try
         {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/smart-paste.js");
+            var module = await Modules.ImportOnceAsync("./_content/Trailblazor/smart-paste.js");
             return await module.InvokeAsync<string?>("readClipboard", _gone.Token);
         }
         catch (JSException exception)

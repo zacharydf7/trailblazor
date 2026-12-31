@@ -1136,8 +1136,13 @@
             Hold(RichTextCanonical.Read(Value, Schema));
             _parameterValue = Value;
             _sentOptions = Options;
-            var handle = await module.InvokeAsync<IJSObjectReference>("attachRichTextEditor", _content, _sent,
+            var handle = await module.InvokeAsync<IJSObjectReference?>("attachRichTextEditor", _content, _sent,
                 _sentOptions);
+            if (handle is null)
+            {
+                return;
+            }
+
             if (_disposed)
             {
                 await handle.DisposeHandleAsync();

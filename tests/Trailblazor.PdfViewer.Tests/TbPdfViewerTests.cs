@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
 using Trailblazor.PdfViewer.Server;
 using Trailblazor.Testing;
@@ -40,8 +41,30 @@ public class TbPdfViewerTests : BunitContext
     /// </summary>
     private sealed class StubRuntime(Task<IJSObjectReference> bridge) : IJSRuntime, IJSObjectReference
     {
-        public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            identifier == "import" ? (TValue)(object)this : (TValue)await bridge;
+        /// <summary>How many imports of the viewer's script fail first, as when the browser can't load it.</summary>
+        public int FailedImports { get; init; }
+
+        /// <summary>The addresses the viewer's script was asked for at.</summary>
+        public List<string> Imports { get; } = [];
+
+        public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            if (identifier != "import")
+            {
+                return (TValue)await bridge;
+            }
+
+            if (args is [string address, ..] && address.Contains("tb-pdf-viewer.js", StringComparison.Ordinal))
+            {
+                Imports.Add(address);
+                if (Imports.Count <= FailedImports)
+                {
+                    throw new JSException("Failed to fetch the module.");
+                }
+            }
+
+            return (TValue)(object)this;
+        }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args) => InvokeAsync<TValue>(identifier, args);
@@ -1479,6 +1502,27 @@ public class TbPdfViewerTests : BunitContext
         await viewer.InvokeAsync(answered.SetResult);
 
         Assert.Equal((false, !disposed), (first.PagesAreDark, second.PagesAreDark));
+    }
+
+    [Fact]
+    public async Task Viewer_ShouldAttachOnceItsScriptArrives_WhenTheBrowserCouldntLoadItAtFirst()
+    {
+        var (time, logs, bridge) = (new FakeTimeProvider(), new FakeLogCollector(), new RecordingBridge());
+        Services.AddSingleton<TimeProvider>(time);
+        Services.AddSingleton<ILogger<TbPdfViewer>>(new FakeLogger<TbPdfViewer>(logs));
+        var script = new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)) { FailedImports = 2 };
+        Services.AddSingleton<IJSRuntime>(script);
+        var controller = new PdfViewerController();
+        var cut = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        // On the renderer's own thread, the viewer goes on to its next wait before the clock moves again.
+        await cut.InvokeAsync(() => time.Advance(TimeSpan.FromSeconds(1)));
+        await cut.InvokeAsync(() => time.Advance(TimeSpan.FromSeconds(2)));
+        await controller.SetZoomAsync(2);
+
+        Assert.Equal(["setZoom"], bridge.Calls);
+        Assert.Equal(["", "?retry=1", "?retry=2"], script.Imports.Select(address => address.Split(".js")[1]));
+        Assert.Equal(49902, Assert.Single(logs.GetSnapshot()).Id.Id);
     }
 
     [Fact]
