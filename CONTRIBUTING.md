@@ -419,8 +419,10 @@ scheduler's styles to `scheduler.css` (#1005) took `trailblazor.css` from about 
 80,300 to 76,900, and the components' own stylesheets together from about 24,400 to about 29,000 and their budget from
 25,500 to 30,500. Small additions to several of them, most lately the data grid's cut text (#1217), took them to about
 30,500 and their budget to 32,000. Small additions across many components, most lately the busy button and calendar
-layouts (#1204, #1205), took `trailblazor.css` to about 78,000 and its budget to 82,000. A Windows checkout with CRLF
-line endings measures about 400 bytes more for it than CI does.
+layouts (#1204, #1205), took `trailblazor.css` to about 78,000 and its budget to 82,000. The wrapped rail labels and
+the space kept clear of floating buttons (#1243), more component tokens (#1244) and the styles for a device that asks for
+more contrast (#1249) took it to about 82,400 and its budget to 86,500. A Windows checkout with CRLF line endings
+measures about 400 bytes more for it than CI does.
 
 A component whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its
 own the same way:
