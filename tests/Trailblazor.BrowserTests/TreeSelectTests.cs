@@ -154,6 +154,8 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Trail", Exact = true })).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Filter" })).ToBeFocusedAsync();
+        // The tree is drawn as the field is first used, and takes keys once its script has attached.
+        await Expect(page.GetByRole(AriaRole.Tree, new() { Name = "Trail" })).ToHaveAttributeAsync("data-ready", "");
         await page.Keyboard.PressAsync("Tab");
         var region = page.GetByRole(AriaRole.Treeitem, new() { Name = "North ridge" });
         await Expect(region).ToBeFocusedAsync();

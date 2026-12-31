@@ -116,6 +116,19 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
         .LastOrDefault(events => events.PanelId == panelId);
 
+    // Tells the date field whose calendar panel has this id that the calendar opened or closed. A date range picker has
+    // a script of its own, and the other date fields a popover's.
+    public async Task ToggleCalendarAsync(string panelId, bool open)
+    {
+        var toggle = Attached<Func<bool, Task>>(() => Popover(panelId) is { } popover ? popover.OnToggle
+            : Js.Invocations["createDateRangePicker"]
+                .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<DateRangePickerEvents>)
+                .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+                .LastOrDefault(events => events.PanelId == panelId) is { } range ? range.OnToggle : null,
+            "The field's script hasn't attached, as it does once the field renders interactively.");
+        await InvokeAsync(() => toggle(open));
+    }
+
     // The toggle the select script calls back for the select whose combobox has this id, as its list opens and closes.
     public SelectToggle Select(string? comboboxId) => Attached(() => Js.Invocations["createSelect"]
         .Select(call => call.Arguments.ElementAtOrDefault(2) as DotNetObjectReference<SelectToggle>)

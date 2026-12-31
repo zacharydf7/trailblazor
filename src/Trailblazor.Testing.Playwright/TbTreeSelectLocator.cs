@@ -196,6 +196,8 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         await Assertions.Expect(panel).ToBeVisibleAsync();
         // The script sets aria-expanded on toggle, which fires a task after the panel shows, and IsOpenAsync reads it.
         await Assertions.Expect(Trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        // A tree drawn as it opened takes keys once its own script has attached.
+        await Assertions.Expect(panel.Locator(".tb-tree")).ToHaveAttributeAsync("data-ready", "");
         return new TbTreeLocator(panel, panel.Locator(".tb-tree"));
     }
 

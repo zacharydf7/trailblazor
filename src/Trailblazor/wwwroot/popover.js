@@ -1,5 +1,5 @@
 import { createAnchoredPosition } from './anchored-position.js';
-import { firstTabbable, markedTarget } from './focus-scope.js';
+import { firstTabbable, focusWentElsewhere, holdFocus, markedTarget } from './focus-scope.js';
 import { callDotNet } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
@@ -60,6 +60,23 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     const scroller = () => panel.querySelector(':scope > [data-part="body"]');
     const takeFocus = () => ((focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? scroller() ?? panel)
         .focus();
+    // A field's calendar or tree is drawn as its button is first used, and takes keys once its own script has attached,
+    // so focus stays on the button until both have happened.
+    const canTakeFocus = () => !trigger?.hasAttribute('data-draw-on-use')
+        && (!focusMark() || 'ready' in focusMark().dataset);
+    let openedFrom = null;
+    const arrivals = new MutationObserver(() => {
+        if (!canTakeFocus()) {
+            return;
+        }
+
+        arrivals.disconnect();
+        if (focusWentElsewhere(panel, openedFrom)) {
+            panel.hidePopover();
+        } else if (!panel.contains(panel.ownerDocument.activeElement)) {
+            takeFocus();
+        }
+    });
     const onBeforeToggle = event => {
         // Not on toggle, which runs a task later: a hover timer firing in between would reopen what Escape closed.
         cancel();
@@ -106,9 +123,15 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
         if (open) {
             if (!openedByHover && takesFocus) {
                 ignoreHeldKey(panel.ownerDocument);
-                takeFocus();
+                if (canTakeFocus()) {
+                    takeFocus();
+                } else {
+                    openedFrom = holdFocus(trigger);
+                    arrivals.observe(root, { subtree: true, attributeFilter: ['data-draw-on-use', 'data-ready'] });
+                }
             }
         } else {
+            arrivals.disconnect();
             position?.dispose();
             position = null;
             openedByHover = false;
@@ -219,6 +242,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             // Cleared so tests can wait for a script attached in its place to mark it ready again.
             delete marked.dataset.ready;
             cancel();
+            arrivals.disconnect();
             position?.dispose();
             panel.removeEventListener('beforetoggle', onBeforeToggle);
             panel.removeEventListener('toggle', onToggle);

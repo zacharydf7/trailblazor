@@ -1022,6 +1022,12 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
             (() => tb.Autocomplete("Slow trail").ChooseAsync("Ri", "Ridge loop"), ["trail open False"]),
             (() => tb.TreeSelect("Slow town").OpenAsync(), ["town open True"]),
             (() => tb.TreeSelect("Slow town").CloseAsync(), ["town open False"]),
+            (() => tb.DatePicker("Slow day").OpenAsync(), ["day open True"]),
+            (() => tb.DatePicker("Slow day").CloseAsync(), ["day open False"]),
+            (() => tb.DateTimePicker("Slow start").OpenAsync(), ["start open True"]),
+            (() => tb.DateTimePicker("Slow start").CloseAsync(), ["start open False"]),
+            (() => tb.DateRangePicker("Slow trip").OpenAsync(), ["trip open True"]),
+            (() => tb.DateRangePicker("Slow trip").CloseAsync(), ["trip open False"]),
             (() => tb.ContextMenu("Slow pins").ChooseAsync("Pin"), ["pins open True", "pin", "pins open False"]),
             (() => tb.CommandPalette("Slow palette").OpenAsync(), ["palette open True"]),
             (() => tb.CommandPalette("Slow palette").ChooseAsync("Creek path"), ["palette open False"]));

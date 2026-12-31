@@ -583,14 +583,36 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
-    public async Task Dispose_ShouldDetachTheToasterScript_WhenTheHostGoesAway()
+    public async Task Toaster_ShouldLeaveItsScriptAlone_WhenADialogOpensAndClosesWithNoToastShowing()
     {
         var module = JSInterop.SetupModule("./_content/Trailblazor/toaster.js");
         var handle = module.SetupModule("attachToaster", _ => true);
         handle.SetupVoid("sync").SetVoidResult();
+        var host = Render<ToastHost>();
+        var dialogs = Services.GetRequiredService<IDialogService>();
+
+        var dialog = dialogs.Show<EmptyDialog, bool>("Rename trail");
+        await host.InvokeAsync(() => dialog.CloseAsync(true));
+
+        Assert.Empty(handle.Invocations["sync"]);
+        Toasts.Show("Saved");
+        host.WaitForAssertion(() => Assert.NotEmpty(handle.Invocations["sync"]));
+        var shown = handle.Invocations["sync"].Count;
+        host.Find("[data-part=close]").Click();
+        _time.Advance(TimeSpan.FromSeconds(0.2));
+        host.WaitForAssertion(() => Assert.Empty(host.FindAll("[data-part=toast]")));
+        // The render without the last toast hides the toaster.
+        host.WaitForAssertion(() => Assert.Equal(shown + 2, handle.Invocations["sync"].Count));
+    }
+
+    [Fact]
+    public async Task Dispose_ShouldDetachTheToasterScript_WhenTheHostGoesAway()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/toaster.js");
+        var handle = module.SetupModule("attachToaster", _ => true);
         handle.SetupVoid("dispose").SetVoidResult();
         var host = Render<ToastHost>();
-        host.WaitForAssertion(() => handle.VerifyInvoke("sync"));
+        host.WaitForAssertion(() => module.VerifyInvoke("attachToaster"));
 
         await DisposeComponentsAsync();
 

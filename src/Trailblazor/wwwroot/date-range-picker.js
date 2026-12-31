@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from './dotnet-call.js';
+import { focusWentElsewhere, holdFocus } from './focus-scope.js';
 import { ignoreHeldKey } from './held-key.js';
 import { keepHandle } from './handles.js';
 
@@ -18,11 +19,16 @@ export function createDateRangePicker(panel, events) {
     let givingFocusBack = false;
     // The replay at attach and a toggle still queued from before it can both report one opening.
     let opened = false;
+    // Whether the server last knew the calendar as open, from its own setOpen or from a toggle reported to it.
+    let reported = false;
     // Set from a press on the calendar button until the calendar next opens or closes.
     let pressedTrigger = false;
     // The day focus last moved to; keys start here, since a render can reuse the focused button for another day.
     let intended = null;
     let standingIn = false;
+    // What had focus as the calendar opened, set while its days, which are drawn as its button is first used, are still
+    // on their way.
+    let openedFrom = null;
     const preview = createRangePreview(panel);
 
     const day = iso => panel.querySelector(`[data-part="day"][data-date="${iso}"]`);
@@ -47,6 +53,13 @@ export function createDateRangePicker(panel, events) {
     };
     const onToggle = event => {
         const open = event.newState === 'open';
+        // The server hears the calendar whenever it differs from what the server last knew: if code opens it and it
+        // closes before the toggle event runs, the browser fires one toggle that stays closed.
+        if (open !== reported) {
+            reported = open;
+            callDotNet(events, 'OnToggle', open);
+        }
+
         // A calendar that closed and opened again before the browser reported either gets one toggle, from open to
         // open. It is still placed, and takes focus as any opening does.
         const reopened = open && event.oldState === 'open' && opened;
@@ -60,15 +73,18 @@ export function createDateRangePicker(panel, events) {
         if (open) {
             position ??= createAnchoredPosition(panel, control, { side: 'Bottom', align: 'Start', offset: 4 });
             ignoreHeldKey(panel.ownerDocument);
-            currentDay()?.focus();
+            if (currentDay()) {
+                currentDay().focus();
+            } else {
+                openedFrom = holdFocus(trigger);
+            }
         } else {
+            openedFrom = null;
             position?.dispose();
             position = null;
             intended = null;
             preview.drop();
         }
-
-        callDotNet(events, 'OnToggle', open);
     };
     const onKeyDown = event => {
         const button = event.target.closest('[data-part="day"]');
@@ -120,6 +136,16 @@ export function createDateRangePicker(panel, events) {
     };
     // A render can remove or reuse the focused button, or set the range's start, so focus and the preview are fixed.
     const renders = new MutationObserver(() => {
+        if (openedFrom && currentDay()) {
+            if (focusWentElsewhere(panel, openedFrom)) {
+                panel.hidePopover();
+            } else {
+                currentDay().focus();
+            }
+
+            openedFrom = null;
+        }
+
         const page = panel.ownerDocument;
         const focused = page.activeElement;
         const shown = intended && day(intended);
@@ -184,6 +210,7 @@ export function createDateRangePicker(panel, events) {
         today: browserToday,
         // Opens or closes the calendar for the parent's Open.
         setOpen(open) {
+            reported = open;
             if (open !== panel.matches(':popover-open')) {
                 panel.togglePopover(open);
             }

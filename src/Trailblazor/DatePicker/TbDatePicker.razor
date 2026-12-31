@@ -64,7 +64,9 @@
             <Trigger>
                 <TbIconButton Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
                               Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)"
-                              @attributes="context.Attributes" aria-describedby="@ClearDescribedBy" />
+                              @attributes="context.Attributes" aria-describedby="@ClearDescribedBy"
+                              data-open="@(_open ? "" : null)" data-draw-on-use="@Popup.Mark"
+                              @onfocus="Popup.OnUse" @onpointerenter="Popup.OnUse" />
             </Trigger>
             <ChildContent>
                 @if (Presets is { Count: > 0 })
@@ -74,18 +76,22 @@
                 @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop
                    and the picker checks the date. The popover's dialog names it, its grid takes focus as it opens, and
                    each closing shows the chosen date again for the next opening. *@
-                <CascadingValue TValue="EditContext" Value="null">
-                    <CascadingValue TValue="TbForm" Value="null">
-                        <CascadingValue Name="@InPickerCascade" Value="true" IsFixed>
-                            <TbCalendar @ref="_calendar" TDate="TDate" Value="Value" ValueChanged="KeepCalendarValue"
-                                        OnDayPicked="PickAsync" Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
-                                        ShowWeekNumbers="ShowWeekNumbers" Pick="Pick" DayTemplate="DayTemplate"
-                                        Month="@(Value is null ? DefaultMonth : null)" MonthChanged="MonthChanged"
-                                        Culture="DateCulture" Labels="@(Labels.Calendar ?? new())" Disabled="Disabled"
-                                        ReadOnly="ReadOnly" InputAttributes="GridAttributes" />
+                @if (Popup.IsDrawn)
+                {
+                    <CascadingValue TValue="EditContext" Value="null">
+                        <CascadingValue TValue="TbForm" Value="null">
+                            <CascadingValue Name="@InPickerCascade" Value="true" IsFixed>
+                                <TbCalendar @ref="_calendar" TDate="TDate" Value="Value"
+                                            ValueChanged="KeepCalendarValue" OnDayPicked="PickAsync" Min="Min" Max="Max"
+                                            IsDateDisabled="IsDateDisabled" ShowWeekNumbers="ShowWeekNumbers"
+                                            Pick="Pick" DayTemplate="DayTemplate"
+                                            Month="@(Value is null ? DefaultMonth : null)" MonthChanged="MonthChanged"
+                                            Culture="DateCulture" Labels="@(Labels.Calendar ?? new())"
+                                            Disabled="Disabled" ReadOnly="ReadOnly" InputAttributes="GridAttributes" />
+                            </CascadingValue>
                         </CascadingValue>
                     </CascadingValue>
-                </CascadingValue>
+                }
             </ChildContent>
         </TbPopover>
     </text>;

@@ -80,8 +80,7 @@ public partial class CallbackCountTests
     // Components with OpenChanged whose own source renders no data-open-commits, with where it's counted instead.
     private static readonly Dictionary<string, string> OpenCountedElsewhere = new()
     {
-        ["TbColorPicker"] = Typed, ["TbDatePicker"] = Typed, ["TbDateTimePicker"] = Typed,
-        ["TbDateRangePicker"] = "its helpers type the dates and leave the calendar shut",
+        ["TbColorPicker"] = Typed, ["TbDatePicker"] = Popover, ["TbDateTimePicker"] = Popover,
         ["TbCommandPalette"] = "its hotkey's data-commits counts OpenChanged from the shortcut, which OpenAsync waits "
             + "on, and its own data-commits a choice's close; Escape closes it as a dialog, which its host counts",
         ["TbDialog"] = Dialog, ["TbDrawer"] = Dialog, ["TbHotkeysHelp"] = Dialog, ["TbLightbox"] = Dialog,

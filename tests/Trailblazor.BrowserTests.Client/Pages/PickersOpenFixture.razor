@@ -13,13 +13,20 @@
 <output aria-label="Range open">@_range</output>
 <TbButton OnClick="() => _range = true">Open the range</TbButton>
 
+<TbTreeSelect TItem="string" TKey="string" Label="Trail" Items="Trails" ItemText="trail => trail" @bind-Open="_tree" />
+<output aria-label="Trail open">@_tree</output>
+<TbButton OnClick="() => _tree = true">Open the trail</TbButton>
+
 <TbColorPicker Label="Accent" @bind-Open="_color" />
 <output aria-label="Color open">@_color</output>
 <TbButton OnClick="() => _color = true">Open the color</TbButton>
 
 @code {
+    private static readonly string[] Trails = ["Ridge loop", "Creek path"];
+
     private bool _date;
     private bool _dateTime;
     private bool _range;
+    private bool _tree;
     private bool _color;
 }

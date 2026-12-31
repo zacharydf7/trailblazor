@@ -39,7 +39,7 @@ public class TbMultiTreeSelectTests : BunitContext
                 .Add(select => select.InitialExpandDepth, 1).Add(select => select.Placeholder, "Choose trails")
                 .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids));
             configure?.Invoke(parameters);
-        });
+        }).DrawPopups();
 
     private static AngleSharp.Dom.IElement Item(IRenderedComponent<TbMultiTreeSelect<Place, string>> cut,
         string name) =>
@@ -142,7 +142,7 @@ public class TbMultiTreeSelectTests : BunitContext
             .Add(select => select.MaxSelected, 2)
             .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
             .Add(select => select.HasChildren, place => place.Children is not null)
-            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids)));
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids))).DrawPopups();
         Item(cut, "North ridge").Click();
         var checkedBefore = Chosen[^1];
 
@@ -179,7 +179,7 @@ public class TbMultiTreeSelectTests : BunitContext
             .Add(select => select.KeySelector, place => place.Id).Add(select => select.ItemText, place => place.Name)
             .Add(select => select.MaxSelected, 4)
             .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
-            .Add(select => select.HasChildren, place => place.Children is not null));
+            .Add(select => select.HasChildren, place => place.Children is not null)).DrawPopups();
         Item(cut, "Highlands").QuerySelector("[data-part=toggle]")!.Click();
         cut.WaitForAssertion(() => Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.Click());
         cut.WaitForAssertion(() => Item(cut, "Pine Hollow"));
@@ -264,7 +264,7 @@ public class TbMultiTreeSelectTests : BunitContext
             .Add(select => select.LoadChildren,
                 (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
             .Add(select => select.HasChildren, place => place.Children is not null)
-            .Add(select => select.Clearable, true).Add(select => select.Value, ["pine"]));
+            .Add(select => select.Clearable, true).Add(select => select.Value, ["pine"])).DrawPopups();
         await cut.Find("[data-part=clear]").ClickAsync(new());
         // Nothing inside Highlands has loaded, so checking it leaves the value empty.
         Item(cut, "Highlands").QuerySelector("[data-part=check]")!.Click();
@@ -367,7 +367,7 @@ public class TbMultiTreeSelectTests : BunitContext
             .Add(select => select.LoadChildren,
                 (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
             .Add(select => select.HasChildren, place => place.Children is not null)
-            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids)));
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids))).DrawPopups();
         // Nothing inside Highlands has loaded yet.
         Item(cut, "Highlands").QuerySelector("[data-part=check]")!.Click();
         Assert.Empty(Chosen);
@@ -393,7 +393,7 @@ public class TbMultiTreeSelectTests : BunitContext
                 ((place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? [])));
             builder.AddAttribute(7, "HasChildren", (Func<Place, bool>)(place => place.Children is not null));
             builder.CloseComponent();
-        })));
+        }))).DrawPopups();
         AngleSharp.Dom.IElement Row(string name) => cut.FindAll("[role=treeitem]")
             .Single(item => item.QuerySelector("[data-part=content]")!.TextContent.Trim() == name);
         Row("Highlands").QuerySelector("[data-part=check]")!.Click();

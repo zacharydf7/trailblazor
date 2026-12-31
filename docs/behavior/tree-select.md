@@ -59,6 +59,8 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 
 ## Focus
 
+- [x] The tree isn't drawn until the field is first pointed at or focused, or opens, so a closed field costs little; the chosen item's text shows all the same. On a static or prerendered page it's drawn with the page. `PopupContentTests.Popup_ShouldDrawItsCalendarOrTreeOnce_WhenItsButtonIsFirstFocused`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenItsButtonIsPointedAt`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenTheAppOpensIt`, `PopupContentTests.Popup_ShouldDrawItsTree_WhenThePageIsStaticOrPrerendered`, `PopupContentTests.TreeSelect_ShouldShowTheChosenItemsText_WhenItsTreeHasntBeenDrawn`
+- [x] On a slow link, a popup that opens before its tree is drawn stays hidden until it is, then shows and takes focus; Escape or tabbing on in the meantime closes it for good. `SlowLinkTests.Popup_ShouldShowAndTakeKeysOnceItsContentIsDrawn_WhenItsButtonIsFirstUsed`, `SlowLinkTests.Popup_ShouldStayClosed_WhenEscapeClosesItBeforeItsContentIsDrawn`, `SlowLinkTests.Popup_ShouldCloseAndLeaveFocusAlone_WhenTheUserTabsOnBeforeItsContentIsDrawn`
 - [x] A control outside the tree that takes focus after the tree starts to close keeps it, as with a popover. `popover.js`
 - [x] Clicking the label opens the tree, as a click on the field's button does. `TbTreeSelectTests.Render_ShouldNameTheButtonByItsLabelAndChoice_WhenShown`
 - [x] A read-only field stays focusable and shows its choice, but opens nothing; a disabled one can't be focused. `TbTreeSelectTests.Render_ShouldShowAFocusableButtonThatOpensNothing_WhenReadOnly`, `TbTreeSelectTests.Render_ShouldDisableTheButton_WhenDisabled`

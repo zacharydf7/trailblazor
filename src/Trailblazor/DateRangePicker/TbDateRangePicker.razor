@@ -52,7 +52,9 @@
                               Disabled="@(Disabled || ReadOnly)" data-part="trigger" popovertarget="@PanelId"
                               aria-haspopup="dialog"
                               aria-controls="@PanelId" aria-expanded="@(_open ? "true" : "false")"
-                              aria-describedby="@ClearDescribedBy"
+                              aria-describedby="@ClearDescribedBy" data-open="@(_open ? "" : null)"
+                              data-open-commits="@_openCommits" data-draw-on-use="@Popup.Mark"
+                              @onfocus="Popup.OnUse" @onpointerenter="Popup.OnUse"
                               data-ready="@(_handle is null ? null : "")" />
             </span>
         }
@@ -67,34 +69,38 @@
                 @CalendarPopup.Presets(this, PresetsLabel, Presets, preset => preset.Label, _ => false,
                     ChoosePresetAsync)
             }
-            <div class="@ClassNames.Join("tb-date-range__calendar",
-                            ShowWeekNumbers ? "tb-date-range__calendar--weeks" : null)">
-                @* Only the first month is read out, so paging through months reads each once. *@
-                <span class="tb-visually-hidden" aria-live="polite">@MonthTitle(0)</span>
-                @if (_replacing is { } offset)
-                {
-                    @Year(_firstMonth.AddMonths(offset))
-                }
-                else
-                {
-                    <div class="tb-date-range__nav">
-                        <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel" Size="Size.Small"
-                                      Variant="Trailblazor.Variant.Text" data-part="previous-month"
-                                      BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(-1)"
-                                      Disabled="!CanShowMonths(-1)" FocusableWhenDisabled
-                                      class="tb-date-range__flip" />
-                        <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
-                                      Variant="Trailblazor.Variant.Text" data-part="next-month"
-                                      BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(1)"
-                                      Disabled="!CanShowMonths(1)" FocusableWhenDisabled
-                                      class="tb-date-range__flip" />
-                    </div>
-                    <div class="tb-date-range__months">
-                        @Month(0)
-                        @Month(1)
-                    </div>
-                }
-            </div>
+            @if (Popup.IsDrawn)
+            {
+                <div class="@ClassNames.Join("tb-date-range__calendar",
+                                ShowWeekNumbers ? "tb-date-range__calendar--weeks" : null)">
+                    @* Only the first month is read out, so paging through months reads each once. *@
+                    <span class="tb-visually-hidden" aria-live="polite">@MonthTitle(0)</span>
+                    @if (_replacing is { } offset)
+                    {
+                        @Year(_firstMonth.AddMonths(offset))
+                    }
+                    else
+                    {
+                        <div class="tb-date-range__nav">
+                            <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel"
+                                          Size="Size.Small" Variant="Trailblazor.Variant.Text"
+                                          data-part="previous-month"
+                                          BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(-1)"
+                                          Disabled="!CanShowMonths(-1)" FocusableWhenDisabled
+                                          class="tb-date-range__flip" />
+                            <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
+                                          Variant="Trailblazor.Variant.Text" data-part="next-month"
+                                          BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(1)"
+                                          Disabled="!CanShowMonths(1)" FocusableWhenDisabled
+                                          class="tb-date-range__flip" />
+                        </div>
+                        <div class="tb-date-range__months">
+                            @Month(0)
+                            @Month(1)
+                        </div>
+                    }
+                </div>
+            }
         </div>
     }
 </text>, Start, RendererInfo.IsInteractive ? null : End)

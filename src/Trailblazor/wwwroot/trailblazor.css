@@ -6711,6 +6711,12 @@
         font-family: inherit;
     }
 
+    /* A popup opened before its calendar or tree is drawn stays hidden until then. */
+    [data-draw-on-use] ~ .tb-popover__panel,
+    .tb-date-range__boxes:has([data-draw-on-use]) ~ .tb-date-range__panel {
+        visibility: hidden;
+    }
+
     /* What a blocking focus scope holds inert looks held. Set the property to 1 to leave it as it is. */
     [data-tb-blocked] {
         opacity: var(--tb-blocked-opacity, 0.5);

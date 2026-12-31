@@ -26,6 +26,7 @@
                 @* A combobox, like a select's trigger, so it can carry aria-required. The label and the chosen items
                    name it; the label names the popup, since the combobox would name it by its value. *@
                 <button @ref="_trigger" type="button" @attributes="TriggerAttributes(context)" id="@InputId"
+                        data-draw-on-use="@Popup.Mark" @onfocus="Popup.OnUse" @onpointerenter="Popup.OnUse"
                         role="combobox" data-part="input" data-open="@(_open ? "" : null)" aria-labelledby="@NamedBy"
                         aria-required="@AriaRequired"
                         aria-invalid="@(ShowsInvalid ? "true" : null)" aria-describedby="@InputDescribedBy"
@@ -35,26 +36,31 @@
                 </button>
             </Trigger>
             <ChildContent>
-                @if (Filterable)
+                @if (Popup.IsDrawn)
                 {
-                    @* The filter waits for a pause in typing, and Down Arrow is the only key it sends to the server. *@
-                    @Filter
+                    @if (Filterable)
+                    {
+                        @* The filter waits for a pause in typing, and Down Arrow is the only key it sends to the
+                           server. *@
+                        @Filter
+                    }
+                    <CascadingValue TValue="ITreeChoice" Value="this" IsFixed="true">
+                        <TbTreeView @ref="_tree" TItem="TItem" TKey="TKey" Items="Items" KeySelector="KeySelector"
+                                    ChildrenSelector="ChildrenSelector"
+                                    LoadChildren="@(LoadChildren is null ? null : LoadAndKeepAsync)"
+                                    OnLoadFailed="OnLoadFailed"
+                                    HasChildren="HasChildren" ItemText="ItemText" ItemIcon="ItemIcon"
+                                    ItemSelectable="ItemSelectable" ItemDisabled="TreeItemDisabled"
+                                    ItemAttributes="ItemAttributes"
+                                    InitialExpandDepth="InitialExpandDepth" AriaLabel="@ShownLabel" Filter="FilterMatch"
+                                    FilterKeepsDescendants SelectedKeys="SelectedKeys" Checkable="ChecksRows"
+                                    CheckedKeys="CheckedKeys" CheckedKeysChanged="CheckedAsync"
+                                    CascadeChecks="CascadesChecks" Virtualize="Virtualize"
+                                    EmptyContent="@(FilterMatch is null ? null : NoMatches)"
+                                    Labels="@(Labels.Tree ?? new())" Class="tb-tree-select__tree"
+                                    data-tb-popover-focus="@(Filterable ? null : "")" />
+                    </CascadingValue>
                 }
-                <CascadingValue TValue="ITreeChoice" Value="this" IsFixed="true">
-                    <TbTreeView @ref="_tree" TItem="TItem" TKey="TKey" Items="Items" KeySelector="KeySelector"
-                                ChildrenSelector="ChildrenSelector"
-                                LoadChildren="@(LoadChildren is null ? null : LoadAndKeepAsync)"
-                                OnLoadFailed="OnLoadFailed"
-                                HasChildren="HasChildren" ItemText="ItemText" ItemIcon="ItemIcon"
-                                ItemSelectable="ItemSelectable" ItemDisabled="TreeItemDisabled"
-                                ItemAttributes="ItemAttributes"
-                                InitialExpandDepth="InitialExpandDepth" AriaLabel="@ShownLabel" Filter="FilterMatch"
-                                FilterKeepsDescendants SelectedKeys="SelectedKeys" Checkable="ChecksRows"
-                                CheckedKeys="CheckedKeys" CheckedKeysChanged="CheckedAsync"
-                                CascadeChecks="CascadesChecks" Virtualize="Virtualize"
-                                EmptyContent="@(FilterMatch is null ? null : NoMatches)"
-                                Labels="@(Labels.Tree ?? new())" Class="tb-tree-select__tree" />
-                </CascadingValue>
             </ChildContent>
         </TbPopover>
     }
@@ -77,6 +83,9 @@
     private bool _open;
     private bool _lastOpen;
     private bool _openedAtChoice;
+
+    private PopupContent Popup => field ??= new(this);
+
     private string? _filter;
     private int? _announcedMatches;
 
@@ -315,7 +324,11 @@
 
     private async Task ToggledAsync()
     {
-        if (!_open)
+        if (_open)
+        {
+            Popup.Draw();
+        }
+        else
         {
             ClearFilter();
         }
@@ -363,6 +376,12 @@
             throw new InvalidOperationException($"{Name} needs an {nameof(ItemText)}.");
         }
 
+        // A static page reports no first use, and neither does a prerendered one, whose button already opens the popup.
+        if (!RendererInfo.IsInteractive)
+        {
+            Popup.Draw();
+        }
+
         if (Open == _lastOpen)
         {
             return;
@@ -370,6 +389,11 @@
 
         _lastOpen = Open;
         var open = Open && !Disabled && !ReadOnly;
+        if (open)
+        {
+            Popup.Draw();
+        }
+
         if (open != _open)
         {
             _open = open;

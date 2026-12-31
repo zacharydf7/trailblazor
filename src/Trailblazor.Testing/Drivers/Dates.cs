@@ -25,6 +25,32 @@ internal static class Dates
         Typing.ThrowIfLocked(input, "a date");
     }
 
+    internal static bool IsOpen(IElement box) => Trigger(box)?.HasAttribute("data-open") == true;
+
+    // Opens or closes the calendar of the field the box is in.
+    internal static async Task SetOpenAsync(IElement box, ScriptCalls scripts, bool open)
+    {
+        if (open && box.HasAttribute("data-static"))
+        {
+            throw new InvalidOperationException("This field renders as the browser's own date box on a static page, "
+                + "which has no calendar to open; render it on an interactive page to open one.");
+        }
+
+        if (open && Locks.IsLocked(box))
+        {
+            throw new InvalidOperationException("This field is read-only or disabled, so its calendar can't open.");
+        }
+
+        if (IsOpen(box) != open)
+        {
+            await scripts.ToggleCalendarAsync(Trigger(box)!.GetAttribute("aria-controls")!, open);
+        }
+    }
+
+    // The calendar's own button, not one of a popover in the field's Start or End. A static page's box has none.
+    private static IElement? Trigger(IElement box) => box.Closest("[data-part=control]")!.QuerySelector(
+        "[data-tb-field-anchor] > [data-part=trigger], [data-part=end] > [data-part=trigger]");
+
     // Clicks the preset with this text in the calendar of the field the box is in.
     internal static async Task ChoosePresetAsync(IElement box, string label)
     {

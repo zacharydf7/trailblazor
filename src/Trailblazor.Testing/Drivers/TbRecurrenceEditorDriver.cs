@@ -98,7 +98,8 @@ public sealed class TbRecurrenceEditorDriver : TbFieldDriver
     public async Task EndOnAsync(DateOnly date)
     {
         await ChooseRadioAsync("ends", 2);
-        await new TbDatePickerDriver(() => Part("until").QuerySelector("input[data-part=input]")!).ChooseAsync(date);
+        await new TbDatePickerDriver(() => Part("until").QuerySelector("input[data-part=input]")!, _scripts)
+            .ChooseAsync(date);
     }
 
     private IElement Part(string part) => _find().QuerySelector($"[data-part={part}]")

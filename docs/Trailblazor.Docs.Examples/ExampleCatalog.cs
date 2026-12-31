@@ -15347,6 +15347,7 @@ public static class ExampleCatalog
                     + "(`IsOpenAsync()` in Playwright) reads whether it's open. The helpers that choose, check, filter "
                     + "or read an item open it themselves, and all of them return once your `OpenChanged` has "
                     + "finished.",
+                "The tree is drawn once the field is first used, so open it before a bUnit test reads its rows.",
                 "`ClearAsync()` uses the clear button of a `Clearable` field, and throws when there's none to click.",
                 "In both packages, `OptionAsync(\"River valley\", \"Cedar Flats\")` opens the rows above the item "
                     + "and reads its text, and whether it's disabled and chosen, which in a `TbMultiTreeSelect` means "
@@ -16781,6 +16782,11 @@ public static class ExampleCatalog
                     + "buttons.") { Pitfall = true },
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
+                new("`@bind-Open` opens or closes the calendar from code, and follows the user as they open and "
+                    + "close it."),
+                new("The calendar is drawn once its button is first pointed at or focused, or it opens, so closed "
+                    + "pickers add little to a page. With a handler for `MonthChanged`, it's drawn with the page "
+                    + "instead, to report the first month."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the box."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -16822,7 +16828,9 @@ public static class ExampleCatalog
                     + "preset that is off.",
                 "`EnterAsync(\"31/31/2026\")` types text as it is in either package, so a test can see the field's "
                     + "error for a date it can't read.",
-                "`@bind-Open` opens the calendar from code, so a test can check it without pressing its button.",
+                "`OpenAsync()` and `CloseAsync()` open and close the calendar in both packages, and `IsOpen` "
+                    + "(`IsOpenAsync()` in Playwright) reads whether it's open. The calendar is drawn once the field "
+                    + "is first used, so open it before a test reads its days.",
             ],
         },
         new("time-picker", "Time picker", ExampleCategory.Inputs,
@@ -17468,6 +17476,11 @@ public static class ExampleCatalog
                     + "on the new day."),
                 new("On a day with no time left to choose, the list says so, and a date chosen with no time is "
                     + "midnight, with a message. Rule such a day out with `IsDateDisabled`."),
+                new("`@bind-Open` opens or closes the calendar from code, and follows the user as they open and "
+                    + "close it."),
+                new("The calendar is drawn once its button is first pointed at or focused, or it opens, so closed "
+                    + "pickers add little to a page. With a handler for `MonthChanged`, it's drawn with the page "
+                    + "instead, to report the first month."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the date box."),
                 new("An `id` goes on the field's root, and once the page is interactive its boxes get that id with "
                     + "`-date` and `-time` after it."),
@@ -17519,7 +17532,9 @@ public static class ExampleCatalog
                     + "test can check the message.",
                 "`ChoosePresetAsync(\"In a week\")` chooses a preset by its text, in both packages. It throws for a "
                     + "preset that is off.",
-                "`@bind-Open` opens the calendar from code.",
+                "`OpenAsync()` and `CloseAsync()` open and close the calendar in both packages, and `IsOpen` "
+                    + "(`IsOpenAsync()` in Playwright) reads whether it's open. The calendar is drawn once the field "
+                    + "is first used, so open it before a test reads its days.",
             ],
         },
         new("date-range-picker", "Date range picker", ExampleCategory.Inputs,
@@ -17699,6 +17714,8 @@ public static class ExampleCatalog
                     + "field's own buttons."),
                 new("A press around the date boxes, such as on the field's padding, focuses the start box, unless it lands "
                     + "on a button."),
+                new("`@bind-Open` opens or closes the calendar from code, and follows the user as they open and "
+                    + "close it."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the start box."),
                 new("An `id` goes on the field's root, and its boxes get that id with `-start` and `-end` after it."),
             ],
@@ -17749,7 +17766,9 @@ public static class ExampleCatalog
                 "`EnterAsync(start, end)` types text as it is in each box, in either package, to test the field's "
                     + "errors; null leaves a box unchanged. `ErrorsAsync()`, or `Errors` in bUnit, then lists each "
                     + "box's message on its own.",
-                "`@bind-Open` opens the calendar from code.",
+                "`OpenAsync()` and `CloseAsync()` open and close the calendar in both packages, and `IsOpen` "
+                    + "(`IsOpenAsync()` in Playwright) reads whether it's open. The calendar is drawn once the field "
+                    + "is first used, so open it before a test reads its days.",
             ],
         },
         new("listbox", "List box", ExampleCategory.Inputs,

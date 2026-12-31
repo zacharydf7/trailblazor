@@ -37,7 +37,9 @@ internal static class ContractRules
 
     private static readonly string Handled = string.Join(", ", Events.Keys.Select(name => $"[blazor\\:{name}]"));
 
-    // Of the events raised here, those a trigger marked data-attach-on-use listens to only until its first use.
+    // The marks of a trigger that waits for its first use to attach its script or draw its popup, and, of the events
+    // raised here, those it listens to only until then.
+    private static readonly string[] FirstUseMarks = ["data-attach-on-use", "data-draw-on-use"];
     private static readonly string[] FirstUseEvents = ["onfocus", "onclick"];
 
     // Setting a value from the parent never raises its Changed callback, so a parent that handles the callback doesn't
@@ -323,10 +325,11 @@ internal static class ContractRules
                 return;
             }
 
-            // A trigger that attaches its script on first use drops these handlers along with its mark once it's used;
-            // a test checks the mark to tell whether the trigger still waits.
-            if (FirstUseEvents.Contains(name) && part.HasAttribute("data-attach-on-use")
-                && !shown.HasAttribute("data-attach-on-use") && !shown.HasAttribute($"blazor:{name}"))
+            // A trigger that waits for its first use drops these handlers along with its mark once it's used; a test
+            // checks the mark to tell whether the trigger still waits.
+            if (FirstUseEvents.Contains(name)
+                && FirstUseMarks.Any(mark => part.HasAttribute(mark) && !shown.HasAttribute(mark))
+                && !shown.HasAttribute($"blazor:{name}"))
             {
                 continue;
             }

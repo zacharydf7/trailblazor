@@ -501,6 +501,9 @@ A pattern such as `--filter "*GridItems*"` runs one class, and `--job Short` giv
 go to `BenchmarkDotNet.Artifacts`, which git ignores. The data is generated from a fixed seed, so every run measures
 the same rows.
 
+- `ClosedPopupBenchmarks`: a form of 50 closed fields of one kind, a date picker, date-time picker, date range picker or
+  tree select, with a form of 50 text fields to compare. It prints each form's element count and script calls to the
+  run's log, to show what the popups nobody has opened cost.
 - `FormBenchmarks`: a form of 40 fields across four tabs, all rendered at once as `RenderAllPanels` does in a dialog.
   It runs with text fields only and with three selects on each tab (one of 200 options, two of 20), renders each form
   statically and in bUnit, and prints its element count to the run's log, to show what the options of closed selects
@@ -523,9 +526,11 @@ the same rows.
 
 `Grid` and `Tree` render as a static page does, and the benchmarks with move handles as an interactive page's first
 render does. Both write HTML with Blazor's own renderer, so their times include that but none of the browser's work,
-which `GridManyRowsTests` covers. `SelectFilterBenchmarks` and `TreeRefreshBenchmarks` render in
-bUnit, as on an interactive page. `FormBenchmarks` renders both ways: a static render keeps a native `<select>` with
-every option, which a page without scripts needs, while the interactive render is the dialog's case.
+which `GridManyRowsTests` covers. `ClosedPopupBenchmarks`, `SelectFilterBenchmarks` and `TreeRefreshBenchmarks` render
+in bUnit, as on an interactive page. bUnit writes the whole form's markup again after each later render, so a field that
+renders twice, such as a date range picker, looks more expensive there than it is. `FormBenchmarks` renders both ways: a
+static render keeps a native `<select>` with every option, which a page without scripts needs, while the interactive
+render is the dialog's case.
 
 ## Translations
 

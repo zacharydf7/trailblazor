@@ -923,7 +923,7 @@ public class TbDateTimePickerTests : BunitContext
                 .Add(picker => picker.Culture, culture ?? English)
                 .Add(picker => picker.ValueChanged, (DateTime? time) => _changes.Add(time));
             configure?.Invoke(parameters);
-        });
+        }).DrawPopups();
 
     private IRenderedComponent<TbDateTimePicker<DateTimeOffset>> RenderOffsetPicker(DateTimeOffset? value,
         List<DateTimeOffset?> changes,

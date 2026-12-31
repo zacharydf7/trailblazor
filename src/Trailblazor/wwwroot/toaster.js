@@ -126,7 +126,8 @@ export function attachToaster(toaster, events) {
     toaster.dataset.ready = '';
 
     return keepHandle(toaster, {
-        // Runs after every render: shows or hides the toaster and keeps focus when the toast holding it closes.
+        // Runs after a render with toasts, and after the last one goes: shows or hides the toaster and keeps focus when
+        // the toast holding it closes.
         sync() {
             // A closing toast stays inert while it fades, so focus inside it is as lost as in a removed one.
             const active = toaster.ownerDocument.activeElement;

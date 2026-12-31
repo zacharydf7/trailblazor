@@ -1,9 +1,7 @@
-using System.Text.RegularExpressions;
 using BenchmarkDotNet.Attributes;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
-using Trailblazor.Testing;
 
 namespace Trailblazor.Benchmarks;
 
@@ -12,16 +10,14 @@ namespace Trailblazor.Benchmarks;
 // keeps native selects with every option, which a page without scripts needs, so the interactive render is the
 // dialog's case.
 [MemoryDiagnoser]
-public partial class FormBenchmarks
+public class FormBenchmarks
 {
     private const int Tabs = 4;
     private const int FieldsPerTab = 10;
-    private const int RendersPerContext = 256;
     private static readonly string[] ShortChoices = [.. Enumerable.Range(1, 20).Select(index => $"Choice {index}")];
     private static readonly string[] LongChoices = [.. Enumerable.Range(1, 200).Select(index => $"Region {index}")];
     private readonly StaticRenderer _renderer = new();
-    private BunitContext _context = NewContext();
-    private int _renders;
+    private readonly InteractiveRenderer _interactive = new(rendersPerContext: 256);
 
     // Text fields only, then three selects on each tab in place of three text fields: one long and two short.
     [Params(0, 3)]
@@ -37,7 +33,7 @@ public partial class FormBenchmarks
         string markup;
         if (Interactive)
         {
-            await using var context = NewContext();
+            await using var context = InteractiveRenderer.NewContext();
             markup = context.Render(Dialog).Markup;
         }
         else
@@ -46,13 +42,13 @@ public partial class FormBenchmarks
         }
 
         Console.WriteLine($"// {SelectsPerTab} selects a tab, interactive {Interactive}: "
-            + $"{ElementPattern().Count(markup)} elements");
+            + $"{InteractiveRenderer.CountElements(markup)} elements");
     }
 
     [GlobalCleanup]
     public async Task Cleanup()
     {
-        await _context.DisposeAsync();
+        await _interactive.DisposeAsync();
         await _renderer.DisposeAsync();
     }
 
@@ -61,28 +57,12 @@ public partial class FormBenchmarks
     {
         if (Interactive)
         {
-            // bUnit keeps every script call it records, each select's included, so a context is replaced now and then.
-            if (++_renders % RendersPerContext == 0)
-            {
-                await _context.DisposeAsync();
-                _context = NewContext();
-            }
-
-            // Disposed each time so every render starts fresh, as a dialog opening does; the time includes disposal.
-            _context.Render(Dialog);
-            await _context.DisposeComponentsAsync();
+            await _interactive.RenderAsync(Dialog);
         }
         else
         {
             await _renderer.RenderAsync<TbTabs>(Parameters());
         }
-    }
-
-    private static BunitContext NewContext()
-    {
-        var context = new BunitContext();
-        context.AddTrailblazor();
-        return context;
     }
 
     private void Dialog(RenderTreeBuilder builder)
@@ -132,7 +112,4 @@ public partial class FormBenchmarks
             }
         }
     };
-
-    [GeneratedRegex("<[a-zA-Z]")]
-    private static partial Regex ElementPattern();
 }

@@ -31,6 +31,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private bool _timeBad;
     private TDateTime? _committed;
 
+    private PopupContent Popup => field ??= new(this);
+
     /// <summary>Whether the calendar is open. Bind it with <c>@bind-Open</c> to open or close it from code; only a new
     /// value from the parent opens or closes it, so a render that passes the same value again leaves the user's
     /// choice alone.</summary>
@@ -80,9 +82,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     [Parameter]
     public DateOnly? DefaultMonth { get; set; }
 
-    /// <summary>Raised with the first day of the month, as a <see cref="DateOnly"/>, once the calendar first renders
-    /// interactively and whenever it shows another month, so the app can load what <see cref="DayTemplate"/> shows.
-    /// </summary>
+    /// <summary>Raised with the first day of the month, as a <see cref="DateOnly"/>, once the field first renders
+    /// interactively and whenever the calendar shows another month, so the app can load what
+    /// <see cref="DayTemplate"/> shows.</summary>
     [Parameter]
     public EventCallback<DateOnly?> MonthChanged { get; set; }
 
@@ -269,6 +271,12 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
             _open = Open;
         }
 
+        // The calendar itself reports the first month, so an app that handles MonthChanged has it drawn with the page.
+        if (_open || MonthChanged.HasDelegate)
+        {
+            Popup.Draw();
+        }
+
         // A new value from the parent replaces what the user typed into either box.
         if (!EqualityComparer<TDateTime?>.Default.Equals(Value, _committed))
         {
@@ -447,7 +455,11 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private async Task OnOpenChangedAsync(bool open)
     {
-        if (!open)
+        if (open)
+        {
+            Popup.Draw();
+        }
+        else
         {
             _calendar?.ShowChosen();
         }

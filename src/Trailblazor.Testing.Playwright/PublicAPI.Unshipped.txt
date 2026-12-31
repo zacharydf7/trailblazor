@@ -6,8 +6,17 @@ Trailblazor.Testing.Playwright.TbCardLocator.ClickAsync() -> System.Threading.Ta
 Trailblazor.Testing.Playwright.TbCardLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbCardLocator.TbCardLocator(Microsoft.Playwright.ILocator! scope, string! title) -> void
 Trailblazor.Testing.Playwright.TbDatePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDatePickerLocator.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDatePickerLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbDatePickerLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDateRangePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDateRangePickerLocator.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDateRangePickerLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbDateRangePickerLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDateTimePickerLocator.ChoosePresetAsync(string! label) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDateTimePickerLocator.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDateTimePickerLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbDateTimePickerLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.FitColumnAsync(string! column) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbPaginationLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTransferListLocator.MoveDownAsync(params string![]! items) -> System.Threading.Tasks.Task!

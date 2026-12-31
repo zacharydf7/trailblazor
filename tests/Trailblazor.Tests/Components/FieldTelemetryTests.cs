@@ -433,7 +433,7 @@ public class FieldTelemetryTests : BunitContext
     {
         var cut = Render<TbDateRangePicker<DateOnly>>(picker => picker.Add(each => each.Label, "Trip")
             .Add(each => each.Value, new DateRange<DateOnly>(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10)))
-            .Add(each => each.TelemetryName, "trip-dates"));
+            .Add(each => each.TelemetryName, "trip-dates")).DrawPopups();
 
         await cut.Find("[data-part=day][data-date='2026-06-15']").ClickAsync(new());
         Assert.Empty(_telemetry.Used("trip-dates"));

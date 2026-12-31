@@ -80,7 +80,7 @@ public class TbDateRangePickerTests : BunitContext
     public void Render_ShouldStartTheWeekOnTheCulturesFirstDay_WhenGivenACulture()
     {
         var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Value, June3To10)
-            .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("de-DE")));
+            .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("de-DE"))).DrawPopups();
 
         Assert.Equal("Montag", cut.Find("[role=grid] th").GetAttribute("abbr"));
         Assert.Equal("Juni 2026", cut.Find("[data-part=month] div").TextContent.Trim());
@@ -91,7 +91,7 @@ public class TbDateRangePickerTests : BunitContext
     {
         var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Value, June3To10)
             .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("de-DE"))
-            .Add(picker => picker.FirstDayOfWeek, DayOfWeek.Sunday));
+            .Add(picker => picker.FirstDayOfWeek, DayOfWeek.Sunday)).DrawPopups();
 
         Assert.Equal("Sonntag", cut.Find("[role=grid] th").GetAttribute("abbr"));
     }
@@ -145,7 +145,7 @@ public class TbDateRangePickerTests : BunitContext
     public void Render_ShouldNameEachDayWithTheNumberItShows_WhenTheCulturesLongDatePadsTheDay()
     {
         var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Value, June3To10)
-            .Add(picker => picker.Culture, CultureInfo.InvariantCulture));
+            .Add(picker => picker.Culture, CultureInfo.InvariantCulture)).DrawPopups();
 
         Assert.Equal("5", Day(cut, "2026-06-05").TextContent.Trim());
         Assert.Equal("Friday, 5 June 2026, in range", Day(cut, "2026-06-05").GetAttribute("aria-label"));
@@ -811,7 +811,7 @@ public class TbDateRangePickerTests : BunitContext
                 .Add(picker => picker.Culture, culture ?? English)
                 .Add(picker => picker.ValueChanged, (DateRange<DateOnly> range) => _changes.Add(range));
             configure?.Invoke(parameters);
-        });
+        }).DrawPopups();
 
     [Fact]
     public async Task Open_ShouldLeaveTheCalendarAsTheUserLeftIt_WhenTheParentRendersWithTheSameValue()

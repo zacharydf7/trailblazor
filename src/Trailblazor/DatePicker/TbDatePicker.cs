@@ -18,6 +18,8 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private TbCalendar<TDate>? _calendar;
     private bool _hadDate;
 
+    private PopupContent Popup => field ??= new(this);
+
     /// <summary>Whether the calendar is open. Bind it with <c>@bind-Open</c> to open or close it from code; only a new
     /// value from the parent opens or closes it, so a render that passes the same value again leaves the user's
     /// choice alone.</summary>
@@ -65,8 +67,8 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public TDate? DefaultMonth { get; set; }
 
-    /// <summary>Raised with the first day of the month once the calendar first renders interactively and whenever it
-    /// shows another month, so the app can load what <see cref="DayTemplate"/> shows. It isn't raised with
+    /// <summary>Raised with the first day of the month once the field first renders interactively and whenever the
+    /// calendar shows another month, so the app can load what <see cref="DayTemplate"/> shows. It isn't raised with
     /// <see cref="Pick"/>.</summary>
     [Parameter]
     public EventCallback<TDate?> MonthChanged { get; set; }
@@ -201,6 +203,12 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
             _lastOpen = Open;
             _open = Open;
         }
+
+        // The calendar itself reports the first month, so an app that handles MonthChanged has it drawn with the page.
+        if (_open || MonthChanged.HasDelegate)
+        {
+            Popup.Draw();
+        }
     }
 
     private async Task SetOpenAsync(bool open)
@@ -229,7 +237,11 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private async Task OnOpenChangedAsync(bool open)
     {
-        if (!open)
+        if (open)
+        {
+            Popup.Draw();
+        }
+        else
         {
             _calendar?.ShowChosen();
         }

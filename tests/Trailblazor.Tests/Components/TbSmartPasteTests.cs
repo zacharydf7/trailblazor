@@ -616,7 +616,7 @@ public class TbSmartPasteTests : BunitContext
             Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Trips", LoadingTree);
             Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Walks", LoadingTree);
             Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Hikes", LoadingTree);
-        });
+        }).DrawPopups();
         // North opens in Trips and South in Walks, so the stops inside them load. Nothing loads in Hikes.
         Rows(cut, "North")[0].QuerySelector("[data-part=toggle]")!.Click();
         Rows(cut, "South")[1].QuerySelector("[data-part=toggle]")!.Click();
@@ -651,7 +651,7 @@ public class TbSmartPasteTests : BunitContext
         // The field is bound: each render gives it the value it last raised.
         var cut = RenderForm(builder => Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Tours",
             [.. LoadingTree, ("ItemSelectable", (Func<Place, bool>)(place => !place.Heading)),
-                ("Value", _values.GetValueOrDefault("Tours"))]));
+                ("Value", _values.GetValueOrDefault("Tours"))])).DrawPopups();
         Rows(cut, "South")[0].QuerySelector("[data-part=toggle]")!.Click();
         cut.WaitForAssertion(() => Assert.Single(Rows(cut, "Dunes")));
         // North can't be chosen and nothing inside it has loaded, so checking it changes no value.

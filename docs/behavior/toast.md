@@ -32,6 +32,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] A toast with the same key updates in place and gets its full time again. `ToastServiceTests.Show_ShouldUpdateTheOpenToastAndRestartItsTimer_WhenGivenTheKeyOfOne`
 - [x] Dismissing a toast with the mouse leaves focus alone, so the other toasts' timers keep running. `ToastTests.Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse`
 - [x] With `ClickRunsAction`, a click on a toast's title or message runs its action and closes it; without it, or without an action, a click there does nothing. `ToastServiceTests.ClickRunsAction_ShouldRunTheActionAndCloseTheToast_WhenItsMessageIsClicked`, `ToastServiceTests.ClickRunsAction_ShouldLeaveTheMessageUnclickable_WhenOffOrTheToastHasNoAction`
+- [x] A dialog that opens or closes while no toast shows doesn't call the toaster's script. `ToastServiceTests.Toaster_ShouldLeaveItsScriptAlone_WhenADialogOpensAndClosesWithNoToastShowing`
 - [x] `Filled` fills a toast with its tone's color, from its options or the app's settings. `ToastServiceTests.Filled_ShouldFillAToast_WhenTheAppOrItsOptionsSaySo`
 - [x] `Changed` is raised as toasts open, change and close. `ToastServiceTests.Changed_ShouldBeRaised_WhenAToastOpensChangesOrCloses`
 

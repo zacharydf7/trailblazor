@@ -53,6 +53,8 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 
 ## Focus
 
+- [x] The calendar isn't drawn until its button is first pointed at or focused, or it opens, so a closed field costs little. The app still hears the first month in `MonthChanged` as the page loads. `PopupContentTests.Popup_ShouldDrawItsCalendarOrTreeOnce_WhenItsButtonIsFirstFocused`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenItsButtonIsPointedAt`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenTheAppOpensIt`, `PopupContentTests.MonthChanged_ShouldRaiseTheFirstMonth_WhenTheCalendarHasntOpened`
+- [x] On a slow link, a popup that opens before its calendar is drawn stays hidden until it is, then shows and takes focus; Escape or tabbing on in the meantime closes it for good. `SlowLinkTests.Popup_ShouldShowAndTakeKeysOnceItsContentIsDrawn_WhenItsButtonIsFirstUsed`, `SlowLinkTests.Popup_ShouldStayClosed_WhenEscapeClosesItBeforeItsContentIsDrawn`, `SlowLinkTests.Popup_ShouldCloseAndLeaveFocusAlone_WhenTheUserTabsOnBeforeItsContentIsDrawn`
 - [x] `@bind-Open` opens and closes the calendar from code and reports the user closing it. Only a new value from the parent opens or closes it. `PickersOpenTests.Picker_ShouldOpenFromCodeAndReportAClose_WhenItsOpenIsBound`
 - [x] Opening puts focus on the range's start, or today, or the nearest allowed day. `DateRangePickerTests.Calendar_ShouldOpenOnTheStartAndCommitTheRange_WhenTwoDaysArePicked`
 - [x] Focus moves to the year's months as a title shows them, and back to a day once one is picked. Escape there closes the calendar and returns focus to its button. `DateRangePickerTests.Title_ShouldKeepFocusInTheCalendar_WhenTheKeysPickAMonthOrEscape`
@@ -83,6 +85,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 
 ## Testing helpers
 
+- [x] `OpenAsync` and `CloseAsync` open and close the calendar in both packages, raising `OpenChanged`, and `IsOpen` (`IsOpenAsync` in Playwright) reads whether it's open. `OpenAsync` throws for a read-only, disabled or static field. In Playwright, `OpenAsync` also waits until the calendar takes keys, and both wait until the app's `OpenChanged` has finished, which the calendar button counts in `data-open-commits`. `PopupContentTests.DateRangePickerDriver_ShouldReadAsClosed_WhenAPresetOrTheLastDayIsChosen`, `PopupContentTests.DatePickerDrivers_ShouldOpenAndCloseTheCalendar_WhenAsked`, `PopupContentTests.DatePickerDrivers_ShouldRefuseToOpen_WhenTheFieldIsReadOnlyOrStatic`, `DriverReadsTests.OpenAsync_ShouldShowTheCalendarReadyForKeysUntilClosed_WhenADateFieldOpens`, `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
 - [x] A typed range that starts in another month reports that month in `MonthChanged` before the commit counts, so Playwright's `ChooseAsync` and `EnterAsync` wait for the app's handler. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
 
 ## Telemetry

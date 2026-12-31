@@ -15,11 +15,20 @@
     <TbTreeSelect TItem="string" TKey="string" Label="Slow town" Items="Trails" ItemText="town => town"
                   OpenChanged="@(open => SlowlyAsync($"town open {open}"))" />
     <TbDateRangePicker TDate="DateOnly" Label="Slow trip" @bind-Value="_trip"
-                       MonthChanged="@(month => SlowlyAsync($"trip month {month:yyyy-MM}"))" />
+                       OpenChanged="@(open => SlowlyAsync($"trip open {open}"))"
+                       MonthChanged="@(month => SlowlyAsync($"trip month {month:yyyy-MM}"))">
+        <End><TbPopover Label="Trip help">Any day works.</TbPopover></End>
+    </TbDateRangePicker>
     <TbDatePicker TDate="DateOnly" Label="Slow day" @bind-Value="_day"
-                  MonthChanged="@(month => SlowlyAsync($"day month {month:yyyy-MM}"))" />
+                  OpenChanged="@(open => SlowlyAsync($"day open {open}"))"
+                  MonthChanged="@(month => SlowlyAsync($"day month {month:yyyy-MM}"))">
+        <End><TbPopover Label="Day help">Any day works.</TbPopover></End>
+    </TbDatePicker>
     <TbDateTimePicker TDateTime="DateTime" Label="Slow start" @bind-Value="_start"
-                      MonthChanged="@(month => SlowlyAsync($"start month {month:yyyy-MM}"))" />
+                      OpenChanged="@(open => SlowlyAsync($"start open {open}"))"
+                      MonthChanged="@(month => SlowlyAsync($"start month {month:yyyy-MM}"))">
+        <End><TbPopover Label="Start help">Any day works.</TbPopover></End>
+    </TbDateTimePicker>
     <TbForm aria-label="Slow form" IsValid="_valid" IsValidChanged="ValidAsync" OnReset="@(() => SlowlyAsync("reset"))"
             IsDirtyChanged="@(dirty => SlowlyAsync($"dirty {dirty}"))">
         <TbNumberField TValue="int?" Label="Slow count" @bind-Value="_count" UpdateOnInput />

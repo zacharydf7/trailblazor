@@ -213,6 +213,17 @@ export function focusWentElsewhere(popover, openedFrom) {
     return active !== null && active !== page.body && !popover.contains(active) && active !== openedFrom;
 }
 
+// What keeps the focus while a popup that has just opened waits for its content. Safari leaves focus on the page when
+// the button is clicked, so the button takes it, for Escape and Tab to start from.
+export function holdFocus(trigger) {
+    const page = trigger.ownerDocument;
+    if (page.activeElement === page.body) {
+        trigger.focus();
+    }
+
+    return page.activeElement;
+}
+
 // The first control Tab would reach in the container, or null.
 export function firstTabbable(container) {
     return getTabbables(container)[0] ?? null;

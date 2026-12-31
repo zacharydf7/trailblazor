@@ -80,27 +80,29 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
             new Regex($"^{chosen.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}"));
     }
 
+    /// <summary>Whether the calendar is showing.</summary>
+    public async Task<bool> IsOpenAsync() => await Dates.IsOpenAsync(await DateBoxAsync());
+
+    /// <summary>Opens the calendar and waits until it shows and takes keys and the app's <c>OpenChanged</c> has
+    /// finished. An open calendar is left open. A statically rendered field, which has no calendar, throws, and so does
+    /// a read-only or disabled one.</summary>
+    public async Task OpenAsync() => await Dates.OpenAsync(await DateBoxAsync());
+
+    /// <summary>Closes the calendar, as pressing Escape does, and waits until it's hidden and the app's
+    /// <c>OpenChanged</c> has finished. A closed calendar is left as it is.</summary>
+    public async Task CloseAsync() => await Dates.CloseAsync(await DateBoxAsync());
+
     /// <summary>Opens the calendar, clicks the preset with this text and waits until the field has taken it, the app's
     /// <c>ValueChanged</c> has run and the calendar has closed. Throws for a preset that is turned off, for a statically
     /// rendered field, and for a read-only or disabled one.</summary>
-    public async Task ChoosePresetAsync(string label)
-    {
-        await FoundAsync();
-        var staticBox = StaticBox;
-        await Dates.ChoosePresetAsync(await staticBox.CountAsync() > 0 ? staticBox : DateInput, label);
-    }
+    public async Task ChoosePresetAsync(string label) => await Dates.ChoosePresetAsync(await DateBoxAsync(), label);
 
     /// <summary>Types this text in the date box as it is, leaves the box and waits until the field has taken it, so a
     /// test can enter text the field can't read and see its error; the time is left unchanged. For a date in another
     /// month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field throws, and so
     /// does a read-only or disabled one.</summary>
-    public async Task EnterAsync(string text)
-    {
-        await FoundAsync();
-        var staticBox = StaticBox;
-        await Dates.EnterAsync(await staticBox.CountAsync() > 0 ? staticBox : DateInput, text,
-            () => Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+")));
-    }
+    public async Task EnterAsync(string text) => await Dates.EnterAsync(await DateBoxAsync(), text,
+        () => Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+")));
 
     /// <summary>The date and time the field holds, or null when it has none. For a statically rendered field, this
     /// reads the browser's own date and time box.</summary>
@@ -119,6 +121,12 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
 
         return string.IsNullOrEmpty(text) ? null
             : DateTime.ParseExact(text, ["yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture);
+    }
+
+    private async Task<ILocator> DateBoxAsync()
+    {
+        await FoundAsync();
+        return await StaticBox.CountAsync() > 0 ? StaticBox : DateInput;
     }
 
     // The time boxes take seconds only when the step has them, so whole minutes are written without.

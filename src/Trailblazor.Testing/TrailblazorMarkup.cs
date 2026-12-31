@@ -117,11 +117,12 @@ public sealed class TrailblazorMarkup
                 + "input[data-part=input][type=time]", (_, find) => new TbTimePickerDriver(find)),
             [typeof(TbDatePickerDriver)] = ("input[data-part=input][data-format], "
                 + "input[data-part=input][type=date]:not(.tb-calendar__input)",
-                (_, find) => new TbDatePickerDriver(find)),
+                (markup, find) => new TbDatePickerDriver(find, markup._scripts)),
             [typeof(TbDateTimePickerDriver)] = (".tb-date-time__boxes[role=group], "
-                + "input[data-part=input][type=datetime-local]", (_, find) => new TbDateTimePickerDriver(find)),
+                + "input[data-part=input][type=datetime-local]",
+                (markup, find) => new TbDateTimePickerDriver(find, markup._scripts)),
             [typeof(TbDateRangePickerDriver)] = (".tb-date-range__boxes[role=group]",
-                (_, find) => new TbDateRangePickerDriver(find)),
+                (markup, find) => new TbDateRangePickerDriver(find, markup._scripts)),
             [typeof(TbTreeSelectDriver)] = (".tb-tree-select__trigger",
                 (markup, find) => new TbTreeSelectDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbButtonDriver)] = ("button.tb-button, a.tb-button",
@@ -495,7 +496,8 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The <c>TbDatePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbDatePickerDriver DatePicker(string label) =>
-        new(() => Field(label, "input[data-format]", "input[type=date][data-static]:not(.tb-calendar__input)"));
+        new(() => Field(label, "input[data-format]", "input[type=date][data-static]:not(.tb-calendar__input)"),
+            _scripts);
 
     /// <summary>The <c>TbDatePicker</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
@@ -505,7 +507,7 @@ public sealed class TrailblazorMarkup
     /// </summary>
     public TbDateTimePickerDriver DateTimePicker(string label) =>
         new(() => Field(label, "[role=group][data-format]:has([data-part=time-input])",
-            "input[type=datetime-local][data-static]"));
+            "input[type=datetime-local][data-static]"), _scripts);
 
     /// <summary>The <c>TbDateTimePicker</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
@@ -514,7 +516,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbDateRangePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbDateRangePickerDriver DateRangePicker(string label) =>
-        new(() => Field(label, "[role=group][data-format]:has([data-part=end-input])"));
+        new(() => Field(label, "[role=group][data-format]:has([data-part=end-input])"), _scripts);
 
     /// <summary>The <c>TbDateRangePicker</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>

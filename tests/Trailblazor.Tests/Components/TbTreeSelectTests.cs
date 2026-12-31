@@ -34,7 +34,7 @@ public class TbTreeSelectTests : BunitContext
                 .Add(select => select.Placeholder, "Choose a trail")
                 .Add(select => select.ValueChanged, (string id) => Chosen.Add(id));
             configure?.Invoke(parameters);
-        });
+        }).DrawPopups();
 
     private IRenderedComponent<TbTreeSelect<Place, string>> RenderInMemory(
         Action<ComponentParameterCollectionBuilder<TbTreeSelect<Place, string>>>? configure = null) =>
@@ -347,7 +347,7 @@ public class TbTreeSelectTests : BunitContext
     {
         var cut = Render<TbTreeSelect<string, string>>(parameters => parameters.Add(select => select.Label, "Stop")
             .Add(select => select.Items, ["Café Rouge", "Pine Hollow"]).Add(select => select.KeySelector, name => name)
-            .Add(select => select.ItemText, name => name).Add(select => select.Filterable, true));
+            .Add(select => select.ItemText, name => name).Add(select => select.Filterable, true)).DrawPopups();
 
         cut.Find("[data-part=filter]").Input("cafe");
 
@@ -401,7 +401,7 @@ public class TbTreeSelectTests : BunitContext
         var cut = Render<TbTreeSelect<Place, string>>(parameters => parameters.Add(select => select.Label, "Trail")
             .Add(select => select.Items, []).Add(select => select.KeySelector, place => place.Id)
             .Add(select => select.ItemText, place => place.Name)
-            .Add(select => select.Labels, new() { Tree = new() { Empty = "No trails yet" } }));
+            .Add(select => select.Labels, new() { Tree = new() { Empty = "No trails yet" } })).DrawPopups();
 
         Assert.Equal("No trails yet", cut.Find(".tb-tree-select__tree [data-part=empty]").TextContent.Trim());
     }

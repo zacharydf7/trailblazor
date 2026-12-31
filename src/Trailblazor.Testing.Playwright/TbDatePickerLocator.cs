@@ -9,8 +9,9 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
 {
     private protected override ILocator Control => Input;
 
+    // A date range picker's first box is labeled "Start date" too, so the data part keeps it from matching.
     /// <summary>The box the date is typed in.</summary>
-    public ILocator Input => input.And(scope.Locator("input"));
+    public ILocator Input => input.And(scope.Locator("input[data-part=input]"));
 
     /// <summary>Types the date in the field's own format and waits until the field has taken it and, for a date in
     /// another month, until the app's <c>MonthChanged</c> has run; null clears it. A statically rendered field gets it
@@ -48,6 +49,18 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
             held is null ? new Regex("^$") : new Regex($"^{held}"));
     }
 
+    /// <summary>Whether the calendar is showing.</summary>
+    public Task<bool> IsOpenAsync() => OnceFoundAsync(() => Dates.IsOpenAsync(Input));
+
+    /// <summary>Opens the calendar and waits until it shows and takes keys and the app's <c>OpenChanged</c> has
+    /// finished. An open calendar is left open. A statically rendered field, which has no calendar, throws, and so does
+    /// a read-only or disabled one.</summary>
+    public Task OpenAsync() => OnceFoundAsync(() => Dates.OpenAsync(Input));
+
+    /// <summary>Closes the calendar, as pressing Escape does, and waits until it's hidden and the app's
+    /// <c>OpenChanged</c> has finished. A closed calendar is left as it is.</summary>
+    public Task CloseAsync() => OnceFoundAsync(() => Dates.CloseAsync(Input));
+
     /// <summary>Opens the calendar, clicks the preset with this text and waits until the field has taken it, the app's
     /// <c>ValueChanged</c> has run and the calendar has closed. Throws for a preset that is turned off, for a statically
     /// rendered field, and for a read-only or disabled one.</summary>
@@ -82,6 +95,66 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
 
 internal static class Dates
 {
+    // A static page's box has no button.
+    public static async Task<bool> IsOpenAsync(ILocator box) => await Trigger(box).CountAsync() > 0
+        && await Trigger(box).GetAttributeAsync("aria-expanded") == "true";
+
+    public static async Task OpenAsync(ILocator box)
+    {
+        if (await box.GetAttributeAsync("data-static") is not null)
+        {
+            throw new InvalidOperationException("This field renders as the browser's own date box on a static page, "
+                + "which has no calendar to open; render it on an interactive page to open one.");
+        }
+
+        if (!await box.IsEditableAsync())
+        {
+            throw new InvalidOperationException("This field is read-only or disabled, so its calendar can't open.");
+        }
+
+        // A prerendered field has no button until the page is interactive.
+        await Assertions.Expect(Trigger(box)).ToHaveAttributeAsync("data-ready", "");
+        await Commit.ToggledAsync(Counter(box), async () =>
+        {
+            var opens = !await IsOpenAsync(box);
+            if (opens)
+            {
+                await Trigger(box).ClickAsync();
+            }
+
+            return opens;
+        });
+        // The script sets aria-expanded on toggle, which fires a task after the panel shows, and IsOpenAsync reads it.
+        await Assertions.Expect(Trigger(box)).ToHaveAttributeAsync("aria-expanded", "true");
+        var panel = Control(box).Locator($"[id='{await Trigger(box).GetAttributeAsync("aria-controls")}']");
+        await Assertions.Expect(panel).ToBeVisibleAsync();
+        // A calendar drawn as it opened takes keys once its own script has attached.
+        await Assertions.Expect(panel.Locator("[data-tb-popover-focus]:not([data-ready])")).ToHaveCountAsync(0);
+    }
+
+    public static async Task CloseAsync(ILocator box)
+    {
+        if (await IsOpenAsync(box))
+        {
+            await Commit.ToggledAsync(Counter(box), async () =>
+            {
+                await box.Page.Keyboard.PressAsync("Escape");
+                return true;
+            });
+            await Assertions.Expect(Trigger(box)).ToHaveAttributeAsync("aria-expanded", "false");
+        }
+    }
+
+    private static ILocator Control(ILocator box) => box.Locator("xpath=ancestor::*[@data-part='control'][1]");
+
+    // The calendar's own button, not one of a popover in the field's Start or End.
+    private static ILocator Trigger(ILocator box) => Control(box).Locator(
+        "[data-tb-field-anchor] > [data-part=trigger], [data-part=end] > [data-part=trigger]");
+
+    // A date range picker's button counts its own opens and closes; the others' popover does.
+    private static ILocator Counter(ILocator box) =>
+        Trigger(box).Locator("xpath=ancestor-or-self::*[@data-open-commits][1]");
+
     // The preset is clicked in the calendar of the field the box is in.
     public static async Task ChoosePresetAsync(ILocator box, string label)
     {
@@ -97,8 +170,7 @@ internal static class Dates
                 "This field is read-only or disabled, so a preset can't be chosen.");
         }
 
-        var control = box.Locator("xpath=ancestor::*[@data-part='control'][1]");
-        var preset = control.Locator("[data-part=preset]").Filter(new() { HasTextRegex = Lookup.Whole(label) });
+        var preset = Control(box).Locator("[data-part=preset]").Filter(new() { HasTextRegex = Lookup.Whole(label) });
         // A prerendered field has no presets until the page is interactive.
         await Assertions.Expect(preset).ToHaveCountAsync(1);
         if (await preset.IsDisabledAsync())
@@ -107,14 +179,7 @@ internal static class Dates
                 + "such as Min and Max, rule it out.");
         }
 
-        if (!await preset.IsVisibleAsync())
-        {
-            // A calendar opened before its script is ready wouldn't close once the preset is chosen.
-            var trigger = control.Locator("[data-part=trigger]");
-            await Assertions.Expect(trigger).ToHaveAttributeAsync("data-ready", "");
-            await trigger.ClickAsync();
-        }
-
+        await OpenAsync(box);
         await Commit.WaitAsync(box, async () =>
         {
             await preset.ClickAsync();

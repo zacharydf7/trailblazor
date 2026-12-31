@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -150,6 +151,76 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(list.Locator("[role=option][data-active]")).ToHaveTextAsync("Trail 1510");
 
         Assert.Equal(bottom, await page.EvaluateAsync<double>("scrollY"));
+    }
+
+    public static TheoryData<string, string> Popups => new(AllBrowsers.Names.SelectMany(browser =>
+        new[] { "Start date", "Meeting", "Trip dates", "Trail" }.Select(label => (browser, label))));
+
+    // The click opens the popup before the server has heard of the button's focus, which draws what it holds.
+    private async Task<(IPage Page, ILocator Trigger, ILocator Panel)> OpenPopupAsync(string browser, string label)
+    {
+        var page = await OpenAsync(browser, "/pickers-open?mode=server");
+        var field = page.Locator(".tb-field").Filter(new() { Has = page.GetByText(label, new() { Exact = true }) });
+        var (trigger, panel) = (field.Locator("[aria-haspopup]").First, field.Locator("[data-part=panel]").First);
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+
+        var opened = await trigger.EvaluateAsync<string[]>("""
+            trigger => {
+                trigger.focus();
+                trigger.click();
+                const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+                return [String(panel.matches(':popover-open')), getComputedStyle(panel).visibility];
+            }
+            """);
+
+        Assert.Equal(["true", "hidden"], opened);
+        return (page, trigger, panel);
+    }
+
+    [Theory, MemberData(nameof(Popups))]
+    public async Task Popup_ShouldShowAndTakeKeysOnceItsContentIsDrawn_WhenItsButtonIsFirstUsed(string browser,
+        string label)
+    {
+        var (page, trigger, panel) = await OpenPopupAsync(browser, label);
+
+        await Expect(panel).ToBeVisibleAsync();
+        await Expect(panel.Locator("[role=grid] :focus, [role=treeitem]:focus")).ToHaveCountAsync(1);
+        await page.Keyboard.PressAsync("Enter");
+        if (label == "Trip dates")
+        {
+            // The same day again ends the range there.
+            await Expect(panel).ToHaveAttributeAsync("data-anchor", new Regex(".+"));
+            await page.Keyboard.PressAsync("Enter");
+        }
+
+        await Expect(panel).ToBeHiddenAsync();
+        await Expect(trigger).ToBeFocusedAsync();
+    }
+
+    [Theory, MemberData(nameof(Popups))]
+    public async Task Popup_ShouldStayClosed_WhenEscapeClosesItBeforeItsContentIsDrawn(string browser, string label)
+    {
+        var (page, trigger, panel) = await OpenPopupAsync(browser, label);
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(panel.Locator("[role=grid], [role=tree]").First).ToBeAttachedAsync();
+
+        await Expect(panel).ToBeHiddenAsync();
+        await Expect(trigger).ToBeFocusedAsync();
+    }
+
+    [Theory, MemberData(nameof(Popups))]
+    public async Task Popup_ShouldCloseAndLeaveFocusAlone_WhenTheUserTabsOnBeforeItsContentIsDrawn(string browser,
+        string label)
+    {
+        var (page, trigger, panel) = await OpenPopupAsync(browser, label);
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(panel.Locator("[role=grid], [role=tree]").First).ToBeAttachedAsync();
+
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(trigger).Not.ToBeFocusedAsync();
+        await Expect(panel.Locator(":focus")).ToHaveCountAsync(0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

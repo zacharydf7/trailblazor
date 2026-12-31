@@ -564,5 +564,5 @@ public class TbDatePickerTests : BunitContext
                 .Add(picker => picker.Culture, English)
                 .Add(picker => picker.ValueChanged, (DateOnly? date) => _changes.Add(date));
             configure?.Invoke(parameters);
-        });
+        }).DrawPopups();
 }

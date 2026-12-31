@@ -9,8 +9,10 @@ namespace Trailblazor.Testing;
 public sealed class TbDateTimePickerDriver : TbFieldDriver
 {
     private readonly Func<IElement> _find;
+    private readonly ScriptCalls _scripts;
 
-    internal TbDateTimePickerDriver(Func<IElement> find) : base(find) => _find = find;
+    internal TbDateTimePickerDriver(Func<IElement> find, ScriptCalls scripts) : base(find) =>
+        (_find, _scripts) = (find, scripts);
 
     /// <summary>The date and time the field holds, or null when it has none.</summary>
     public DateTime? Value
@@ -24,6 +26,18 @@ public sealed class TbDateTimePickerDriver : TbFieldDriver
                 ["yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture);
         }
     }
+
+    /// <summary>Whether the calendar is open.</summary>
+    public bool IsOpen => Dates.IsOpen(DateBox());
+
+    /// <summary>Opens the calendar, as clicking its button does, and the app's <c>OpenChanged</c> runs. The calendar is
+    /// drawn once the field is first used, so open it before reading its days. An open calendar is left as it is. On a
+    /// static page, or when the field is read-only or disabled, this throws.</summary>
+    public async Task OpenAsync() => await Dates.SetOpenAsync(DateBox(), _scripts, true);
+
+    /// <summary>Closes the calendar, as pressing Escape does, and the app's <c>OpenChanged</c> runs. A closed calendar
+    /// is left as it is.</summary>
+    public async Task CloseAsync() => await Dates.SetOpenAsync(DateBox(), _scripts, false);
 
     /// <summary>Types the date in the field's own format and then the time, committing each as leaving its box does;
     /// null clears the date. On a static page, or when the field is read-only or disabled, this throws.</summary>

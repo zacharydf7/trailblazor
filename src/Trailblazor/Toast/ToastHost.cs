@@ -23,6 +23,7 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
     private IJSObjectReference? _handle;
     private DotNetObjectReference<ToasterEvents>? _events;
     private bool _paused;
+    private bool _hadToasts;
     private ITimer? _resuming;
     private bool _disposed;
 
@@ -123,8 +124,12 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
                 _handle = handle;
             }
 
-            if (_handle is not null)
+            // Every dialog renders the toaster, but its script has work only while a toast shows, and once more after
+            // the last one goes.
+            var hasToasts = _shown.Count > 0;
+            if (_handle is not null && (hasToasts || _hadToasts))
             {
+                _hadToasts = hasToasts;
                 await _handle.InvokeVoidAsync("sync");
             }
         }

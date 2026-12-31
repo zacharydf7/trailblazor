@@ -210,6 +210,34 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenAsync_ShouldShowTheCalendarReadyForKeysUntilClosed_WhenADateFieldOpens(string browser)
+    {
+        var page = await OpenAsync(browser, "/pickers-open");
+        var (date, moment, range) = (page.Tb().DatePicker("Start date"), page.Tb().DateTimePicker("Meeting"),
+            page.Tb().DateRangePicker("Trip dates"));
+        foreach (var (open, close, isOpen) in new (Func<Task>, Func<Task>, Func<Task<bool>>)[]
+        {
+            (date.OpenAsync, date.CloseAsync, date.IsOpenAsync),
+            (moment.OpenAsync, moment.CloseAsync, moment.IsOpenAsync),
+            (range.OpenAsync, range.CloseAsync, range.IsOpenAsync),
+        })
+        {
+            Assert.False(await isOpen());
+            await open();
+            await open();
+            Assert.True(await isOpen());
+            await Expect(page.Locator("[role=dialog] [data-date]:focus")).ToHaveCountAsync(1);
+            await close();
+            await close();
+            Assert.False(await isOpen());
+        }
+
+        var fixedDates = await OpenStaticAsync(browser, "/static-date-picker");
+        await Assert.ThrowsAsync<InvalidOperationException>(fixedDates.Tb().DatePicker("Start date").OpenAsync);
+        Assert.False(await fixedDates.Tb().DatePicker("Start date").IsOpenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelect_ShouldReadAsOpen_WhenItsToggleEventComesLate(string browser)
     {
         var page = await OpenAsync(browser, "/tree-select-states");

@@ -483,7 +483,9 @@
                             reads with <code>Value</code> and the second with <code>Range</code>.
                             <code>EnterAsync</code> types text as it is, such as a date the field can't read, to test
                             its error, and <code>ChoosePresetAsync</code> chooses one of the field's
-                            <code>Presets</code> by its text.
+                            <code>Presets</code> by its text. The calendar is drawn once the field is first used, so
+                            call <code>OpenAsync</code> before a test reads its days; <code>CloseAsync</code> closes it
+                            and <code>IsOpen</code> reads whether it's open.
                         </td>
                     </tr>
                     <tr>
@@ -1433,9 +1435,13 @@
                 edit events; it doesn't raise pointer or drag events.
             </li>
             <li>
-                One kind of element doesn't keep all its handlers: a trigger with <code>AttachOnFirstUse</code>, such
-                as a move handle, listens only for its first use, which starts its script and draws a menu's items. It
-                then drops those handlers together with its <code>data-attach-on-use</code> mark. Raise focus or a click on it only while it carries the mark, as the helpers do.
+                An element that waits for its first use drops the handlers that listen for it once it's used, together
+                with a mark. A trigger with <code>AttachOnFirstUse</code>, such as a move handle, has
+                <code>data-attach-on-use</code> until its script starts and a menu's items are drawn; raise focus or a
+                click on it only while it carries the mark, as the helpers do. The button of a date picker, date-time
+                picker or date range picker and the field of a tree select have <code>data-draw-on-use</code> until the
+                calendar or tree is drawn. In bUnit a click doesn't draw it, so call the helper's
+                <code>OpenAsync</code>, or raise focus while the mark is there.
             </li>
         </ul>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check your own components</TbText>
@@ -1526,22 +1532,25 @@
                     </tr>
                     <tr>
                         <th scope="row">
-                            Popover, and what opens one: popconfirm, date, date-time and color pickers, tree select
+                            Popover, and what opens one: popconfirm, date, date-time, date range and color pickers,
+                            tree select
                         </th>
                         <td>
-                            The trigger's <code>aria-expanded</code> (rendered <code>"false"</code>). Focus goes into
-                            the panel on open and back to the trigger on close.
+                            The trigger's <code>aria-expanded</code> (the server always renders <code>"false"</code>,
+                            except on a date range picker, where it says whether the calendar is open). Focus goes
+                            into the panel on open and back to the trigger on close.
                         </td>
                         <td>
                             <code>Popover(trigger).OpenAsync()</code> and <code>CloseAsync()</code> change whether it's
-                            open, not <code>aria-expanded</code>. <code>TreeSelect(label).IsOpen</code> reads
-                            <code>data-open</code>, which its <code>OpenAsync()</code> and <code>CloseAsync()</code>
-                            change.
+                            open, not <code>aria-expanded</code>. <code>IsOpen</code> on a tree select or one of the
+                            three date fields reads <code>data-open</code>, which the field's
+                            <code>OpenAsync()</code> and <code>CloseAsync()</code> change.
                         </td>
                         <td>
                             <code>Popover(trigger).OpenAsync()</code> and <code>CloseAsync()</code>, which wait on
-                            <code>aria-expanded</code>, and <code>TreeSelect(label).IsOpenAsync()</code>, which reads
-                            it. For the others, <code>ToHaveAttributeAsync</code> on the trigger.
+                            <code>aria-expanded</code>, and <code>IsOpenAsync()</code> on a tree select or one of the
+                            three date fields, which reads it. For the others, <code>ToHaveAttributeAsync</code> on the
+                            trigger.
                         </td>
                     </tr>
                     <tr>
@@ -1955,12 +1964,14 @@
                         <th scope="row">A popup opening or closing</th>
                         <td>
                             <code>data-open-commits</code> to change on a select's combobox, a popover's root, a menu's
-                            or context menu's list, an autocomplete's list or a cascader's popup; it counts the opens and closes whose
+                            or context menu's list, an autocomplete's list, a cascader's popup or a date range
+                            picker's calendar button; it counts the opens and closes whose
                             <code>OpenChanged</code> has finished. A popover renders it only when it has an
                             <code>OpenChanged</code>. An autocomplete's list opens and closes as the user types, so its
                             script also counts each open and close it reports in <code>data-open-sent</code>: wait until
                             <code>data-open-commits</code> has caught up. These helpers wait this way: the select's,
-                            popover's, menu's and tree select's <code>OpenAsync</code> and <code>CloseAsync</code>;
+                            popover's, menu's, tree select's and date, date-time and date range pickers'
+                            <code>OpenAsync</code> and <code>CloseAsync</code>;
                             every other select or tree select helper that opens the list or tree; every cascader helper
                             that opens or closes its lists; a select's, menu's or
                             context menu's <code>ChooseAsync</code>; a context menu's <code>ItemsAsync</code> and
@@ -2866,18 +2877,22 @@
             + "and waits until the field has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, "
             + "such as a date the field can't read, to test its error. Both also wait for the app's `MonthChanged` "
             + "when the date is in another month. `ChoosePresetAsync(text)` opens the calendar, chooses one of the "
-            + "field's `Presets` and waits until the calendar has closed."),
+            + "field's `Presets` and waits until the calendar has closed. `OpenAsync()` opens the calendar and waits "
+            + "until it takes keys, `CloseAsync()` closes it, and both wait for the app's `OpenChanged`; "
+            + "`IsOpenAsync()` reads whether it's open."),
         new("Time picker", "Its label", "`TimePicker(label).ChooseAsync(time)` fills the time and waits until the app "
             + "has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, such as `25:99`, to test "
             + "the field's error."),
         new("Date-time picker", "Its label", "`DateTimePicker(label).ChooseAsync(value)` types the date in the field's "
             + "format and the time in 24-hour form, and `ValueAsync()` reads them. `EnterAsync(text)` types text as it "
             + "is in the date box. Both also wait for the app's `MonthChanged` when the date is in another month. "
-            + "`ChoosePresetAsync(text)` chooses one of the field's `Presets`."),
+            + "`ChoosePresetAsync(text)` chooses one of the field's `Presets`. `OpenAsync()`, `CloseAsync()` and "
+            + "`IsOpenAsync()` work on the calendar as a date picker's do."),
         new("Date range picker", "Its label", "`DateRangePicker(label).ChooseAsync(start, end)` picks the dates, and "
             + "`RangeAsync()` reads them. `EnterAsync(start, end)` types text as it is in each box, and null leaves a "
             + "box unchanged. Both also wait for the app's `MonthChanged` when the range starts in another month. "
-            + "`ChoosePresetAsync(text)` chooses one of the field's `Presets`."),
+            + "`ChoosePresetAsync(text)` chooses one of the field's `Presets`. `OpenAsync()`, `CloseAsync()` and "
+            + "`IsOpenAsync()` work on the calendar as a date picker's do."),
         new("Number field", "Its label", "`NumberField(label).EnterAsync(text)` types a number and waits until the "
             + "app has it, `TextAsync()` reads what the field shows, and `ValueAsync()` reads its number as a "
             + "`decimal?`, whatever culture shows it."),

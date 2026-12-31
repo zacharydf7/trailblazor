@@ -41,6 +41,8 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 
 ## Focus
 
+- [x] The calendar isn't drawn until its button is first pointed at or focused, or it opens, so a closed field costs little. With a handler for `MonthChanged`, it's drawn with the page, so the app hears the first month then. `PopupContentTests.Popup_ShouldDrawItsCalendarOrTreeOnce_WhenItsButtonIsFirstFocused`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenItsButtonIsPointedAt`, `PopupContentTests.Popup_ShouldDrawItsCalendarOrTree_WhenTheAppOpensIt`, `PopupContentTests.MonthChanged_ShouldRaiseTheFirstMonth_WhenTheCalendarHasntOpened`
+- [x] On a slow link, a popup that opens before its calendar is drawn stays hidden until it is, then shows and takes focus; Escape or tabbing on in the meantime closes it for good. `SlowLinkTests.Popup_ShouldShowAndTakeKeysOnceItsContentIsDrawn_WhenItsButtonIsFirstUsed`, `SlowLinkTests.Popup_ShouldStayClosed_WhenEscapeClosesItBeforeItsContentIsDrawn`, `SlowLinkTests.Popup_ShouldCloseAndLeaveFocusAlone_WhenTheUserTabsOnBeforeItsContentIsDrawn`
 - [x] A control outside the picker that takes focus after the picker starts to close keeps it, as with a popover. `popover.js`
 - [x] `@bind-Open` opens and closes the calendar from code and reports the user closing it. Only a new value from the parent opens or closes it. `PickersOpenTests.Picker_ShouldOpenFromCodeAndReportAClose_WhenItsOpenIsBound`, `TbDateTimePickerTests.Open_ShouldFollowOnlyANewValueFromTheParent_WhenTheUserClosesTheCalendar`
 - [x] The label names the group, and each box adds "Date" or "Time". `TbDateTimePickerTests.Render_ShouldNameEachBoxAfterTheLabel_WhenInteractive`
@@ -65,6 +67,7 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 
 ## Testing helpers
 
+- [x] `OpenAsync` and `CloseAsync` open and close the calendar in both packages, raising `OpenChanged`, and `IsOpen` (`IsOpenAsync` in Playwright) reads whether it's open. `OpenAsync` throws for a read-only, disabled or static field. In Playwright, `OpenAsync` also waits until the calendar takes keys, and both wait until the app's `OpenChanged` has finished. `PopupContentTests.DatePickerDrivers_ShouldOpenAndCloseTheCalendar_WhenAsked`, `PopupContentTests.DatePickerDrivers_ShouldRefuseToOpen_WhenTheFieldIsReadOnlyOrStatic`, `DriverReadsTests.OpenAsync_ShouldShowTheCalendarReadyForKeysUntilClosed_WhenADateFieldOpens`, `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
 - [x] A typed date in another month reports that month in `MonthChanged` before the commit counts, so Playwright's `ChooseAsync` and `EnterAsync` wait for the app's handler, as the date picker's do. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
 
 ## Telemetry

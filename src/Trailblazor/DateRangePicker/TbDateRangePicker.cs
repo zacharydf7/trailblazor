@@ -36,7 +36,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     // The first month last reported, so MonthChanged is raised once for each.
     private DateOnly? _reportedMonth;
     private bool _disposed;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private readonly ItemHandlers<DateOnly, Func<Task>> _pick;
+
+    private PopupContent Popup => field ??= new(this);
 
     /// <summary>Creates the date range picker.</summary>
     public TbDateRangePicker() => _pick = new(day => () => PickAsync(day));
@@ -94,8 +98,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     [Parameter]
     public TDate? DefaultMonth { get; set; }
 
-    /// <summary>Raised with the first day of the first of the calendar's two months once the calendar first renders
-    /// interactively and whenever it shows others, so the app can load what <see cref="DayTemplate"/> shows.</summary>
+    /// <summary>Raised with the first day of the first of the calendar's two months once the field first renders
+    /// interactively, and whenever the calendar shows others, so the app can load what <see cref="DayTemplate"/>
+    /// shows.</summary>
     [Parameter]
     public EventCallback<TDate?> MonthChanged { get; set; }
 
@@ -222,6 +227,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         {
             ShowValue();
         }
+
+        if (Open)
+        {
+            Popup.Draw();
+        }
     }
 
     /// <inheritdoc />
@@ -244,6 +254,12 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
                 _lastOpen = Open;
                 _open = Open;
                 await _handle.InvokeVoidAsync("setOpen", Open);
+                if (!Open)
+                {
+                    ShowValue();
+                    StateHasChanged();
+                    await ReportMonthAsync();
+                }
             }
 
             if (_moveFocus)
@@ -267,7 +283,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         }
 
         _events = DotNetObjectReference.Create(
-            new DateRangePickerEvents(DispatchExceptionAsync, OnToggleAsync, OnShowDateAsync, OnPickAsync));
+            new DateRangePickerEvents(DispatchExceptionAsync, OnToggleAsync, OnShowDateAsync, OnPickAsync, PanelId));
         var handle = await module.InvokeAsync<IJSObjectReference?>("createDateRangePicker", _panel, _events);
         if (handle is null)
         {
@@ -300,12 +316,30 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         _firstMonth = FirstShown(_focus);
     }
 
-    // Only a change the parent didn't ask for is reported, so opening from code isn't echoed back.
+    // The script reports only what the user does, so opening from code isn't echoed back.
     private async Task OnToggleAsync(bool open)
+    {
+        try
+        {
+            await ToggledAsync(open);
+        }
+        finally
+        {
+            // Counted once the app's OpenChanged and MonthChanged have finished, so a test can wait for them.
+            _openCommits++;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggledAsync(bool open)
     {
         var changed = open != _open;
         _open = open;
-        if (!open)
+        if (open)
+        {
+            Popup.Draw();
+        }
+        else
         {
             ShowValue();
         }
@@ -535,6 +569,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         if (_handle is not null)
         {
             await _handle.InvokeVoidAsync("setOpen", false);
+            await ToggledAsync(open: false);
         }
     }
 
