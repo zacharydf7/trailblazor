@@ -12,6 +12,7 @@
         <TbTableOfContentsItem TargetId="other-languages" Text="Other languages" />
         <TbTableOfContentsItem TargetId="plurals" Text="Plurals" />
         <TbTableOfContentsItem TargetId="words-for-one-component" Text="Words for one component" />
+        <TbTableOfContentsItem TargetId="model-annotations" Text="A model's annotations" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
         <TbTableOfContentsItem TargetId="keys" Text="Keys" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
@@ -164,6 +165,56 @@
         </ul>
         <CodeBlock Label="One pagination's words" Code="@OneComponent" />
 
+        <DocsHeading Id="model-annotations" Text="A model's annotations" Class="docs-section" />
+        <TbText>
+            A model's annotations hold text too: the messages of <code>[Required]</code> and other validation
+            attributes, and the names, descriptions, groups and prompts of <code>[Display]</code>. An annotation with a
+            resource type reads its text from the app's resources by itself. To write only a key, as in
+            <code>[Required(ErrorMessage = "NameNeeded")]</code> or <code>[Display(Name = "TripName")]</code>, set
+            <code>options.Fields.AnnotationText</code> to a function that finds the key's text in the current language.
+            In an app with a <code>.Client</code> project, set it in both projects.
+        </TbText>
+        <CodeBlock Label="Program.cs, with the texts in TripTexts.resx" Code="@AnnotationTexts" />
+        <TbText>
+            <a href="components/model-fields">Model fields</a> and a <a href="components/property-grid">property
+            grid</a> show all of these texts. A field in a <code>TbForm</code> and an edited cell of a
+            <a href="components/data-grid#edit-cells">data grid</a> show the messages; their labels and headings don't
+            come from the annotations. A <a href="components/query-builder">query builder</a> whose fields come from
+            <code>QueryField.For</code> shows the names.
+        </TbText>
+        <ul>
+            <li>
+                The function gets the type that declares the property, then the key, and returns <code>null</code> for a
+                key that has no text.
+            </li>
+            <li>
+                For the message of <code>[Required]</code> on a <code>Trip</code>'s <code>Name</code>, the keys are the
+                annotation's <code>ErrorMessage</code>, then <code>Trip_Name_RequiredAttribute_Error</code>,
+                <code>Trip_RequiredAttribute_Error</code> and <code>RequiredAttribute_Error</code>. The first key that
+                has a text wins. When none has, the annotation's own text shows.
+            </li>
+            <li>
+                A text for a general key, such as <code>StringLengthAttribute_Error</code>, replaces the message of
+                every <code>[StringLength]</code> that no earlier key covers, even an <code>ErrorMessage</code> written
+                as plain text rather than as a key.
+            </li>
+            <li>
+                In a message, <code>{0}</code> is the property's <code>[Display]</code> name, or else its own. A field's
+                required message and a property grid use the label instead, and a data grid uses the column's heading.
+                The other placeholders are the annotation's values, such as the longest length in <code>{1}</code>.
+            </li>
+            <li>
+                <code>[Compare]</code> puts the other property's name in <code>{1}</code> as its <code>[Display]</code>
+                holds it, even when that's a key, so leave <code>{1}</code> out of its text.
+            </li>
+        </ul>
+        <TbText>
+            For messages and names, .NET 11's own validation looks up the same keys, in an app that calls
+            <code>AddLocalization()</code> and <code>AddValidation()</code> and marks the model
+            <code>[ValidatableType]</code>. Such an app can hand Trailblazor the same texts:
+        </TbText>
+        <CodeBlock Label="Program.cs, with the texts of an IStringLocalizer" Code="@LocalizerTexts" />
+
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
         <TbText>
             <code>this.AddTrailblazor(options => ...)</code> in bUnit takes the same options, so a test can check a
@@ -209,6 +260,7 @@
             </li>
             <li><a href="guides/announcements">Announcements</a>: messages components say to screen readers.</li>
             <li><a href="components/pagination">Pagination</a>: the labels record used above.</li>
+            <li><a href="guides/forms#model-and-data-annotations">Forms</a>: checking a model's annotations.</li>
             <li><a href="guides/testing#bunit">Testing</a>: what <code>AddTrailblazor()</code> sets up in bUnit.</li>
         </ul>
         <GuideFooter Page="GetType()" />
@@ -290,6 +342,23 @@
                 Next = "Older trails",
             };
         }
+        """;
+
+    private const string AnnotationTexts = """
+        builder.Services.AddTrailblazor(options =>
+            options.Fields.AnnotationText = (type, key) =>
+                TripTexts.ResourceManager.GetString(key));
+        """;
+
+    private const string LocalizerTexts = """
+        builder.Services.AddTrailblazor();
+        builder.Services.AddOptions<TrailblazorOptions>()
+            .Configure<IStringLocalizerFactory>((options, localizers) =>
+                options.Fields.AnnotationText = (type, key) =>
+                {
+                    var text = localizers.Create(type)[key];
+                    return text.ResourceNotFound ? null : text.Value;
+                });
         """;
 
     private const string Test = """

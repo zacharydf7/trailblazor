@@ -24,8 +24,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // The bound property's [Required], for its message; _modelRequired is the same one where it makes the field required.
     private RequiredAttribute? _requiredAttribute;
     private RequiredAttribute? _modelRequired;
-    // The validator's message for the model's [Required], in its own words; the field shows RequiredText in its place.
-    private string? _modelRequiredCopy;
+    // What a validator says for the model's [Required], in its own words and in the app's; the field shows RequiredText
+    // in their place.
+    private string[] _modelRequiredCopies = [];
     private EditContext? _editContext;
     private ValidationMessageStore? _messageStore;
     private FieldIdentifier? _field;
@@ -553,7 +554,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             : [.. _editContext!.GetValidationMessages(_field!.Value).Select(ShownAs).Distinct()];
 
     // A validator's [Required] message shows as the field's own, even when the field skipped its own check.
-    private string ShownAs(string message) => message == _modelRequiredCopy ? RequiredText : message;
+    private string ShownAs(string message) => _modelRequiredCopies.Contains(message) ? RequiredText
+        : FieldSettings.Reworded(_field!.Value, message);
 
     // Once the field has checked itself while empty and required, its messages hold the required one.
     private bool ShowsRequiredMessage => MissesRequired && _messages.Count > 0;
@@ -671,17 +673,22 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         _inputName = FieldNames.From(ValueExpression);
-        _requiredAttribute =
-            (ValueExpression?.Body as MemberExpression)?.Member.GetCustomAttribute<RequiredAttribute>();
+        var member = (ValueExpression?.Body as MemberExpression)?.Member;
+        _requiredAttribute = member?.GetCustomAttribute<RequiredAttribute>();
         // [Required] marks the field only where it rejects what a cleared field holds, so not a value type that is
         // never null, an empty list, or empty text it allows.
         _modelRequired = default(TValue) is null && !ClearsToEmptyList
             && _requiredAttribute is { AllowEmptyStrings: false } ? _requiredAttribute : null;
-        // A validator names the member by its [Display] name, or else by the member's own name.
-        _modelRequiredCopy = _modelRequired is not null
-            && ValueExpression?.Body is MemberExpression { Member: var named }
-            ? _modelRequired.FormatErrorMessage(named.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? named.Name)
-            : null;
+        _modelRequiredCopies = [];
+        if (_requiredAttribute is not null)
+        {
+            var copies = AnnotationTexts.ValidatorNamesOf(member!)
+                .Select(_requiredAttribute.FormatErrorMessage).ToList();
+            FieldSettings.Localize(_requiredAttribute, member!);
+            _modelRequiredCopies = _modelRequired is null ? []
+                : [.. copies, _requiredAttribute.FormatErrorMessage(FieldSettings.NameOf(member!))];
+        }
+
         // Only a form needs the identifier, and outside one an expression it can't parse must not throw. A field
         // without a binding names the property it's given through ReportsFor, or else itself, so the form still counts
         // its messages.
@@ -1445,12 +1452,27 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         return hidden;
     }
 
-    IEnumerable<(string From, string To)> IFormField.RenamedMessages() =>
-        ValidatorRequiredCopy() is { } copy && !HeldMessages().Contains(RequiredText) ? [(copy, RequiredText)] : [];
+    IEnumerable<(string From, string To)> IFormField.RenamedMessages()
+    {
+        var held = HeldMessages();
+        if (ValidatorRequiredCopy() is { } copy && !held.Contains(RequiredText))
+        {
+            yield return (copy, RequiredText);
+        }
+
+        // While the field shows its required message, the others are hidden.
+        foreach (var message in held.Where(message => !ShowsRequiredMessage && !_modelRequiredCopies.Contains(message)))
+        {
+            if (ShownAs(message) is var shown && shown != message)
+            {
+                yield return (message, shown);
+            }
+        }
+    }
 
     // The validator's [Required] message in its own words, if this field's edit-context messages hold it.
-    private string? ValidatorRequiredCopy() =>
-        _modelRequiredCopy is { } copy && copy != RequiredText && HeldMessages().Contains(copy) ? copy : null;
+    private string? ValidatorRequiredCopy() => _modelRequiredCopies.Length == 0 ? null : HeldMessages()
+        .FirstOrDefault(message => message != RequiredText && _modelRequiredCopies.Contains(message));
 
     private List<string> HeldMessages() => [.. _editContext!.GetValidationMessages(_field!.Value)];
 

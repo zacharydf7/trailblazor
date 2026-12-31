@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Trailblazor;
 
 /// <summary>App-wide field settings, set in <c>AddTrailblazor(options => ...)</c>. A field's own parameters override
@@ -20,6 +22,17 @@ public sealed class FieldSettings
     /// <c>null</c>. The fields that <see cref="TbModelFields{TModel}"/>, <see cref="TbPropertyGrid{TModel}"/> and an
     /// editable <see cref="TbDataGrid{TItem}"/> draw don't follow it. Defaults to false.</summary>
     public bool ConvertEmptyStringToNull { get; set; }
+
+    /// <summary>Finds the app's text for a key in a model's data annotations. It gets the type that declares the
+    /// property, then the key, and returns null for a key that has no text. For the message of <c>[Required]</c> on a
+    /// <c>Trip</c>'s <c>Name</c>, Trailblazor's components ask for the annotation's
+    /// <see cref="ValidationAttribute.ErrorMessage"/>, then for <c>Trip_Name_RequiredAttribute_Error</c>,
+    /// <c>Trip_RequiredAttribute_Error</c> and <c>RequiredAttribute_Error</c>, as .NET 11's own validation does. When
+    /// none has a text, the annotation's own shows. They also ask for each name, description, group and prompt that
+    /// <c>[Display]</c>, <c>[DisplayName]</c>, <c>[Description]</c> or <c>[Category]</c> gives a property. An
+    /// annotation with a resource type finds its text itself. Defaults to null, which shows the annotations' own texts.
+    /// </summary>
+    public Func<Type, string, string?>? AnnotationText { get; set; }
 
     /// <summary>The icons for the validation status in place of the built-in ones.</summary>
     public FieldStatusIcons StatusIcons { get; set; } = new();

@@ -442,15 +442,17 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     private PropertyInfo? Property => (Body(_field) as MemberExpression)?.Member as PropertyInfo;
 
     // The field's data annotations, such as [Range], when it is a property.
-    internal string? AnnotationErrorOf(TItem item, object? value) => Property is { } property && item is not null
-        ? ModelProperties.ErrorOf(item, property, value, Heading) : null;
+    internal string? AnnotationErrorOf(TItem item, object? value, FieldSettings settings) =>
+        Property is { } property && item is not null
+            ? ModelProperties.ErrorOf(item, property, value, Heading, settings) : null;
 
     // Whether that property has one of .NET 11's async annotations, so a value that passes the other checks waits for
     // it.
     internal bool Waits { get; private set; }
 
-    internal Task<string?> AnnotationErrorOfAsync(TItem item, object? value, IServiceProvider services,
-        CancellationToken token) => ModelProperties.ErrorOfAsync(item!, Property!, value, Heading, services, token);
+    internal Task<string?> AnnotationErrorOfAsync(TItem item, object? value, FieldSettings settings,
+        IServiceProvider services, CancellationToken token) =>
+        ModelProperties.ErrorOfAsync(item!, Property!, value, Heading, settings, services, token);
 
     // The column's own check of an edited value, already in the field's type.
     internal virtual string? ValidationErrorOf(TItem item, object? value) => null;

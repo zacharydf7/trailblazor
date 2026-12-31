@@ -40,7 +40,7 @@ internal static class ModelProperties
             ?? property.PropertyType.GetCustomAttribute<TypeConverterAttribute>())?.ConverterTypeName
             == typeof(ExpandableObjectConverter).AssemblyQualifiedName;
 
-    internal static string? LabelOf(PropertyInfo property) =>
+    internal static string? LabelOf(MemberInfo property) =>
         property.GetCustomAttribute<DisplayAttribute>()?.GetName()
         ?? property.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName;
 
@@ -55,6 +55,9 @@ internal static class ModelProperties
     internal static string? GroupOf(PropertyInfo property) =>
         property.GetCustomAttribute<DisplayAttribute>()?.GetGroupName()
         ?? property.GetCustomAttribute<CategoryAttribute>()?.Category;
+
+    internal static string? PromptOf(PropertyInfo property) =>
+        property.GetCustomAttribute<DisplayAttribute>()?.GetPrompt();
 
     // The property as a field, built from its attributes; owner returns the object it belongs to.
     internal static PropertyGridField FieldOf(PropertyInfo property, Func<object?> owner)
@@ -71,7 +74,7 @@ internal static class ModelProperties
             Label = LabelOf(property),
             Description = DescriptionOf(property),
             Group = GroupOf(property),
-            Placeholder = property.GetCustomAttribute<DisplayAttribute>()?.GetPrompt(),
+            Placeholder = PromptOf(property),
             TextType = dataTypes.Select(TextTypeOf).FirstOrDefault(type => type != TextFieldType.Text),
             Lines = dataTypes.Contains(DataType.MultilineText) ? 3 : 1,
             IsColor = IsColor(property),
@@ -90,7 +93,8 @@ internal static class ModelProperties
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from a property that is "
         + "read already; Getting Started tells a trimmed app to keep any other properties an attribute reads, such as "
         + "[Compare]'s.")]
-    internal static string? ErrorOf(object owner, PropertyInfo property, object? value, string label)
+    internal static string? ErrorOf(object owner, PropertyInfo property, object? value, string label,
+        FieldSettings settings)
     {
         var context = new ValidationContext(owner) { MemberName = property.Name, DisplayName = label };
         foreach (var attribute in property.GetCustomAttributes<ValidationAttribute>(inherit: true)
@@ -100,7 +104,7 @@ internal static class ModelProperties
             if (attribute.GetValidationResult(value, context) is { } refused && (value is not ""
                 || attribute is RequiredAttribute || attribute.GetValidationResult(null, context) is not null))
             {
-                return refused.ErrorMessage;
+                return MessageOf(attribute, refused, property, label, settings);
             }
         }
 
@@ -133,7 +137,7 @@ internal static class ModelProperties
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from a property that is "
         + "read already, as in ErrorOf.")]
     internal static async Task<string?> ErrorOfAsync(object owner, PropertyInfo property, object? value, string label,
-        IServiceProvider services, CancellationToken token)
+        FieldSettings settings, IServiceProvider services, CancellationToken token)
     {
         var context = new ValidationContext(owner, services, items: null)
         {
@@ -146,18 +150,22 @@ internal static class ModelProperties
             if (await AsyncAnnotations.ResultOf(annotation, value, context, token) is { } refused && (value is not ""
                 || await AsyncAnnotations.ResultOf(annotation, null, context, token) is not null))
             {
-                return refused.ErrorMessage;
+                return MessageOf(annotation, refused, property, label, settings);
             }
         }
 
         return null;
     }
 
+    private static string? MessageOf(ValidationAttribute attribute, ValidationResult refused, PropertyInfo property,
+        string label, FieldSettings settings) =>
+        settings.Localize(attribute, property) ? attribute.FormatErrorMessage(label) : refused.ErrorMessage;
+
     // The property's own message from one of its attributes; the default ones give way to the app's texts.
-    internal static string? MessageOf<TAttribute>(PropertyInfo? property, string label)
+    internal static string? MessageOf<TAttribute>(PropertyInfo? property, string label, FieldSettings settings)
         where TAttribute : ValidationAttribute =>
-        property?.GetCustomAttribute<TAttribute>() is { } attribute
-            and ({ ErrorMessage: not null } or { ErrorMessageResourceType: not null })
+        property?.GetCustomAttribute<TAttribute>() is { } attribute && (settings.Localize(attribute, property)
+            || attribute is { ErrorMessage: not null } or { ErrorMessageResourceType: not null })
             ? attribute.FormatErrorMessage(label) : null;
 
     private static TextFieldType TextTypeOf(DataType dataType) => dataType switch

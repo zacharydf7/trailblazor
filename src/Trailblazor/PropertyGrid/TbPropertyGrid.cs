@@ -3,6 +3,8 @@ using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -113,10 +115,12 @@ public sealed partial class TbPropertyGrid<
                 + "names it for screen readers.");
         }
 
-        _fields = Fields ?? (Model is null
+        var fields = Fields ?? (Model is null
             ? throw new InvalidOperationException($"{nameof(TbPropertyGrid<TModel>)} needs a {nameof(Model)} or "
                 + $"{nameof(Fields)}.")
             : PropertyGridField.For(Model));
+        var settings = Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Fields;
+        _fields = [.. fields.Select(field => field.Localized(settings))];
         // Stops checking a value whose field is gone or has changed, since the grid may not be showing that field.
         foreach (var name in _refused.Where(refused => refused.Value.Checking).Select(refused => refused.Key).ToList())
         {

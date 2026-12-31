@@ -144,17 +144,44 @@ public sealed record PropertyGridField
     // The object that property belongs to, so a value refused for one object doesn't show on another.
     internal Func<object?>? Owner { get; init; }
 
+    private static readonly FieldSettings WithoutTexts = new();
+
+    // Where the app's texts for the property's attributes come from, set by the component that shows the field.
+    private FieldSettings Settings { get; init; } = WithoutTexts;
+
+    // The field with the app's texts for its attributes. A text the app set on the field itself stays.
+    internal PropertyGridField Localized(FieldSettings settings)
+    {
+        if (settings.AnnotationText is null)
+        {
+            return this;
+        }
+
+        var nested = this with { Fields = Fields?.Select(field => field.Localized(settings)).ToList() };
+        return Property is not { } property ? nested : nested with
+        {
+            Settings = settings,
+            Label = Label == ModelProperties.LabelOf(property) ? settings.TextOf(property, Label) : Label,
+            Description = Description == ModelProperties.DescriptionOf(property)
+                ? settings.TextOf(property, Description) : Description,
+            Group = Group == ModelProperties.GroupOf(property) ? settings.TextOf(property, Group) : Group,
+            Placeholder = Placeholder == ModelProperties.PromptOf(property)
+                ? settings.TextOf(property, Placeholder) : Placeholder,
+        };
+    }
+
     // These take the label the editor shows, which can differ from the attributes' own.
     internal string? RequiredMessageFor(string label) =>
-        RequiredMessage ?? ModelProperties.MessageOf<RequiredAttribute>(Property, label);
+        RequiredMessage ?? ModelProperties.MessageOf<RequiredAttribute>(Property, label, Settings);
 
-    internal string? RangeMessageFor(string label) => ModelProperties.MessageOf<RangeAttribute>(Property, label);
+    internal string? RangeMessageFor(string label) =>
+        ModelProperties.MessageOf<RangeAttribute>(Property, label, Settings);
 
     // The attributes take only values of the property's own type, which an app can change here with its Get and Set.
     private bool TakesAttributes => Property?.PropertyType == Type;
 
     internal string? ErrorOf(object? value, string label) =>
-        (TakesAttributes ? ModelProperties.ErrorOf(Owner!()!, Property!, value, label) : null)
+        (TakesAttributes ? ModelProperties.ErrorOf(Owner!()!, Property!, value, label, Settings) : null)
         ?? Validate?.Invoke(value);
 
     // Whether a value ErrorOf accepts has to wait for ErrorOfAsync too.
@@ -162,7 +189,7 @@ public sealed record PropertyGridField
 
     internal Task<string?> ErrorOfAsync(object? value, string label, IServiceProvider services,
         CancellationToken token) =>
-        ModelProperties.ErrorOfAsync(Owner!()!, Property!, value, label, services, token);
+        ModelProperties.ErrorOfAsync(Owner!()!, Property!, value, label, Settings, services, token);
 
     // Under an object, a name is its path, so the label comes from its last part.
     internal string LabelText(bool nested) =>

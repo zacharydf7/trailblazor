@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -65,6 +67,8 @@ public sealed partial class TbModelFields<
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
 
+    private FieldSettings Settings => Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Fields;
+
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     private string RootStyle => ClassNames.Join(
@@ -103,7 +107,7 @@ public sealed partial class TbModelFields<
             .Select(property => new ModelFieldPlace(property, _overrides.For(property.Name)))
             .Where(place => place.Override?.Hidden != true)
             .OrderBy(place => place.Override?.Order ?? ModelProperties.OrderOf(place.Property))
-            .GroupBy(place => ModelProperties.GroupOf(place.Property))
+            .GroupBy(place => Settings.TextOf(place.Property, ModelProperties.GroupOf(place.Property)))
             .OrderBy(group => group.Key is null ? 0 : 1);
     }
 
@@ -113,7 +117,7 @@ public sealed partial class TbModelFields<
     private RenderFragment Editor(ModelFieldPlace place)
     {
         var (property, change) = (place.Property, place.Override);
-        var field = ModelProperties.FieldOf(property, () => Model);
+        var field = ModelProperties.FieldOf(property, () => Model).Localized(Settings);
         var label = change?.Label ?? field.LabelText(nested: false);
         var description = change?.HelperText ?? field.Description;
         var readOnly = change?.ReadOnly == true || field.Set is null;

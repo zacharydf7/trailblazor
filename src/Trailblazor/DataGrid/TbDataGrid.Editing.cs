@@ -580,7 +580,7 @@ public partial class TbDataGrid<TItem>
         string? error;
         try
         {
-            error = await column.AnnotationErrorOfAsync(item, value, Services, token);
+            error = await column.AnnotationErrorOfAsync(item, value, Options.Fields, Services, token);
         }
         catch (Exception) when (token.IsCancellationRequested)
         {
@@ -735,7 +735,8 @@ public partial class TbDataGrid<TItem>
             return Format(Labels.EditRequired, TbStrings.FieldRequired, cell.Column.Heading);
         }
 
-        return cell.Column.AnnotationErrorOf(item, value) ?? cell.Column.ValidationErrorOf(item, value);
+        return cell.Column.AnnotationErrorOf(item, value, Options.Fields)
+            ?? cell.Column.ValidationErrorOf(item, value);
     }
 
     // A template that shows its value draws again as the value changes.

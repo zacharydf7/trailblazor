@@ -43,10 +43,17 @@ public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
             .Where(field => field.Kind is not null)
             .Select(field => new QueryField(field.Property.Name, LabelOf(field.Property), field.Kind!.Value)
             {
+                Property = field.Property,
                 Choices = field.Kind == QueryFieldKind.Choice ? ChoicesOf(field.Property.PropertyType) : [],
                 CanBeEmpty = Nullable.GetUnderlyingType(field.Property.PropertyType) is not null
                     || !field.Property.PropertyType.IsValueType,
             })];
+
+    // The property that For built the field from. Its display name can be a key to the app's text.
+    private PropertyInfo? Property { get; init; }
+
+    internal string LabelIn(FieldSettings settings) => Property is { } property
+        && Label == ModelProperties.LabelOf(property) ? settings.TextOf(property, Label)! : Label;
 
     private static string LabelOf(PropertyInfo property) =>
         ModelProperties.LabelOf(property) ?? NameWords.Of(property.Name);

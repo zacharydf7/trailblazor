@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -82,6 +83,9 @@ public sealed partial class TbQueryBuilder : TbComponentBase
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
+
+    [Inject]
+    private IOptions<TrailblazorOptions> Options { get; set; } = default!;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 

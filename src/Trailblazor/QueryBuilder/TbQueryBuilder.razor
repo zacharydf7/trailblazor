@@ -113,7 +113,7 @@
                       Disabled="IsDisabled" AutoFocus="condition == _added" data-part="condition-field">
                 @foreach (var field in Fields)
                 {
-                    <TbOption Value="field.Key">@field.Label</TbOption>
+                    <TbOption Value="field.Key">@field.LabelIn(Options.Value.Fields)</TbOption>
                 }
             </TbSelect>
             <TbSelect TValue="FilterOperator" AriaLabel="@Text(Labels.Comparison, TbStrings.QueryBuilderComparison)" Size="Size.Small"

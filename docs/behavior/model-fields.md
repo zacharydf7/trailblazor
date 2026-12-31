@@ -18,6 +18,7 @@ Familiar apps: an admin site's generated edit page, a scaffolded record form
 - [x] `Labels` rewords a `bool?`'s Yes and No and a collection's count. `TbModelFieldsTests.Fields_ShouldUseTheGivenWords_WhenLabelsNameTheChoicesAndTheCount`
 - [x] A failed submit shows each annotation's message under its field, including an enum's list and a date or time that can't be empty, and focuses the first field with an error. `ModelFieldsTests.Submit_ShouldFocusTheFirstFieldWithAnError_WhenARequiredPropertyIsEmpty`, `TbModelFieldsTests.Fields_ShouldShowTheAnnotationsMessages_WhenTheFormIsSubmitted`, `TbModelFieldsTests.Fields_ShouldShowAndPointToAnAnnotationsMessage_WhenAFieldThatCantBindToItsPropertyFails`, `TbModelFieldsTests.Fields_ShouldClearAnAnnotationsMessage_WhenAnEnumFieldThatFailedIsFixed`
 - [x] On .NET 11, an async data annotation that rejects a property's value keeps the form from submitting and shows its message under the field. `TbFormAsyncAnnotationsTests.ModelFields_ShouldShowTheMessageAndBlockTheSubmit_WhenAPropertysAnnotationIsAsync`
+- [x] With `options.Fields.AnnotationText`, the labels, helper texts, placeholders, group names and messages that are keys show the app's texts. `AnnotationTextTests.ModelFields_ShouldShowTheAppsTexts_WhenTheModelsAnnotationsUseKeys`
 
 ## Touch
 

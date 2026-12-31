@@ -139,6 +139,12 @@
             holds the validator's other messages, such as the one <code>[EmailAddress]</code> gives an empty field.
         </TbText>
         <TbText>
+            In an app with several languages, an annotation's message or name can be a key to the app's text. The
+            localization guide's <a href="guides/localization#model-annotations">A model's annotations</a> shows how to
+            set that up. A text for <code>RequiredAttribute_Error</code> then takes the place of "{label} is required."
+            on a field whose property is <code>[Required]</code>.
+        </TbText>
+        <TbText>
             An optional property with <code>[EmailAddress]</code>, <code>[Phone]</code> or <code>[Url]</code> accepts
             <code>null</code>, but refuses the empty string a text field gives when its text is deleted. Set
             <code>ConvertEmptyStringToNull</code> on the field, or in <code>options.Fields</code> for the whole app, and
@@ -602,7 +608,10 @@
                 checks.
             </li>
             <li><a href="guides/announcements">Announcements</a>: telling screen reader users what happened.</li>
-            <li><a href="guides/localization">Localization</a>: changing the default messages.</li>
+            <li>
+                <a href="guides/localization">Localization</a>: changing the default messages, and a model's
+                annotations in several languages.
+            </li>
             <li><a href="guides/testing">Testing</a>: setting up bUnit and Playwright.</li>
             <li>
                 <a href="guides/wrapping#build-your-own-field">Build your own field</a>: a field for an input the

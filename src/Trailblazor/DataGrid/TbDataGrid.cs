@@ -1021,7 +1021,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // The delays of the tooltips on text that a column cuts off, or null when no column does.
     private TooltipSettings? CutTextTooltips => _shownColumns.Any(column => column.LinesShown is not null)
-        ? Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Tooltips : null;
+        ? Options.Tooltips : null;
+
+    private TrailblazorOptions Options => Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value;
 
 
     private Dictionary<string, object?> TotalsOf(IReadOnlyList<TItem> rows) =>
