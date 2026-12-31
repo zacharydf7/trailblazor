@@ -46,7 +46,6 @@ public class SegmentedControlTests(BrowserFixture fixture) : BrowserTest(fixture
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SegmentedControl_ShouldMoveWithLeftToTheNextSegment_WhenTheTextIsRightToLeft(string browser)
     {
-        Assert.SkipWhen(browser == "webkit", "WebKit's radios keep Left as the previous option (#1257).");
         var page = await OpenAsync(browser, "/examples/segmented-control");
         await page.EvaluateAsync("() => { document.documentElement.dir = 'rtl'; }");
         await page.GetByRole(AriaRole.Radio, new() { Name = "Moderate" }).FocusAsync();
@@ -61,7 +60,6 @@ public class SegmentedControlTests(BrowserFixture fixture) : BrowserTest(fixture
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SegmentedControl_ShouldWrapAround_WhenAnArrowKeyIsPressedAtTheEnd(string browser)
     {
-        Assert.SkipWhen(browser == "webkit", "WebKit's radios stop at the ends (#1257).");
         var page = await OpenAsync(browser, "/examples/segmented-control");
         await page.GetByRole(AriaRole.Radio, new() { Name = "Moderate" }).FocusAsync();
         await page.Keyboard.PressAsync("ArrowRight");

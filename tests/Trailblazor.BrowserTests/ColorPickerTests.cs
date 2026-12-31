@@ -78,6 +78,22 @@ public class ColorPickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Swatches_ShouldWrapAround_WhenAnArrowKeyIsPressedAtTheEnd(string browser)
+    {
+        var page = await OpenPickerAsync(browser);
+        var swatches = Picker(page).GetByRole(AriaRole.Radio);
+        await swatches.First.FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(swatches.Last).ToBeFocusedAsync();
+        await Expect(swatches.Last).ToBeCheckedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+
+        await Expect(swatches.First).ToBeFocusedAsync();
+        await Expect(swatches.First).ToBeCheckedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Swatch_ShouldMarkItsCheckWithoutTheFocusRing_WhenItIsChecked(string browser)
     {
         var page = await OpenPickerAsync(browser);

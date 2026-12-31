@@ -22,6 +22,22 @@ public class RadioGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "A4" })).ToBeFocusedAsync();
     }
 
+    // Legal, after A4, is off.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RadioGroup_ShouldWrapPastADisabledOption_WhenAnArrowKeyIsPressedAtTheEnd(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/radio-group");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Letter" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(page.GetByText("Paper size value: A4", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "A4" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(page.GetByText("Paper size value: Letter", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Letter" })).ToBeFocusedAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RadioGroup_ShouldBeOneTabStopOnTheCheckedOption_WhenTabbedInto(string browser)
     {
@@ -69,7 +85,6 @@ public class RadioGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RadioGroup_ShouldMoveWithLeftToTheNextOption_WhenTheTextIsRightToLeft(string browser)
     {
-        Assert.SkipWhen(browser == "webkit", "WebKit's radios keep Left as the previous option in right-to-left text.");
         var page = await OpenAsync(browser, "/radio-rtl");
         await page.GetByRole(AriaRole.Radio, new() { Name = "Short" }).FocusAsync();
 

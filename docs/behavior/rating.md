@@ -8,6 +8,7 @@ Familiar apps: the star rating of a shop's review form, and of an app store
 
 - [x] The rating is one tab stop, landing on the chosen star, since its stars are native radios that share a name. `TbRatingTests.Render_ShouldBeALabeledGroupOfNamedStarsSharingAName_WhenCalled`
 - [x] The arrow keys choose the next or previous star, and focus moves with them. `RatingTests.Rating_ShouldChooseTheNextStar_WhenTheRightArrowIsPressed`
+- [x] The arrow keys wrap from the last star to the first, in WebKit too. `RatingTests.Rating_ShouldWrapToTheFirstStar_WhenTheRightArrowIsPressedOnTheLast`
 - [x] The focused star shows a focus ring. `RatingTests.Rating_ShouldRingTheFocusedStar_WhenItHasKeyboardFocus`
 - [x] With `Clearable`, Space on the chosen star takes the rating back. `RatingTests.Rating_ShouldTakeTheRatingBack_WhenSpaceIsPressedOnTheChosenStar`
 - [x] In a read-only rating, the arrow keys move focus without choosing a star, and Space changes nothing, on a static page too. `ReadOnlyTests.ReadOnlyRating_ShouldTakeFocusButStayUnrated_WhenNothingIsChosen`

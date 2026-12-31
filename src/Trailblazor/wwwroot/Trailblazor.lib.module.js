@@ -19,6 +19,7 @@ import './tree-select.js';
 import './field-box.js';
 import './range-slider.js';
 import './slider-keys.js';
+import './radio-keys.js';
 import './chip.js';
 import './closing-popups.js';
 import './tooltip.js';

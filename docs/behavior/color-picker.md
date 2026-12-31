@@ -9,7 +9,7 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 - [x] Enter in the text box takes a typed color and writes it in full. `ColorPickerTests.Typing_ShouldTakeAShortHexAsTheFullColor_WhenEnterIsPressed`
 - [x] Text that isn't a color stays in the box with a message, and the value stays as it was. `ColorPickerTests.Typing_ShouldExplainAndKeepTheText_WhenItIsntAColor`
 - [x] Enter or Space on the picker button opens the picker. `PopoverTests.Popover_ShouldTakeFocusAndGiveItBack_WhenOpenedAndClosedWithTheKeyboard`
-- [x] The arrows move between swatches and choose one, as native radios do. `ColorPickerTests.Swatches_ShouldBeRadiosChosenWithTheArrows_WhenThePickerIsOpen`
+- [x] The arrows move between swatches and choose one, wrapping at both ends. `ColorPickerTests.Swatches_ShouldBeRadiosChosenWithTheArrows_WhenThePickerIsOpen`, `ColorPickerTests.Swatches_ShouldWrapAround_WhenAnArrowKeyIsPressedAtTheEnd`
 - [x] The arrows, Home, End, Page Up and Page Down change a slider, since they're native. `ColorPickerTests.Sliders_ShouldChangeTheColorAndKeepTheHue_WhenTheBrightnessGoesToBlack`
 - [x] In right-to-left text, Left raises a slider and Right lowers it, in WebKit too. `ColorPickerTests.Sliders_ShouldRaiseTheValueWithTheLeftArrow_WhenThePageIsRightToLeft`
 - [x] Up and Down step the Red, Green and Blue boxes, since they're native number inputs. `TbColorPicker.razor`

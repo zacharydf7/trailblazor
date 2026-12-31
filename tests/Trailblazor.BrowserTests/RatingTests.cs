@@ -31,6 +31,20 @@ public class RatingTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Rating_ShouldWrapToTheFirstStar_WhenTheRightArrowIsPressedOnTheLast(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/rating");
+        var five = Ridge(page).GetByRole(AriaRole.Radio, new() { Name = "5 stars" });
+        await five.CheckAsync();
+        await five.FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(Ridge(page).GetByRole(AriaRole.Radio, new() { Name = "1 star" })).ToBeFocusedAsync();
+        await Expect(page.GetByText("You gave it 1 of 5.")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Rating_ShouldTakeTheRatingBack_WhenTheChosenStarIsClickedAgain(string browser)
     {
         var page = await OpenAsync(browser, "/examples/rating");

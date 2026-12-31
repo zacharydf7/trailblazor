@@ -491,6 +491,21 @@ public abstract class DataGridKeysTests(BrowserFixture fixture) : BrowserTest(fi
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowRadios_ShouldChooseTheNextRow_WhenAnArrowIsPressedInAGridWithoutCellNavigation(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid/server-data");
+        var radios = page.GetByRole(AriaRole.Radio);
+        await radios.First.CheckAsync();
+        await radios.First.FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+
+        await Expect(radios.Nth(1)).ToBeFocusedAsync();
+        await Expect(radios.Nth(1)).ToBeCheckedAsync();
+        await Expect(radios.First).Not.ToBeCheckedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CellNavigation_ShouldMoveFromARowsRadioWithoutChoosingIt_WhenAnArrowIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/grid-keys");

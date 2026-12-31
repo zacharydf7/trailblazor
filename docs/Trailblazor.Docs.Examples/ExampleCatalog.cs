@@ -6207,8 +6207,7 @@ public static class ExampleCatalog
             ],
             Related = ["radio-group", "toggle-group", "tabs"],
             Pattern = new("radio group", "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"),
-            RightToLeftKeys = "Left moves to the next segment and Right to the previous one, except in Safari, which "
-                + "doesn't swap them.",
+            RightToLeftKeys = "Left moves to the next segment and Right to the previous one.",
             Sections =
             [
                 new("segments", "Segments", "`Segmented` on a `TbRadioGroup` draws its options as segments, the "
@@ -6230,8 +6229,8 @@ public static class ExampleCatalog
             [
                 new(["Tab"], "Moves into the control and out of it, as one tab stop. Focus lands on the chosen segment. "
                     + "With nothing chosen, it lands on the first segment that isn't disabled."),
-                new(["Right", "Down"], "Moves to the next segment that isn't disabled and chooses it. Most browsers "
-                    + "wrap at the end of the control, but Safari stops there."),
+                new(["Right", "Down"], "Moves to the next segment that isn't disabled and chooses it, wrapping at the "
+                    + "ends."),
                 new(["Left", "Up"], "Moves to the previous segment that isn't disabled and chooses it, wrapping the "
                     + "same way."),
                 new(["Space"], "Chooses the focused segment, when nothing is chosen yet."),
@@ -14238,8 +14237,7 @@ public static class ExampleCatalog
             ],
             Related = ["select", "toggle-group", "segmented-control", "checkbox-group", "switch", "form"],
             Pattern = new("radio group", "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"),
-            RightToLeftKeys = "Left moves to the next option and Right to the previous one, except in Safari, which "
-                + "doesn't swap them.",
+            RightToLeftKeys = "Left moves to the next option and Right to the previous one.",
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -14289,8 +14287,8 @@ public static class ExampleCatalog
             [
                 new(["Tab"], "Moves into the group and out of it, as one tab stop. Focus lands on the chosen radio. "
                     + "With nothing chosen, it lands on the first radio that isn't disabled."),
-                new(["Down", "Right"], "Moves to the next option that isn't disabled and chooses it. Most browsers wrap "
-                    + "at the end of the group, but Safari stops there."),
+                new(["Down", "Right"], "Moves to the next option that isn't disabled and chooses it, wrapping at the "
+                    + "ends."),
                 new(["Up", "Left"], "Moves to the previous option that isn't disabled and chooses it, wrapping the same "
                     + "way."),
                 new(["Space"], "Chooses the focused radio, when nothing is chosen yet."),
@@ -14380,8 +14378,7 @@ public static class ExampleCatalog
             ],
             Related = ["rating-display", "radio-group", "slider"],
             Pattern = new("radio group", "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"),
-            RightToLeftKeys = "Left chooses the next star and Right the previous one, except in Safari, which doesn't "
-                + "swap them.",
+            RightToLeftKeys = "Left chooses the next star and Right the previous one.",
             Sections =
             [
                 new("basic", "Rating", "`@bind-Value` is the number of stars chosen, 0 for none. Chosen stars are "
@@ -14403,8 +14400,7 @@ public static class ExampleCatalog
             [
                 new(["Tab"], "Moves into the rating and out of it, as one tab stop. Focus lands on the chosen star, or "
                     + "on the first when none is chosen."),
-                new(["Right", "Down"], "Chooses the next star. Most browsers wrap at the last star, but Safari "
-                    + "stops there."),
+                new(["Right", "Down"], "Chooses the next star, wrapping at the ends."),
                 new(["Left", "Up"], "Chooses the previous star, wrapping the same way."),
                 new(["Space"], "Chooses the focused star, or takes it back with `Clearable` when it is the chosen "
                     + "one."),

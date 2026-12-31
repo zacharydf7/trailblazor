@@ -9,13 +9,11 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] Tab lands on the chosen radio and is one stop for the group. `RadioGroupTests.RadioGroup_ShouldBeOneTabStopOnTheCheckedOption_WhenTabbedInto`
 - [x] With nothing chosen, Tab lands on the first enabled radio, since the radios share a native name. `TbRadio.razor`
 - [x] Arrows move to the next or previous option and choose it. `RadioGroupTests.RadioGroup_ShouldMoveTheSelection_WhenAnArrowKeyIsPressed`
-- [x] Arrows skip disabled options. `TbRadio.razor`
-- [x] Arrows wrap at the ends of the group in Chromium and Firefox. `TbRadioGroup.razor`
+- [x] Arrows skip disabled options and wrap at the ends of the group, in WebKit too. `RadioGroupTests.RadioGroup_ShouldWrapPastADisabledOption_WhenAnArrowKeyIsPressedAtTheEnd`
 - [x] Space chooses the focused radio when nothing is chosen yet. `TbRadio.razor`
 - [x] Fast presses leave the group showing the value the server holds. `CheckboxTests.Controls_ShouldShowTheStateTheServerHolds_WhenEachUpdateIsSlowToComeBack`
 - [x] Arrows in a read-only group move focus but choose nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
-- [ ] In Safari, arrows wrap at the ends of the group too. #1257
-- [x] In right-to-left text, Left moves to the next option and Right to the previous one in Chromium and Firefox. The arrows are the browser's own, so WebKit's radios still keep Left as the previous option. `RadioGroupTests.RadioGroup_ShouldMoveWithLeftToTheNextOption_WhenTheTextIsRightToLeft`
+- [x] In right-to-left text, Left moves to the next option and Right to the previous one, in WebKit too. `RadioGroupTests.RadioGroup_ShouldMoveWithLeftToTheNextOption_WhenTheTextIsRightToLeft`
 
 ## Pointer
 

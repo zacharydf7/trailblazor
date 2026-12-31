@@ -197,6 +197,7 @@ they run by version. The docs site's Upgrading page is built from both.
 #### 2027-01-03
 
 - Another finger, or a palm, no longer takes over a drag already running: moving or resizing a `TbDialog`, dragging a separator or a floating window of a `TbDockManager`, resizing a `TbDataGrid` column, dragging on a `TbColorPicker`'s color area, or moving a zoomed `TbLightbox` image with the mouse. On a `TbSignaturePad`, one that lands during a stroke no longer draws or ends the stroke, which used to lose the part drawn before it.
+- In Safari, the arrow keys in a `TbRadioGroup` (segmented or not), a `TbRating` or a `TbColorPicker`'s swatches wrap at both ends, and in right-to-left text Left moves to the next option, as in the other browsers (#1257).
 
 #### 2027-01-02
 

@@ -1,3 +1,5 @@
+import { nextRadio } from './radio-keys.js';
+
 // Native checkboxes, radios, range inputs and selects ignore readonly, so a field marks them aria-readonly (a radio
 // through its group) and they are held still here. The JS initializer imports this at startup, so static pages are
 // covered too.
@@ -28,12 +30,8 @@ document.addEventListener('keydown', event => {
     if (steppingKeys.has(event.key) && target.matches?.('input[type=range][aria-readonly=true]')) {
         event.preventDefault();
     } else if (arrowKeys.has(event.key) && target.matches?.(readOnlyRadio)) {
-        // The arrows still move focus through the options, wrapping as most browsers do, but choose nothing.
+        // The arrows still move focus through the options, but choose nothing.
         event.preventDefault();
-        const radios = [...target.closest('[role=radiogroup]').querySelectorAll('input[type=radio]:not(:disabled)')];
-        const back = event.key === 'ArrowUp'
-            || event.key === (getComputedStyle(target).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
-        const next = radios[(radios.indexOf(target) + (back ? radios.length - 1 : 1)) % radios.length];
-        /** @type {HTMLElement} */ (next).focus();
+        nextRadio(target, event.key).focus();
     }
 }, { capture: true });
