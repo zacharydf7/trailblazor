@@ -469,7 +469,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var viewer = (await _page.Locator(".tb-pdf-root").BoundingBoxAsync())!;
         Assert.Equal((0, 0, screen[0], screen[1]), (viewer.X, viewer.Y, viewer.Width, viewer.Height));
         // The menu's list has to open above what fills the screen for a click to reach it.
-        await _page.Tb().Select("Zoom").ChooseAsync("200%");
+        await _page.Tb().Select("Zoom").ChooseAsync(2.ToString("P0", CultureInfo.CurrentCulture));
         await Expect(_viewer.Host).ToHaveAttributeAsync("data-zoom", "2");
 
         await fullScreen.ClickAsync();
