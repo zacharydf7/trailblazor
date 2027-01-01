@@ -1,7 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
-import { focusWentElsewhere } from './focus-scope.js';
+import { focusWentElsewhere, watchTab } from './focus-scope.js';
 import { frames, viewOf, watchSizes } from './pages.js';
 import { createRovingFocus } from './roving-focus.js';
 import { attachKeyTips } from './ribbon-key-tips.js';
@@ -167,10 +167,11 @@ export function attachRibbon(toolbar) {
         }
     };
     // A popup closes as focus leaves it for anything but its own button, which closes it itself when pressed.
+    const tabKey = watchTab(toolbar);
     const onFocusOut = event => {
         const popup = event.target.closest?.('[data-part="items"]:popover-open');
-        const next = event.relatedTarget;
-        if (popup && groupPopup(popup) && next && !popup.contains(next) && next !== buttonOf(popup.parentElement)) {
+        if (popup && groupPopup(popup) && event.relatedTarget !== buttonOf(popup.parentElement)
+            && tabKey.leaves(event, popup)) {
             popup.hidePopover();
         }
     };
@@ -218,6 +219,7 @@ export function attachRibbon(toolbar) {
             toolbar.removeEventListener('beforetoggle', onBeforeToggle, true);
             toolbar.removeEventListener('toggle', onToggle, true);
             toolbar.removeEventListener('focusout', onFocusOut);
+            tabKey.dispose();
             groups().forEach(restore);
 
             delete toolbar.dataset.ready;
@@ -293,8 +295,9 @@ export function attachRibbonRoot(root, events) {
             endPeek();
         }
     };
+    const tabKey = watchTab(root);
     const onFocusOut = event => {
-        if (event.relatedTarget && !root.contains(event.relatedTarget)) {
+        if (tabKey.leaves(event)) {
             root.removeAttribute('data-peek');
         }
     };
@@ -327,6 +330,7 @@ export function attachRibbonRoot(root, events) {
             root.removeEventListener('dblclick', onDoubleClick);
             root.removeEventListener('keydown', onKeyDown);
             root.removeEventListener('focusout', onFocusOut);
+            tabKey.dispose();
             document.removeEventListener('pointerdown', onPointerDown, true);
             states.disconnect();
             detachKeyTips();

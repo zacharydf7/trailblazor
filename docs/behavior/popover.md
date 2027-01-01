@@ -12,7 +12,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] Escape closes the panel and focus goes back to the trigger. `PopoverTests.Popover_ShouldTakeFocusAndGiveItBack_WhenOpenedAndClosedWithTheKeyboard`
 - [x] Escape closes a panel the pointer opened. `PopoverTests.Popover_ShouldOpenWithoutTakingFocusAndCloseOnEscape_WhenHovered`
 - [x] Tab past the last control closes the panel. `PopoverTests.Popover_ShouldClose_WhenTabMovesFocusOutOfThePanel`
-- [x] Shift+Tab from the first control goes to the trigger and leaves the panel open. `popover.js`
+- [x] Shift+Tab from the first control goes to the trigger and leaves the panel open. From the trigger it closes the panel, also when focus goes to an element around the popover. `popover.js`, `PopoverTests.Popover_ShouldClose_WhenShiftTabFocusesAnElementAroundIt`
 - [x] A disabled popover's built-in trigger with a `DisabledReason` stays a tab stop, marked `aria-disabled` and described by the reason, and opens nothing. `TbPopoverTests.Render_ShouldKeepTheTriggerATabStopAndSayWhy_WhenDisabledWithAReason`
 - [x] A natively disabled trigger opens nothing. `PopoverTests.Popover_ShouldOpenNeitherOnAClickNorOnHover_WhenDisabled`
 - [x] Tab past the last control closes the panel when nothing on the page follows it. `PopoverTests.Popover_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage`
@@ -21,7 +21,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 ## Pointer
 
 - [x] A `Placement`, `Align`, `OpenOnHover` or `Offset` changed after the page is interactive takes effect, since the script attaches again with it. `LiveOptionsTests.Popover_ShouldOpenOnItsNewSide_WhenPlacementChangesLater`, `TbPopoverTests.Placement_ShouldAttachTheScriptAgainWithTheNewOptions_WhenPlacementAlignOrOpenOnHoverChanges`, `TbPopoverTests.Placement_ShouldCloseThePanelFirst_WhenTheParentClosesItAlongWithAPlacementChange`, `TbPopoverTests.Render_ShouldAttachTheScriptAgain_WhenTheOffsetChanges`
-- [x] A click on the trigger opens the panel, and a second click closes it. `TbPopover.razor`
+- [x] A click on the trigger opens the panel, and a second click closes it, also when the press moves focus to an element around the popover, as in Safari. `TbPopover.razor`, `PopoverTests.Popover_ShouldClose_WhenAPressOnItsTriggerFocusesAnElementAroundIt`
 - [x] A click elsewhere closes the panel. `PopoverTests.Popover_ShouldCloseFromCodeAndOnAClickElsewhere_WhenItsOpenIsBound`
 - [x] A click in the panel keeps it open. `PopoverTests.Popover_ShouldStayOpen_WhenTheUserWorksInAHoverOpenedPanelAndThePointerLeaves`
 - [x] With `OpenOnHover`, resting on the trigger opens the panel without taking focus. `PopoverTests.Popover_ShouldOpenWithoutTakingFocusAndCloseOnEscape_WhenHovered`

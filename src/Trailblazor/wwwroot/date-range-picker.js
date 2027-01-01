@@ -132,10 +132,9 @@ export function createDateRangePicker(panel, events) {
             panel.hidePopover();
         }
     };
-    // So does tabbing on from the button before the calendar has taken focus. A press on the button in Safari moves
-    // focus to an element around it, and its click closes the calendar.
+    // So does tabbing on from the button before the calendar has taken focus.
     const onTriggerFocusOut = event => {
-        if (tab.leaves(event, panel) && !event.relatedTarget?.contains(trigger) && panel.matches(':popover-open')) {
+        if (tab.leaves(event, panel) && panel.matches(':popover-open')) {
             panel.hidePopover();
         }
     };
@@ -155,7 +154,8 @@ export function createDateRangePicker(panel, events) {
         const focused = page.activeElement;
         const shown = intended && day(intended);
         const onADay = panel.contains(focused) && focused.matches('[data-part="day"]');
-        const lost = intended && focused === page.body && panel.matches(':popover-open');
+        // A press on a day in Safari leaves focus on the page or an element around the calendar.
+        const lost = intended && focused !== panel && focused?.contains(panel) && panel.matches(':popover-open');
         if (shown && shown !== focused && (onADay || lost)) {
             focusDay(shown);
         } else if (!shown && lost) {

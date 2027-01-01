@@ -282,6 +282,21 @@ public class RibbonCollapseTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Group_ShouldStayOpen_WhenAPressOnAControlInItFocusesAnElementAroundTheRibbon(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await SetWidthAsync(page, EveryGroupCollapsed);
+        await GroupButton(page, "Write").ClickAsync();
+        await Expect(Button(page, "New note")).ToBeFocusedAsync();
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await Button(page, "Find").ClickAsync();
+
+        await Expect(page.GetByTestId("last")).ToHaveTextAsync("Find");
+        await Expect(GroupButton(page, "Write")).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Group_ShouldCloseItsControls_WhenFocusLeavesThem(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -293,6 +308,21 @@ public class RibbonCollapseTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(Button(page, "After")).ToBeFocusedAsync();
         await Expect(Button(page, "Send")).ToBeHiddenAsync();
+        await Expect(GroupButton(page, "Share")).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Group_ShouldCloseItsControls_WhenTabLeavesThemAndNothingFollowsOnThePage(string browser)
+    {
+        Assert.SkipWhen(browser == "firefox", TabHasNowhereToGo);
+        var page = await OpenReadyAsync(browser);
+        await SetWidthAsync(page, EveryGroupCollapsed);
+        await Button(page, "After").EvaluateAsync("button => button.disabled = true");
+        await GroupButton(page, "Share").ClickAsync();
+        await Expect(Button(page, "Send")).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+
         await Expect(GroupButton(page, "Share")).ToHaveAttributeAsync("aria-expanded", "false");
     }
 

@@ -425,8 +425,7 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Popover_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage(string browser)
     {
-        Assert.SkipWhen(browser == "firefox", "Headless Firefox keeps focus on the last control when Tab has nowhere "
-            + "to go, where a browser with a toolbar moves it to the toolbar.");
+        Assert.SkipWhen(browser == "firefox", TabHasNowhereToGo);
         var page = await OpenAsync(browser, "/popover-last");
         var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Trail notes" });
         await trigger.ClickAsync();
@@ -437,6 +436,9 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
     }
 
+    // A closing panel can still be seen while it fades out.
+    private const string InAnOpenPanel = "control => control.closest('[popover]').matches(':popover-open')";
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Popover_ShouldStayOpen_WhenFocusLeavesThePageAfterATabAControlKept(string browser)
     {
@@ -446,11 +448,71 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
         var field = page.GetByLabel("Indented");
         await Expect(field).ToBeFocusedAsync();
 
-        await page.Keyboard.PressAsync("Tab");
-        // Focus leaves with no related target, as when the window loses focus.
-        await field.EvaluateAsync("field => field.blur()");
+        // Focus leaves with no related target, as when the window loses focus, before the Tab's own task ends.
+        await field.EvaluateAsync(
+            "field => document.addEventListener('keydown', () => field.blur(), { once: true })");
 
-        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(field).Not.ToBeFocusedAsync();
+        Assert.True(await field.EvaluateAsync<bool>(InAnOpenPanel));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldStayOpen_WhenFocusLeavesThePageAWhileAfterATab(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-last");
+        var trigger = Trigger(page, "Trail notes");
+        await trigger.ClickAsync();
+        var control = Trigger(page, "Clear notes");
+        await Expect(control).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(trigger).ToBeFocusedAsync();
+
+        await trigger.EvaluateAsync("""
+            trigger => new Promise(done => setTimeout(() => {
+                trigger.blur();
+                done();
+            }, 50))
+            """);
+
+        Assert.True(await control.EvaluateAsync<bool>(InAnOpenPanel));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldClose_WhenAPressOnItsTriggerFocusesAnElementAroundIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-last");
+        var trigger = Trigger(page, "Trail notes");
+        await trigger.ClickAsync();
+        var control = Trigger(page, "Clear notes");
+        await Expect(control).ToBeFocusedAsync();
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await trigger.ClickAsync();
+
+        await Expect(control).ToBeHiddenAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldClose_WhenShiftTabFocusesAnElementAroundIt(string browser)
+    {
+        Assert.SkipWhen(Popped, ChangesThePagesMain);
+        var page = await OpenAsync(browser, "/popover");
+        var main = page.Locator("main");
+        await main.EvaluateAsync("main => main.tabIndex = 0");
+        var trigger = Trigger(page, "Filters");
+        await trigger.ClickAsync();
+        var control = Trigger(page, "What does status mean?");
+        await Expect(control).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(trigger).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+
+        await Expect(main).ToBeFocusedAsync();
+        await Expect(control).ToBeHiddenAsync();
     }
 
     [Theory, MemberData(nameof(BrowsersAndArrowSides))]

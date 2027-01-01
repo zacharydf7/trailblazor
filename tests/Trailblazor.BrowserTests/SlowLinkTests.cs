@@ -257,8 +257,7 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, MemberData(nameof(Popups))]
     public async Task Popup_ShouldClose_WhenTabLeavesThePageBeforeItsContentIsDrawn(string browser, string label)
     {
-        Assert.SkipWhen(browser == "firefox", "Headless Firefox keeps focus on the last control when Tab has nowhere "
-            + "to go, where a browser with a toolbar moves it to the toolbar.");
+        Assert.SkipWhen(browser == "firefox", TabHasNowhereToGo);
         var (page, trigger, panel) = await OpenPopupAsync(browser, label);
         await InertAfterAsync(trigger);
 

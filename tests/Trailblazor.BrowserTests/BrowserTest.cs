@@ -73,6 +73,9 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
     protected const string OpensAModalAsItLoads =
         "The page opens a modal dialog as it loads, which leaves the panel inert before it has a window of its own.";
 
+    protected const string TabHasNowhereToGo = "Headless Firefox keeps focus on the last control when Tab has nowhere "
+        + "to go, where a browser with a toolbar moves it to the toolbar.";
+
     // Waits until the window has closed, which it may have done already.
     protected static async Task ClosedAsync(IPage window)
     {
@@ -361,6 +364,21 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
                 document.activeElement.blur();
             }
         })
+        """);
+
+    // A press on a button in Safari focuses the nearest element around it that can take focus, such as an app shell's
+    // main area, and not the button. In a dock panel's own window, which has no main element, that's the panel.
+    protected static Task MakePressesFocusAroundButtonsAsync(IPage page) => page.EvaluateAsync("""
+        () => {
+            document.querySelector('main')?.setAttribute('tabindex', '-1');
+            document.addEventListener('mousedown', event => {
+                const button = event.target.closest('button');
+                if (button && !event.defaultPrevented) {
+                    event.preventDefault();
+                    button.parentElement.closest('[tabindex]').focus();
+                }
+            });
+        }
         """);
 
     // A slow tap: a finger holds still on the target past the moment that picks a draggable item up, then lifts where

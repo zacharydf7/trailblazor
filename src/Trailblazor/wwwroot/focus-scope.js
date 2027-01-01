@@ -228,8 +228,8 @@ export function holdFocus(trigger) {
 }
 
 // Tells when focus leaves root. Tab past the page's last control sends focus to the browser with no related target, as
-// leaving the window does, so a missing target counts only in the Tab's own task, where focus moves, and not when a
-// control kept the Tab for itself.
+// leaving the window does. Shift+Tab can send it to an element around root, as a press on a button inside does in
+// Safari. Both count only in the Tab's own task, where focus moves, and not when a control kept the Tab for itself.
 export function watchTab(root) {
     let tab = null;
     const onKeyDown = event => {
@@ -239,8 +239,11 @@ export function watchTab(root) {
     root.addEventListener('keydown', onKeyDown);
     return {
         // Whether this focusout takes focus out of the part.
-        leaves: (event, part = root) =>
-            event.relatedTarget ? !part.contains(event.relatedTarget) : tab !== null && !tab.defaultPrevented,
+        leaves(event, part = root) {
+            const to = event.relatedTarget;
+            const around = to !== part && to?.contains(part);
+            return to && !around ? !part.contains(to) : tab !== null && !tab.defaultPrevented;
+        },
         dispose: () => root.removeEventListener('keydown', onKeyDown),
     };
 }

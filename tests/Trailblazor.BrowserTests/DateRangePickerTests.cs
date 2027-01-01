@@ -433,6 +433,33 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Day(page, "Tuesday, June 23, 2026")).ToBeFocusedAsync();
     }
 
+    // Only Firefox stops at the calendar itself, and only when it scrolls.
+    [Fact]
+    public async Task Calendar_ShouldStayOpen_WhenShiftTabFocusesTheCalendarItself()
+    {
+        var page = await OpenWithCalendarAsync("firefox",
+            options: new() { ViewportSize = new() { Width = 500, Height = 400 } });
+        await Calendar(page).GetByRole(AriaRole.Button).First.FocusAsync();
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+
+        await Expect(Calendar(page)).ToBeFocusedAsync();
+        Assert.True(await Calendar(page).EvaluateAsync<bool>("calendar => calendar.matches(':popover-open')"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldTakeThePickedDayAndFocusIt_WhenThePressFocusesAnElementAroundThePicker(
+        string browser)
+    {
+        var page = await OpenWithCalendarAsync(browser);
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await Day(page, "Monday, June 22, 2026").ClickAsync();
+
+        await Expect(Calendar(page)).ToHaveAttributeAsync("data-anchor", "2026-06-22");
+        await Expect(Day(page, "Monday, June 22, 2026, Start date")).ToBeFocusedAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldKeepOneTabStop_WhenAMonthButtonClickLeavesFocusOnThePage(string browser)
     {
@@ -522,8 +549,7 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage(string browser)
     {
-        Assert.SkipWhen(browser == "firefox", "Headless Firefox keeps focus on the last control when Tab has nowhere "
-            + "to go, where a browser with a toolbar moves it to the toolbar.");
+        Assert.SkipWhen(browser == "firefox", TabHasNowhereToGo);
         var page = await OpenWithCalendarAsync(browser);
         // Turns off everything after the calendar, so its last control is the page's.
         await Calendar(page).EvaluateAsync("""

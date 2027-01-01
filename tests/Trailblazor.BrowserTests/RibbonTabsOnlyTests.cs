@@ -143,6 +143,21 @@ public class RibbonTabsOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CollapsedRibbon_ShouldKeepItsCommandsShowing_WhenAPressOnAMenuInThemFocusesAnElementAroundIt(
+        string browser)
+    {
+        var page = await OpenCollapsedAsync(browser);
+        await Tab(page, "Home").ClickAsync();
+        await Button(page, "Add").FocusAsync();
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await Button(page, "Export").ClickAsync();
+
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "As a PDF" })).ToBeVisibleAsync();
+        await Expect(Button(page, "Add")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CollapsedRibbon_ShouldRunTheActionAndHideItsCommands_WhenAButtonBesideTheTabsIsChosen(
         string browser)
     {
@@ -266,6 +281,22 @@ public class RibbonTabsOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Tab(page, "Home").ClickAsync();
         await Expect(Button(page, "Add")).ToBeVisibleAsync();
         await page.GetByTestId("far").ClickAsync();
+        await Expect(Button(page, "Add")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CollapsedRibbon_ShouldHideItsCommands_WhenShiftTabFocusesAnElementAroundIt(string browser)
+    {
+        var page = await OpenCollapsedAsync(browser);
+        await page.Locator("main").EvaluateAsync("main => main.tabIndex = 0");
+        await Button(page, "Before").EvaluateAsync("button => button.disabled = true");
+        // From the keyboard, since WebKit's first Shift+Tab after a click stays on the clicked tab.
+        await Tab(page, "Home").PressAsync("Enter");
+        await Expect(Button(page, "Add")).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+
+        await Expect(page.Locator("main")).ToBeFocusedAsync();
         await Expect(Button(page, "Add")).ToBeHiddenAsync();
     }
 
