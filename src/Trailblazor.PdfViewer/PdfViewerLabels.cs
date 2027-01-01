@@ -290,6 +290,22 @@ public sealed record PdfViewerLabels
     /// for <see cref="TbStrings.PdfViewerAttachments"/>.</summary>
     public string? Attachments { get; init; }
 
+    /// <summary>Names the side panel's tab with the document's layers. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerLayers"/>.</summary>
+    public string? Layers { get; init; }
+
+    /// <summary>The heading over layers that the document leaves out of its own list. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerOtherLayers"/>.</summary>
+    public string? OtherLayers { get; init; }
+
+    /// <summary>The button that puts the layers back to how the document has them. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerResetLayers"/>.</summary>
+    public string? ResetLayers { get; init; }
+
+    /// <summary>Announced once that button has done so. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerLayersReset"/>.</summary>
+    public string? LayersReset { get; init; }
+
     /// <summary>Names the side panel's tab that lists a search's matches, and the find bar's button that opens it.
     /// Leave it null for the app's text for <see cref="TbStrings.PdfViewerResults"/>.</summary>
     public string? Results { get; init; }

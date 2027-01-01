@@ -1352,6 +1352,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Allegati</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>Livelli</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>Altri livelli</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>Reimposta i livelli</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>Livelli reimpostati</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>Risultati</value>
   </data>

@@ -679,12 +679,17 @@ public class TbPdfViewerTests : BunitContext
             """));
         _bridge.Setup<IJSStreamReference>("getAttachments").SetResult(new JsonStream(
             """[{"id":"a","fileName":"peaks.csv","description":null}]"""));
+        _bridge.Setup<IJSStreamReference>("getLayers").SetResult(new JsonStream(
+            """
+            [{"id":null,"name":"Map","visible":true,"items":[{"id":"7R","name":"Roads","visible":true,"items":[]}]}]
+            """));
         var controller = new PdfViewerController();
         Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
 
         var outline = await controller.GetOutlineAsync(cancellation);
         var properties = await controller.GetPropertiesAsync(cancellation);
         var attachments = await controller.GetAttachmentsAsync(cancellation);
+        var layers = await controller.GetLayersAsync(cancellation);
 
         Assert.Equal(("Chapter 1", 1, "Trail map"), (outline[0].Title, outline[0].Page, outline[0].Items[0].Title));
         Assert.Equal(new PdfDocumentProperties
@@ -693,6 +698,9 @@ public class TbPdfViewerTests : BunitContext
             Created = new DateTimeOffset(2027, 1, 5, 9, 30, 0, TimeSpan.FromHours(2)),
         }, properties);
         Assert.Equal([new PdfAttachment("a", "peaks.csv", null)], attachments);
+        var map = Assert.Single(layers);
+        Assert.Equal((null, "Map", true), (map.Id, map.Name, map.Visible));
+        Assert.Equal(("7R", "Roads", true), (map.Items[0].Id, map.Items[0].Name, map.Items[0].Visible));
     }
 
     [Fact]
@@ -715,6 +723,7 @@ public class TbPdfViewerTests : BunitContext
         _bridge.Setup<IJSStreamReference>("getOutline").SetResult(new JsonStream("[]"));
         _bridge.Setup<string>("thumbnail", _ => true).SetResult("blob:page");
         _bridge.Setup<IJSStreamReference>("getAttachments").SetException(new JSException("Gone"));
+        _bridge.Setup<IJSStreamReference>("getLayers").SetException(new JSException("Gone"));
         _bridge.Setup<IJSStreamReference>("getProperties").SetResult(new JsonStream("""{"created":"soon"}"""));
         var errors = new List<PdfError>();
         var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.OnError, errors.Add));
@@ -723,8 +732,9 @@ public class TbPdfViewerTests : BunitContext
         await viewer.Find("[aria-label='Document properties']").ClickAsync(new MouseEventArgs());
         await viewer.Find("[aria-label='Pages and outline']").ClickAsync(new MouseEventArgs());
 
-        Assert.Equal([(PdfErrorCode.Command, false), (PdfErrorCode.Command, false)],
-            errors.Select(error => (error.Code, error.DocumentClosed)));
+        Assert.All(errors, error => Assert.Equal((PdfErrorCode.Command, false), (error.Code, error.DocumentClosed)));
+        Assert.Equal(["The document's properties can't be read.", "The document's attached files can't be read.",
+            "The document's layers can't be read."], errors.Select(error => error.Message));
         Assert.Empty(viewer.FindAll("[data-part=properties]"));
         Assert.Equal(["Pages", "Outline"], viewer.Tb().Tabs("Pages and outline").Tabs);
     }

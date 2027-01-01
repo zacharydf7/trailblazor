@@ -2,6 +2,7 @@
 
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
+import type { OptionalContentConfig } from "pdfjs-dist/types/src/display/optional_content_config.js";
 import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
@@ -114,6 +115,24 @@ export interface CanvasOptions {
   hideFormFields: boolean;
   /** The colors to draw the page in, or undefined for the document's own. */
   colors?: PageColors | undefined;
+  /** The layers to show or hide, or undefined to draw those the document shows. */
+  layers?: LayerChanges | undefined;
+}
+
+/** The layers that no longer show as the document has them, by id, and whether each shows. */
+export type LayerChanges = ReadonlyMap<string, boolean>;
+
+/** Which layers of a document show, as pdf.js keeps them. */
+export type LayerConfig = Pick<OptionalContentConfig, "getGroup" | "setVisibility" | typeof Symbol.iterator>;
+
+/** An entry in a document's list of layers: a layer, or a heading over others, which has no id. */
+export interface DocumentLayer {
+  id: string | null;
+  /** Null for the heading over the layers that the document leaves out of its own list. */
+  name: string | null;
+  /** Whether the layer shows or, for a heading, whether any layer under it does. */
+  visible: boolean;
+  items: DocumentLayer[];
 }
 
 export interface EnginePage {
@@ -132,9 +151,10 @@ export interface EnginePage {
     : RenderHandle;
   /**
    * Draws the page for printing, one canvas pixel to a unit of scale, or fewer for a page too big for one canvas, with the
-   * annotations and form values the document marks for print.
+   * annotations and form values the document marks for print. It shows the layers the document prints, with the
+   * changes in `layers`.
    */
-  renderPrint(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation): RenderHandle;
+  renderPrint(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, layers?: LayerChanges): RenderHandle;
   /** Lays out selectable text. Extraction can take seconds on some documents, so its result is cached per page. */
   renderText(container: HTMLElement, scale: number, viewRotation: Rotation): TextRender;
   /** The page's text runs, in the order the text layer lays them out. */
@@ -197,6 +217,10 @@ export interface EngineDocument {
   /** The document's outline, empty if it has none. An entry whose destination isn't a page has a null page. */
   getOutline(): Promise<OutlineItem[]>;
   getProperties(): Promise<DocumentProperties>;
+  /** The document's layers as `changes` leave them, in the order and groups it lists them in, empty if it has none. */
+  getLayers(changes?: LayerChanges): Promise<DocumentLayer[]>;
+  /** The layers as the document has them, in a new config each time. */
+  getLayerConfig(): Promise<LayerConfig>;
   /** The files attached to the document as a whole, in its order. Files attached to a single page aren't included. */
   getAttachments(): Promise<DocumentAttachment[]>;
   /** An attached file's bytes. Rejects for an id no attachment has. */
@@ -323,7 +347,8 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     async getPage(pageNumber) {
       const page = await document.getPage(pageNumber);
       return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()),
-        (destination) => pageOf(document, destination), document.numPages);
+        (destination) => pageOf(document, destination), document.numPages,
+        (intent, changes) => changes && layerConfig(document, intent, changes));
     },
     getData: () => document.getData(),
     async getOutline() {
@@ -345,6 +370,8 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
       // pdf.js gives a content length of 0 for a response without one. A compressed one's is its size on the way here.
       return readProperties(info, metadata, progress.total || contentLength || null);
     },
+    getLayers: async (changes) => readLayers(await layerConfig(document, "display", changes)),
+    getLayerConfig: () => layerConfig(document, "display"),
     async getAttachments() {
       const attachments = await document.getAttachments() as unknown as
         Map<string, { filename: string; description: string }> | null;
@@ -381,6 +408,63 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     },
     destroy: () => task.destroy(),
   };
+}
+
+/** Which layers show after the user's changes. A document can have different ones show on screen and in print. */
+async function layerConfig(document: PDFDocumentProxy, intent: "display" | "print", changes?: LayerChanges)
+  : Promise<OptionalContentConfig> {
+  const config = await document.getOptionalContentConfig({ intent });
+  applyLayers(config, changes);
+  return config;
+}
+
+function applyLayers(config: LayerConfig, changes: LayerChanges | undefined): void {
+  for (const [id, visible] of changes ?? []) {
+    config.setVisibility(id, visible);
+  }
+}
+
+/**
+ * The changes to a document's layers once these are shown or hidden too, or `changes` itself when that makes no
+ * difference. `config` has the layers as the document does. Throws for an id no layer has.
+ */
+export function changeLayers(config: LayerConfig, changes: LayerChanges | undefined, ids: readonly string[],
+  visible: boolean): LayerChanges | undefined {
+  const missing = ids.find((id) => config.getGroup(id) === null);
+  if (missing !== undefined) {
+    throw new Error(`The document has no layer "${missing}".`);
+  }
+  applyLayers(config, changes);
+  const before = new Map([...config].map(([id, group]) => [id, group.visible]));
+  for (const id of ids) {
+    config.setVisibility(id, visible);
+  }
+  const next = new Map(changes);
+  for (const [id, group] of config) {
+    // Showing a layer hides those it excludes, which have to stay hidden once it's hidden too.
+    if (ids.includes(id) || group.visible !== before.get(id)) {
+      next.set(id, group.visible);
+    }
+  }
+  return [...next].some(([id, shown]) => changes?.get(id) !== shown) ? next : changes;
+}
+
+/** The ids of a document's layers in the order it lists them, and its groups of them. */
+type LayerOrder = (string | { name: string | null; order: LayerOrder })[];
+
+/** Reads a document's layers from pdf.js, which puts those the document doesn't list in a last group with no name. */
+export function readLayers(config: Pick<OptionalContentConfig, "getOrder" | "getGroup">): DocumentLayer[] {
+  const read = (order: LayerOrder): DocumentLayer[] => order.flatMap((entry): DocumentLayer[] => {
+    if (typeof entry === "string") {
+      const { name, visible } = config.getGroup(entry) as { name: string | null; visible: boolean };
+      return [{ id: entry, name: name || entry, visible, items: [] }];
+    }
+    const items = read(entry.order);
+    return [{ id: null, name: entry.name, visible: items.some((item) => item.visible), items }];
+  });
+  const layers = read(config.getOrder() as LayerOrder | null ?? []);
+  // A document that lists none of its layers needs no heading to set them apart.
+  return layers.length === 1 && layers[0]!.id === null && layers[0]!.name === null ? layers[0]!.items : layers;
 }
 
 /** The entries of a document's information dictionary that the viewer reads, as pdf.js gives them. */
@@ -518,7 +602,8 @@ export async function pageLinks(annotations: LinkAnnotation[], view: [number, nu
 
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
   release: () => void, resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
-): EnginePage {
+  layersFor: (intent: "display" | "print", changes: LayerChanges | undefined)
+    => Promise<OptionalContentConfig> | undefined): EnginePage {
   const handle = (task: ReturnType<PDFPageProxy["render"]>, finish?: () => void): RenderHandle => ({
     done: task.promise.then(finish, (error: unknown) => {
       throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
@@ -529,10 +614,11 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     page.getViewport({ scale, rotation: normalizeRotation(page.rotate + viewRotation) });
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
   const textViewport = (scale: number, viewRotation: Rotation) => viewport(scale, viewRotation).clone({ dontFlip: true });
-  // The page's images at each rotation, as the widest canvas of the whole page showed them.
-  const imagesAt = new Map<Rotation, { images: readonly PageImage[]; width: number }>();
+  // At each rotation, the page's images on the widest canvas of the whole page, and the layers it was drawn with.
+  const imagesAt = new Map<Rotation,
+    { images: readonly PageImage[]; width: number; layers: LayerChanges | undefined }>();
   const renderArea = (canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect,
-    { maximumPixels, hideFormFields, colors }: CanvasOptions, wholePage = false) => {
+    { maximumPixels, hideFormFields, colors, layers }: CanvasOptions, wholePage = false) => {
     const size = canvasSize(area, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
     canvas.width = size.width;
     canvas.height = size.height;
@@ -548,15 +634,17 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
       annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
       recordImages: colors !== undefined,
+      optionalContentConfigPromise: layersFor("display", layers),
     });
     return handle(task, () => {
       if (colors !== undefined) {
-        const known = imagesAt.get(viewRotation);
+        const atRotation = imagesAt.get(viewRotation);
+        const known = atRotation?.layers === layers ? atRotation : undefined;
         const { width, height } = viewport(scale, viewRotation);
         const part = { x: area.x / width, y: area.y / height, width: area.width / width, height: area.height / height };
         const images = recolor(canvas, colors, task.imageCoordinates ?? [], part, wholePage ? [] : known?.images);
         if (wholePage && canvas.width >= (known?.width ?? 0)) {
-          imagesAt.set(viewRotation, { images, width: canvas.width });
+          imagesAt.set(viewRotation, { images, width: canvas.width, layers });
         }
       }
     });
@@ -577,7 +665,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       const { width, height } = viewport(scale, viewRotation);
       return renderArea(canvas, scale, viewRotation, { x: 0, y: 0, width, height }, options, true);
     },
-    renderPrint(canvas, scale, viewRotation) {
+    renderPrint(canvas, scale, viewRotation, layers) {
       const target = viewport(scale, viewRotation);
       const size = canvasSize(target, 1, maximumCanvasPixels());
       canvas.width = size.width;
@@ -588,6 +676,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
         transform: [canvas.width / target.width, 0, 0, canvas.height / target.height, 0, 0],
         intent: "print",
         annotationMode: pdfJs.AnnotationMode.ENABLE_STORAGE,
+        optionalContentConfigPromise: layersFor("print", layers),
       }));
     },
     renderText(container, scale, viewRotation) {

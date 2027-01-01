@@ -2,9 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
 import type { PageColorsMode } from "../../src/viewer-options.js";
-import { Viewer } from "./support.js";
-
-type Color = [red: number, green: number, blue: number];
+import { type Color, colorAt, Viewer } from "./support.js";
 
 const paper: Color = [28, 28, 30];
 const photo: Color = [40, 96, 160];
@@ -14,17 +12,6 @@ async function setColors(viewer: Viewer, mode: PageColorsMode): Promise<void> {
   await viewer.host.evaluate((host: PdfViewerElement, value) => {
     host.pageColors = value;
   }, mode);
-}
-
-/** The color of a page's canvas at a point, in CSS pixels of the page. */
-function colorAt(viewer: Viewer, x: number, y: number, pageNumber = 1): Promise<Color> {
-  // Found from the page each time, since painting again replaces the canvas.
-  return viewer.pageElement(pageNumber).evaluate((element, [left, top]) => {
-    const canvas = element.querySelector<HTMLCanvasElement>(".tb-pdf-canvas")!;
-    const ratio = canvas.width / canvas.clientWidth;
-    const { data } = canvas.getContext("2d")!.getImageData(left! * ratio, top! * ratio, 1, 1);
-    return [data[0]!, data[1]!, data[2]!] as Color;
-  }, [x, y]);
 }
 
 /** Waits for the canvas to show a color at a point, within the step or two that color profiles round to. */

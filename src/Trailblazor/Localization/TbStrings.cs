@@ -1405,6 +1405,20 @@ public static class TbStrings
     /// <summary>"Attachments": names the PDF viewer's side panel tab with the files attached to the document.</summary>
     public const string PdfViewerAttachments = "PdfViewer.Attachments";
 
+    /// <summary>"Layers": names the PDF viewer's side panel tab with the document's layers.</summary>
+    public const string PdfViewerLayers = "PdfViewer.Layers";
+
+    /// <summary>"Other layers": the heading in the PDF viewer's Layers tab over those the document leaves out of its
+    /// own list.</summary>
+    public const string PdfViewerOtherLayers = "PdfViewer.OtherLayers";
+
+    /// <summary>"Reset layers": the PDF viewer's button that puts the layers back to how the document has them.
+    /// </summary>
+    public const string PdfViewerResetLayers = "PdfViewer.ResetLayers";
+
+    /// <summary>"Layers reset": announced once the PDF viewer's layers are back to how the document has them.</summary>
+    public const string PdfViewerLayersReset = "PdfViewer.LayersReset";
+
     /// <summary>"Results": names the PDF viewer's side panel tab that lists a search's matches, and the button in its
     /// find bar that opens it.</summary>
     public const string PdfViewerResults = "PdfViewer.Results";
@@ -3835,6 +3849,10 @@ public static class TbStrings
         [PdfViewerDocumentPageCount] = "Number of pages",
         [PdfViewerDocumentFileSize] = "File size",
         [PdfViewerAttachments] = "Attachments",
+        [PdfViewerLayers] = "Layers",
+        [PdfViewerOtherLayers] = "Other layers",
+        [PdfViewerResetLayers] = "Reset layers",
+        [PdfViewerLayersReset] = "Layers reset",
         [PdfViewerResults] = "Results",
         [PdfViewerDownloadAttachment] = "Download {0}",
         [RangeSliderStart] = "Minimum",

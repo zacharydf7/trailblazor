@@ -1271,6 +1271,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>附件</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>图层</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>其他图层</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>重置图层</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>已重置图层</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>搜索结果</value>
   </data>

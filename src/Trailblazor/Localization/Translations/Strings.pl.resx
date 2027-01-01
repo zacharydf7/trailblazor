@@ -1424,6 +1424,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Załączniki</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>Warstwy</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>Inne warstwy</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>Przywróć warstwy</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>Przywrócono warstwy</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>Wyniki</value>
   </data>

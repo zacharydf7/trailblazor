@@ -183,6 +183,23 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountLayersAndTheirReset_WhenTheUserChangesThem()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        Viewer.Layers = [new("roads", "Roads", true, [])];
+        var viewer = RenderViewer("map-viewer", new(), parameters =>
+            parameters.Add(component => component.SidePanelOpen, true));
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Layers");
+        await viewer.Tb().Tree("Layers").CheckAsync("Roads");
+        await viewer.FindAll("button").Single(button => button.TextContent.Trim() == "Reset layers")
+            .ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["open", "toggle_layer", "reset_layers"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide()
     {
         using var used = Collect<long>("trailblazor.control.used");

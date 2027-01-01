@@ -132,6 +132,14 @@ public sealed class FakePdfViewer
         set => Settings.AttachmentBytes = value;
     }
 
+    /// <summary>
+    /// The open document's layers as they show now, which <see cref="PdfViewerController.GetLayersAsync"/> and the side
+    /// panel list. Empty unless a test sets those the document has, each shown or hidden as the document opens. Some
+    /// documents let only one of a set of layers show at a time. The fake doesn't know that, so showing one never hides
+    /// another.
+    /// </summary>
+    public IReadOnlyList<PdfLayer> Layers { get => Backend.Layers; set => Settings.Layers = value; }
+
     /// <summary>Whether the viewer fills the screen.</summary>
     public bool IsFullScreen => Backend.IsFullScreen;
 

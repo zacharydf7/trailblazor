@@ -47,6 +47,11 @@ const fixtures = {
   // without one, and two attached files: a text file whose name and description aren't ASCII, and one without a
   // description whose name has a folder in front of it.
   details: { details: true, pages: [page(letter)] },
+  // Two pages of blocks, each in a layer of its own, with its place and color in `layerBlocks`: "Ink", the red ink;
+  // "English" and "Spanish", in the same place, in a group named "Names" whose layers exclude each other, with Spanish
+  // hidden at first; "Screen notes", which the document leaves out of print; and "Draft", which the document's own list
+  // of layers leaves out.
+  layers: { layers: true, pages: [page(letter, { layered: true }), page(letter, { layered: true })] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
   // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
@@ -110,6 +115,15 @@ const fixtures = {
   "encrypted-owner": { ownerPassword: "owner", userPassword: "", pages: [page(letter)] },
   "encrypted-user": { ownerPassword: "owner", userPassword: "user", pages: [page(letter)] },
 };
+
+/** The layers fixture's blocks, each at a place from the page's top-left corner. */
+const layerBlocks = [
+  { layer: "Ink", color: "1 0 0", ...ink },
+  { layer: "English", color: "0 0 1", x: 100, y: 300, width: 200, height: 60 },
+  { layer: "Spanish", color: "0 1 0", x: 100, y: 300, width: 200, height: 60 },
+  { layer: "Screen notes", color: "1 1 0", x: 100, y: 400, width: 200, height: 60 },
+  { layer: "Draft", color: "1 0 1", x: 100, y: 500, width: 200, height: 60 },
+];
 
 /** Each font's object, and the string operand its sample text uses. */
 /** The fourteen standard fonts, and the text each one shows: its own name, or three of its glyphs. */
@@ -180,7 +194,7 @@ const fonts = {
 };
 
 function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline, notes,
-  details }) {
+  details, layers }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -199,6 +213,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   // The images fixture's transparency group.
   const fadedId = pages.some(({ images }) => images) ? add.stream("/Type /XObject /Subtype /Form /BBox [100 132 200 192] "
     + "/Group << /S /Transparency /I true >>", inlineImage(100, 132, "2860a0")) : undefined;
+  const layerIds = layers ? layerBlocks.map(({ layer }) => add(`<< /Type /OCG /Name (${layer})`
+    + `${layer === "Screen notes" ? " /Usage << /Print << /PrintState /OFF >> >>" : ""} >>`)) : [];
   // Page dictionaries sit together, ahead of the content. pdf.js visits every page in the tree when opening a document,
   // so scattering them would make it fetch the whole file, however few pages are displayed.
   const firstPageId = objects.length + 1;
@@ -221,6 +237,7 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} ` +
       `${graphicsStatesId ? `/ExtGState ${graphicsStatesId} 0 R ` : ""}` +
+      `${layers ? `/Properties << ${layerIds.map((id, layer) => `/L${layer} ${id} 0 R`).join(" ")} >> ` : ""}` +
       `${fadedId ? `/ExtGState << /Half << /ca 0.5 >> >> /XObject << /Faded ${fadedId} 0 R >> ` : ""}>> ` +
       `/Contents ${contentId} 0 R >>`);
   });
@@ -296,10 +313,14 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     add.set(root, `<< /Type /Outlines /First ${entries[0]} 0 R /Last ${entries.at(-1)} 0 R /Count ${outline} >>`);
     outlines = ` /Outlines ${root} 0 R`;
   }
+  const [inkLayer, english, spanish, screenNotes] = layerIds.map((id) => `${id} 0 R`);
+  const optionalContent = layers ? ` /OCProperties << /OCGs [${layerIds.map((id) => `${id} 0 R`).join(" ")}] /D << `
+    + `/Order [${inkLayer} [(Names) ${english} ${spanish}] ${screenNotes}] /OFF [${spanish}] `
+    + `/RBGroups [[${english} ${spanish}]] >> >>` : "";
   // One numbering style for the whole document, starting at its first page.
   const labels = pageLabels ? ` /PageLabels << /Nums [0 << /S ${pageLabels} >>] >>` : "";
   objects[catalogId - 1] =
-    `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines}${structure} >>`;
+    `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines}${optionalContent}${structure} >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`;
 
   let output = "%PDF-1.7\n";
@@ -414,6 +435,10 @@ function pageContent(definition, pageNumber, font) {
   }
   if (definition.section) {
     return sectionContent(left, top, pageNumber, definition.ink);
+  }
+  if (definition.layered) {
+    return layerBlocks.map((block, layer) => `/OC /L${layer} BDC ${block.color} rg ${left + block.x} `
+      + `${top - block.y - block.height} ${block.width} ${block.height} re f EMC`).join("\n");
   }
   if (definition.text !== undefined) {
     // The text is the page's ink: red, and sized so that glyphs three quarters of an em tall fill the ink's height.

@@ -66,6 +66,7 @@ public class KitParityTests
         [nameof(FakePdfViewer.Properties)] = "the browser reads them from the document",
         [nameof(FakePdfViewer.Attachments)] = "the browser reads them from the document",
         [nameof(FakePdfViewer.AttachmentBytes)] = "the browser reads them from the document",
+        [nameof(FakePdfViewer.Layers)] = "the browser reads them from the document",
         [nameof(FakePdfViewer.IsFullScreen)] = OnTheHost,
         [nameof(FakePdfViewer.FullScreenAvailable)] = "the browser says",
         [nameof(FakePdfViewer.SimulateLeaveFullScreenAsync)] = "the viewer's own button does it too",

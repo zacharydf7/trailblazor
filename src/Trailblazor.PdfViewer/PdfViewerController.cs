@@ -52,9 +52,9 @@ public sealed class PdfViewerController
     public event Action? StateChanged;
 
     /// <summary>
-    /// Raised each time the pages change colors: to dark or back, or from one dark color to another, as when the app
-    /// changes <c>--tb-pdf-dark-paper</c>. Images from <see cref="GetShownThumbnailUrlAsync"/> are out of date then, so
-    /// ask for them again.
+    /// Raised each time the pages change colors (to dark or back, or from one dark color to another, as when the app
+    /// changes <c>--tb-pdf-dark-paper</c>) and each time layers are shown or hidden. Images from
+    /// <see cref="GetShownThumbnailUrlAsync"/> are out of date then, so ask for them again.
     /// </summary>
     public event Action? PagesRecolored;
 
@@ -229,6 +229,30 @@ public sealed class PdfViewerController
         RunAsync(backend => backend.GetAttachmentsAsync(cancellationToken), cancellationToken);
 
     /// <summary>
+    /// The open document's layers as they show now, in the order and under the headings the document lists them in, or
+    /// an empty list if it has none. Maps, drawings and documents in several languages often have them. It waits and
+    /// fails as <see cref="GetPropertiesAsync"/> does.
+    /// </summary>
+    public Task<IReadOnlyList<PdfLayer>> GetLayersAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetLayersAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Shows or hides layers, on the pages and in print, until another document opens. <paramref name="ids"/> are their
+    /// <see cref="PdfLayer.Id"/>s. Showing a layer hides those the document says can't show with it, such as the same
+    /// text in another language. The file itself doesn't change, so a download doesn't include the change. It waits for
+    /// a document being opened, and completes once the page shown has changed. A failure is reported through
+    /// <see cref="TbPdfViewer.OnError"/>, and an ID that no layer has leaves every layer as it was.
+    /// </summary>
+    public Task SetLayersVisibleAsync(IEnumerable<string> ids, bool visible) =>
+        SendAsync(backend => backend.SetLayersVisibleAsync([.. ids], visible));
+
+    /// <summary>
+    /// Shows the layers as the document has them, undoing <see cref="SetLayersVisibleAsync"/> and what the user changed
+    /// in the side panel.
+    /// </summary>
+    public Task ResetLayersAsync() => SendAsync(backend => backend.ResetLayersAsync());
+
+    /// <summary>
     /// Saves an attached file to the user's device under its own name. <paramref name="id"/> is its
     /// <see cref="PdfAttachment.Id"/>. The browser has the file's bytes, so none cross a Blazor Server circuit.
     /// </summary>
@@ -251,15 +275,16 @@ public sealed class PdfViewerController
     /// Server circuit. It shows the page at the rotation <see cref="SetPageRotationAsync"/> set for it, if any, or else as
     /// the document has it, never with the viewing rotation. It waits for a document being opened, and the task fails,
     /// rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the document doesn't have. The image
-    /// keeps the document's own colors; <see cref="GetShownThumbnailUrlAsync"/> gives one that matches dark pages.
+    /// keeps the document's own colors and layers; <see cref="GetShownThumbnailUrlAsync"/> gives one that matches the
+    /// pages.
     /// </summary>
     public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, false, cancellationToken), cancellationToken);
 
     /// <summary>
-    /// The address of an image like <see cref="GetThumbnailUrlAsync"/>'s, in the colors the pages show in now, for a
-    /// page panel of your own beside dark pages. The side panel uses it too. Ask again when
-    /// <see cref="PagesRecolored"/> is raised.
+    /// The address of an image like <see cref="GetThumbnailUrlAsync"/>'s, in the colors and with the layers the pages
+    /// show now, for a page panel of your own. The side panel uses it too. Ask again when <see cref="PagesRecolored"/>
+    /// is raised.
     /// </summary>
     public Task<string> GetShownThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, true, cancellationToken), cancellationToken);
@@ -506,7 +531,7 @@ public sealed class PdfViewerController
         StateChanged?.Invoke();
     }
 
-    /// <summary>Records that the pages changed colors, raising <see cref="PagesRecolored"/> too.</summary>
+    /// <summary>Records that the pages changed colors or layers, raising <see cref="PagesRecolored"/> too.</summary>
     internal void RecolorPages(bool dark)
     {
         SetPagesAreDark(dark);

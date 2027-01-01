@@ -6,6 +6,8 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.Attachments.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FullScreenAvailable.get -> bool
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FullScreenAvailable.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.IsFullScreen.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Layers.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfLayer!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Layers.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.get -> Trailblazor.PdfViewer.PdfDocumentProperties!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateLeaveFullScreenAsync() -> System.Threading.Tasks.Task!

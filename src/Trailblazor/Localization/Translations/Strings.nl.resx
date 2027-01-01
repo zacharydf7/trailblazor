@@ -1274,6 +1274,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Bijlagen</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>Lagen</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>Andere lagen</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>Lagen herstellen</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>Lagen hersteld</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>Resultaten</value>
   </data>

@@ -1,5 +1,5 @@
 // Writes the sample PDFs the PDF viewer examples show: the trail guide, a copy of it protected with the password
-// "ridge", an invoice with two files attached and a rental agreement. Run with:
+// "ridge", an invoice with two files attached, a rental agreement and a trail map with layers. Run with:
 // node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -296,6 +296,88 @@ function buildForm(title, parts, { date, files = [] } = {}) {
   return serialize(objects, catalog, ` /Info ${info} 0 R`);
 }
 
+/** The operators that stroke or fill a path through the points, in page units from the bottom left, as a smooth curve
+ * when `curve` is true: each point after the first is then three pairs, its two control points and itself. */
+const path = (points, { paint, curve = false }) => {
+  const [first, ...rest] = points;
+  return [`${first.join(" ")} m`, ...rest.map((point) => `${point.join(" ")} ${curve ? "c" : "l"}`), paint].join("\n");
+};
+const ellipse = (x, y, width, height) => {
+  const [cx, cy] = [width * 0.55, height * 0.55];
+  return path([[x - width, y], [x - width, y + cy, x - cx, y + height, x, y + height],
+    [x + cx, y + height, x + width, y + cy, x + width, y], [x + width, y - cy, x + cx, y - height, x, y - height],
+    [x - cx, y - height, x - width, y - cy, x - width, y]], { paint: "S", curve: true });
+};
+const tent = (x, y) => path([[x - 9, y - 7], [x, y + 9], [x + 9, y - 7]], { paint: "f" });
+
+// The map's places, each with its name in the two languages the map has.
+const places = [
+  { x: 120, y: 110, names: ["Trailhead", "Inicio del sendero"] },
+  { x: 312, y: 216, names: ["Halfway spring", "Manantial"] },
+  { x: 560, y: 166, names: ["Mirror Lake", "Lago Espejo"] },
+  { x: 566, y: 404, names: ["Lookout", "Mirador"] },
+];
+const dot = ({ x, y }) => `${x - 3} ${y - 3} 6 6 re f`;
+// Below and after its dot, clear of the trail.
+const placeNames = (language) => places.map(({ x, y, names }) => ({ x: x + 8, y: y - 13, words: names[language] }));
+
+// What's drawn under every layer: the ground, the lake, the trail and its places.
+const mapBase = [
+  "0.95 0.94 0.88 rg 36 36 720 500 re f",
+  "0.62 0.78 0.9 rg",
+  path([[500, 150], [500, 110, 660, 90, 690, 140], [715, 190, 640, 215, 590, 205], [540, 200, 500, 190, 500, 150]],
+    { paint: "f", curve: true }),
+  "0.55 0.16 0.1 RG 2.5 w [9 5] 0 d",
+  path([[120, 110], [180, 190, 240, 130, 312, 216], [370, 290, 430, 250, 470, 330], [490, 370, 530, 360, 566, 404]],
+    { paint: "S", curve: true }),
+  "[] 0 d 0.55 0.16 0.1 rg", ...places.map(dot),
+  "0.4 g 0.4 G 1 w 36 36 720 500 re S",
+].join("\n");
+
+// The map's layers, in the order its list has them. Only one language's names show at a time.
+const mapLayers = [
+  { name: "Contours", drawing: `0.62 0.45 0.25 RG 0.8 w\n${[[150, 92], [112, 68], [76, 46], [40, 24]]
+    .map(([width, height]) => ellipse(566, 404, width, height)).join("\n")}` },
+  { name: "Campsites", drawing: `0.1 0.42 0.2 rg\n${[[230, 196], [424, 312], [470, 128]]
+    .map(([x, y]) => tent(x, y)).join("\n")}` },
+  { name: "English", heading: "Names", words: placeNames(0) },
+  { name: "Español", heading: "Names", hidden: true, words: placeNames(1) },
+  { name: "Closures", hidden: true, drawing: `0.8 0.1 0.1 RG 3 w\n${path([[640, 250], [700, 320], [690, 430]],
+    { paint: "S" })}`, words: [{ x: 600, y: 452, words: "Fire road closed" }] },
+];
+
+/** A tagged map on one wide page, with its layers and headings in the list a viewer shows. */
+function buildMap() {
+  const { objects, add, catalog, pageTree, regular, bold } = newDocument();
+  const tags = [];
+  const show = (x, y, words, font, tag) => {
+    tags.push(tag);
+    return `/${tag} << /MCID ${tags.length - 1} >> BDC 0.15 g BT /${font} Tf ${x} ${y} Td (${escape(words)}) Tj ET EMC`;
+  };
+  const groups = mapLayers.map(({ name }) => add(`<< /Type /OCG /Name (${name}) >>`));
+  const layers = mapLayers.map(({ drawing = "", words = [] }, index) => [`/OC /L${index} BDC`,
+    `/Artifact BMC ${drawing} EMC`, ...words.map((each) => show(each.x, each.y, each.words, "F2 11", "P")), "EMC"]
+    .join("\n"));
+  const stream = [show(36, 560, "Ridge Trail map", "F2 20", "H1"), `/Artifact BMC ${mapBase} EMC`, ...layers]
+    .join("\n");
+  const contents = add(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`);
+  const properties = groups.map((id, index) => `/L${index} ${id} 0 R`).join(" ");
+  const page = add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 792 612] /Contents ${contents} 0 R `
+    + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> /Properties << ${properties} >> >> `
+    + "/StructParents 0 >>");
+  const structure = addStructure(add, [page], [tags]);
+  const refs = (wanted) => groups.filter((_, index) => wanted(mapLayers[index])).map((id) => `${id} 0 R`).join(" ");
+  const names = refs(({ heading }) => heading !== undefined);
+  const order = `${refs(({ name }) => name === "Contours" || name === "Campsites")} [(Names) ${names}] `
+    + refs(({ name }) => name === "Closures");
+  const info = add("<< /Title (Ridge Trail map) >>");
+  add.set(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R${structure} /OCProperties << /OCGs [${refs(() => true)}] `
+    + `/D << /Order [${order}] /OFF [${refs(({ hidden }) => hidden)}] /RBGroups [[${names}]] >> >> >>`);
+  add.set(pageTree, `<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`);
+  return serialize(objects, catalog, ` /Info ${info} 0 R`);
+}
+
+await writeFile(join(outputDirectory, "trail-map.pdf"), buildMap(), "latin1");
 await writeFile(join(outputDirectory, "invoice.pdf"),
   buildForm("Invoice PH-2048", invoice, { date: "D:20260602091500-06'00'", files: invoiceFiles }), "latin1");
 await writeFile(join(outputDirectory, "rental-agreement.pdf"),

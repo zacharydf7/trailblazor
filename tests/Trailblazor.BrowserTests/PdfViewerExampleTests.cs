@@ -45,6 +45,26 @@ public class PdfViewerExampleTests(BrowserFixture fixture) : BrowserTest(fixture
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LayersExample_ShouldShowTheNamesInOneLanguage_WhenTheOtherIsChosen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pdf-viewer/layers");
+        await new TbPdfViewerLocator(page).WaitForReadyAsync();
+        await page.GetByRole(AriaRole.Tab, new() { Name = "Layers" }).ClickAsync();
+        var layers = page.Tb().Tree("Layers");
+        var (english, spanish) = (page.GetByRole(AriaRole.Radio, new() { Name = "English" }),
+            page.GetByRole(AriaRole.Radio, new() { Name = "Español" }));
+        await Expect(english).ToBeCheckedAsync();
+
+        await spanish.CheckAsync();
+        await Expect(await layers.RowAsync("Español")).ToHaveAttributeAsync("aria-checked", "true");
+        await Expect(await layers.RowAsync("English")).ToHaveAttributeAsync("aria-checked", "false");
+        await layers.CheckAsync("Names", "English");
+
+        await Expect(english).ToBeCheckedAsync();
+        await Expect(await layers.RowAsync("Español")).ToHaveAttributeAsync("aria-checked", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OwnPagesExample_ShouldRedrawItsPanel_WhenThePagesChangeColors(string browser)
     {
         var page = await OpenAsync(browser, "/examples/pdf-viewer/own-page-panel",

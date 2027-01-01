@@ -97,6 +97,7 @@ export class ViewerBridge {
     forward("tb-pdf-search-change", "NotifySearchChanged");
     forward("tb-pdf-zoom-change", "NotifyZoomChanged");
     forward("tb-pdf-page-colors-change", "NotifyPageColorsChanged");
+    host.addEventListener("tb-pdf-layers-change", () => this.#notify("NotifyLayersChanged"), { signal });
     host.dataset.fullScreen = "false";
     this.#root.addEventListener("fullscreenchange", (event) => {
       // The event bubbles, so it can be about an element inside the viewer.
@@ -208,6 +209,13 @@ export class ViewerBridge {
   getDocumentData = (): Promise<Uint8Array> => this.#host.getDocumentData();
   getOutline = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getOutline());
   getProperties = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getProperties());
+  getLayers = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getLayers());
+  /** Resolves once the page shown has the layers, so .NET can await it. A failure goes to tb-pdf-error. */
+  setLayersVisible = (ids: readonly string[], visible: boolean): Promise<void> =>
+    this.#host.setLayersVisible(ids, visible).catch((error: unknown) => this.#reportFailure(error));
+  /** As setLayersVisible does. */
+  resetLayers = (): Promise<void> =>
+    this.#host.resetLayers().catch((error: unknown) => this.#reportFailure(error));
   getAttachments = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getAttachments());
   getAttachmentData = (id: string): Promise<Uint8Array> => this.#host.getAttachmentData(id);
   downloadAttachment = (id: string): void => this.#run(this.#host.downloadAttachment(id));

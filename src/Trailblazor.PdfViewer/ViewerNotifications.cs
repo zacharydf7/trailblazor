@@ -48,6 +48,9 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Ta
         Run(() => viewer.HandlePageColorsChangedAsync(notification.Dark));
 
     [JSInvokable]
+    public Task NotifyLayersChanged() => Run(() => viewer.HandleLayersChangedAsync());
+
+    [JSInvokable]
     public Task NotifyFullScreenChanged(FullScreenChangedNotification notification) =>
         Run(() => viewer.HandleFullScreenChangedAsync(notification.On));
 

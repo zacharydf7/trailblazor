@@ -62,6 +62,9 @@ internal interface IViewerBackend : IAsyncDisposable
     Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken);
     Task<PdfDocumentProperties> GetPropertiesAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<PdfLayer>> GetLayersAsync(CancellationToken cancellationToken);
+    Task SetLayersVisibleAsync(IReadOnlyList<string> ids, bool visible);
+    Task ResetLayersAsync();
     Task DownloadAttachmentAsync(string id);
     Task CopyAttachmentToAsync(string id, Stream destination, long maximumSize, CancellationToken cancellationToken);
 
@@ -248,6 +251,15 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync(CancellationToken cancellationToken) =>
         ReadAsync<IReadOnlyList<PdfAttachment>>("getAttachments", cancellationToken);
+
+    public Task<IReadOnlyList<PdfLayer>> GetLayersAsync(CancellationToken cancellationToken) =>
+        ReadAsync<IReadOnlyList<PdfLayer>>("getLayers", cancellationToken);
+
+    // These wait for the page to be drawn again, which can outlast the default interop timeout, so they turn it off.
+    public Task SetLayersVisibleAsync(IReadOnlyList<string> ids, bool visible) =>
+        bridge.InvokeVoidAsync("setLayersVisible", CancellationToken.None, ids, visible).AsTask();
+
+    public Task ResetLayersAsync() => bridge.InvokeVoidAsync("resetLayers", CancellationToken.None).AsTask();
 
     public Task DownloadAttachmentAsync(string id) => SendAsync("downloadAttachment", id);
 

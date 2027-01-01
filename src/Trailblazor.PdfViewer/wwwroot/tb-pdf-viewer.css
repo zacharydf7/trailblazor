@@ -797,6 +797,10 @@
     font-size: 0.875em;
   }
 
+  .tb-pdf-reset-layers {
+    margin: 0 8px 8px;
+  }
+
   .tb-pdf-result {
     display: block;
     inline-size: 100%;

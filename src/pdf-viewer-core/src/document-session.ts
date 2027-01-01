@@ -1,4 +1,6 @@
-import type { DocumentAttachment, DocumentProperties, EngineDocument, EnginePage, OutlineItem } from "./engine.js";
+import { changeLayers } from "./engine.js";
+import type { DocumentAttachment, DocumentLayer, DocumentProperties, EngineDocument, EnginePage, LayerChanges,
+  OutlineItem } from "./engine.js";
 import type { Rotation, Size } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import type { SearchableText } from "./search.js";
@@ -13,6 +15,7 @@ export class DocumentSession {
   /** Each page's text as searches read it, extracted the first time one asks. */
   readonly #texts = new Map<number, Promise<SearchableText>>();
   #outline: Promise<OutlineItem[]> | undefined;
+  #layerChanges: LayerChanges | undefined;
 
   constructor(document: EngineDocument) {
     this.#document = document;
@@ -89,6 +92,32 @@ export class DocumentSession {
 
   getProperties(): Promise<DocumentProperties> {
     return this.#document.getProperties();
+  }
+
+  /** The layers shown or hidden since the document opened, or undefined while they show as the document has them. */
+  get layerChanges(): LayerChanges | undefined {
+    return this.#layerChanges;
+  }
+
+  /** The document's layers as they show now. */
+  getLayers(): Promise<DocumentLayer[]> {
+    return this.#document.getLayers(this.#layerChanges);
+  }
+
+  /** Shows or hides layers, and resolves to whether any changed. Rejects, changing none, for an id no layer has. */
+  async setLayersVisible(ids: readonly string[], visible: boolean): Promise<boolean> {
+    const config = await this.#document.getLayerConfig();
+    // Read after the wait, so that of two changes asked for at once, the second adds to the first.
+    const before = this.#layerChanges;
+    this.#layerChanges = changeLayers(config, before, ids, visible);
+    return this.#layerChanges !== before;
+  }
+
+  /** Puts the layers back to how the document has them, and returns whether any had changed. */
+  resetLayers(): boolean {
+    const changed = this.#layerChanges !== undefined;
+    this.#layerChanges = undefined;
+    return changed;
   }
 
   /** The files attached to the document as a whole, in its order. */

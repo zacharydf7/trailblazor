@@ -13,6 +13,8 @@ internal sealed class FakeViewerSettings
 
     public IReadOnlyDictionary<string, byte[]> AttachmentBytes { get; set; } = new Dictionary<string, byte[]>();
 
+    public IReadOnlyList<PdfLayer> Layers { get; set; } = [];
+
     public bool FullScreenAvailable { get; set; } = true;
 
     public double PageWidth { get; set; } = 612;

@@ -684,6 +684,16 @@ public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, st
 /// <param name="Items">The entries nested under it, in order.</param>
 public sealed record PdfOutlineItem(string Title, int? Page, IReadOnlyList<PdfOutlineItem> Items);
 
+/// <summary>An entry in a document's list of layers, which a PDF calls optional content: a layer, which shows or
+/// doesn't, or a heading over others.</summary>
+/// <param name="Id">Names the layer in <see cref="PdfViewerController.SetLayersVisibleAsync"/>. Null for a heading.
+/// </param>
+/// <param name="Name">The name the document gives it, or null for the heading over layers the document leaves out of
+/// its own list.</param>
+/// <param name="Visible">Whether the layer shows now or, for a heading, whether any layer under it does.</param>
+/// <param name="Items">The entries under a heading, in order. Empty for a layer.</param>
+public sealed record PdfLayer(string? Id, string? Name, bool Visible, IReadOnlyList<PdfLayer> Items);
+
 /// <summary>What a document says about itself. Anything it doesn't say is null.</summary>
 public sealed record PdfDocumentProperties
 {

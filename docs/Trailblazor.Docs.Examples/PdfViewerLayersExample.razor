@@ -1,0 +1,28 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbRadioGroup Label="Names on the map" Row TValue="string"
+                  Value="@_names.FirstOrDefault(names => names.Visible)?.Id"
+                  ValueChanged="id => _map.SetLayersVisibleAsync([id], true)">
+        @foreach (var names in _names)
+        {
+            <TbRadio Value="names.Id" Text="@names.Name" />
+        }
+    </TbRadioGroup>
+    <TbPdfViewer Source="ExampleDocuments.TrailMap" Controller="_map" PageColors="PdfPageColors.Theme"
+                 OnDocumentLoaded="ReadNamesAsync" OnLayersChanged="ReadNamesAsync" @bind-SidePanelOpen="_panelOpen"
+                 Labels="MapLabels" style="height: min(85vh, 45rem)" />
+</TbStack>
+
+@code {
+    private static readonly PdfViewerLabels MapLabels = new() { Viewer = "Trail map with layers" };
+    private readonly PdfViewerController _map = new();
+    private IReadOnlyList<PdfLayer> _names = [];
+    private bool _panelOpen = true;
+
+    private async Task ReadNamesAsync()
+    {
+        var layers = await _map.GetLayersAsync();
+        _names = layers.Single(layer => layer.Name == "Names").Items;
+    }
+}

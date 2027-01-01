@@ -1,8 +1,8 @@
 import type { BudgetedPage } from "./canvas-budget.js";
 import { maximumCanvasPixels, pagesToEvict } from "./canvas-budget.js";
 import { DocumentSession } from "./document-session.js";
-import type { DocumentAttachment, DocumentProperties, DocumentSource, EngineDocument, EnginePage, OutlineItem,
-  PasswordProvider } from "./engine.js";
+import type { CanvasOptions, DocumentAttachment, DocumentLayer, DocumentProperties, DocumentSource, EngineDocument,
+  EnginePage, OutlineItem, PasswordProvider } from "./engine.js";
 import { DocumentError, openDocument } from "./engine.js";
 import type { PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
@@ -672,6 +672,40 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
+   * The document's layers as they show now, in the order and under the headings it lists them in, or an empty list if
+   * it has none.
+   */
+  async getLayers(): Promise<DocumentLayer[]> {
+    return (await this.#requireSession()).getLayers();
+  }
+
+  /**
+   * Shows or hides layers by their ids, on screen and in print, until another document opens. Showing a layer hides
+   * those the document says it excludes. Rejects, changing none, for an id no layer has.
+   */
+  async setLayersVisible(ids: readonly string[], visible: boolean): Promise<void> {
+    const session = await this.#requireSession();
+    if (await session.setLayersVisible(ids, visible)) {
+      await this.#followLayers(session);
+    }
+  }
+
+  /** Puts the layers back to how the document has them. */
+  async resetLayers(): Promise<void> {
+    const session = await this.#requireSession();
+    if (session.resetLayers()) {
+      await this.#followLayers(session);
+    }
+  }
+
+  async #followLayers(session: DocumentSession): Promise<void> {
+    if (session === this.#session) {
+      this.#emit("tb-pdf-layers-change", null);
+      await this.#relayout();
+    }
+  }
+
+  /**
    * The files attached to the document as a whole, in its order, or an empty list if it has none. Files attached to a
    * single page, which PDF readers mark with a paperclip, aren't included.
    */
@@ -695,8 +729,8 @@ export class PdfViewerElement extends HTMLElement {
   /**
    * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
    * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. It
-   * keeps the document's own colors unless `asShown` gives it those the viewer draws pages in now. Each page is drawn
-   * once at each width and rotation in each of its colors.
+   * keeps the document's own colors and layers unless `asShown` gives it those the viewer draws pages with now. Each
+   * page is drawn once at each width and rotation with each of its colors and choices of layers.
    */
   async thumbnail(pageNumber: number, width: number, asShown = false): Promise<string> {
     const session = await this.#requireSession();
@@ -708,11 +742,13 @@ export class PdfViewerElement extends HTMLElement {
     }
     const rotation = session.rotationSetFor(pageNumber);
     const colors = asShown ? this.#colors : undefined;
-    const key = [pageNumber, width, rotation ?? "own", colors?.paper, colors?.text].join(" ");
+    const layers = asShown ? session.layerChanges : undefined;
+    const key = [pageNumber, width, rotation ?? "own", colors?.paper, colors?.text, ...[...layers ?? []].sort()]
+      .join(" ");
     let thumbnail = this.#thumbnails.get(key);
     if (thumbnail === undefined) {
       thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, rotation,
-        this.#options.hideFormFields, colors);
+        { maximumPixels: maximumCanvasPixels(), hideFormFields: this.#options.hideFormFields, colors, layers });
       this.#thumbnails.set(key, thumbnail);
       // A failure isn't kept, so asking again tries again.
       thumbnail.catch(() => {
@@ -829,7 +865,8 @@ export class PdfViewerElement extends HTMLElement {
       const session = await this.#requireSession();
       await printPages(this, session.pageCount, async (pageNumber) => {
         const page = await session.getPage(pageNumber);
-        return { page, rotation: session.viewRotation(page, pageNumber, this.#rotation) };
+        return { page, rotation: session.viewRotation(page, pageNumber, this.#rotation),
+          layers: session.layerChanges };
       }, stop.signal);
     } catch (error) {
       // A document closed while its pages were being drawn ends the print, which is no failure.
@@ -1435,9 +1472,11 @@ export class PdfViewerElement extends HTMLElement {
 
   /** How a page is displayed at a zoom, whether or not it's mounted. */
   #displayOf(page: EnginePage, pageNumber: number, scale: number): PageDisplay {
-    const viewRotation = this.#session!.viewRotation(page, pageNumber, this.#rotation);
+    const session = this.#session!;
+    const viewRotation = session.viewRotation(page, pageNumber, this.#rotation);
     const geometry = this.#regionGeometry(page, viewRotation);
-    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields, colors: this.#colors };
+    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields, colors: this.#colors,
+      layers: session.layerChanges };
   }
 
   /** The space regions on a page are measured in, whether or not the page is mounted. */
@@ -2077,14 +2116,13 @@ function nameOf(source: DocumentSource, baseUri: string): string {
  * viewer's window.
  */
 async function drawThumbnail(owner: Document, session: DocumentSession, pageNumber: number, width: number,
-  setRotation: Rotation | null, hideFormFields: boolean, colors: PageColors | undefined): Promise<string> {
+  setRotation: Rotation | null, options: CanvasOptions): Promise<string> {
   const page = await session.getPage(pageNumber);
   const canvas = owner.createElement("canvas");
   try {
     const rotation = setRotation === null ? 0 : normalizeRotation(setRotation - page.geometry(0).rotation);
     const scale = width / page.cssSize(1, rotation).width;
-    await page.renderCanvas(canvas, scale, rotation, { maximumPixels: maximumCanvasPixels(), hideFormFields, colors })
-      .done;
+    await page.renderCanvas(canvas, scale, rotation, options).done;
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     if (blob === null) {
       throw new Error(`The browser couldn't make an image of page ${pageNumber}.`);

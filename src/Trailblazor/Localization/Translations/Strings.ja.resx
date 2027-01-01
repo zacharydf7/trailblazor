@@ -1271,6 +1271,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>添付ファイル</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>レイヤー</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>その他のレイヤー</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>レイヤーをリセット</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>レイヤーをリセットしました</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>検索結果</value>
   </data>

@@ -25,6 +25,8 @@ public static class ExampleDocuments
 
     public const string RentalAgreement = "_content/Trailblazor.Docs.Examples/rental-agreement.pdf";
 
+    public const string TrailMap = "_content/Trailblazor.Docs.Examples/trail-map.pdf";
+
     // A document that isn't there, for the example of one that can't open.
     public const string MissingGuide = "_content/Trailblazor.Docs.Examples/missing-guide.pdf";
 }

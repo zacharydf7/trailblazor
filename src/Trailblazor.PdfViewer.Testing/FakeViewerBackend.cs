@@ -21,6 +21,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     /// <summary>The sequence of the user's latest change to each region, for batches based on an older one.</summary>
     private readonly Dictionary<string, long> _userChanges = [];
     private readonly List<FakePdfCommand> _commands = [];
+    /// <summary>The layers shown or hidden since the document opened, by ID.</summary>
+    private readonly Dictionary<string, bool> _layerChanges = [];
     private List<string> _selected = [];
     private ViewerSubscriptions _subscriptions;
     private bool _darkTheme;
@@ -105,6 +107,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private byte[] DocumentBytes => Settings.DocumentBytes;
 
     private IReadOnlyList<string> PageText => Settings.PageText;
+
+    public IReadOnlyList<PdfLayer> Layers => WithChanges(Settings.Layers);
 
     public PdfSearchResult? SearchResult { get; private set; }
 
@@ -567,6 +571,67 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         return Settings.Attachments;
     }
 
+    async Task<IReadOnlyList<PdfLayer>> IViewerBackend.GetLayersAsync(CancellationToken cancellationToken)
+    {
+        await CommandAsync(nameof(PdfViewerController.GetLayersAsync), [],
+            _ => WaitForDocumentAsync(cancellationToken));
+        return Layers;
+    }
+
+    Task IViewerBackend.SetLayersVisibleAsync(IReadOnlyList<string> ids, bool visible) =>
+        ChangeLayersAsync(nameof(PdfViewerController.SetLayersVisibleAsync), [ids, visible], () =>
+        {
+            if (ids.FirstOrDefault(id => !HasLayer(Settings.Layers, id)) is { } missing)
+            {
+                throw new JSException($"The document has no layer \"{missing}\".");
+            }
+            foreach (var id in ids)
+            {
+                _layerChanges[id] = visible;
+            }
+        });
+
+    Task IViewerBackend.ResetLayersAsync() =>
+        ChangeLayersAsync(nameof(PdfViewerController.ResetLayersAsync), [], _layerChanges.Clear);
+
+    // As in the browser, a failure is reported as a command that failed, and one that changes nothing isn't reported.
+    private Task ChangeLayersAsync(string name, object?[] arguments, Action change) =>
+        CommandAsync(name, arguments, async notifications =>
+        {
+            bool changed;
+            try
+            {
+                await WaitForDocumentAsync(CancellationToken.None);
+                var before = _layerChanges.ToHashSet();
+                change();
+                changed = !before.SetEquals(_layerChanges);
+            }
+            catch (JSException exception)
+            {
+                await notifications.NotifyError(new PdfError(PdfErrorCode.Command, exception.Message,
+                    DocumentClosed: false));
+                return;
+            }
+            if (changed)
+            {
+                await notifications.NotifyLayersChanged();
+            }
+        });
+
+    private static bool HasLayer(IReadOnlyList<PdfLayer> layers, string id) =>
+        layers.Any(layer => layer.Id == id || HasLayer(layer.Items, id));
+
+    private IReadOnlyList<PdfLayer> WithChanges(IReadOnlyList<PdfLayer> layers) => [.. layers.Select(layer =>
+    {
+        var items = WithChanges(layer.Items);
+        return layer with
+        {
+            Items = items,
+            Visible = layer.Id is null ? items.Any(item => item.Visible)
+                : _layerChanges.GetValueOrDefault(layer.Id, layer.Visible),
+        };
+    })];
+
     Task IViewerBackend.DownloadAttachmentAsync(string id) =>
         Record(nameof(PdfViewerController.DownloadAttachmentAsync), id);
 
@@ -1013,6 +1078,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     {
         Commit([], [], [.. _regions.Values], ChangeOrigin.Api);
         _userChanges.Clear();
+        _layerChanges.Clear();
         _drafts.Clear();
         _heldDrafts.Clear();
         if (ForgetSearch())

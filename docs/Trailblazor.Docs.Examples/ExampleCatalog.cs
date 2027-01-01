@@ -4036,6 +4036,7 @@ public static class ExampleCatalog
                     + "says so, as the guide in Password-protected documents does.\n"
                     + "- A document with attached files has an Attachments tab too; see [Properties and "
                     + "attachments](components/pdf-viewer#details).\n"
+                    + "- A document with layers has a Layers tab too; see [Layers](components/pdf-viewer#layers).\n"
                     + "- While there's a search, a Results tab lists its matches; see "
                     + "[Search](components/pdf-viewer#search).\n"
                     + "- The panel is as tall as the pages, and its thumbnails and outline scroll within it.\n"
@@ -4061,6 +4062,23 @@ public static class ExampleCatalog
                     + "user uploads.\n"
                     + "- `ShowProperties=\"false\"` takes away the button, and `ShowAttachments=\"false\"` the tab.",
                     typeof(PdfViewerDetailsExample)),
+                new("layers", "Layers", "Maps, drawings and documents in several languages often have layers that can "
+                    + "be shown or hidden. Choose the side panel's Layers tab to see this map's, and check Closures, "
+                    + "which starts hidden. The place names come in English and Spanish, of which one shows at a "
+                    + "time, and the radio buttons choose the language from code.\n\n"
+                    + "- A heading's box is checked while any layer under it shows, and hides or shows them all. Where "
+                    + "only one of them can show at a time, it shows the first. Reset layers puts them all back to "
+                    + "how the document has them.\n"
+                    + "- `PdfViewerController.GetLayersAsync` gives the layers as they show now. "
+                    + "`SetLayersVisibleAsync` takes their IDs and shows or hides them, and `ResetLayersAsync` puts "
+                    + "them back. Showing a layer hides those the document says can't show with it. `OnLayersChanged` "
+                    + "says when they change, whether from the tab or your code.\n"
+                    + "- A change lasts until another document opens, and printing follows it. The file itself doesn't "
+                    + "change, so a download doesn't include it.\n"
+                    + "- Hiding a layer hides what it draws. Its text can still be found, selected and read by screen "
+                    + "readers, and its links and notes still work.\n"
+                    + "- `ShowLayers=\"false\"` takes away the tab.",
+                    typeof(PdfViewerLayersExample)),
                 new("full-screen", "Full screen", "The toolbar's Full screen button fills the screen with the whole "
                     + "viewer: its toolbar, find bar, side panel and pages. Escape or the button brings it back. This "
                     + "example gives it a key too: F, while focus is in the viewer.\n\n"
@@ -4074,9 +4092,8 @@ public static class ExampleCatalog
                     + "that changes.\n"
                     + "- The button is left out where the browser can't fill the screen with a page: in Safari on "
                     + "iPhone, and in an `iframe` from another origin without `allow=\"fullscreen\"`.\n"
-                    + "- Menus and modal dialogs work over the viewer. Don't rely on a toast: one may not show, nobody "
-                    + "can click it, since browsers turn off the rest of the page meanwhile, and screen readers may "
-                    + "not hear it. Use a dialog for anything the user has to answer.\n"
+                    + "- Menus, modal dialogs and toasts work over the viewer. Browsers turn off the rest of the page "
+                    + "meanwhile, so a panel or message of your own outside the viewer can't be seen or clicked.\n"
                     + "- `ShowFullScreen=\"false\"` takes away the button and the key.",
                     typeof(PdfViewerFullScreenExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
@@ -4101,7 +4118,9 @@ public static class ExampleCatalog
                     + "| `ShowProperties` | On | A button that shows the document's title, author, dates and size; see "
                     + "Properties and attachments. |\n"
                     + "| `ShowAttachments` | On | The side panel's tab of attached files, for a document that has "
-                    + "some. |\n\n"
+                    + "some. |\n"
+                    + "| `ShowLayers` | On | The side panel's tab of layers, for a document that has some; see "
+                    + "Layers. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
                     + "zoom, such as one from Ctrl and the wheel, as it is. A fitted page keeps 8px of space from the "
                     + "viewer's edges; set `--tb-pdf-viewer-padding` to change it.",
@@ -4172,6 +4191,8 @@ public static class ExampleCatalog
                     + "- Each page prints as it's displayed, rotation included, scaled to the paper, but always in the "
                     + "document's own colors. The first page's "
                     + "size and orientation set the paper's.\n"
+                    + "- A document can have layers that show only on screen or only in print, and printing follows "
+                    + "that. A layer you or the user showed or hid prints as it shows.\n"
                     + "- The viewer draws every page first, as an image at up to 150 pixels per inch, and holds those "
                     + "images until the dialog closes. While it does, the Print button shows that it's busy, by "
                     + "default.\n"
@@ -4207,11 +4228,11 @@ public static class ExampleCatalog
                     + "document closes, so no image crosses a Blazor Server circuit. Here, the checkbox chooses "
                     + "whether the pages go dark with the site: turn on the site's dark mode to see the panel "
                     + "follow.\n\n"
-                    + "- `GetShownThumbnailUrlAsync` draws a page in the colors the pages show in now, so it matches "
-                    + "dark pages. Ask again when `PagesRecolored` is raised: when the pages go dark or back, or when "
-                    + "your own `--tb-pdf-dark-paper` or `--tb-pdf-dark-text` changes.\n"
-                    + "- `GetThumbnailUrlAsync` always keeps the document's own colors, as printing and downloading "
-                    + "do, for an image such as a preview beside a Download button.\n"
+                    + "- `GetShownThumbnailUrlAsync` draws a page in the colors and with the layers the pages show "
+                    + "now. Ask again when `PagesRecolored` is raised: when the pages go dark or back, when your own "
+                    + "`--tb-pdf-dark-paper` or `--tb-pdf-dark-text` changes, or when layers are shown or hidden.\n"
+                    + "- `GetThumbnailUrlAsync` always keeps the document's own colors and layers, as downloading "
+                    + "does, for an image such as a preview beside a Download button.\n"
                     + "- Both draw a page with the rotation `SetPageRotationAsync` set for it, so ask again after "
                     + "setting one.", typeof(PdfViewerOwnPagesExample)),
                 new("sources", "Sources", "A source can be a URL, a file the user picks, or a stream your server "
@@ -4260,7 +4281,7 @@ public static class ExampleCatalog
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(PdfSearchMatch),
                 typeof(RegionsChangedArgs),
                 typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem),
-                typeof(PdfDocumentProperties), typeof(PdfAttachment), typeof(PdfError),
+                typeof(PdfDocumentProperties), typeof(PdfAttachment), typeof(PdfLayer), typeof(PdfError),
                 typeof(RegionUpdate), typeof(EditGesture), typeof(SelectionChangedArgs), typeof(ChangeOrigin),
                 typeof(RegionDrawnArgs), typeof(DeleteRequestedArgs), typeof(DocumentLoadedArgs),
                 typeof(PageChangedArgs), typeof(PageInfo), typeof(PageRotation), typeof(PdfCoordinates)],
@@ -4283,6 +4304,7 @@ public static class ExampleCatalog
                             tabs: Pages, a feed of <button data-part="thumbnail">, aria-current on the current page;
                             Outline, a tree;
                             Attachments, for a document with attached files, a <ul data-part="attachments">;
+                            Layers, for a document with layers, a Reset button and a tree, data-part="layers";
                             Results, while there's a search, a feed of <button data-part="search-match">
                         <div role="progressbar" data-part="loading">   while a document opens
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
@@ -4304,10 +4326,10 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Reaches the toolbar; the find bar's field and buttons, while it's open; the side panel, "
-                    + "while it's open (its tabs, then each thumbnail or match shown, the outline tree or each file's "
-                    + "button); the scrolling area; then each link and note on a page in turn, and its regions as one "
-                    + "stop. The toolbar is one stop: Left and Right move between its controls, and Home and End go to "
-                    + "the first or last."),
+                    + "while it's open (its tabs, then each button in the open tab, and its tree if it has one); the "
+                    + "scrolling area; "
+                    + "then each link and note on a page in turn, and its regions as one stop. The toolbar is one "
+                    + "stop: Left and Right move between its controls, and Home and End go to the first or last."),
                 new(["Page Down", "Page Up"], "Moves between thumbnails or matches.")
                     { When = "In the side panel's Pages and Results tabs" },
                 new(["Enter", "Shift+Enter"], "Goes to the next or previous match. If the text hasn't been searched for "
@@ -4322,9 +4344,11 @@ public static class ExampleCatalog
                 new(["Escape"], "Hides the text of the note the pointer or focus is on, pressed open or not, until the "
                     + "note is left.") { When = "While a note's text shows" },
                 new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page, or to the "
-                    + "focused match, or downloads the focused attached file; the tabs and the outline tree take "
-                    + "their usual keys.")
+                    + "focused match, or downloads the focused attached file; the tabs and the outline and layers "
+                    + "trees take their usual keys.")
                     { When = "In the side panel" },
+                new(["Space"], "Shows or hides the focused layer, or every layer under the focused heading.")
+                    { When = "In the side panel's Layers tab" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
                 new(["Home", "End"], "Moves focus to a page's first or last region."),
@@ -4399,6 +4423,9 @@ public static class ExampleCatalog
                     + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
                 "In the side panel's Attachments tab, each file's button is named for the file, such as \"Download "
                     + "PH-2048.xml\". `Labels.Attachments` renames the tab, and `DownloadAttachment` the buttons.",
+                "In the side panel's Layers tab, the tree is named \"Layers\" and each layer is a checkable item with "
+                    + "the name the document gives it. \"Other layers\" is the heading over those the document leaves "
+                    + "out of its own list. `Labels.Layers`, `OtherLayers` and `ResetLayers` change the words.",
                 "In the side panel's Results tab, each match is a button named by its page and the text around it, and "
                     + "the current one has `aria-current=\"true\"`. `Labels.Results` renames the tab, its list and the "
                     + "find bar's button that opens it.",
@@ -4432,6 +4459,8 @@ public static class ExampleCatalog
                     + "`KeyboardDrawKept` and `KeyboardDrawCanceled` reword them.",
                 "It announces \"Full screen on\" when the viewer fills the screen and \"Full screen off\" when it "
                     + "goes back to the page, by Escape too. `Labels.FullScreenOn` and `FullScreenOff` reword them.",
+                "It announces \"Layers reset\" once the Layers tab's Reset layers button has put the layers back. "
+                    + "`Labels.LayersReset` rewords it.",
                 "Nothing is announced while a document opens; the `progressbar` over the pages is named \"Loading…\" "
                     + "(`Labels.Loading`).",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
@@ -4450,6 +4479,8 @@ public static class ExampleCatalog
                 "A viewer can't make an untagged PDF accessible. Without tags there's no structure to give, so screen "
                     + "readers get no headings, lists or tables, only the text layer, read in the order the page "
                     + "draws it.",
+                "Hiding one of a document's layers changes only what's drawn. Screen readers still read its text, and "
+                    + "the text of layers that start hidden.",
                 "Only the pages near the view have their text and structure, so a screen reader's heading and table "
                     + "keys reach only those. In the continuous layout, the other pages are empty groups named for "
                     + "their page, such as \"Page 9 of 12\". Scrolling or turning to a page builds its text and "
@@ -4477,8 +4508,8 @@ public static class ExampleCatalog
                     + "Escape (WCAG 1.4.13). Pressing the note keeps its text open, for touch screens.",
                 "The side panel is a complementary landmark. Its Pages tab is a feed of thumbnail buttons, and its "
                     + "Results tab is a feed of matches; Page Down and Page Up move between the items of either. Its "
-                    + "Outline tab is a tree with the usual tree keys. The current thumbnail has an outline, and the "
-                    + "current match a bar beside it.",
+                    + "Outline and Layers tabs are trees with the usual tree keys. The current thumbnail has an "
+                    + "outline, and the current match a bar beside it.",
                 "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
                     + "fits a thumbnail and a few words of a match's text on a line.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
@@ -4615,6 +4646,7 @@ public static class ExampleCatalog
                 new("attachment", "One attached file in the list."),
                 new("attachment-name", "An attached file's name."),
                 new("attachment-description", "What the document says about an attached file, when it says anything."),
+                new("layers", "The tree of the document's layers, in the side panel's Layers tab."),
                 new("password", "The password prompt's form, inside its dialog."),
                 new("properties", "The list of the document's properties, inside its dialog."),
             ],
@@ -4678,14 +4710,20 @@ public static class ExampleCatalog
                 "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
                     + "there is `fake-thumbnail:{page}:{width}`, with `:dark` after it while the pages are dark.",
                 "In bUnit, `GetShownThumbnailUrlAsync` gives a panel of your own the side panel's addresses, and "
-                    + "`GetThumbnailUrlAsync`'s never have `:dark`. `SetDarkThemeAsync` and `ChangeDarkColorsAsync` "
-                    + "raise `PagesRecolored`, so a test can check that the panel asks again.",
+                    + "`GetThumbnailUrlAsync`'s never have `:dark`. `SetDarkThemeAsync`, `ChangeDarkColorsAsync` and "
+                    + "a change of layers raise `PagesRecolored`, so a test can check that the panel asks again.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
                     + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
                 "Set `FakePdfViewer.Properties` to what the document says about itself, and `Attachments` to its "
                     + "attached files, such as `[new PdfAttachment(\"1\", \"data.xml\", null)]`.",
                 "A file downloaded from `FakePdfViewer` shows as a `DownloadAttachmentAsync` entry in `Commands`, and "
                     + "`AttachmentBytes` holds what `CopyAttachmentToAsync` copies.",
+                "In bUnit, set `FakePdfViewer.Layers` to the document's layers, such as "
+                    + "`[new PdfLayer(\"1\", \"Contours\", true, [])]`, and read it to see which show now. The fake "
+                    + "shows any of them together, even those a real document shows one at a time.",
+                "`Tb().Tree(\"Layers\")` reaches the open Layers tab's tree in both kits. Its `CheckAsync` presses a "
+                    + "layer's box, which shows a hidden layer. To hide one in Playwright, click `[data-part=check]` "
+                    + "in its row.",
                 "`Tb().Dialog(\"Document properties\")` reaches the properties dialog in both kits. Read one with "
                     + "`Tb().DescriptionList().ValueOf(\"Author\")` in bUnit, or with "
                     + "`Tb().Dialog(\"Document properties\").Element.Tb().DescriptionList().ValueOfAsync(\"Author\")` in "
@@ -4735,6 +4773,8 @@ public static class ExampleCatalog
                     + "- `enter_full_screen`: each time the viewer fills the screen from the toolbar or a shortcut.\n"
                     + "- `properties`: each time the document's properties open.\n"
                     + "- `download_attachment`: each attached file downloaded from the side panel.\n"
+                    + "- `toggle_layer`: each box pressed in the side panel's Layers tab.\n"
+                    + "- `reset_layers`: each press of the tab's Reset layers button.\n"
                     + "- `draw`, `move`, `resize` and `delete`: each region the user draws, moves, resizes or deletes.",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "

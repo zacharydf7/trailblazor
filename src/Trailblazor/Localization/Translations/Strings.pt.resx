@@ -1427,6 +1427,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Anexos</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>Camadas</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>Outras camadas</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>Redefinir as camadas</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>Camadas redefinidas</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>Resultados</value>
   </data>

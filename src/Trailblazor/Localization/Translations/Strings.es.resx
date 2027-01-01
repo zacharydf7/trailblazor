@@ -1352,6 +1352,18 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Archivos adjuntos</value>
   </data>
+  <data name="PdfViewer.Layers" xml:space="preserve">
+    <value>Capas</value>
+  </data>
+  <data name="PdfViewer.OtherLayers" xml:space="preserve">
+    <value>Otras capas</value>
+  </data>
+  <data name="PdfViewer.ResetLayers" xml:space="preserve">
+    <value>Restablecer las capas</value>
+  </data>
+  <data name="PdfViewer.LayersReset" xml:space="preserve">
+    <value>Capas restablecidas</value>
+  </data>
   <data name="PdfViewer.Results" xml:space="preserve">
     <value>Resultados</value>
   </data>

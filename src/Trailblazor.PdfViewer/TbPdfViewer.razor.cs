@@ -65,8 +65,9 @@ public partial class TbPdfViewer
     /// <summary>Whether the browser shows the pages dark, which with <see cref="PdfPageColors.Theme"/> only it knows.
     /// </summary>
     private bool _pagesDark;
-    /// <summary>How many times the pages' colors have changed, which has the thumbnails drawn again.</summary>
-    private int _pageColorsChanges;
+    /// <summary>How many times the pages' colors or layers have changed, which has the thumbnails drawn again.
+    /// </summary>
+    private int _pageLookChanges;
     private PdfRegionStyle? _sentRegionStyle;
     private bool _sentReadOnly;
     /// <summary>The ID of the keyboard scope element last sent, or null when none was.</summary>
@@ -223,6 +224,20 @@ public partial class TbPdfViewer
     /// <see cref="PdfViewerController.GetAttachmentsAsync"/> still works.
     /// </summary>
     [Parameter] public bool ShowAttachments { get; set; } = true;
+
+    /// <summary>
+    /// Whether the side panel has a tab that lists the document's layers, each with a checkbox that shows or hides it.
+    /// The tab shows only for a document with layers. On by default. With it off,
+    /// <see cref="PdfViewerController.GetLayersAsync"/> and <see cref="PdfViewerController.SetLayersVisibleAsync"/>
+    /// still work.
+    /// </summary>
+    [Parameter] public bool ShowLayers { get; set; } = true;
+
+    /// <summary>
+    /// Raised when layers are shown or hidden, or go back to how the document has them, whether from the side panel or
+    /// your code. <see cref="PdfViewerController.GetLayersAsync"/> says which show now.
+    /// </summary>
+    [Parameter] public EventCallback OnLayersChanged { get; set; }
 
     /// <summary>
     /// Whether the viewer asks for the password of a document that needs one, in a dialog. On by default. With it off
@@ -547,9 +562,10 @@ public partial class TbPdfViewer
         }
         if (!firstRender)
         {
-            // The one place the outline and attachments are read, so they're read however the side panel came to show.
+            // The one place the side panel's lists are read, so they're read however the panel came to show.
             await Task.WhenAll(OutlineWanted ? ReadOutlineAsync() : Task.CompletedTask,
-                AttachmentsWanted ? ReadAttachmentsAsync() : Task.CompletedTask);
+                AttachmentsWanted ? ReadAttachmentsAsync() : Task.CompletedTask,
+                LayersWanted ? ReadLayersAsync() : Task.CompletedTask);
             return;
         }
         var factory = Services.GetService<IViewerBackendFactory>() ?? new JsViewerBackendFactory(JS,
@@ -649,6 +665,8 @@ public partial class TbPdfViewer
             _outlineSelection = [];
             _attachments = null;
             _readingAttachments = false;
+            _layers = [];
+            _layersVersion++;
             _properties = null;
             // Opening or closing ends the document on display at once, so there's nothing to wait for. It also clears
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
@@ -889,7 +907,7 @@ public partial class TbPdfViewer
     internal Task HandlePageColorsChangedAsync(bool dark)
     {
         _pagesDark = dark;
-        _pageColorsChanges++;
+        _pageLookChanges++;
         _attachedController?.RecolorPages(dark);
         StateHasChanged();
         return Task.CompletedTask;
@@ -1009,7 +1027,7 @@ public partial class TbPdfViewer
         builder.AddComponentParameter(5, nameof(PdfViewerThumbnail.OnChoose),
             EventCallback.Factory.Create(this, () => GoToPageAsync(page)));
         builder.AddComponentParameter(6, nameof(PdfViewerThumbnail.Rotation), ActiveController.PageRotationOf(page));
-        builder.AddComponentParameter(7, nameof(PdfViewerThumbnail.Colors), _pageColorsChanges);
+        builder.AddComponentParameter(7, nameof(PdfViewerThumbnail.Look), _pageLookChanges);
         builder.CloseComponent();
     };
 

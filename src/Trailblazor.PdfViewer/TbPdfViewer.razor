@@ -262,6 +262,23 @@
                             </ul>
                         </TbTab>
                     }
+                    @if (LayersTabShows)
+                    {
+                        var layers = Text(Labels.Layers, TbStrings.PdfViewerLayers);
+                        <TbTab Key="@LayersTab" Text="@layers">
+                            <TbButton Variant="Variant.Outlined" Size="Size.Small" Class="tb-pdf-reset-layers"
+                                      OnClick="ResetLayersAsync">
+                                @Text(Labels.ResetLayers, TbStrings.PdfViewerResetLayers)
+                            </TbButton>
+                            <TbTreeView TItem="LayerNode" TKey="string" AriaLabel="@layers" data-part="layers"
+                                        Items="_layers" KeySelector="node => node.Key"
+                                        ItemText="node => node.Layer.Name ?? OtherLayersText"
+                                        ChildrenSelector="node => node.Children" InitialExpandDepth="int.MaxValue"
+                                        SelectionMode="SelectionMode.None" Checkable CascadeChecks="false"
+                                        CheckedKeys="_shownLayers" CheckedKeysChanged="ToggleLayersAsync"
+                                        ItemAttributes="_ => NoContextKey" />
+                        </TbTab>
+                    }
                     @if (ResultsTabShows)
                     {
                         var results = Text(Labels.Results, TbStrings.PdfViewerResults);

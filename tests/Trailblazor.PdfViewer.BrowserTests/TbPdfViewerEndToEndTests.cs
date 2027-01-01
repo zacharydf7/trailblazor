@@ -539,6 +539,66 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelLayers_ShouldHideWhatALayerDrawsAndBringItBack_WhenItsBoxAndResetArePressed(
+        string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/layers.pdf");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Layers" }).ClickAsync();
+        var ink = _page.GetByRole(AriaRole.Treeitem, new() { Name = "Ink" });
+        await Expect(ink).ToHaveAttributeAsync("aria-checked", "true");
+        await ExpectInkAsync("255 0 0");
+
+        await ink.Locator("[data-part=check]").ClickAsync();
+        await Expect(ink).ToHaveAttributeAsync("aria-checked", "false");
+        await ExpectInkAsync("255 255 255");
+        await _page.Tb().Button("Reset layers").ClickAsync();
+
+        await ExpectInkAsync("255 0 0");
+        await Expect(ink).ToHaveAttributeAsync("aria-checked", "true");
+        await Expect(_page.Locator(".tb-pdf-announcer")).ToHaveTextAsync("Layers reset");
+
+        // The middle of the first page's block in the Ink layer, on a page 612 units wide.
+        Task ExpectInkAsync(string color) => _page.WaitForFunctionAsync("""
+            color => {
+                const canvas = document.querySelector('.tb-pdf-page .tb-pdf-canvas');
+                const scale = canvas.width / 612;
+                const pixel = canvas.getContext('2d').getImageData(200 * scale, 200 * scale, 1, 1).data;
+                return [...pixel].slice(0, 3).join(' ') === color;
+            }
+            """, color);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelLayers_ShouldHideThemAllAndShowTheFirst_WhenAHeadingsLayersExcludeEachOther(
+        string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/layers.pdf");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Layers" }).ClickAsync();
+        var layers = _page.Tb().Tree("Layers");
+        await layers.CheckAsync("Names", "Spanish");
+        await ExpectNamesAsync(heading: true, english: false, spanish: true);
+
+        await (await layers.RowAsync("Names")).Locator("[data-part=check]").ClickAsync();
+        await ExpectNamesAsync(heading: false, english: false, spanish: false);
+        await layers.CheckAsync("Names");
+
+        await ExpectNamesAsync(heading: true, english: true, spanish: false);
+
+        async Task ExpectNamesAsync(bool heading, bool english, bool spanish)
+        {
+            foreach (var (name, shown) in new[] { ("Names", heading), ("English", english), ("Spanish", spanish) })
+            {
+                await Expect(await layers.RowAsync(name))
+                    .ToHaveAttributeAsync("aria-checked", shown ? "true" : "false");
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageLink_ShouldGoToItsPage_WhenClicked(string browser)
     {
         await StartAsync(browser);

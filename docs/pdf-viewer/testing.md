@@ -144,10 +144,10 @@ Assert.Single(page.Instance.Regions);
   and when more than one is on display. For a page with several, `AddFakePdfViewers()` returns the fakes, with `All`
   holding a fake for each viewer that has rendered, in order, including any since disposed.
 - **Values to start with.** Set `DocumentBytes`, `PageText`, `Outline`, `Properties`, `Attachments`,
-  `AttachmentBytes`, `PageWidth`, `PageHeight` or `FitZoom` on `AddFakePdfViewer()`'s fake before rendering, and each
-  viewer that renders starts with them. Set afterward, they change only the viewer on display, and a viewer that
-  renders again starts from the values set before the first render, or the defaults. With `AddFakePdfViewers()`, set
-  them on each fake in `All` once its viewer has rendered.
+  `AttachmentBytes`, `Layers`, `PageWidth`, `PageHeight` or `FitZoom` on `AddFakePdfViewer()`'s fake before rendering,
+  and each viewer that renders starts with them. Set afterward, they change only the viewer on display, and a viewer
+  that renders again starts from the values set before the first render, or the defaults. With `AddFakePdfViewers()`,
+  set them on each fake in `All` once its viewer has rendered.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.
@@ -180,6 +180,10 @@ Assert.Single(page.Instance.Regions);
   `GetPropertiesAsync` and the properties dialog show, and `Attachments`, empty by default, is what
   `GetAttachmentsAsync` and the side panel list. `AttachmentBytes` holds each file's bytes by attachment ID, for
   `CopyAttachmentToAsync`. A download shows in `Commands`, as `DownloadAttachmentAsync` with the ID.
+- **Layers.** Set `Layers`, empty by default, to the document's layers, each shown or hidden as it is when the document
+  opens. Read it to see which show now, after the side panel's boxes, `SetLayersVisibleAsync` or `ResetLayersAsync`
+  changed them. Changing an ID that no layer has reports `PdfErrorCode.Command` to `OnError`. Some documents let only
+  one of a set of layers show at a time. The fake doesn't know that, so showing one never hides another.
 - **Full screen.** `IsFullScreen` tells whether the viewer fills the screen. The toolbar's button and
   `SetFullScreenAsync` change it, and `SimulateLeaveFullScreenAsync` leaves as the user's Escape does. Set
   `FullScreenAvailable` to `false` on `AddFakePdfViewer()`'s fake before rendering for a browser that can't fill the
@@ -187,8 +191,8 @@ Assert.Single(page.Instance.Regions);
   In a browser test, read `data-full-screen` on the Playwright locator's `Host`.
 - **Dark pages.** `PagesAreDark` tells whether the pages show dark, and `SetDarkThemeAsync(true)` stands in for the
   app's dark theme when `PageColors` is `Theme`. `ChangeDarkColorsAsync` gives dark pages other dark colors. Both raise
-  the controller's `PagesRecolored`. In a browser test, read `data-page-colors` on the Playwright locator's
-  `Host`.
+  the controller's `PagesRecolored`, as a change of layers does. In a browser test, read `data-page-colors` on the
+  Playwright locator's `Host`.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
   `OnZoomChanged` and `PdfViewerController.Zoom`. A fit mode works out to `FitZoom`, 1 unless a test sets another.
 - **Passwords.** `SimulatePasswordRequiredAsync` asks for the opening document's password, as a protected file does,

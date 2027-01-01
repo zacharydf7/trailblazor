@@ -23,6 +23,7 @@ public partial class TbPdfViewer
     private const string PagesTab = "pages";
     private const string OutlineTab = "outline";
     private const string AttachmentsTab = "attachments";
+    private const string LayersTab = "layers";
     private const string ResultsTab = "results";
     private string _sideTab = PagesTab;
     private TbVirtualList<PdfSearchMatch>? _matchList;
@@ -35,7 +36,8 @@ public partial class TbPdfViewer
 
     // A tab that's gone leaves the pages showing, until it's back.
     private string SideTab => (_sideTab == ResultsTab && !ResultsTabShows)
-        || (_sideTab == AttachmentsTab && !AttachmentsTabShows) ? PagesTab : _sideTab;
+        || (_sideTab == AttachmentsTab && !AttachmentsTabShows)
+        || (_sideTab == LayersTab && !LayersTabShows) ? PagesTab : _sideTab;
 
     private bool ResultsShow => SidePanelShows && SideTab == ResultsTab;
 

@@ -249,6 +249,19 @@ export class Viewer {
   }
 }
 
+export type Color = [red: number, green: number, blue: number];
+
+/** The color of a page's canvas at a point, in CSS pixels of the page. */
+export function colorAt(viewer: Viewer, x: number, y: number, pageNumber = 1): Promise<Color> {
+  // Found from the page each time, since painting again replaces the canvas.
+  return viewer.pageElement(pageNumber).evaluate((element, [left, top]) => {
+    const canvas = element.querySelector<HTMLCanvasElement>(".tb-pdf-canvas")!;
+    const ratio = canvas.width / canvas.clientWidth;
+    const { data } = canvas.getContext("2d")!.getImageData(left! * ratio, top! * ratio, 1, 1);
+    return [data[0]!, data[1]!, data[2]!] as Color;
+  }, [x, y]);
+}
+
 /** Compares each edge, since anti-aliasing at both edges can add up to more than the tolerance on a size. */
 export function expectRectsClose(actual: Rect, expected: Rect, tolerance: number): void {
   const edges = ({ x, y, width, height }: Rect) => ({ left: x, top: y, right: x + width, bottom: y + height });

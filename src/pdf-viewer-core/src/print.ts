@@ -1,14 +1,15 @@
-import type { EnginePage } from "./engine.js";
+import type { EnginePage, LayerChanges } from "./engine.js";
 import type { Rotation } from "./geometry.js";
 import { windowOf } from "./windows.js";
 
 /** Pixels per inch that pages print at, as in pdf.js's own viewer. A PDF unit is 1/72 inch. */
 const printResolution = 150;
 
-/** A page to print, with the rotation it's displayed at. */
+/** A page to print, with the rotation it's displayed at and the layers the user showed or hid. */
 export interface PrintPage {
   page: EnginePage;
   rotation: Rotation;
+  layers: LayerChanges | undefined;
 }
 
 /**
@@ -29,13 +30,14 @@ export async function printPages(host: Element, pageCount: number,
   const urls: string[] = [];
   try {
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
-      const { page, rotation } = await unlessAborted(getPage(pageNumber), signal);
+      const printPage = await unlessAborted(getPage(pageNumber), signal);
+      const { page, rotation } = printPage;
       try {
         if (pageNumber === 1) {
           const { width, height } = page.cssSize(1, rotation);
           sheet.replaceSync(`@page { size: ${width}pt ${height}pt; margin: 0; }`);
         }
-        urls.push(await drawPage(owner, page, rotation, signal));
+        urls.push(await drawPage(owner, printPage, signal));
       } finally {
         page.release();
       }
@@ -65,9 +67,9 @@ export async function printPages(host: Element, pageCount: number,
 }
 
 /** Draws a page on a canvas made in the viewer's document, where the print layout is built. */
-async function drawPage(owner: Document, page: EnginePage, rotation: Rotation, signal: AbortSignal): Promise<string> {
+async function drawPage(owner: Document, { page, rotation, layers }: PrintPage, signal: AbortSignal): Promise<string> {
   const canvas = owner.createElement("canvas");
-  const render = page.renderPrint(canvas, printResolution / 72, rotation);
+  const render = page.renderPrint(canvas, printResolution / 72, rotation, layers);
   signal.addEventListener("abort", render.cancel, { once: true });
   try {
     await unlessAborted(render.done, signal);

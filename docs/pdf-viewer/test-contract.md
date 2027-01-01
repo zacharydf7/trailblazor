@@ -294,9 +294,9 @@ reverse: it turns a viewport position, such as a corner of an element's bounding
 While a print is being prepared and its dialog is open, the viewer appends `.tb-pdf-print` to the `body` of the
 document it's in, outside `<tb-pdf-viewer>`, and that document's root element has `data-tb-pdf-printing`. That's the
 page's own document, or a dock panel's window when the viewer's panel is popped out. `.tb-pdf-print` holds one
-`.tb-pdf-print__page` for each page, each with an `img` of the page as displayed, and only print shows it. Both go once
-the dialog closes. A browser test can't drive the dialog, so replace that window's `print` with a function that reads
-them.
+`.tb-pdf-print__page` for each page, each with an `img` of the page as displayed, with the layers the document prints,
+and only print shows it. Both go once the dialog closes. A browser test can't drive the dialog, so replace that window's
+`print` with a function that reads them.
 
 ## Events
 
@@ -315,6 +315,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, or a two-finger pinch that zoomed has ended, with the zoom it ended at |
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |
+| `tb-pdf-layers-change` | None, when layers are shown or hidden, or go back to how the document has them. The pages are drawn again after it |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and
@@ -340,10 +341,14 @@ selection, so it tells which of two events is newer.
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.
 - **Read the outline and thumbnails.** `getOutline()` gives the document's outline, and `thumbnail(page, width)` an
   object URL of a page's image, which stays valid until the document closes. `thumbnail(page, width, true)` draws it in
-  the colors the page shows in, dark ones included.
+  the colors the page shows in, dark ones included, and with the layers it shows.
 - **Read the properties and attachments.** `getProperties()` gives what the document says about itself, with its dates
   as ISO 8601 text and null for what it doesn't say. `getAttachments()` lists the attached files, each with an `id`
   that `getAttachmentData(id)` and `downloadAttachment(id)` take.
+- **Read and change the layers.** `getLayers()` gives the document's layers as they show now, each `{ id, name, visible,
+  items }`, with a null `id` for a heading over `items`, and a null `name` too for the heading over those the document
+  doesn't list. `setLayersVisible(ids, visible)` shows or hides some, or rejects and changes none for an ID no layer
+  has, and `resetLayers()` puts them back. Both resolve once the page shown has been drawn again.
 - **Style every region.** The element's `regionStyle` property takes `{ color, fill, borderWidth, borderStyle }` for the
   regions whose own style leaves them out.
 - **Wait for the password.** A document waiting for its password stays `data-document-state="loading"` until the

@@ -256,6 +256,7 @@ public static class TelemetryCatalog
             + "inside it throws, as it renders, in a lifecycle method or in an event handler."),
         new("rename", "Rename a tree item."),
         new("reorder", "Put things in another order, such as a data grid's columns or a transfer list's chosen items."),
+        new("reset_layers", "Put a PDF viewer's layers back to how the document has them, from its side panel."),
         new("resize", "Resize something, such as a data grid's column or a scheduler's event."),
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
@@ -284,6 +285,8 @@ public static class TelemetryCatalog
         new("start", "Start a speech to text's recording."),
         new("stay", "Press a countdown's Stay on this page to stay."),
         new("stop", "Stop something under way, such as a chat's reply or a speech to text's recording."),
+        new("toggle_layer", "Show or hide a layer of a PDF viewer's document, or every layer under a heading, from its "
+            + "side panel."),
         new("type", "Switch a signature pad to typing a name."),
         new("undo", "Undo the last change, such as a data grid's edit."),
         new("undo_delete", "Restore a data grid's deleted row."),

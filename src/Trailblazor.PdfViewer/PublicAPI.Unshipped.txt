@@ -34,6 +34,19 @@ Trailblazor.PdfViewer.PdfDocumentProperties.Subject.get -> string?
 Trailblazor.PdfViewer.PdfDocumentProperties.Subject.init -> void
 Trailblazor.PdfViewer.PdfDocumentProperties.Title.get -> string?
 Trailblazor.PdfViewer.PdfDocumentProperties.Title.init -> void
+Trailblazor.PdfViewer.PdfLayer
+Trailblazor.PdfViewer.PdfLayer.<Clone>$() -> Trailblazor.PdfViewer.PdfLayer!
+Trailblazor.PdfViewer.PdfLayer.Deconstruct(out string? Id, out string? Name, out bool Visible, out System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfLayer!>! Items) -> void
+Trailblazor.PdfViewer.PdfLayer.Equals(Trailblazor.PdfViewer.PdfLayer? other) -> bool
+Trailblazor.PdfViewer.PdfLayer.Id.get -> string?
+Trailblazor.PdfViewer.PdfLayer.Id.init -> void
+Trailblazor.PdfViewer.PdfLayer.Items.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfLayer!>!
+Trailblazor.PdfViewer.PdfLayer.Items.init -> void
+Trailblazor.PdfViewer.PdfLayer.Name.get -> string?
+Trailblazor.PdfViewer.PdfLayer.Name.init -> void
+Trailblazor.PdfViewer.PdfLayer.PdfLayer(string? Id, string? Name, bool Visible, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfLayer!>! Items) -> void
+Trailblazor.PdfViewer.PdfLayer.Visible.get -> bool
+Trailblazor.PdfViewer.PdfLayer.Visible.init -> void
 Trailblazor.PdfViewer.PdfSearchMatch
 Trailblazor.PdfViewer.PdfSearchMatch.<Clone>$() -> Trailblazor.PdfViewer.PdfSearchMatch!
 Trailblazor.PdfViewer.PdfSearchMatch.After.get -> string!
@@ -52,11 +65,14 @@ Trailblazor.PdfViewer.PdfSearchMatch.Text.init -> void
 Trailblazor.PdfViewer.PdfViewerController.CopyAttachmentToAsync(string! id, System.IO.Stream! destination, long maximumSize = 1073741824, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.DownloadAttachmentAsync(string! id) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.GetAttachmentsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfAttachment!>!>!
+Trailblazor.PdfViewer.PdfViewerController.GetLayersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfLayer!>!>!
 Trailblazor.PdfViewer.PdfViewerController.GetPropertiesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PdfDocumentProperties!>!
 Trailblazor.PdfViewer.PdfViewerController.GetSearchMatchesAsync(int start, int count, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfSearchMatch!>!>!
 Trailblazor.PdfViewer.PdfViewerController.GoToMatchAsync(int index, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PdfSearchResult!>!
 Trailblazor.PdfViewer.PdfViewerController.IsFullScreen.get -> bool
+Trailblazor.PdfViewer.PdfViewerController.ResetLayersAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.SetFullScreenAsync(bool on) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetLayersVisibleAsync(System.Collections.Generic.IEnumerable<string!>! ids, bool visible) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerLabels.Attachments.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Attachments.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.DocumentAuthor.get -> string?
@@ -89,18 +105,30 @@ Trailblazor.PdfViewer.PdfViewerLabels.FullScreenOff.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.FullScreenOff.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.FullScreenOn.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.FullScreenOn.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Layers.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Layers.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.LayersReset.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.LayersReset.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Properties.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Properties.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Results.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Results.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.init -> void
 Trailblazor.PdfViewer.TbPdfViewer.OnFullScreenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.PdfViewer.TbPdfViewer.OnFullScreenChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnLayersChanged.get -> Microsoft.AspNetCore.Components.EventCallback
+Trailblazor.PdfViewer.TbPdfViewer.OnLayersChanged.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowAttachments.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowAttachments.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowFullScreen.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowFullScreen.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowLayers.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowLayers.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowProperties.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowProperties.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowSearchResults.get -> bool
@@ -111,6 +139,9 @@ override Trailblazor.PdfViewer.PdfAttachment.ToString() -> string!
 override Trailblazor.PdfViewer.PdfDocumentProperties.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.PdfDocumentProperties.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfDocumentProperties.ToString() -> string!
+override Trailblazor.PdfViewer.PdfLayer.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfLayer.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfLayer.ToString() -> string!
 override Trailblazor.PdfViewer.PdfSearchMatch.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.PdfSearchMatch.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfSearchMatch.ToString() -> string!
@@ -118,5 +149,7 @@ static Trailblazor.PdfViewer.PdfAttachment.operator !=(Trailblazor.PdfViewer.Pdf
 static Trailblazor.PdfViewer.PdfAttachment.operator ==(Trailblazor.PdfViewer.PdfAttachment? left, Trailblazor.PdfViewer.PdfAttachment? right) -> bool
 static Trailblazor.PdfViewer.PdfDocumentProperties.operator !=(Trailblazor.PdfViewer.PdfDocumentProperties? left, Trailblazor.PdfViewer.PdfDocumentProperties? right) -> bool
 static Trailblazor.PdfViewer.PdfDocumentProperties.operator ==(Trailblazor.PdfViewer.PdfDocumentProperties? left, Trailblazor.PdfViewer.PdfDocumentProperties? right) -> bool
+static Trailblazor.PdfViewer.PdfLayer.operator !=(Trailblazor.PdfViewer.PdfLayer? left, Trailblazor.PdfViewer.PdfLayer? right) -> bool
+static Trailblazor.PdfViewer.PdfLayer.operator ==(Trailblazor.PdfViewer.PdfLayer? left, Trailblazor.PdfViewer.PdfLayer? right) -> bool
 static Trailblazor.PdfViewer.PdfSearchMatch.operator !=(Trailblazor.PdfViewer.PdfSearchMatch? left, Trailblazor.PdfViewer.PdfSearchMatch? right) -> bool
 static Trailblazor.PdfViewer.PdfSearchMatch.operator ==(Trailblazor.PdfViewer.PdfSearchMatch? left, Trailblazor.PdfViewer.PdfSearchMatch? right) -> bool
