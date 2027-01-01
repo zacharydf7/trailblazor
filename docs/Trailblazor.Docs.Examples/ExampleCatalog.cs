@@ -12467,8 +12467,9 @@ public static class ExampleCatalog
             WhenNotToUse =
             [
                 "For plain text, even several lines of it, use a [text field](components/text-field) with `Lines`.",
+                "To store Markdown instead of HTML, use a [markdown editor](components/markdown-editor).",
             ],
-            Related = ["text-field", "form", "toolbar", "mention-input"],
+            Related = ["text-field", "form", "toolbar", "mention-input", "markdown-editor"],
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -12687,6 +12688,23 @@ public static class ExampleCatalog
                     + "heading, quote, list, block of code or block of your own starts under it. Then the command's "
                     + "`OnChosen` is called; here, Remind me only calls back.",
                     typeof(RichTextEditorSlashExample)),
+                new("markdown-shortcuts", "Markdown shortcuts", "With `MarkdownShortcuts`, text typed between Markdown "
+                    + "marks, such as `**rocky**`, takes their format as soon as the closing mark is typed.\n\n"
+                    + "| What the user types | What the text becomes |\n"
+                    + "| `**steep**` or `__steep__` | Bold |\n"
+                    + "| `*steep*` or `_steep_` | Italic |\n"
+                    + "| `~~steep~~` | Strikethrough |\n"
+                    + "| A backtick on each side | Code |\n\n"
+                    + "- Undo brings back the marks as plain text, and the text after them goes on without the "
+                    + "format.\n"
+                    + "- Marks stay text in code, and for a format `Formats` leaves out.\n"
+                    + "- Marks with a space between them and the text stay text, as in `2 * 3 * 4`, and so does an "
+                    + "opening mark inside a word, as in `snake_case_name`, or after a backslash.\n"
+                    + "- Pasted marks stay text.\n\n"
+                    + "`MarkdownShortcuts` is off by default, since people also type these characters as plain text. "
+                    + "Starting a paragraph with `# `, `> `, `- ` or `1. ` makes it a heading, quote or list even "
+                    + "without it; see [Blocks](components/rich-text-editor#blocks).",
+                    typeof(RichTextEditorMarkdownExample)),
                 new("changing-what-is-pasted", "Changing what's pasted", "`TransformPaste` changes what is pasted "
                     + "or dropped in, after the built-in cleanup: it gets the pasted text as a `RichTextDocument` and "
                     + "returns the document to put in. This example keeps the formats but drops the links. A "
@@ -12895,6 +12913,8 @@ public static class ExampleCatalog
                     { When = "While mention suggestions show" },
                 new(["Escape"], "Closes the list until the text changes.")
                     { When = "While mention suggestions, or a search's message, show" },
+                new(["*", "_", "~", "`"], "Formats the text between two marks and takes the marks out.")
+                    { When = "As the closing mark, with `MarkdownShortcuts`" },
                 new(["/"], "Opens the list of commands, which the next letters narrow.")
                     { When = "At the start of a word, with `SlashCommands`" },
                 new(["Down", "Up"], "Moves to the next or previous command, wrapping around.")
@@ -12987,7 +13007,7 @@ public static class ExampleCatalog
                 "Each format, block, alignment and direction button's state is announced through `aria-pressed`, and "
                     + "it follows the selection as the caret moves.",
                 "What a key or a button does to the text is read out, since the focus is in the text:\n"
-                    + "- A format turned on or off, such as \"Bold on\".\n"
+                    + "- A format turned on or off, such as \"Bold on\", also when `MarkdownShortcuts` applies it.\n"
                     + "- The kind of block the text becomes, such as \"Heading 1\", also when typing \"# \" makes "
                     + "it.\n"
                     + "- \"Formatting cleared\".\n\n"
@@ -13202,6 +13222,9 @@ public static class ExampleCatalog
                     + "editor and waits until the app has the value.",
                 "To type instead, wait for `Input` with `page.Tb().ReadyAsync(…)`, then type into it. The value "
                     + "reaches .NET when focus leaves, or as it's typed with `UpdateOnInput`.",
+                "To test `MarkdownShortcuts` in Playwright, type the marks with `page.Keyboard.TypeAsync`, since "
+                    + "`EnterAsync` leaves them as text. bUnit runs no script, so give `EnterAsync` the HTML they'd "
+                    + "make.",
                 "In Playwright, `page.Tb().RichTextEditor(label).SlashCommandAsync(\" /pack\", \"Packing list\")` "
                     + "types the start of a slash command at the end of the text, chooses the command, and waits "
                     + "until it has run and the app has the value.",

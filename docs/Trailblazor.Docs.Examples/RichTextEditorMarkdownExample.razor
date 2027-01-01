@@ -1,0 +1,6 @@
+<TbRichTextEditor Label="Trip notes" @bind-Value="_notes" MarkdownShortcuts Style="max-inline-size: 32rem"
+                  HelperText="Type **rocky** to add the word in bold." />
+
+@code {
+    private string? _notes = "<p>The last mile is <strong>steep</strong>.</p>";
+}

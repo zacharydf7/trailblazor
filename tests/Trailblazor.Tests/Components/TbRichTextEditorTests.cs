@@ -289,7 +289,7 @@ public class TbRichTextEditorTests : BunitContext
             .Add(editor => editor.Formats, RichTextFormats.Bold)
             .Add(editor => editor.Marks, [new("kbd") { Shortcut = "Control+Shift+K Meta+Shift+K" }, new("spoiler")])
             .Add(editor => editor.Blocks, RichTextBlocks.BulletedLists | RichTextBlocks.Quotes)
-            .Add(editor => editor.UpdateOnInput, true)
+            .Add(editor => editor.UpdateOnInput, true).Add(editor => editor.MarkdownShortcuts, true)
             .Add(editor => editor.UpdateDelay, TimeSpan.FromMilliseconds(250)));
 
         var arguments = _module.Invocations["attachRichTextEditor"].Single().Arguments;
@@ -299,8 +299,9 @@ public class TbRichTextEditorTests : BunitContext
             + """Meta\u002BShift\u002BK","blocks":"quote bullet","links":null,"images":null,"""
             + "\"mentions\":null,\"align\":false,\"direction\":false,\"language\":false,\"languages\":null,"
             + "\"pageBreak\":\"Page break\","
-            + "\"print\":null,\"counts\":false,\"slash\":false,\"uploads\":false,\"transformsPaste\":false,"
-            + "\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250,\"splitsValue\":true}",
+            + "\"print\":null,\"counts\":false,\"slash\":false,\"markdown\":true,\"uploads\":false,"
+            + "\"transformsPaste\":false,\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250,"
+            + "\"splitsValue\":true}",
             JsonSerializer.Serialize(arguments[2]));
     }
 

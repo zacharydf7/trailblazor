@@ -1463,6 +1463,69 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MarkdownShortcuts_ShouldFormatTheTextAndUndoToItsMarks_WhenAClosingMarkIsTyped(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-markdown");
+        var notes = page.GetByTestId("notes");
+        await Expect(Editor(page, "Notes")).ToHaveAttributeAsync("data-ready", "");
+        await Editor(page, "Notes").ClickAsync();
+
+        await page.Keyboard.TypeAsync("**a b** __c__ (*d*) _e_ **_f_** ~~g~~ `__h__`, ***i***");
+
+        const string formatted = "<p><strong>a b</strong> <strong>c</strong> (<em>d</em>) <em>e</em> "
+            + "<strong><em>f</em></strong> <s>g</s> <code>__h__</code>, ";
+        // The page keeps the last five announcements.
+        await Expect(page.Tb().Announcements.Polite).ToHaveTextAsync(
+            ["Bold on", "Strikethrough on", "Code on", "Bold on", "Italic on"]);
+        await Expect(notes).ToHaveTextAsync(formatted + "<strong><em>i</em></strong></p>");
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+        await Expect(notes).ToHaveTextAsync(formatted + "<strong>*i</strong>*</p>");
+        await page.Keyboard.TypeAsync(" j");
+        await Expect(notes).ToHaveTextAsync(formatted + "<strong>*i</strong>* j</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MarkdownShortcuts_ShouldLeaveTheText_WhenTheMarksAreNotAFormats(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-markdown");
+        const string mention = "<span data-mention=\"1\" data-trigger=\"@\">@_sam</span>";
+        var notes = await SetAsync(page,
+            $"<p>a</p><p><code>b</code></p><pre><code>c</code></pre><p>_userid</p><p>{mention}</p>", "@_sam");
+        const string typed = @" 2 * 3 * 4, 2*3*4, snake_case_name_, \*d*, *d\*, ** e**, ~f~, `def __init__";
+
+        await CaretAsync(notes, 0, 1);
+        await page.Keyboard.TypeAsync(typed);
+        await CaretAsync(notes, 1, 1);
+        await page.Keyboard.TypeAsync(" *d*");
+        await CaretAsync(notes, 2, 1);
+        await page.Keyboard.TypeAsync(" *d*");
+        await CaretAsync(notes, 3, 5);
+        await page.Keyboard.TypeAsync("_");
+        await CaretAsync(notes, 4, 5);
+        await page.Keyboard.TypeAsync("_");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync($"<p>a{typed}</p><p><code>b *d*</code></p>"
+            + $"<pre><code>c *d*</code></pre><p>_user_id</p><p>{mention}_</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MarkdownShortcuts_ShouldLeaveTheText_WhenTheEditorDoesntAllowThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-markdown");
+        await Expect(Editor(page, "Title")).ToHaveAttributeAsync("data-ready", "");
+        await Editor(page, "Title").ClickAsync();
+        await page.Keyboard.TypeAsync("*a* **b**");
+        await Expect(page.GetByTestId("title")).ToHaveTextAsync("<p>*a* <strong>b</strong></p>");
+
+        page = await OpenAsync(browser, "/rich-text-editor");
+        await Expect(Editor(page, "Notes")).ToHaveAttributeAsync("data-ready", "");
+        await Editor(page, "Notes").ClickAsync();
+        await page.Keyboard.TypeAsync("**b**");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>**b**</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tab_ShouldIndentAndOutdentAListItemAndLeaveAfterEscape_WhenPressedInAList(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");

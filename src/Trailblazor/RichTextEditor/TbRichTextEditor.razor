@@ -479,6 +479,14 @@
     [Parameter]
     public IEnumerable<RichTextCommand>? Commands { get; set; }
 
+    /// <summary>Formats text as soon as Markdown marks are typed around it: <c>**bold**</c> or <c>__bold__</c>,
+    /// <c>*italic*</c> or <c>_italic_</c>, <c>~~strikethrough~~</c>, and <c>`code`</c>, each if <see cref="Formats"/>
+    /// allows it. Undo brings back the marks. Off by default, since people also type these characters as plain text. A
+    /// paragraph that starts with <c>#</c>, <c>&gt;</c>, <c>-</c> or <c>1.</c> and a space becomes a heading, quote or
+    /// list even without it.</summary>
+    [Parameter]
+    public bool MarkdownShortcuts { get; set; }
+
     /// <summary>Raised when <see cref="MentionSearch"/> fails. The list shows, and screen readers hear, that
     /// suggestions couldn't load, and typing again searches again. The failure is also logged as a warning, and
     /// counted in <c>trailblazor.control.failed</c> when the editor has a <c>TelemetryName</c>.</summary>
@@ -1018,6 +1026,7 @@
         print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
         counts = TelemetryName is not null,
         slash = SlashCommands,
+        markdown = MarkdownShortcuts,
         uploads = ShowsImageButton && !Disabled,
         transformsPaste = TransformPaste is not null,
         readOnly = ReadOnly,

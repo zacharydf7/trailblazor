@@ -70,6 +70,15 @@ const SHIFT_BLOCK_KEYS = { Digit7: 'number', Digit8: 'bullet', Digit9: 'quote' }
 // with a period, such as "2.".
 const MARKDOWN_STARTS = new Map([['#', 'heading1'], ['##', 'heading2'], ['###', 'heading3'], ['>', 'quote'],
     ['-', 'bullet'], ['*', 'bullet']]);
+// Typed on both sides of some text, these give it a format when the app turns Markdown shortcuts on.
+const MARKDOWN_MARKS = new Map([['**', 'bold'], ['__', 'bold'], ['*', 'italic'], ['_', 'italic'],
+    ['~~', 'strikethrough'], ['`', 'code']]);
+// A mark opens after anything but a letter, a digit, a backslash or its own character, so snake_case_name and 2*3*4
+// stay text. Neither mark has a space on its inner side, and a backslash keeps the closing one from counting too.
+const MARKED_TEXT = /(?<![\p{L}\p{N}\\])((?<!\*)\*\*?|(?<!_)__?|(?<!~)~~|(?<!`)`)(?!\s)(?:(?!\1).)+(?<![\s\\])\1$/u;
+// Text after a backtick that could still be closed.
+const OPEN_CODE = /(?<![\p{L}\p{N}`\\])`(?!\s)[^`]*$/u;
+const STARTS_IN_WORD = /^[\p{L}\p{N}]/u;
 // Which way each key moves the caret, in left-to-right text.
 const CARET_MOVES = { ArrowLeft: -1, ArrowUp: -1, Home: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, End: 1, PageDown: 1 };
 const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'codeblock', 'rule',
@@ -110,14 +119,15 @@ function partEnd(html, start) {
 }
 
 // options: { formats, blocks, links, images, mentions, align, direction, language, pageBreak, print, counts, slash,
-// uploads, transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as
-// kinds, and links and images as URL schemes split by spaces, links null where links aren't allowed, images null where
-// images aren't, mentions as the characters that start a mention, null where mentions aren't kept, align true where
-// paragraphs can be aligned, direction true where they can have a direction, language true where they keep their
-// language, pageBreak the name a page break shows, print the @page rule the text prints under, empty for the browser's
-// default page and null where the editor doesn't print, counts true where telemetry counts the editor's commands,
-// slash true where a typed slash opens commands, uploads true where .NET can store an image file, updateDelay in
-// milliseconds, and splitsValue false where a value can go to .NET in one event.
+// markdown, uploads, transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark
+// names, blocks as kinds, and links and images as URL schemes split by spaces, links null where links aren't
+// allowed, images null where images aren't, mentions as the characters that start a mention, null where mentions
+// aren't kept, align true where paragraphs can be aligned, direction true where they can have a direction, language
+// true where they keep their language, pageBreak the name a page break shows, print the @page rule the text prints
+// under, empty for the browser's default page and null where the editor doesn't print, counts true where telemetry
+// counts the editor's commands, slash true where a typed slash opens commands, markdown true where marks typed
+// around text format it, uploads true where .NET can store an image file, updateDelay in milliseconds, and
+// splitsValue false where a value can go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!root) {
@@ -384,6 +394,7 @@ class Editor {
         this.counts = options.counts === true;
         this.mentionTriggers = options.mentions ?? '';
         this.slash = options.slash === true;
+        this.markdown = options.markdown === true;
         this.languages = (options.languages ?? '').split(' ').filter(Boolean);
         this.uploads = options.uploads === true;
         this.transformsPaste = !!options.transformsPaste;
@@ -609,11 +620,9 @@ class Editor {
 
     // What rich-text-find.js asks of the editor.
 
-    // Each block's text to search, or null for a rule or an image. A mention is one unit, so its text is left
-    // out, with a character that is never typed in place of each of its own, which keeps the offsets.
+    // Each block's text to search, or null for a rule or an image.
     searchTexts() {
-        return this.doc.map(target => isAtom(target) ? null
-            : target.runs.map(run => run.mention ? '\ufffc'.repeat(run.text.length) : run.text).join(''));
+        return this.doc.map(target => isAtom(target) ? null : textWithoutMentions(target.runs));
     }
 
     rangesOf(matches) {
@@ -824,6 +833,8 @@ class Editor {
         if (type === 'insertLineBreak') return handle(() => this.edit(() => this.insertText('\n')));
         const start = type === 'insertText' && event.data === ' ' && collapsed ? this.markdownStart(from) : null;
         if (start) return handle(() => this.startBlock(from, start));
+        const marked = type === 'insertText' && event.data && collapsed ? this.markedText(from, event.data) : null;
+        if (marked) return handle(() => this.formatMarked(from, event.data, marked));
         // The browser types at its own caret, which can sit beside a rule or image until selectionchange moves it.
         if (type === 'insertText' && (this.spansBlocks(from, to) || this.browserCaretBesideAtom())) {
             // What's typed next joins this step, as it does when the browser handles the typing.
@@ -1703,6 +1714,42 @@ class Editor {
         this.say(kind);
     }
 
+    // The marked text the typed character completes, as the last * of **bold** does: its format, where its opening mark
+    // starts, and the length of each mark. Null inside a word, in code, and for a format the editor doesn't allow.
+    markedText({ block, offset }, typed) {
+        const target = this.doc[block];
+        if (!this.markdown || isCode(target)) return null;
+        const text = textWithoutMentions(target.runs);
+        const found = MARKED_TEXT.exec(text.slice(0, offset) + typed);
+        if (!found || STARTS_IN_WORD.test(text.slice(offset))) return null;
+        const mark = MARKDOWN_MARKS.get(found[1]);
+        // Marks after an open backtick are likely part of the code it starts, as in `__init__`.
+        if (mark !== 'code' && this.schema.formats.has('code') && OPEN_CODE.test(text.slice(0, found.index))) {
+            return null;
+        }
+        const inCode = [this.storedMarks ?? marksAt(target.runs, offset), marksAt(target.runs, found.index + 1)]
+            .some(marks => marks.includes('code'));
+        return this.schema.formats.has(mark) && !inCode ? { mark, start: found.index, length: found[1].length } : null;
+    }
+
+    // The character goes in as typing first, so undo brings back the text with its marks.
+    formatMarked({ block, offset }, typed, { mark, start, length }) {
+        const marks = this.storedMarks ?? marksAt(this.doc[block].runs, offset);
+        this.edit(() => this.insertText(typed), 'type', typed);
+        this.edit(() => {
+            const target = this.doc[block];
+            const end = offset + typed.length;
+            const text = slice(target.runs, start + length, end - length)
+                .map(run => ({ ...run, marks: withMark(run.marks, mark) }));
+            this.doc[block] = { ...target, runs: replace(target.runs, start, end, text) };
+            const caret = { block, offset: end - 2 * length };
+            this.selection = { anchor: caret, head: caret };
+            // Typing goes on with the formats from before the closing mark.
+            this.storedMarks = marks;
+        });
+        this.say(mark, true);
+    }
+
     blockState(kind) {
         const kinds = this.doc.slice(...this.selectedBlocks()).filter(holdsText).map(target => target.kind);
         if (!kinds.length) return 'off';
@@ -2577,6 +2624,10 @@ const sameRuns = (a, b) => a.length === b.length && a.every((run, i) => run.text
     && sameMarks(run.marks, b[i].marks) && run.link === b[i].link && sameMention(run.mention, b[i].mention));
 const length = runs => runs.reduce((sum, run) => sum + run.text.length, 0);
 const textOf = runs => runs.map(run => run.text).join('');
+// A mention is one unit, so its text is left out, with a character that is never typed in place of each of its own,
+// which keeps the offsets.
+const textWithoutMentions = runs =>
+    runs.map(run => run.mention ? '\ufffc'.repeat(run.text.length) : run.text).join('');
 // Plain text, as pasted or accepted from an AI prompt, takes the style of where it goes, with a paragraph per line.
 const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
     .map(line => paragraph(normalize([{ text: line.replace(/[\t\f\xa0]/g, ' '), marks, link }])));
