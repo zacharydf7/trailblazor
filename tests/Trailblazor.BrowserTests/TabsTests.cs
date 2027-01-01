@@ -65,6 +65,36 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldShowInItsTooltip_WhenItArrivesOnATabWithFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/error-mark-title");
+        var route = page.GetByRole(AriaRole.Tab, new() { Name = "Route" });
+        await Expect(page.GetByRole(AriaRole.Tablist)).ToHaveAttributeAsync("data-ready", "");
+        await route.FocusAsync();
+
+        // From code, the click leaves focus on the tab.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Check the route" }).DispatchEventAsync("click");
+
+        await Expect(route.Locator("[data-holder-focus] > [data-part=tooltip]")).ToBeVisibleAsync();
+        await Expect(route).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Title_ShouldShowItsFullText_WhenItIsMeasuredAfterItsTabTookFocus(string browser)
+    {
+        var (page, script) = await OpenWithAScriptHeldAsync(browser, "/error-mark-title", "**/text.*js");
+        var trail = page.GetByRole(AriaRole.Tab).First;
+        await Expect(trail.Locator("[data-holder-focus][data-ready]")).ToBeAttachedAsync();
+        await trail.FocusAsync();
+        await Expect(trail.Locator("[data-holder-focus] > [data-part=tooltip]")).ToBeVisibleAsync();
+
+        script.SetResult();
+
+        await Expect(trail.Locator(".tb-text--full-text > [data-part=tooltip]")).ToBeVisibleAsync();
+        await Expect(trail.Locator("[data-holder-focus] > [data-part=tooltip]")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldTakeTheIndicatorSizeFromAroundThem_WhenThePageSetsIt(string browser)
     {
         Assert.SkipWhen(Popped, ChangesThePagesMain);

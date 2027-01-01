@@ -382,13 +382,14 @@ function describe(tooltip) {
         anchor.dataset.ready = '';
     }
 
-    // A bubble that arrives under focus or the pointer, as when its text appears, shows as if the focus or pointer had
-    // just arrived, unless the app holds it.
+    // A bubble that arrives under focus or the pointer, as when its text appears or is found cut off, shows as if the
+    // focus or pointer had just arrived, unless the app holds it.
     const focused = anchor.ownerDocument.activeElement;
     if (isNew && heldOf(anchor) !== undefined) {
         follow(anchor);
-    } else if (isNew && anchor.contains(focused) && focused.matches(':focus-visible')) {
-        show(anchor);
+    } else if (isNew && focused?.matches(':focus-visible')
+        && (anchor.contains(focused) || heldTextOf(holderOf(focused)) === anchor)) {
+        later(anchor, show, 0);
     } else if (isNew && anchor.matches(':hover')) {
         showSoon(anchor);
     }

@@ -1,6 +1,7 @@
 @page "/error-mark-title"
 
-@* Tabs with an error, one whose title is cut-off text that shows its full text and one with a plain title. *@
+@* Tabs with an error, one whose title is cut-off text that shows its full text and one with a plain title, and a tab
+   that gets its error later. *@
 <TbTabs AriaLabel="Trip plan">
     <TbTab Error="Add a trail">
         <TextContent>
@@ -10,4 +11,10 @@
         <ChildContent>Trail</ChildContent>
     </TbTab>
     <TbTab Text="Gear" Error="Pack a map">Gear</TbTab>
+    <TbTab Text="Route" Error="@_routeError">Route</TbTab>
 </TbTabs>
+<TbButton OnClick="@(() => _routeError = "Choose a trailhead")">Check the route</TbButton>
+
+@code {
+    private string? _routeError;
+}

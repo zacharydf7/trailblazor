@@ -21,6 +21,7 @@ Familiar apps: none; it isn't a control
 - [x] Without `ShowFullText`, it takes no focus, and `MaxLines` cuts off only what shows. `TextTests.Text_ShouldShowOnlyItsLinesWithAnEllipsis_WhenGivenMaxLines`
 - [x] With `ShowFullText`, the tooltip and the tab stop come and go as resizing the box cuts the text off or lets it fit. `TextTests.FullText_ShouldComeAndGoWithTheCut_WhenTheBoxIsResized`, `TextTests.FullText_ShouldComeWithTheCut_WhenTheTextGrowsInABoxThatKeepsItsSize`, `TbTextTests.SetCutAsync_ShouldBringAndTakeTheTooltipAndTheTabStop_WhenMaxLinesTextIsMeasured`
 - [x] Alone inside something that takes focus, such as a link, a button or a cell of a grid with `CellNavigation`, cut-off text with `ShowFullText` adds no tab stop of its own, and focus on what holds it shows the tooltip; two such texts in one holder each keep their own. Directly in a table's cell, it takes the column's width. `TextTests.FullText_ShouldLeaveTheTabStopToWhatHoldsIt_WhenInALinkOrAGridCell`, `TextTests.FullText_ShouldKeepEachTabStop_WhenALinkHoldsTwoCutTexts`
+- [x] When the text is found to be cut off only after what holds it has taken keyboard focus, as on a slow connection, the tooltip shows then. `TabsTests.Title_ShouldShowItsFullText_WhenItIsMeasuredAfterItsTabTookFocus`
 
 ## Layout
 

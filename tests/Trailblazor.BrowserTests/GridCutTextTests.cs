@@ -47,6 +47,38 @@ public class GridCutTextTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cell_ShouldShowItsTooltipWithoutAnError_WhenAClosingPopupGivesItFocusBack(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cut-text");
+        var errors = new List<string>();
+        page.PageError += (_, error) => errors.Add(error);
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Trails", Exact = true });
+        await page.Tb().ReadyAsync(page.Tb().Grid("Trails").Element);
+        await grid.Locator("tbody td").First.ClickAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        var tooltip = Text(grid, "Name", 0).Locator("[data-part=tooltip]");
+        await Expect(tooltip).ToBeVisibleAsync();
+
+        // The browser hands focus back while it's still hiding the popup, and no other popover can show until it's
+        // done.
+        await page.EvaluateAsync("""
+            () => {
+                const popup = document.createElement('div');
+                popup.popover = 'auto';
+                popup.innerHTML = '<button autofocus>Close to the lake</button>';
+                document.body.append(popup);
+                popup.showPopover();
+            }
+            """);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Close to the lake" })).ToBeFocusedAsync();
+        await Expect(tooltip).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(tooltip).ToBeVisibleAsync();
+        Assert.Empty(errors);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CutOffText_ShouldTakeTabAndShowItsTooltip_WhenTheGridHasNoCellNavigation(string browser)
     {
         var page = await OpenAsync(browser, "/grid-cut-text");
