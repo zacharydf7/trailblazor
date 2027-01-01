@@ -1315,12 +1315,12 @@
         new("Failing data", "Which lists and searches fail, and how often?",
             "Data grids, property grids, tree views, tree selects, virtual lists, schedulers, async content, "
             + "autocompletes, multi-selects, tag inputs, mention inputs, command palettes, rich text editors, "
-            + "file uploads, AI prompts, smart paste, speech to text and in-place editors.",
+            + "file uploads, AI prompts, smart paste, speech to text, in-place editors and lightboxes' images.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
             + "`generate`, `extract`, `recognize`, a data grid's `export`, a data or property grid's "
             + "`validate` or an in-place editor's `save`), split by `error.type` to tell timeouts from other errors. "
-            + "Each failure is also a warning in the app's log, with the exception, except an in-place editor's "
-            + "`OnSave` that returns false, which has none."),
+            + "Each failure is also a warning in the app's log, with the exception, except a lightbox's image and an "
+            + "in-place editor's `OnSave` that returns false, which have none."),
         new("Slow data", "Which sections keep people waiting?",
             "Async content regions, data grids, tree views, tree selects, virtual lists, schedulers, "
             + "autocompletes, multi-selects, tag inputs, mention inputs, command palettes, rich text editors, "

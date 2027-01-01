@@ -1,6 +1,12 @@
 #nullable enable
+const Trailblazor.TbStrings.LightboxLoadFailed = "Lightbox.LoadFailed" -> string!
+const Trailblazor.TbStrings.LightboxLoading = "Lightbox.Loading" -> string!
 Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
 Trailblazor.ChatLabels.Files.init -> void
+Trailblazor.LightboxLabels.LoadFailed.get -> string?
+Trailblazor.LightboxLabels.LoadFailed.init -> void
+Trailblazor.LightboxLabels.Loading.get -> string?
+Trailblazor.LightboxLabels.Loading.init -> void
 Trailblazor.TbChat.Accept.get -> string?
 Trailblazor.TbChat.Accept.set -> void
 Trailblazor.TbChat.MaxFiles.get -> int?

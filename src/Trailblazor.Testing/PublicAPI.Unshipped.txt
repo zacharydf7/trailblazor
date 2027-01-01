@@ -3,5 +3,6 @@ Trailblazor.Testing.TbChatDriver.Attachments.get -> System.Collections.Generic.I
 Trailblazor.Testing.TbChatDriver.Rejected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbCheckboxGroupDriver.DisabledReason(string! option) -> string?
 Trailblazor.Testing.TbFileUploadDriver.Rejected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbLightboxDriver.Error.get -> string?
 Trailblazor.Testing.TbRadioGroupDriver.DisabledReason(string! option) -> string?
 Trailblazor.Testing.TbToggleGroupDriver.DisabledReason(string! item) -> string?

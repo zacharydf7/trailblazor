@@ -63,6 +63,38 @@ public class LightboxTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Image_ShouldShowASpinnerThenItselfAndAMessageForOneThatIsMissing_WhenTheNetworkIsSlow(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/lightbox-load", Still);
+        var answer = new TaskCompletionSource();
+        await page.RouteAsync("**/slow.svg", async route =>
+        {
+            await answer.Task;
+            await route.FulfillAsync(new()
+            {
+                ContentType = "image/svg+xml",
+                Body = "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='600' "
+                    + "height='400' fill='teal'/></svg>",
+            });
+        });
+        await page.RouteAsync("**/missing.svg", route => route.FulfillAsync(new() { Status = 404 }));
+        await page.Tb().Button("Open photos").ClickAsync();
+        var spinner = page.Locator(".tb-lightbox__spinner");
+        await Expect(spinner).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-part=polite]").GetByText("Loading image…")).ToHaveCountAsync(1);
+
+        answer.SetResult();
+
+        await Expect(Part(page, "frame")).ToHaveAttributeAsync("data-measured", "");
+        await Expect(spinner).ToHaveCountAsync(0);
+        await page.Tb().Lightbox().NextAsync();
+        await Expect(Part(page, "error")).ToHaveTextAsync("Couldn't load this image.");
+        await Expect(Part(page, "image")).ToHaveCSSAsync("opacity", "0");
+        Assert.Equal("Couldn't load this image.", await page.Tb().Lightbox().ErrorAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Lightbox_ShouldMoveBetweenImagesWithTheArrowKeys_WhenFocusIsInIt(string browser)
     {
         var page = await OpenLightboxAsync(browser);

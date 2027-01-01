@@ -317,6 +317,12 @@
   <data name="Lightbox.Shown" xml:space="preserve">
     <value>{0}, {1} di {2}</value>
   </data>
+  <data name="Lightbox.Loading" xml:space="preserve">
+    <value>Caricamento dell'immagine…</value>
+  </data>
+  <data name="Lightbox.LoadFailed" xml:space="preserve">
+    <value>Impossibile caricare questa immagine.</value>
+  </data>
   <data name="Lightbox.Zoom" xml:space="preserve">
     <value>{0}%</value>
   </data>

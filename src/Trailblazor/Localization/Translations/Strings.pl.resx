@@ -317,6 +317,12 @@
   <data name="Lightbox.Shown" xml:space="preserve">
     <value>{0}, {1} z {2}</value>
   </data>
+  <data name="Lightbox.Loading" xml:space="preserve">
+    <value>Wczytywanie obrazu…</value>
+  </data>
+  <data name="Lightbox.LoadFailed" xml:space="preserve">
+    <value>Nie udało się wczytać tego obrazu.</value>
+  </data>
   <data name="Lightbox.Zoom" xml:space="preserve">
     <value>{0}%</value>
   </data>

@@ -38,10 +38,26 @@
                  data-zoom="@Zoom.ToString(CultureInfo.InvariantCulture)" data-turns="@_turns"
                  data-zoomed="@(_zoom > 0 ? "" : null)" tabindex="@(_zoom > 0 ? "0" : "-1")" role="group"
                  @ondblclick="ToggleZoom">
-                <div @key="Current" class="tb-lightbox__frame" data-part="frame" data-index="@Current">
+                <div @key="(Current, image.Src)" class="tb-lightbox__frame" data-part="frame" data-index="@Current"
+                     data-failed="@(_load == ImageLoad.Failed ? "" : null)">
                     <img class="tb-lightbox__image" data-part="image" src="@image.Src" alt="@image.Alt"
-                         draggable="false" />
+                         draggable="false" @onload="() => EndLoad(image, ImageLoad.Done)"
+                         @onerror="() => EndLoad(image, ImageLoad.Failed)" />
                 </div>
+                @if (_load == ImageLoad.Slow)
+                {
+                    <div class="tb-lightbox__load" data-part="load" aria-hidden="true">
+                        <span class="tb-lightbox__spinner"></span>
+                    </div>
+                }
+                else if (_load == ImageLoad.Failed)
+                {
+                    <div class="tb-lightbox__load" data-part="load">
+                        <span data-part="error">@LoadFailedText</span>
+                        @* For sight only: the failed image is invisible, but screen readers still read its alt text. *@
+                        <span class="tb-lightbox__missing" aria-hidden="true">@image.Alt</span>
+                    </div>
+                }
             </div>
             @if (Images.Count > 1)
             {

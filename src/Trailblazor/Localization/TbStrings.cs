@@ -350,6 +350,13 @@ public static class TbStrings
     /// and {2} the number of images.</summary>
     public const string LightboxShown = "Lightbox.Shown";
 
+    /// <summary>"Loading image…": read out while a lightbox's image is slow to load.</summary>
+    public const string LightboxLoading = "Lightbox.Loading";
+
+    /// <summary>"Couldn't load this image.": shown and read out in place of a lightbox's image that fails to load.
+    /// </summary>
+    public const string LightboxLoadFailed = "Lightbox.LoadFailed";
+
     /// <summary>"{0}%": shows a lightbox's zoom, where 100% fits the image to the window.</summary>
     public const string LightboxZoom = "Lightbox.Zoom";
 
@@ -3449,6 +3456,8 @@ public static class TbStrings
         [LightboxRotateRight] = "Rotate right",
         [LightboxPosition] = "{0} of {1}",
         [LightboxShown] = "{0}, {1} of {2}",
+        [LightboxLoading] = "Loading image…",
+        [LightboxLoadFailed] = "Couldn't load this image.",
         [LightboxZoom] = "{0}%",
         [AppShellMenu] = "Navigation",
         [AppShellNavigation] = "Main",

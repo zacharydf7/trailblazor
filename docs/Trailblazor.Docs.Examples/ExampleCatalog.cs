@@ -20898,6 +20898,12 @@ public static class ExampleCatalog
                     + "size and back, a zoomed image pans by dragging, and on a touch screen a swipe moves between "
                     + "images.",
                     typeof(LightboxExample)),
+                new("failed-load", "Loading errors", "In place of an image that fails to load, such as the first one "
+                    + "here, the lightbox shows a message with the image's alt text, and the other images still work. "
+                    + "`Labels.LoadFailed` changes the message.\n\n"
+                    + "While an image is still loading after the app's `Busy.ShowDelay`, 200 milliseconds by default, "
+                    + "a spinner shows.",
+                    typeof(LightboxFailedLoadExample)),
             ],
             Api = [typeof(TbLightbox), typeof(LightboxImage), typeof(LightboxLabels)],
             Keyboard =
@@ -20925,6 +20931,9 @@ public static class ExampleCatalog
             [
                 "Focus stays on the button that changed the image, so a polite live region reads out the new image's "
                     + "alt text and position, such as \"Cedar Flats at dusk, 2 of 3\".",
+                "Screen readers hear \"Loading image…\" when the spinner shows, and \"Couldn't load this image.\" "
+                    + "when an image fails to load. `Labels.Loading` and `Labels.LoadFailed` change the words.",
+                "With reduced motion, the spinner doesn't turn.",
                 "The letter and number keys act only while focus is in the lightbox, so they never fire while typing "
                     + "elsewhere.",
                 "Buttons that can't act, such as Next on the last image without `Loop`, stay focusable and say they "
@@ -20954,8 +20963,12 @@ public static class ExampleCatalog
                 new("viewer", "The area under the header, with the image, its buttons and caption."),
                 new("stage", "The area the image fits, which scrolls once it's zoomed, with `data-zoom` and "
                     + "`data-turns`."),
-                new("frame", "Holds the shown image, with its position in `data-index`."),
+                new("frame", "Holds the shown image, with its position in `data-index`, and `data-failed` when it "
+                    + "didn't load."),
                 new("image", "The shown image."),
+                new("load", "Over the middle of the stage, a spinner while the image is slow to load, or the message "
+                    + "when it fails."),
+                new("error", "The message shown when the image fails to load."),
                 new("previous", "The button that shows the previous image."),
                 new("next", "The button that shows the next image."),
                 new("footer", "The row under the image, with its caption and position."),
@@ -20969,8 +20982,13 @@ public static class ExampleCatalog
             [
                 "`Lightbox(\"Trail photos\")` finds the open lightbox by its title. `NextAsync()`, `ZoomInAsync()` and "
                     + "`RotateRightAsync()` press its buttons, and `CloseAsync()` closes it with Escape.",
-                "In bUnit, `ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` read what it shows. In Playwright "
-                    + "they are methods, such as `AltAsync()`.",
+                "In bUnit, `ActiveIndex`, `Alt`, `Caption`, `Error`, `Zoom` and `Rotation` read what it shows. In "
+                    + "Playwright they are methods, such as `AltAsync()`.",
+                "bUnit loads no images. To see the message for one that's missing, raise its error with "
+                    + "`cut.Find(\"[data-part=image]\").ErrorAsync(new())`, and then `Error` reads it.",
+                "In Playwright, `ErrorAsync()` reads what shows now, and an image takes a moment to fail, so wait for "
+                    + "the message first: `await Expect(page.GetByText(\"Couldn't load this image.\"))"
+                    + ".ToBeVisibleAsync()`.",
                 "In Playwright, the methods that press a button wait for the change to show, and `NextAsync()` and "
                     + "`PreviousAsync()` also wait for your `ActiveIndexChanged` to finish.",
                 "The images are sized to fit in the browser, so test the fit and the gestures in Playwright.",
@@ -20982,7 +21000,8 @@ public static class ExampleCatalog
                     + "Its `trailblazor.component` is `TbDialog`.",
                 "Its buttons count `trailblazor.control.used` under the `TelemetryName` and `trailblazor.component` "
                     + "`TbLightbox`, with the action `show_previous`, `show_next`, `zoom` (a double click too), "
-                    + "`rotate` or `fit`. Which image was shown is never recorded.",
+                    + "`rotate` or `fit`. An image that fails to load counts in `trailblazor.control.failed` with the "
+                    + "action `load`. Which image was shown is never recorded.",
             ],
         },
         new("focus-scope", "Focus scope", ExampleCategory.Overlays,

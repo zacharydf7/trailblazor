@@ -1198,8 +1198,9 @@
                                     <code>RotateRightAsync()</code> and <code>FitAsync()</code> press its buttons
                                 </li>
                                 <li>
-                                    <code>ActiveIndex</code>, <code>Alt</code>, <code>Caption</code>, <code>Zoom</code>
-                                    and <code>Rotation</code> read what it shows
+                                    <code>ActiveIndex</code>, <code>Alt</code>, <code>Caption</code>,
+                                    <code>Zoom</code> and <code>Rotation</code> read what it shows, and
+                                    <code>Error</code> reads the message shown when an image fails to load
                                 </li>
                                 <li><code>CloseAsync()</code> closes it</li>
                             </ul>
@@ -4774,6 +4775,18 @@
                         <td>Move the clock, or set the <code>Busy</code> times to zero in the app under test.</td>
                     </tr>
                     <tr>
+                        <th scope="row">Lightbox</th>
+                        <td>
+                            An image that takes longer than <code>Busy.ShowDelay</code> shows a spinner until it loads;
+                            <code>Busy.Minimum</code> doesn't apply.
+                        </td>
+                        <td>
+                            bUnit loads no images, so the spinner shows once the delay passes. End it with
+                            <code>cut.Find("[data-part=image]").LoadAsync(new())</code>.
+                        </td>
+                        <td>Move the clock while a route holds the image's request.</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Carousel</th>
                         <td>With <code>AutoPlayInterval</code>, it turns once per interval.</td>
                         <td>Advance the clock by the interval.</td>
@@ -5578,8 +5591,8 @@
         new("Lightbox", "Its title, or none for the only open one", "`Lightbox(title).NextAsync()`, "
             + "`PreviousAsync()`, `ZoomInAsync()`, `ZoomOutAsync()`, `RotateLeftAsync()`, `RotateRightAsync()` "
             + "and `FitAsync()` press its buttons and wait for the change. `ActiveIndexAsync()`, `AltAsync()`, "
-            + "`CaptionAsync()`, `ZoomAsync()` and `RotationAsync()` read what it shows, and `CloseAsync()` "
-            + "closes it with Escape."),
+            + "`CaptionAsync()`, `ZoomAsync()` and `RotationAsync()` read what it shows, `ErrorAsync()` reads the "
+            + "message shown once an image has failed to load, and `CloseAsync()` closes it with Escape."),
         new("Kanban board", "Its AriaLabel, or none for the only one",
             "`Kanban(name).MoveToColumnAsync(card, column)` moves a card to the end of another column through its "
                 + "handle's menu.",

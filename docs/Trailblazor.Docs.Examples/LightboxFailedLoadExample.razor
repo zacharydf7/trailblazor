@@ -1,0 +1,12 @@
+@* The first photo's file is missing. *@
+<TbButton OnClick="() => _open = true">Open the river photos</TbButton>
+<TbLightbox Title="River photos" Images="Photos" @bind-Open="_open" />
+
+@code {
+    private static readonly LightboxImage[] Photos =
+    [
+        new("missing-photo.png", "The lookout over the river valley"), new(ExampleImages.Trail, "The ridge at sunrise"),
+    ];
+
+    private bool _open;
+}

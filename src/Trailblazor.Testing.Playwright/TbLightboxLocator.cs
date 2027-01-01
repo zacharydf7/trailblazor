@@ -21,11 +21,17 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
     public async Task<string> AltAsync() => (await Part("image").GetAttributeAsync("alt"))!;
 
     /// <summary>The shown image's caption, or null when it has none, read once the lightbox is open.</summary>
-    public async Task<string?> CaptionAsync()
+    public Task<string?> CaptionAsync() => TextAsync("caption");
+
+    /// <summary>The message shown in place of an image that failed to load, or null when there is none, read once the
+    /// lightbox is open. It doesn't wait for the image, so it's null while one is still loading.</summary>
+    public Task<string?> ErrorAsync() => TextAsync("error");
+
+    private async Task<string?> TextAsync(string part)
     {
         await Ready.FoundAsync(Part("image"));
-        var caption = Part("caption");
-        return await caption.CountAsync() == 0 ? null : (await caption.TextContentAsync())!.Trim();
+        var text = Part(part);
+        return await text.CountAsync() == 0 ? null : (await text.TextContentAsync())!.Trim();
     }
 
     /// <summary>The zoom, as a multiple of the size that fits the image to the window: 1 until zoomed in.</summary>

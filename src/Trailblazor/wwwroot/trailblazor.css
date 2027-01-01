@@ -3389,6 +3389,7 @@
     .tb-tree__spinner,
     .tb-data-grid__tree-spinner,
     .tb-chat__spinner,
+    .tb-lightbox__spinner,
     .tb-field__spinner {
         box-sizing: border-box;
         width: calc(1em + 4px);
@@ -3404,6 +3405,7 @@
         .tb-tree__spinner,
         .tb-data-grid__tree-spinner,
         .tb-chat__spinner,
+        .tb-lightbox__spinner,
         .tb-field__spinner {
             animation: none;
         }
@@ -3415,6 +3417,7 @@
         .tb-tree__spinner,
         .tb-data-grid__tree-spinner,
         .tb-chat__spinner,
+        .tb-lightbox__spinner,
         .tb-field__spinner {
             forced-color-adjust: none;
         }
@@ -7437,7 +7440,38 @@
     /* Auto margins center the image while it fits, and keep all of it reachable once it overflows. */
     .tb-lightbox__frame {
         position: relative;
+        grid-area: 1 / 1;
         margin: auto;
+    }
+
+    /* Over the middle of the stage, where the image will be. */
+    .tb-lightbox__load {
+        display: grid;
+        grid-area: 1 / 1;
+        gap: var(--tb-space-1);
+        place-self: center;
+        justify-items: center;
+        /* Clear of the previous and next buttons. */
+        padding-inline: var(--tb-control-height);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .tb-lightbox__spinner {
+        font-size: var(--tb-font-size-xl);
+    }
+
+    /* The script has seen the image load, so the spinner hides without waiting for the component to render. */
+    .tb-lightbox__frame[data-measured] + .tb-lightbox__load {
+        visibility: hidden;
+    }
+
+    .tb-lightbox__missing {
+        color: var(--tb-color-text-muted);
+    }
+
+    .tb-lightbox__frame[data-failed] > .tb-lightbox__image {
+        opacity: 0;
     }
 
     /* Until the script has read the image's size, it fits the stage as it is. */

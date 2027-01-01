@@ -207,6 +207,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - A `TbChat` leaves out an attachment over 512 KB, with a message that says why; it used to take any size. For larger files, raise `MaxFileSize` and the `maxAllowedSize` you pass to `OpenReadStream`. `Accept` and `MaxFiles` limit attachments by type and number.
 - On a page with a `TbFileUpload` that has a `DropTarget`, or a `TbChat` that takes attachments, a file dropped where nothing takes it is refused, as on a page with a drop zone; the browser used to open it and leave the page.
 - In both testing kits, the chat's `Attachments` (`AttachmentsAsync` in Playwright) reads the names of the chosen files, and `Rejected` (`RejectedAsync`) says why any were left out. The file upload's helpers have `Rejected` too.
+- A `TbLightbox` shows a spinner once an image has been loading for `Busy.ShowDelay`, and "Couldn't load this image." with the alt text in place of one that fails; screen readers hear both. It used to show an empty stage or the browser's broken-image icon. `Labels.Loading` and `Labels.LoadFailed` change the words, the message is `data-part="error"`, and the testing kits read it with `Error` (`ErrorAsync` in Playwright). With a `TelemetryName`, an image that fails counts in `trailblazor.control.failed` with the action `load`.
 
 #### 2027-01-04
 

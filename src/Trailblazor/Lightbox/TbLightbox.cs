@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -21,6 +23,20 @@ public partial class TbLightbox
     // Quarter turns clockwise, from 0 to 3.
     private int _turns;
     private bool _wasOpen;
+    private string? _watchedSrc;
+    private ImageLoad _load;
+    private int _loads;
+
+    private enum ImageLoad
+    {
+        Started,
+        Slow,
+        Done,
+        Failed,
+    }
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
 
     /// <summary>The images, in order. Each needs alt text.</summary>
     [Parameter, EditorRequired]
@@ -61,7 +77,8 @@ public partial class TbLightbox
     /// <summary>A label the lightbox's use is counted under, such as <c>"trail-photos"</c>, through the
     /// <c>Trailblazor</c> meter, as for a dialog: shown each time it opens, and counted with how it closed. Its
     /// buttons count in <c>trailblazor.control.used</c> with the action <c>show_previous</c>, <c>show_next</c>,
-    /// <c>zoom</c>, <c>rotate</c> or <c>fit</c>. It names the lightbox, never the user.</summary>
+    /// <c>zoom</c>, <c>rotate</c> or <c>fit</c>, and an image that fails to load counts in
+    /// <c>trailblazor.control.failed</c> with the action <c>load</c>. It names the lightbox, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -101,6 +118,8 @@ public partial class TbLightbox
     private string ShownText => Format(Text(Labels.Shown, TbStrings.LightboxShown), Shown?.Alt ?? "", Current + 1,
         Images.Count);
 
+    private string LoadFailedText => Text(Labels.LoadFailed, TbStrings.LightboxLoadFailed);
+
     private string ZoomText => Format(Text(Labels.Zoom, TbStrings.LightboxZoom), Math.Round(Zoom * 100));
 
     private string StageStyle =>
@@ -127,8 +146,48 @@ public partial class TbLightbox
             ResetView();
         }
 
+        WatchLoad(opens: Open && !_wasOpen);
         _indexGiven = ActiveIndex;
         _wasOpen = Open;
+    }
+
+    private void WatchLoad(bool opens = false)
+    {
+        if (Open && (opens || Shown?.Src != _watchedSrc))
+        {
+            _watchedSrc = Shown?.Src;
+            _load = ImageLoad.Started;
+            _ = ShowSlowLoadAsync(++_loads);
+        }
+    }
+
+    // A quick load shows nothing, as a button's quick click shows no spinner.
+    private async Task ShowSlowLoadAsync(int load)
+    {
+        await Task.Delay(Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Busy.ShowDelay,
+            Services.GetService<TimeProvider>() ?? TimeProvider.System);
+        if (Open && load == _loads && _load == ImageLoad.Started)
+        {
+            _load = ImageLoad.Slow;
+            Announcer.Polite(Text(Labels.Loading, TbStrings.LightboxLoading));
+            StateHasChanged();
+        }
+    }
+
+    // An event from an image shown earlier can still arrive after another one shows.
+    private void EndLoad(LightboxImage image, ImageLoad end)
+    {
+        if (image.Src != _watchedSrc)
+        {
+            return;
+        }
+
+        _load = end;
+        if (end == ImageLoad.Failed)
+        {
+            Telemetry.Failed(TelemetryName, "load");
+            Announcer.Polite(LoadFailedText);
+        }
     }
 
     private void ResetView() => (_zoom, _turns) = (0, 0);
@@ -138,6 +197,7 @@ public partial class TbLightbox
         Telemetry.Clicked(TelemetryName, args, by < 0 ? "show_previous" : "show_next");
         _current = (Current + by + Images.Count) % Images.Count;
         ResetView();
+        WatchLoad();
         await ActiveIndexChanged.InvokeAsync(_current);
     }
 

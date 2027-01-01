@@ -1,0 +1,14 @@
+@page "/lightbox-load"
+
+@* The test answers the requests for both images, one late and one with an error. *@
+<TbButton OnClick="() => _open = true">Open photos</TbButton>
+<TbLightbox Title="Trail photos" Images="Photos" @bind-Open="_open" />
+
+@code {
+    private static readonly LightboxImage[] Photos =
+    [
+        new("lightbox-load/slow.svg", "Eagle Ridge at dawn"), new("lightbox-load/missing.svg", "Cedar Falls in spring"),
+    ];
+
+    private bool _open;
+}

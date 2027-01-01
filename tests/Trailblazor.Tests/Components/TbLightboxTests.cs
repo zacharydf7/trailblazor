@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -15,8 +16,15 @@ public class TbLightboxTests : BunitContext
 
     private readonly List<int> _indexes = [];
     private readonly List<bool> _opens = [];
+    private readonly FakeTimeProvider _time = new();
 
-    public TbLightboxTests() => this.AddTrailblazor();
+    private FakeAnnouncer Announcer => Services.GetRequiredService<FakeAnnouncer>();
+
+    public TbLightboxTests()
+    {
+        Services.AddSingleton<TimeProvider>(_time);
+        this.AddTrailblazor();
+    }
 
     [Fact]
     public void Render_ShouldShowTheImageAtIndexInAFullWindowDialog_WhenOpen()
@@ -267,6 +275,85 @@ public class TbLightboxTests : BunitContext
         await cut.Find("[data-part=stage]").DoubleClickAsync(new());
 
         Assert.Equal(["zoom"], telemetry.Used("trail-photos").Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task Image_ShouldShowAndSayThatItIsLoading_WhenItTakesLongerThanTheBusyDelay()
+    {
+        var cut = RenderLightbox(index: 0);
+        Assert.Empty(cut.FindAll("[data-part=load]"));
+
+        _time.Advance(TimeSpan.FromMilliseconds(200));
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".tb-lightbox__spinner")));
+        Assert.Equal(["Loading image…"], Announcer.Polite);
+
+        await cut.Find("[data-part=image]").LoadAsync(new());
+        Assert.Empty(cut.FindAll("[data-part=load]"));
+    }
+
+    [Fact]
+    public async Task Image_ShouldShowNoSpinner_WhenItLoadsQuickly()
+    {
+        var cut = RenderLightbox(index: 0);
+        _time.Advance(TimeSpan.FromMilliseconds(150));
+        await cut.Tb().Lightbox().NextAsync();
+
+        // The first image's wait ends here, but the second has been loading for only 100 milliseconds.
+        _time.Advance(TimeSpan.FromMilliseconds(100));
+        cut.Render();
+        Assert.Empty(cut.FindAll("[data-part=load]"));
+        await cut.Find("[data-part=image]").LoadAsync(new());
+        _time.Advance(TimeSpan.FromSeconds(1));
+        cut.Render();
+
+        Assert.Empty(cut.FindAll("[data-part=load]"));
+        Assert.Empty(Announcer.Polite);
+    }
+
+    [Fact]
+    public void Image_ShouldNotBeWaitedFor_WhenTheLightboxIsClosed()
+    {
+        var cut = Render<TbLightbox>(parameters => parameters.Add(lightbox => lightbox.Title, "Trail photos")
+            .Add(lightbox => lightbox.Images, Photos));
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, true));
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, false));
+        _time.Advance(TimeSpan.FromSeconds(1));
+        cut.Render();
+
+        Assert.Empty(Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task Image_ShouldStartAfresh_WhenTheLightboxOpensAgain()
+    {
+        var cut = RenderLightbox(index: 0);
+        await cut.Find("[data-part=image]").ErrorAsync(new());
+
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, false));
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, true));
+
+        Assert.Null(cut.Tb().Lightbox().Error);
+    }
+
+    [Fact]
+    public async Task Image_ShouldSayItIsMissingUntilAnotherShows_WhenItFailsToLoad()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderLightbox(index: 0);
+        var lightbox = cut.Tb().Lightbox();
+        Assert.Null(lightbox.Error);
+
+        await cut.Find("[data-part=image]").ErrorAsync(new());
+
+        Assert.Equal("Couldn't load this image.", lightbox.Error);
+        Assert.Equal(["Couldn't load this image."], Announcer.Polite);
+        Assert.Contains("Eagle Ridge at dawn", cut.Find("[data-part=load]").TextContent);
+        Assert.Equal("load", Assert.Single(telemetry.Failed("trail-photos")).Action);
+        await lightbox.NextAsync();
+        Assert.Null(lightbox.Error);
+        Assert.False(cut.Find("[data-part=frame]").HasAttribute("data-failed"));
     }
 
     private IRenderedComponent<TbLightbox> RenderLightbox(int index, bool loop = true) =>

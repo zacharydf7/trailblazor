@@ -35,6 +35,14 @@ public sealed record LightboxLabels
     /// <c>{2}</c> for the number of images, for the app's text for <see cref="TbStrings.LightboxShown"/>.</summary>
     public string? Shown { get; init; }
 
+    /// <summary>Read out while an image is slow to load, for the app's text for
+    /// <see cref="TbStrings.LightboxLoading"/>.</summary>
+    public string? Loading { get; init; }
+
+    /// <summary>Shown and read out in place of an image that fails to load, for the app's text for
+    /// <see cref="TbStrings.LightboxLoadFailed"/>.</summary>
+    public string? LoadFailed { get; init; }
+
     /// <summary>Shows the zoom, with <c>{0}</c> for the percentage, where 100 fits the image to the window, for the
     /// app's text for <see cref="TbStrings.LightboxZoom"/>.</summary>
     public string? Zoom { get; init; }

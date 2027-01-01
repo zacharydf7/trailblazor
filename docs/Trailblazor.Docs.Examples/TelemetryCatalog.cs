@@ -58,7 +58,7 @@ public static class TelemetryCatalog
             + "it, with the action validate. An autocomplete's, a multi-select's, a tag input's, a mention input's "
             + "or a command palette's Search, or a rich text editor's MentionSearch, "
             + "throws, with the action search. An async content region's Load throws, with the action load. A PDF viewer's document can't open, with the "
-            + "action load. A file "
+            + "action load. A lightbox's image can't load, with the action load. A file "
             + "upload's Upload or a rich text editor's UploadImage throws, with the action upload. An AI prompt's "
             + "Generate throws, with the action generate, a smart paste's Extract, with the action extract, or a "
             + "speech to text's Recognize, with the action recognize. A copy button's copy is refused by the "
@@ -67,10 +67,10 @@ public static class TelemetryCatalog
             + "in-place editor's OnSave returns false or throws, with the action save. An error boundary catches an "
             + "error, with the action render. A failure that threw has "
             + "error.type, the exception's full type name, never its message, and a PDF viewer's has its error code, "
-            + "such as network; a refused copy and an in-place "
+            + "such as network; a refused copy, a lightbox's image and an in-place "
             + "editor's OnSave that returns false have none. A load, a search or a click handler that was canceled "
-            + "or replaced isn't counted. Each failure but a refused copy, an OnSave that returned false, a thrown "
-            + "click handler or an error boundary's catch (Blazor's error boundary logger logs "
+            + "or replaced isn't counted. Each failure but a refused copy, a lightbox's image, an OnSave that returned "
+            + "false, a thrown click handler or an error boundary's catch (Blazor's error boundary logger logs "
             + "that one) is also logged as a warning, whether or not the control has a "
             + "TelemetryName. A field's failed validation, and a change that a CanMove, CanChange, CanClose or "
             + "CanDismiss refuses, aren't failures."),
@@ -226,7 +226,8 @@ public static class TelemetryCatalog
             + "of its own."),
         new("language", "Set or take off the language of a rich text editor's text or paragraphs with its Language "
             + "menu."),
-        new("load", "Load data, such as a data grid's rows: timed, traced, and counted when it fails."),
+        new("load", "Load data, such as a data grid's rows: timed, traced, and counted when it fails. "
+            + "A lightbox's image that fails is only counted."),
         new("maximize", "Maximize a window, such as a dialog."),
         new("minimize", "Minimize a dialog."),
         new("move", "Move an item, such as a data grid's row, a scheduler's event or a transfer list's item."),

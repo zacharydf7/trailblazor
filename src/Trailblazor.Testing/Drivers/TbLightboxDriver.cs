@@ -24,6 +24,10 @@ public sealed class TbLightboxDriver
     /// <summary>The shown image's caption, or null when it has none.</summary>
     public string? Caption => Find().QuerySelector("[data-part=caption]")?.TextContent.Trim();
 
+    /// <summary>The message shown in place of an image that failed to load, or null when there is none. bUnit loads no
+    /// images, so raise the image's <c>onerror</c> event to see it.</summary>
+    public string? Error => Find().QuerySelector("[data-part=error]")?.TextContent.Trim();
+
     /// <summary>The zoom, as a multiple of the size that fits the image to the window: 1 until zoomed in.</summary>
     public double Zoom => double.Parse(Part("stage").GetAttribute("data-zoom")!, CultureInfo.InvariantCulture);
 

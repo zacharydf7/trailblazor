@@ -317,6 +317,12 @@
   <data name="Lightbox.Shown" xml:space="preserve">
     <value>{0}、{2}枚中{1}枚目</value>
   </data>
+  <data name="Lightbox.Loading" xml:space="preserve">
+    <value>画像を読み込み中…</value>
+  </data>
+  <data name="Lightbox.LoadFailed" xml:space="preserve">
+    <value>この画像を読み込めませんでした。</value>
+  </data>
   <data name="Lightbox.Zoom" xml:space="preserve">
     <value>{0}%</value>
   </data>
