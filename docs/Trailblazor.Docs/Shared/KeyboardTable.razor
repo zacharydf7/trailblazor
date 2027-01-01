@@ -1,7 +1,7 @@
 @using Trailblazor.Docs.Examples
 
 @* Rows that share a state or mode, such as "While open", sit in one row group under it. *@
-<div class="docs-api" tabindex="0" role="region" aria-label="Keyboard">
+<div class="docs-api docs-keys" tabindex="0" role="region" aria-label="Keyboard">
     <table>
         <thead>
             <tr>
@@ -44,18 +44,22 @@
                 builder.AddContent(0, " ");
             }
 
+            builder.OpenElement(1, "span");
+            builder.AddAttribute(2, "class", "docs-keys__key");
             foreach (var (part, at) in key.Split('+').Select((part, at) => (part, at)))
             {
                 if (at > 0)
                 {
-                    builder.AddContent(1, "+");
+                    builder.AddContent(3, "+");
                 }
 
-                builder.OpenComponent<TbKbd>(2);
-                builder.AddComponentParameter(3, nameof(TbKbd.ChildContent),
+                builder.OpenComponent<TbKbd>(4);
+                builder.AddComponentParameter(5, nameof(TbKbd.ChildContent),
                     (RenderFragment)(text => text.AddContent(0, part)));
                 builder.CloseComponent();
             }
+
+            builder.CloseElement();
         }
     };
 }

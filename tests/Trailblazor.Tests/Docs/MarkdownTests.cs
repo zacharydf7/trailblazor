@@ -264,4 +264,19 @@ public class MarkdownTests
 
         Assert.Equal("- Keys:\n\n  | Key | Does |\n  | --- | --- |\n  | `Esc` | Closes it. |\n", markdown);
     }
+
+    [Theory]
+    [InlineData("<li>Opens it.</li><li>Moves focus.</li>", "Opens it. Moves focus.")]
+    [InlineData("<li>Opens it</li><li>Moves focus</li>", "Opens it; Moves focus")]
+    public void Convert_ShouldPutAListOnOneLine_WhenItIsInATableCell(string items, string cell)
+    {
+        var html = $"""
+            <div class="docs-article__body"><table><tr><th>Key</th><th>Does</th></tr>
+                <tr><td>Enter</td><td><p>Either:</p><ul>{items}</ul></td></tr></table></div>
+            """;
+
+        var markdown = HtmlMarkdown.Convert(html);
+
+        Assert.Equal($"| Key | Does |\n| --- | --- |\n| Enter | Either: {cell} |\n", markdown);
+    }
 }

@@ -888,6 +888,14 @@ code {
     white-space: nowrap;
 }
 
+.docs-api td > .tb-text {
+    font-size: inherit;
+}
+
+.docs-keys__key {
+    white-space: nowrap;
+}
+
 .docs-api .docs-keys__when {
     background: var(--tb-color-surface-raised);
     font-weight: var(--tb-font-weight-medium);
@@ -1038,8 +1046,18 @@ code {
         table-layout: fixed;
     }
 
-    .docs-text-table :is(th, td) {
+    .docs-text-table :is(th, td),
+    .docs-keys :is(th, td) {
         padding-inline: var(--tb-space-3);
+    }
+
+    /* A row's keys go on more than one line, so what they do fits beside them. */
+    .docs-keys tbody th {
+        white-space: normal;
+    }
+
+    .docs-keys code {
+        overflow-wrap: anywhere;
     }
 }
 

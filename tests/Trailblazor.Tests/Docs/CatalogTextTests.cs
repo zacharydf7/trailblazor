@@ -4,8 +4,8 @@ namespace Trailblazor.Tests.Docs;
 
 public class CatalogTextTests
 {
-    // A paragraph over about 120 words is a wall nobody reads, so completeness goes into lists, tables and Details.
-    private const int MaxWords = 120;
+    // A longer paragraph is a wall nobody reads, so completeness goes into lists, tables and Details.
+    private const int MaxWords = 80;
 
     [Fact]
     public void ExampleCatalog_ShouldHoldNoParagraphOverTheLimit_WhenCalled()
@@ -54,6 +54,7 @@ public class CatalogTextTests
             .. example.TestingTipsShown.Select(text => ("testing-tips", text)),
             ("whole-test", example.Scenario?.Checks),
             .. example.DataParts.Select(part => ("parts", part.Description)),
+            .. example.Groups.Select(group => (group.Id, group.Description)),
             .. example.Sections.Select(section => (section.Id, section.Description)),
         ];
         return texts.Where(text => text.Text is not null).Select(text => ($"{example.Name}#{text.Anchor}", text.Text!));

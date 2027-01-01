@@ -451,13 +451,12 @@ public static class ExampleCatalog
                 typeof(TextMaxLinesExample)),
                 new("full-text", "Showing truncated text in full", "With `ShowFullText`, text that `MaxLines` cuts off "
                     + "shows its full text in a tooltip on hover, keyboard focus or a tap, and only that text becomes "
-                    + "a tab stop: "
-                    + "Cedar Flats fits, so it gets neither. `MaxLength` cuts text to at most that many characters as "
+                    + "a tab stop: Cedar Flats fits, so it gets neither. `FullTextPlacement` sets the side the tooltip "
+                    + "shows on, here under the permit.\n\n`MaxLength` cuts text to at most that many characters as "
                     + "the page renders, for an ID in a fixed-width column, as the permit shows. The cut moves back to "
                     + "the last space when that keeps more than half of those characters, so a sentence can end up "
-                    + "shorter. A null `Text`, such as an optional value, renders an empty element. Characters differ "
-                    + "in width, so prefer `MaxLines` where it fits. `FullTextPlacement` sets the side the tooltip "
-                    + "shows on, here under the permit.", typeof(TextFullTextExample)),
+                    + "shorter. Characters differ in width, so prefer `MaxLines` where it fits.\n\nA null `Text`, such "
+                    + "as an optional value, renders an empty element.", typeof(TextFullTextExample)),
                 new("middle", "Truncating in the middle", "`Truncation=\"TextTruncation.Middle\"` keeps the start and "
                     + "the end of a file name, an ID or a path. With a `MaxLines` of 1, it keeps as much of both as "
                     + "the box holds once the page is interactive, as the long file name shows, while the short one "
@@ -614,14 +613,16 @@ public static class ExampleCatalog
                     + "section below. `FormatString` takes any .NET "
                     + "format instead. A null value shows a dash, which screen readers hear as \"Not set\".",
                     typeof(TimestampExample)),
-                new("zones", "Time zones", "A timestamp shows its moment in its own `TimeZone`, else a "
-                    + "`TimeZoneInfo` cascaded around it, else `options.Times.TimeZone` from `AddTrailblazor`, else "
-                    + "the `TimeProvider`'s local zone, which on Blazor Server is the server's. Here the chosen zone "
-                    + "is cascaded, as an app would cascade each user's, and the last timestamp's own `TimeZone` "
-                    + "keeps it in London's time. `ShowZone` adds the UTC offset, such as UTC+9, "
-                    + "or an abbreviation the app names in `options.Times.Abbreviations`. The chat, the timeline and "
-                    + "the data grid's `DateTimeOffset` columns follow the same zone; the date pickers show a value as "
-                    + "it is written. The [time zones guide](guides/time-zones) says how to find each user's.",
+                new("zones", "Time zones", "A timestamp takes its time zone from the first of these that is set:\n\n"
+                    + "- Its own `TimeZone`, which keeps the last timestamp here in London's time.\n"
+                    + "- A `TimeZoneInfo` cascaded around it. Here the chosen zone is cascaded, as an app would "
+                    + "cascade each user's.\n"
+                    + "- `options.Times.TimeZone` from `AddTrailblazor`.\n"
+                    + "- The `TimeProvider`'s local zone, which on Blazor Server is the server's.\n\n`ShowZone` adds "
+                    + "the UTC offset, such as UTC+9, or an abbreviation the app names in "
+                    + "`options.Times.Abbreviations`. The chat, the timeline and the data grid's `DateTimeOffset` "
+                    + "columns follow the same zone; the date pickers show a value as it is written. The [time zones "
+                    + "guide](guides/time-zones) says how to find each user's.",
                     typeof(TimestampZoneExample)),
                 new("expiry", "Before and after a moment", "`FutureText` and `PastText` put words around the "
                     + "moment, with `{0}` for it: `FutureText` while it's ahead and `PastText` once it has passed, "
@@ -857,11 +858,14 @@ public static class ExampleCatalog
                     + "check one from users or data with `TbQrCode.CanEncode` first.", typeof(QrCodeExample)),
                 new("barcode", "Barcode", "`Format` is `Code128`, the default, for printable ASCII text, or `Ean13` "
                     + "for a 13-digit product number: give 12 digits and the check digit is added, or all 13 and it's "
-                    + "checked. `ShowText`, on by default, prints the value under the bars. Each module is 2 pixels "
-                    + "wide unless `Width` sets the width or a narrower container shrinks the barcode to fit, and "
-                    + "`Height` sets the bars' height, as on the shuttle ticket. `AriaLabel` names that ticket in "
-                    + "place of its value, and `ShowText=\"false\"` leaves its value off. A value the format can't "
-                    + "hold throws, so check one from users or data with `TbBarcode.CanEncode` first.",
+                    + "checked. A value the format can't hold throws, so check one from users or data with "
+                    + "`TbBarcode.CanEncode` first.\n\n"
+                    + "- `ShowText`, on by default, prints the value under the bars.\n"
+                    + "- `AriaLabel` names the shuttle ticket in place of its value, and `ShowText=\"false\"` leaves "
+                    + "its value off.\n"
+                    + "- `Height` sets the bars' height, as on the shuttle ticket.\n"
+                    + "- Each module is 2 pixels wide unless `Width` sets the width or a narrower container shrinks "
+                    + "the barcode to fit.",
                     typeof(BarcodeExample)),
             ],
             Api = [typeof(TbQrCode), typeof(TbBarcode)],
@@ -1172,15 +1176,17 @@ public static class ExampleCatalog
                 new("basic", "Bars", "`Items` is the list the chart draws, one place along the chart for each item in "
                     + "the order given, and `X` says what each item is called. A `TbBarSeries` draws a bar from zero "
                     + "for each item's `Value`, which can be any number type. `Title` names the chart and shows above "
-                    + "it. The value axis runs between round values that hold every bar. On an interactive page, a "
-                    + "tooltip shows the values at the place the pointer is over, and the arrow keys move between "
-                    + "the points.", typeof(ChartExample)),
+                    + "it.\n\nThe value axis runs between round values that hold every bar. On an interactive page, a "
+                    + "tooltip shows the values at the place the pointer is over, and the arrow keys move between the "
+                    + "points.", typeof(ChartExample)),
                 new("lines", "Lines", "A `TbLineSeries` draws a line through its values. `Curve` sets how the points "
                     + "are joined: with straight lines by default, or with a `Smooth` curve that never rises above or "
-                    + "dips below the points it joins. With two or more series, a legend names each one. A chart with "
-                    + "only lines starts its axis at a round value near the lowest one, not at zero, as this one "
-                    + "starts at 10. A series of up to 30 points has a marker on each one, and `Markers` turns them "
-                    + "on or off, as Valley turns them off.", typeof(ChartLineExample)),
+                    + "dips below the points it joins.\n\n"
+                    + "- With two or more series, a legend names each one.\n"
+                    + "- A chart with only lines starts its axis at a round value near the lowest one, not at zero, as "
+                    + "this one starts at 10.\n"
+                    + "- A series of up to 30 points has a marker on each one, and `Markers` turns them on or off, as "
+                    + "Valley turns them off.", typeof(ChartLineExample)),
                 new("steps", "Steps", "`Curve=\"ChartCurve.Stepped\"` holds each value level until the next point, "
                     + "then jumps, for something that changes at once, such as a price. `TbYAxis` with `Min=\"0\"` "
                     + "starts this line's axis at zero.", typeof(ChartSteppedExample)),
@@ -1192,13 +1198,15 @@ public static class ExampleCatalog
                     + "table keeps the values as given. A share means little with a part hidden, so "
                     + "`CanHideSeries=\"false\"` keeps the legend's entries from hiding a series.",
                     typeof(ChartPercentExample)),
-                new("horizontal", "Horizontal bars", "`Horizontal` turns the chart on its side: the items run "
-                    + "down it and the bars across, with the value axis along the bottom. Use it for a ranking, or "
-                    + "for long names, which get a column of their own up to two fifths of the chart's width. The "
-                    + "items run down in the order given, so sort them for a ranking. Only bar series can be "
-                    + "turned: a line, an area or a scatter series in a horizontal chart throws. `Height` sets "
-                    + "the plot's height, so give a chart of many items more of it. A continuous scale turns "
-                    + "too, and places the items down the chart by their `X`.", typeof(ChartHorizontalExample)),
+                new("horizontal", "Horizontal bars", "`Horizontal` turns the chart on its side: the items run down it "
+                    + "and the bars across, with the value axis along the bottom. Use it for a ranking, or for long "
+                    + "names, which get a column of their own up to two fifths of the chart's width.\n\n"
+                    + "- The items run down in the order given, so sort them for a ranking.\n"
+                    + "- `Height` sets the plot's height, so give a chart of many items more of it.\n"
+                    + "- Only bar series can be turned: a line, an area or a scatter series in a horizontal chart "
+                    + "throws.\n"
+                    + "- A continuous scale turns too, and places the items down the chart by their "
+                    + "`X`.", typeof(ChartHorizontalExample)),
                 new("area", "Areas", "A `TbAreaSeries` draws a line and fills the area between it and zero in a tint "
                     + "of its color, for an amount whose size matters as well as how it changes. Its axis reaches "
                     + "zero, as a bar's does, and it takes `Curve`, `Markers` and `ShowValues` as a line series does: "
@@ -1206,11 +1214,13 @@ public static class ExampleCatalog
                     typeof(ChartAreaExample)),
                 new("stacked-areas", "Stacked areas", "`Stacking` piles area series too. Stacked, the top line is the "
                     + "total and each band is one part of it, and as `Percent` each band is its share of the total. "
-                    + "The tooltip and the data table keep each part's own value. Areas pile with areas and bars "
-                    + "with bars, each pile from zero. Give the areas of a stack the same `Curve`, so each band's "
-                    + "lower edge follows the line under it. Without stacking, each area is filled from zero and "
-                    + "the fills of series given later are drawn in front, tinting the ones behind, which stays "
-                    + "readable for two series but not for more.", typeof(ChartStackedAreaExample)),
+                    + "The tooltip and the data table keep each part's own value.\n\n"
+                    + "- Areas pile with areas and bars with bars, each pile from zero.\n"
+                    + "- Give the areas of a stack the same `Curve`, so each band's lower edge follows the line under "
+                    + "it.\n"
+                    + "- Without stacking, each area is filled from zero and the fills of series given later are drawn "
+                    + "in front, tinting the ones behind. That stays readable for two series but not for "
+                    + "more.", typeof(ChartStackedAreaExample)),
                 new("axes", "Axes", "A `TbXAxis` or `TbYAxis` inside the chart sets an axis's `Title` and its "
                     + "`Format`, such as `\"MMM d\"` for dates or `\"0.0\"` for one decimal, in the current culture. "
                     + "`TbYAxis` also takes `Min` and `Max` for the ends of the axis, and `Step` for the distance "
@@ -1233,12 +1243,12 @@ public static class ExampleCatalog
                     + "sits at its distance along the trail, and the axis marks whole kilometers. A whole-number "
                     + "`X`, such as a year, is marked by whole numbers, written without digit grouping.",
                     typeof(ChartProfileExample)),
-                new("axis-ends", "Limits of a scale", "`Min` and `Max` on `TbXAxis` set the values at the plot's "
-                    + "start and end on a continuous scale, as numbers or as dates to match the items, such as "
-                    + "`Min=\"@(new DateOnly(2026, 6, 1))\"`. `Step` sets the distance between a number scale's "
-                    + "marks. Here the trail is 8 km long but surveyed only as far as 6 km, so the last quarter of "
-                    + "the plot is empty, and the axis marks every 2 km. `Min` and `Max` leave no item out: an item "
-                    + "beyond them is drawn outside the plot, a bar included, so filter the items first.",
+                new("axis-ends", "Limits of a scale", "`Min` and `Max` on `TbXAxis` set the values at the plot's start "
+                    + "and end on a continuous scale, as numbers or as dates to match the items, such as `Min=\"@(new "
+                    + "DateOnly(2026, 6, 1))\"`. `Step` sets the distance between a number scale's marks. Here the "
+                    + "trail is 8 km long but surveyed only as far as 6 km, so the last quarter of the plot is empty, "
+                    + "and the axis marks every 2 km.\n\n`Min` and `Max` leave no item out: an item beyond them is "
+                    + "drawn outside the plot, a bar included, so filter the items first.",
                     typeof(ChartAxisEndsExample)),
                 new("scatter", "Scatter", "A `TbScatterSeries` draws a mark for each item and no line between them, "
                     + "for how two measures go together: here each trail's climb against its length. Give it a "
@@ -1303,20 +1313,24 @@ public static class ExampleCatalog
                     typeof(ChartRampExample)),
                 new("many-series", "More than eight series", "The theme has eight series colors, so a ninth series "
                     + "takes the first one's color again, and a tenth the second one's. A series past the eighth is "
-                    + "drawn so it differs by more than its color: a line, or an area's line, is dashed, a bar or a "
-                    + "filled marker is a tint inside an outline of its color, as Ivy and Juniper are here, and a "
-                    + "ring marker is dashed. Its legend key is drawn the same way. A series with a `Tone` or a "
-                    + "`Color` of its own repeats no color and is drawn as usual. A seventeenth series looks like the "
-                    + "ninth, so fold small series into one, such as \"Other\", or split them across charts.",
+                    + "drawn so it differs by more than its color, and its legend key with it:\n\n"
+                    + "- A line, or an area's line, is dashed.\n"
+                    + "- A bar or a filled marker is a tint inside an outline of its color, as Ivy and Juniper are "
+                    + "here.\n"
+                    + "- A ring marker is dashed.\n\nA series with a `Tone` or a `Color` of its own repeats no color "
+                    + "and is drawn as usual. A seventeenth series looks like the ninth, so fold small series into "
+                    + "one, such as \"Other\", or split them across charts.",
                     typeof(ChartManySeriesExample)),
                 new("references", "Reference lines and bands", "A `TbReferenceLine` draws a dashed line across the "
-                    + "plot at a `Value` of the value axis, such as a target or a limit, and a `TbReferenceBand` "
-                    + "tints the plot between its `From` and its `To`, such as a usual range. Each needs a `Name`, "
-                    + "which the chart writes over the plot with its values and lists under the data table, and "
-                    + "can have a `Tone`. The value axis reaches every reference on it: the flood warning here is "
-                    + "above every day's level, and the axis runs up to it. The axis's `Format` writes the "
-                    + "references' values too, here with their unit. The storm on Thursday marks a place along "
-                    + "the items instead, as Marking places along the chart shows.\n\n"
+                    + "plot at a `Value` of the value axis, such as a target or a limit, and a `TbReferenceBand` tints "
+                    + "the plot between its `From` and its `To`, such as a usual range. Each needs a `Name`, which the "
+                    + "chart writes over the plot with its values and lists under the data table, and can have a "
+                    + "`Tone`.\n\n"
+                    + "- The value axis reaches every reference on it: the flood warning here is above every day's "
+                    + "level, and the axis runs up to it.\n"
+                    + "- The axis's `Format` writes the references' values too, here with their unit.\n"
+                    + "- The storm on Thursday marks a place along the items instead, as Marking places along the "
+                    + "chart shows.\n\n"
                     + "When the text of a reference that runs across the plot would cover a higher one's at the "
                     + "plot's end, it moves to the plot's start, at its own height. `ShowValue=\"false\"` writes only "
                     + "the name in the plot, for a crowded chart or a place the axis already names, as Thursday's "
@@ -1324,11 +1338,12 @@ public static class ExampleCatalog
                 typeof(ChartReferenceExample)),
                 new("references-along", "Marking places along the chart", "Give a `TbReferenceLine` an `X` in place of "
                     + "a `Value`, or a `TbReferenceBand` a `FromX` and a `ToX` in place of its `From` and `To`, to "
-                    + "mark a place along the items, such as the days a trail was closed. It runs up an upright "
-                    + "chart and across a horizontal one, and `TbXAxis`'s `Format` writes its place in its text. "
-                    + "On a continuous scale, as here, a place is any date on a scale of dates, or any finite "
-                    + "number on a scale of numbers, and needn't be an item's. On an even scale it is an item's "
-                    + "`X`, as the storm on Thursday is in the chart in Reference lines and bands.",
+                    + "mark a place along the items, such as the days a trail was closed. It runs up an upright chart "
+                    + "and across a horizontal one, and `TbXAxis`'s `Format` writes its place in its text.\n\n"
+                    + "- On a continuous scale, as here, a place is any date on a scale of dates, or any finite number "
+                    + "on a scale of numbers, and needn't be an item's.\n"
+                    + "- On an even scale it is an item's `X`, as the storm on Thursday is in the chart in Reference "
+                    + "lines and bands.",
                     typeof(ChartReferenceAlongExample)),
                 new("values", "Values on marks", "`ShowValues` on a bar, line or area series writes each of its "
                     + "values on its mark, as the data table writes it: past a bar's end, in the middle of a bar in "
@@ -1370,21 +1385,21 @@ public static class ExampleCatalog
                     + "months aren't flat along the bottom. Its ends are the powers of ten that hold the values, "
                     + "unless `Min` and `Max` set them.", typeof(ChartLogExample)),
                 new("reversed", "Reversed axis", "For measures where lower is better, such as a rank, `Reversed` on "
-                    + "the `TbYAxis` puts the axis's low end at the top, so first place is the highest point. Only "
-                    + "the scale turns over: the axis's marks, the tooltips and the data table write the values as "
-                    + "they are. Here `Min=\"1\"` puts first place on the top edge. Bars hang down from zero, and a "
-                    + "value below zero rises from it; a horizontal chart's axis runs from the plot's end; and it "
-                    + "works with `Logarithmic`.", typeof(ChartReversedExample)),
+                    + "the `TbYAxis` puts the axis's low end at the top, so first place is the highest point. Only the "
+                    + "scale turns over: the axis's marks, the tooltips and the data table write the values as they "
+                    + "are. Here `Min=\"1\"` puts first place on the top edge.\n\n"
+                    + "- Bars hang down from zero, and a value below zero rises from it.\n"
+                    + "- A horizontal chart's axis runs from the plot's end.\n"
+                    + "- `Reversed` works with `Logarithmic`.", typeof(ChartReversedExample)),
                 new("long", "Many points", "An axis shows only the labels it has room for, evenly spaced, and shows "
                     + "more as the chart gets wider, or taller for the names down a horizontal chart. A line of "
                     + "more than 30 points has no markers. `Height` sets the height of the plot, and the chart is "
                     + "as wide as its container.", typeof(ChartLongExample)),
-                new("split", "A series for each value", "Data often comes as rows of a place, a category and a "
-                    + "value, such as a count for each trail on each day. `SplitBy` on a series makes a series for "
-                    + "each value of a field, each named by its value and in the order the values first appear, so "
-                    + "there is no "
-                    + "need to pivot the rows first. The chart then has a place for each value of its `X`, and a "
-                    + "place without a row for a series, as the lake trail on Wednesday here, is a gap.",
+                new("split", "A series for each value", "Data often comes as rows of a place, a category and a value, "
+                    + "such as a count for each trail on each day. `SplitBy` on a series makes a series for each value "
+                    + "of a field, each named by its value and in the order the values first appear, so there is no "
+                    + "need to pivot the rows first.\n\nThe chart then has a place for each value of its `X`. A place "
+                    + "without a row for a series, as the lake trail on Wednesday here, is a gap.",
                     typeof(ChartSplitExample)),
                 new("thin", "Very long series", "A line or an area of more than 1,000 points is drawn through about "
                     + "1,000 of them by default, chosen to keep its peaks and dips, as the floods in this river's "
@@ -1393,18 +1408,20 @@ public static class ExampleCatalog
                     + "part shown in more detail. `MaxDrawnPoints` sets how many points are drawn, here 1,500 for a "
                     + "finer line, and 0 draws them all.", typeof(ChartThinExample)),
                 new("long-names", "Long names", "A label along the axis is never wrapped or cut short: it shows in "
-                    + "full, or not at all when its neighbors or the end of the axis leave it no room. With long "
-                    + "names on a narrow chart, most places or all of them go unlabeled, so keep names along the axis "
-                    + "short and put the full ones in the text or a table. For a bar chart, `Horizontal` gives the "
-                    + "names a column of their own, as \"Horizontal bars\" shows, where a name too long for the column "
-                    + "is cut short with an ellipsis.", typeof(ChartLongNamesExample)),
-                new("tooltip", "Tooltip text", "`TooltipText` writes the tooltip's text for each point in place of "
-                    + "its value, here how many hikers a day the month had. It gets a `ChartTooltipContext` with the "
-                    + "item, its `X` as given, its place as the chart writes it, the series' name, the value, and the "
-                    + "value as the data table writes it (`Text`). The text goes under the series' name and keeps its "
-                    + "line breaks, and screen readers hear it in the point's name. The chart writes every point's "
-                    + "text as it draws, so the tooltip needs nothing from the server as it moves. Return null to keep "
-                    + "a point's value. The data table still writes the values.", typeof(ChartTooltipExample)),
+                    + "full, or not at all when its neighbors or the end of the axis leave it no room. With long names "
+                    + "on a narrow chart, most places or all of them go unlabeled, so keep names along the axis short "
+                    + "and put the full ones in the text or a table.\n\nFor a bar chart, `Horizontal` gives the names "
+                    + "a column of their own, as \"Horizontal bars\" shows, where a name too long for the column is "
+                    + "cut short with an ellipsis.", typeof(ChartLongNamesExample)),
+                new("tooltip", "Tooltip text", "`TooltipText` writes the tooltip's text for each point in place of its "
+                    + "value, here how many hikers a day the month had. It gets a `ChartTooltipContext` with the item, "
+                    + "its `X` as given, its place as the chart writes it, the series' name, the value, and the value "
+                    + "as the data table writes it (`Text`). Return null to keep a point's value.\n\n"
+                    + "- The text goes under the series' name and keeps its line breaks, and screen readers hear it in "
+                    + "the point's name.\n"
+                    + "- The chart writes every point's text as it draws, so the tooltip needs nothing from the server "
+                    + "as it moves.\n"
+                    + "- The data table still writes the values.", typeof(ChartTooltipExample)),
                 new("click", "Handling clicks on a point", "`OnPointClick` is raised with the item, the series' name "
                     + "and the value when the user clicks or taps a point, or presses Enter or Space while it has "
                     + "focus. A click on the plot picks the bar under the pointer, or else the nearest point at that "
@@ -1412,12 +1429,13 @@ public static class ExampleCatalog
                     + "band picks that band's point.", typeof(ChartClickExample)),
                 new("hide", "Hiding a series", "A chart with two or more series has a legend, and on an interactive "
                     + "page each of its entries is a button that hides or shows its series. The axis then fits the "
-                    + "series that show: here the shuttle starts hidden, and the axis grows to fit it once it "
-                    + "shows. A series keeps its color while others are hidden, and the data table keeps every "
-                    + "value. With every series hidden the plot reads \"Every series is hidden\", which "
-                    + "`Labels.AllHidden` rewords. `Hidden` on a series hides it from the start, and "
-                    + "`@bind-Hidden` tells the app when the user changes it. `CanHideSeries=\"false\"` leaves the "
-                    + "legend as plain text.", typeof(ChartHideExample)),
+                    + "series that show: here the shuttle starts hidden, and the axis grows to fit it once it shows. A "
+                    + "series keeps its color while others are hidden, and the data table keeps every value.\n\n"
+                    + "- `Hidden` on a series hides it from the start, and `@bind-Hidden` tells the app when the user "
+                    + "changes it.\n"
+                    + "- `CanHideSeries=\"false\"` leaves the legend as plain text.\n"
+                    + "- With every series hidden the plot reads \"Every series is hidden\", which `Labels.AllHidden` "
+                    + "rewords.", typeof(ChartHideExample)),
                 new("picture", "Saving as an image", "`ToPngAsync(width, height)` and `ToSvgAsync(width, height)` turn "
                     + "the chart into a picture that many pixels wide and high, for a report, an email or a slide, "
                     + "and `IBrowserService.DownloadAsync` saves it as a file. A picture's values can't be copied or "
@@ -1530,11 +1548,11 @@ public static class ExampleCatalog
                 "Every value is in a table under the chart, in a disclosure anyone can open, so nothing is only in "
                     + "the drawing. Its rows are the items and its columns the series. A zoomed chart's table holds "
                     + "the items in view, and the text after its zoom buttons says what part is shown.",
-                "On a zoomable chart the buttons do with a click or a tap what a drag or the wheel does, and the "
-                    + "keys do it from the plot. A button that can't act is marked disabled and keeps its tab stop. "
-                    + "Ctrl with the wheel over the plot zooms the chart, not the page, and Ctrl with + still zooms "
-                    + "the page. A finger's drag along the plot moves the chart, sideways or down a horizontal one, "
-                    + "and a drag across it scrolls the page.",
+                "On a zoomable chart the buttons do with a click or a tap what a drag or the wheel does, and the keys "
+                    + "do it from the plot. A button that can't act is marked disabled and keeps its tab stop.",
+                "Ctrl with the wheel over the plot zooms the chart, not the page, and Ctrl with + still zooms the "
+                    + "page. A finger's drag along the plot moves the chart, sideways or down a horizontal one, and a "
+                    + "drag across it scrolls the page.",
                 "A reference line's or band's text, such as \"Flood warning: 70 cm\", is read after the "
                     + "drawing, and every reference is in a list after the data table, inside its disclosure. A "
                     + "reference that isn't drawn, such as one beyond an end the axis was given or at a place the "
@@ -1551,11 +1569,11 @@ public static class ExampleCatalog
                     + "hides it wherever focus is, and a dialog around the chart stays open for that press, unless "
                     + "a field being edited in the dialog takes the key first. Without `TooltipText`, everything it "
                     + "shows is in the data table too.",
-                "A click or a tap anywhere over a place picks a point there, so on an even scale no target is "
-                    + "smaller than the place is wide, or tall on a horizontal chart. In a stack of areas, it "
-                    + "picks the point of the band it is inside. On a continuous scale an item's target is the "
-                    + "stretch nearer to it than to its neighbors, so items close together are hard to tell apart "
-                    + "with a pointer; the arrow keys still reach each one.",
+                "A click or a tap anywhere over a place picks a point there, so on an even scale no target is smaller "
+                    + "than the place is wide, or tall on a horizontal chart. In a stack of areas, it picks the point "
+                    + "of the band it is inside.",
+                "On a continuous scale an item's target is the stretch nearer to it than to its neighbors, so items "
+                    + "close together are hard to tell apart with a pointer; the arrow keys still reach each one.",
                 "The eight series colors each have 3:1 contrast against the surface in both themes, and colors next "
                     + "to each other in the order stay easy to tell apart for people with red-green color blindness.",
                 "A series past the eighth has the color of the series eight before it, and is dashed or outlined, in "
@@ -1571,13 +1589,16 @@ public static class ExampleCatalog
                 "A hidden series' legend entry is struck through as well as dimmed, so it doesn't differ by color "
                     + "alone. Its button reads as not pressed, and in a legend without buttons \"(hidden)\" "
                     + "follows its name for screen readers, which `Labels.Hidden` rewords.",
-                "In forced-colors mode, such as Windows high contrast, every mark is drawn in the system's text "
-                    + "color. Lines differ by their dashes, and bars by being filled, hollow, dashed or dotted, with "
-                    + "the legend's keys drawn the same way. There are four of each, so a fifth series of a kind "
-                    + "looks like the first. An area keeps its line, dashed as a line's is, and loses its fill, so "
-                    + "it looks like a line there. Scatter series keep their four shapes, the ring drawn in "
-                    + "outline, and a fifth scatter series looks like the first. A reference line keeps its dashes, "
-                    + "and a reference band has a dotted outline in place of its tint.",
+                "In forced-colors mode, such as Windows high contrast, every mark is drawn in the system's text color, "
+                    + "and the legend's keys are drawn the same way:\n\n"
+                    + "- Lines differ by their dashes. An area keeps its line, dashed as a line's is, and loses its "
+                    + "fill, so it looks like a line there.\n"
+                    + "- Bars differ by being filled, hollow, dashed or dotted.\n"
+                    + "- Scatter series keep their four shapes, the ring drawn in outline.\n"
+                    + "- There are four line styles, four bar styles and four shapes, so a fifth series of a kind "
+                    + "looks like the first.\n"
+                    + "- A reference line keeps its dashes, and a reference band has a dotted outline in place of its "
+                    + "tint.",
                 "A tone is a color and nothing more. The legend names a series that has one, and a mark with a tone "
                     + "of its own differs from the rest of its series only by color, so in forced-colors mode it "
                     + "looks like them. What it marks has to be plain from the values and from text beside the "
@@ -1660,11 +1681,13 @@ public static class ExampleCatalog
                     + "[More than eight series](components/chart#many-series) shows. A series inside an `@if` that "
                     + "shows later goes last, in the legend and the table too. Past four or five series a chart is "
                     + "hard to read; show fewer, or several small charts."),
-                new("In the light theme some tones are close to a series color: info to the first series' blue, "
-                    + "warning to the second's amber and success to the fourth's green, and primary may be too, "
-                    + "depending on the app's primary color. Beside that series, or as an item's tone in it, such "
-                    + "a tone is hard to tell from the series' own color: pick another tone, or give the series a "
-                    + "`Color`. Danger is clear of the first two series colors, the ones most charts use.")
+                new("In the light theme some tones are close to a series color. Beside that series, or as an item's "
+                    + "tone in it, such a tone is hard to tell from the series' own color: pick another tone, or give "
+                    + "the series a `Color`.\n\n"
+                    + "- Info is close to the first series' blue, warning to the second's amber and success to the "
+                    + "fourth's green.\n"
+                    + "- Primary may be close to one too, depending on the app's primary color.\n"
+                    + "- Danger is clear of the first two series colors, the ones most charts use.")
                     { Pitfall = true },
                 new("A line or an area drawn without markers, as one of more than 30 points is, shows no item's "
                     + "tone: an `ItemTone` colors markers, never a stretch of the line.") { Pitfall = true },
@@ -1701,11 +1724,12 @@ public static class ExampleCatalog
                     + "give every name a line, names are left out evenly so the rest don't overlap; give a chart "
                     + "of many items more `Height` to name them all.") { Pitfall = true },
                 new("A reference on the value axis runs up a horizontal chart, and one along the items runs up an "
-                    + "upright chart. When a reference runs up the plot, a line's text is at the plot's bottom and "
-                    + "a band's at its top, and past the middle of the plot the text ends at the reference. A line "
-                    + "beyond an end that `TbYAxis` sets isn't drawn, and a band is cut off there; both stay in the "
-                    + "list under the data table, as every reference does while all the series are hidden. "
-                    + "`Labels.ReferenceLine` and `Labels.ReferenceBand` reword what is written for them."),
+                    + "upright chart. `Labels.ReferenceLine` and `Labels.ReferenceBand` reword what is written for "
+                    + "them.\n\n"
+                    + "- When a reference runs up the plot, a line's text is at the plot's bottom and a band's at its "
+                    + "top. Past the middle of the plot, the text ends at the reference.\n"
+                    + "- A line beyond an end that `TbYAxis` sets isn't drawn, and a band is cut off there. Both stay "
+                    + "in the list under the data table, as every reference does while all the series are hidden."),
                 new("A reference has no tooltip and takes no key: its name and values are text over the plot "
                     + "and in the list under the data table, written as the data table writes values."),
                 new("With `ChartStacking.Percent` the axis runs over shares, so a reference's value is a share "
@@ -1746,20 +1770,22 @@ public static class ExampleCatalog
                     + "at one place. Show values on one series of such a chart.") { Pitfall = true },
                 new("With `ChartStacking.Percent` a label writes the value, as the data table does, not its share "
                     + "of the total."),
-                new("Zooming in stops at a view twice as wide as the room between the closest two items, and at "
-                    + "least four days or four whole numbers wide for `DateOnly` or whole-number items, so a move by "
-                    + "a quarter of it moves by at least one day or number. A view people choose never reaches past "
-                    + "the scale's ends: the first and last items, or `Min` and `Max` where they lie beyond them. "
-                    + "When they choose all of the scale, `View` goes back to null. An app's `View` is shown as "
-                    + "given."),
+                new("Zooming in stops at a view twice as wide as the room between the closest two items. For "
+                    + "`DateOnly` or whole-number items it's also at least four days or four whole numbers wide, so a "
+                    + "move by a quarter of it moves by at least one day or number.\n\n"
+                    + "- A view people choose never reaches past the scale's ends: the first and last items, or `Min` "
+                    + "and `Max` where they lie beyond them.\n"
+                    + "- When they choose all of the scale, `View` goes back to null.\n"
+                    + "- An app's `View` is shown as given."),
                 new("A chart whose items have fewer than two different X values has no zoom buttons and doesn't "
                     + "zoom."),
-                new("A zoomed line or area runs on to the plot's edges, toward the items just outside the view, "
-                    + "when the items are given in order along the scale; a stepped line keeps the value of the item "
-                    + "before each edge. The tooltip, the keys and the data table keep to the items in view. With the "
-                    + "items out of order, a line starts and ends at its first and last items in view. A stack of "
-                    + "areas runs on to an edge only where each of its areas has a value just outside it with the same "
-                    + "sign as inside, and not when it stacks to percent."),
+                new("A zoomed line or area runs on to the plot's edges, toward the items just outside the view, when "
+                    + "the items are given in order along the scale. The tooltip, the keys and the data table keep to "
+                    + "the items in view.\n\n"
+                    + "- A stepped line keeps the value of the item before each edge.\n"
+                    + "- With the items out of order, a line starts and ends at its first and last items in view.\n"
+                    + "- A stack of areas runs on to an edge only where each of its areas has a value just outside it "
+                    + "with the same sign as inside, and not when it stacks to percent."),
                 new("Where items are spread unevenly, a view can fall between them. The chart then says it has no "
                     + "data, and its buttons stay to move along or show all."),
                 new("Only Ctrl with the wheel zooms; the wheel alone scrolls the page, as over any other content, "
@@ -1767,11 +1793,12 @@ public static class ExampleCatalog
                 new("`TbXAxis` throws when it is `Zoomable` with a scale that isn't `Continuous`, and when its "
                     + "`View` has a `From` that isn't before its `To`. The chart throws for a `View` of dates on a "
                     + "scale of numbers, or of numbers on a scale of dates."),
-                new("On a logarithmic axis a value of zero or below has no place: a line has a gap there, as in "
-                    + "the example's month without downloads, a bar or a reference line isn't drawn, and the data "
-                    + "table still writes it. Bars and areas rise from the axis's low end, which for bars is the "
-                    + "power of ten just below the lowest value, so the lowest bar has some height. Stacking to "
-                    + "percent throws, and so does a `Min` or a `Max` of zero or below."),
+                new("On a logarithmic axis a value of zero or below has no place: a line has a gap there, as in the "
+                    + "example's month without downloads, a bar or a reference line isn't drawn, and the data table "
+                    + "still writes it.\n\n"
+                    + "- Bars and areas rise from the axis's low end, which for bars is the power of ten just below "
+                    + "the lowest value, so the lowest bar has some height.\n"
+                    + "- Stacking to percent throws, and so does a `Min` or a `Max` of zero or below."),
                 new("A reference throws when it has no `Name`; when it has a value that isn't finite, a band's "
                     + "`From` not below its `To`, neither or both of a value and a place, or only one of a band's "
                     + "two values or places; when its place on a continuous scale isn't a date on a scale of dates "
@@ -1920,12 +1947,13 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"hikers-by-month\"`, it counts `trailblazor.control.shown` as it "
-                    + "first renders, and `trailblazor.control.used` with the action `activate` and the input "
-                    + "`keyboard` or `pointer` each time a point is clicked or chosen with Enter or Space, when the "
-                    + "chart has an `OnPointClick`. A legend button counts the action `hide` or `show`, and a zoomable "
-                    + "chart counts `zoom`, with the input `keyboard` or `pointer`, each time its buttons, keys, a "
-                    + "drag or the wheel change what it shows. "
-                    + "Moving over the chart or between its points isn't counted, and what it shows is never recorded.",
+                    + "first renders, and `trailblazor.control.used` with one of these actions:\n\n"
+                    + "- `activate`, each time a point is clicked or chosen with Enter or Space, when the chart has an "
+                    + "`OnPointClick`, with the input `keyboard` or `pointer`.\n"
+                    + "- `hide` or `show`, for a legend button.\n"
+                    + "- `zoom`, each time a zoomable chart's buttons, keys, a drag or the wheel change what it shows, "
+                    + "with the input `keyboard` or `pointer`.\n\nMoving over the chart or between its points isn't "
+                    + "counted, and what it shows is never recorded.",
             ],
         },
         new("pie-chart", "Pie chart", ExampleCategory.Content,
@@ -1952,10 +1980,10 @@ public static class ExampleCatalog
             [
                 new("basic", "Pie", "`Items` is the list the chart draws, a slice for each item, clockwise from the "
                     + "top in the order given. `Label` says what each item is called, and `Value` gives its amount, "
-                    + "which can be any number type. A slice's angle is its value's share of the total. The legend "
-                    + "names each slice and gives its share, and `Title` names the chart and shows above it. On an "
-                    + "interactive page, a tooltip shows the value and the share of the slice the pointer is over, "
-                    + "and the arrow keys move between the slices.", typeof(PieChartExample)),
+                    + "which can be any number type. A slice's angle is its value's share of the total.\n\n`Title` "
+                    + "names the chart and shows above it, and the legend names each slice and gives its share. On an "
+                    + "interactive page, a tooltip shows the value and the share of the slice the pointer is over, and "
+                    + "the arrow keys move between the slices.", typeof(PieChartExample)),
                 new("donut", "Donut", "`Donut` leaves a hole in the middle, and `CenterText` shows there, such as the "
                     + "total and what it counts. Each line is centered, the first larger and in bold, and a picture "
                     + "of the chart writes them too. For markup, put it inside the component instead; a picture "
@@ -2331,11 +2359,13 @@ public static class ExampleCatalog
                     + "`0'%'`, applied in the current culture. `Label` is the text under the dial, and it names the "
                     + "gauge.", typeof(GaugeExample)),
                 new("ranges", "Ranges", "A `TbGaugeRange` marks a part of the scale: a band along the dial, and a "
-                    + "`Name` shown under the value while the value is in the range. Each range runs from the end "
-                    + "of the range below it to its `To`, and one without a `To` runs to `Max`, whatever order they "
-                    + "are written in. The band has the range's `Tone`, and the filled part takes it while the "
-                    + "value is in the range; a range without a `Tone` has a neutral band and leaves the filled "
-                    + "part its own tone. Move the slider to see the range change.", typeof(GaugeRangesExample)),
+                    + "`Name` shown under the value while the value is in the range. Move the slider to see the range "
+                    + "change.\n\n"
+                    + "- Each range runs from the end of the range below it to its `To`, and one without a `To` runs "
+                    + "to `Max`, whatever order they are written in.\n"
+                    + "- The band has the range's `Tone`, and the filled part takes it while the value is in the "
+                    + "range. A range without a `Tone` has a neutral band and leaves the filled part its own "
+                    + "tone.", typeof(GaugeRangesExample)),
                 new("ends", "Ends and format", "`Min` and `Max` set the scale, and `ShowEnds` writes them under the "
                     + "dial's two ends in the value's `Format`. A value below `Min` or above `Max` is drawn at that "
                     + "end, and its text still says the value: the summit here is colder than its dial goes.",
@@ -2481,11 +2511,12 @@ public static class ExampleCatalog
                     + "here `0'%'`, applied in the current culture. `Label` is the text above the bar's start, and "
                     + "it names the gauge. The bar is as wide as the room it has.", typeof(LinearGaugeExample)),
                 new("ranges", "Ranges", "A `TbGaugeRange` marks a part of the scale: a band under the bar, and a "
-                    + "`Name` shown after the value while the value is in the range. Each range runs from the end "
-                    + "of the range below it to its `To`, and one without a `To` runs to `Max`, whatever order they "
-                    + "are written in. The band has the range's `Tone`, and the filled part takes it while the "
-                    + "value is in the range; a range without a `Tone` has a neutral band and leaves the filled "
-                    + "part its own tone. Move the slider to see the range change.",
+                    + "`Name` shown after the value while the value is in the range. Move the slider to see the range "
+                    + "change.\n\n"
+                    + "- Each range runs from the end of the range below it to its `To`, and one without a `To` runs "
+                    + "to `Max`, whatever order they are written in.\n"
+                    + "- The band has the range's `Tone`, and the filled part takes it while the value is in the "
+                    + "range. A range without a `Tone` has a neutral band and leaves the filled part its own tone.",
                     typeof(LinearGaugeRangesExample)),
                 new("target", "Target", "`Target` draws a mark across the bar at a value to reach or to stay "
                     + "under, and screen readers hear it after the value, as in \"310, target 400\", in the "
@@ -2642,13 +2673,14 @@ public static class ExampleCatalog
                     + "an earlier period, written with `DeltaFormat`, which defaults to a percent (`0.#%`): 0.12 "
                     + "shows as 12%, with an arrow up or down. `DeltaLabel` says what it's measured against, and "
                     + "screen readers hear \"up 12% from last month\".", typeof(StatisticExample)),
-                new("change", "Change and tone", "A rise is in the success tone and a fall in the danger tone. "
-                    + "`HigherIsBetter=\"false\"` swaps them for a figure people want lower, such as rescue calls. "
-                    + "Set `DeltaFormat` to another .NET number format, such as `N0` for a change in the value's own "
-                    + "units, so a change of 12 shows as 12, not 1200%. The arrow gives the direction, so the format's "
-                    + "plus signs are left out. "
-                    + "A change that its format writes as zero shows no arrow and is neutral, and `DeltaTone` sets "
-                    + "the tone itself, here neutral for the snow, which is neither good nor bad.",
+                new("change", "Change and tone", "A rise is in the success tone and a fall in the danger tone. The "
+                    + "arrow gives the direction, so the format's plus signs are left out, and a change that its "
+                    + "format writes as zero shows no arrow and is neutral.\n\n"
+                    + "- `HigherIsBetter=\"false\"` swaps the tones for a figure people want lower, such as rescue "
+                    + "calls.\n"
+                    + "- `DeltaTone` sets the tone itself, here neutral for the snow, which is neither good nor bad.\n"
+                    + "- `DeltaFormat` takes another .NET number format, such as `N0` for a change in the value's own "
+                    + "units, so a change of 12 shows as 12, not 1200%.",
                     typeof(StatisticChangeExample)),
                 new("format", "Format, culture and text", "`Format` is a .NET number format for the value, here "
                     + "`C0` for whole dollars, and `Culture` the culture both formats write in, here US English "
@@ -3793,12 +3825,13 @@ public static class ExampleCatalog
                     + "and printing. The viewer fills its container, so give it or its container a height.\n\n"
                     + "- Only the pages near the view are drawn, so a long document scrolls smoothly.\n"
                     + "- The viewer's height includes the toolbar, which wraps onto more rows on a narrow screen, and "
-                    + "the find bar while it's open, so the pages get what's left. Without a height, the pages are "
-                    + "`--tb-pdf-viewer-min-height` tall, 300 pixels by default, below the toolbar; to keep the pages "
-                    + "one height on any screen, leave the height unset and set that property, as in "
-                    + "`style=\"--tb-pdf-viewer-min-height: 480px\"`. Most examples here are `min(85vh, 60rem)` tall, "
-                    + "so most of a page shows at Fit width; the printing example is 480 pixels, as a viewer in a "
-                    + "card might be.\n"
+                    + "the find bar while it's open, so the pages get what's left. Most examples here are `min(85vh, "
+                    + "60rem)` tall, so most of a page shows at Fit width; the printing example is 480 pixels, as a "
+                    + "viewer in a card might be.\n"
+                    + "- Without a height, the pages are `--tb-pdf-viewer-min-height` "
+                    + "tall, 300 pixels by default, below the toolbar. To keep the pages one height on any screen, "
+                    + "leave the height unset and set that property, as in `style=\"--tb-pdf-viewer-min-height: "
+                    + "480px\"`.\n"
                     + "- `PageColors=\"PdfPageColors.Theme\"` has the pages go dark with the app's theme, as in most "
                     + "examples here; see [Dark pages](components/pdf-viewer#dark-pages).\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
@@ -3863,10 +3896,11 @@ public static class ExampleCatalog
                     + "pointer, so regions under the rest of its rectangle stay reachable.\n"
                     + "- `Guides` draws lines inside a region at fractions of its width or height, such as a table's "
                     + "column and row separators: `Guides = [new(PdfGuideAxis.Vertical, 0.25)]` puts one a quarter of "
-                    + "the way across. They're part of the region, so they move and resize with it during a drag, "
-                    + "before `OnRegionsChanged` reports it, where separate decorative regions would jump only at the "
-                    + "drop. The table on page 2 here has two. A fraction outside 0 to 1 throws an "
+                    + "the way across. The table on page 2 here has two. A fraction outside 0 to 1 throws an "
                     + "`ArgumentOutOfRangeException` as the guide is created.\n"
+                    + "- Guides are part of the region, so they move and resize with it during a drag, before "
+                    + "`OnRegionsChanged` reports it, where separate "
+                    + "decorative regions would jump only at the drop.\n"
                     + "- Guides are drawn in the region's `Color` and `BorderWidth` and their own `LineStyle`, "
                     + "which high contrast modes keep. They take no pointer input, screen readers skip them, and they "
                     + "turn with the page, so give fractions of the unrotated rectangle. A line region doesn't draw "
@@ -4438,16 +4472,18 @@ public static class ExampleCatalog
                     + "included. The pages keep the document's own colors unless `PageColors` or the Dark pages button "
                     + "changes them. In a right-to-left page, the toolbar and the find bar follow the page's direction "
                     + "and the document area stays left to right, since a PDF's pages are fixed shapes."),
-                new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
-                    + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height` for the pages' height when the "
-                    + "viewer has no height of its own (300px), set on the viewer or a container, "
-                    + "`--tb-pdf-viewer-padding` for the "
-                    + "space around the pages, `--tb-pdf-page-shadow`, `--tb-pdf-dark-paper` and "
-                    + "`--tb-pdf-dark-text` for dark pages, the `--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, "
-                    + "`--tb-pdf-handle-color` and `--tb-pdf-handle-fill` for the selected region's handles, "
-                    + "`--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's icon, and the `--tb-pdf-match-color` and "
-                    + "`--tb-pdf-current-match-*` highlights. `RegionStyle` styles every region, a region takes "
-                    + "`CssClass` and `Style` of its own, and drawn regions take `PdfDrawDefaults.Style`."),
+                new("To restyle one viewer, give it a `class` or `style`, and set its own custom properties on it or "
+                    + "on a container:\n\n| Custom property | What it sets |\n| `--tb-pdf-viewer-background` | The "
+                    + "background |\n| `--tb-pdf-viewer-min-height` | The pages' height when the viewer has no height "
+                    + "of its own, 300px by default |\n| `--tb-pdf-viewer-padding` | The space around the pages |\n| "
+                    + "`--tb-pdf-page-shadow` | The pages' shadow |\n| `--tb-pdf-dark-paper`, `--tb-pdf-dark-text` | "
+                    + "The paper and text of dark pages |\n| `--tb-pdf-region-*`, `--tb-pdf-selection-*` | Regions, "
+                    + "and the outline of the selected one |\n| `--tb-pdf-handle-color`, `--tb-pdf-handle-fill` | The "
+                    + "selected region's "
+                    + "handles |\n| `--tb-pdf-note-color`, `--tb-pdf-note-border` | A note's icon |\n| "
+                    + "`--tb-pdf-match-color`, `--tb-pdf-current-match-*` | The highlights of what the find bar finds "
+                    + "|\n\n`RegionStyle` styles every region, a region takes `CssClass` and `Style` of its own, and "
+                    + "drawn regions take `PdfDrawDefaults.Style`."),
             ],
             Target = new("region", "Trail guide"),
             Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar", "tb-pdf-search"],
@@ -5047,12 +5083,13 @@ public static class ExampleCatalog
                     + "button's name, and slot content adds to it only if it has text of its own.",
                     typeof(ButtonIconExample)),
                 new("busy", "Busy while the click handler runs", "A button is busy by itself while the task its "
-                    + "`OnClick` returned is still running: it ignores clicks and stays focusable, and after 200 "
-                    + "milliseconds shows its spinner for at least 400, so a quick click doesn't flash it. Await the "
-                    + "work in `OnClick`, and no flag is needed. `BusyWhileRunning=\"false\"` turns this off for a "
-                    + "button whose presses should all count, such as a stepper. In `AddTrailblazor`, "
-                    + "`options.Buttons.BusyWhileRunning` sets it for the app, and `options.Busy.ShowDelay` and "
-                    + "`Minimum` the timing. Toggles and links are never busy this way.\n\n"
+                    + "`OnClick` returned is still running, so await the work in `OnClick`, and no flag is needed. It "
+                    + "ignores clicks and stays focusable, and after 200 milliseconds shows its spinner for at least "
+                    + "400, so a quick click doesn't flash it. Toggles and links are never busy this way.\n\n"
+                    + "- `BusyWhileRunning=\"false\"` turns this off for a button whose presses should all count, such "
+                    + "as a stepper.\n"
+                    + "- In `AddTrailblazor`, `options.Buttons.BusyWhileRunning` sets it for the app, and "
+                    + "`options.Busy.ShowDelay` and `Minimum` the timing.\n\n"
                     + "While a dialog that `OnClick` opened is open, no spinner shows behind it, but clicks are still "
                     + "ignored; for a non-modal window, turn `BusyWhileRunning` off.", typeof(ButtonBusyExample)),
                 new("cooldown", "Cooldown", "`Cooldown` makes the button ignore clicks for that long after its "
@@ -5096,11 +5133,12 @@ public static class ExampleCatalog
                     + "also shows when a disabled button group turns the button off, or a disabled form turns off its "
                     + "submit or reset button.", typeof(ButtonDisabledExample)),
                 new("links", "Links", "`Href` renders a link drawn as a button. A disabled one has no `href`, so it "
-                    + "can't be followed. `ForceLoad` loads the address as a whole new page, as it does on a "
+                    + "can't be followed.\n\n"
+                    + "- `ForceLoad` loads the address as a whole new page, as it does on a "
                     + "[link](components/link#force-load); here it reloads this page. Use it for a page outside the "
-                    + "app or one that must start afresh, such as signing out. A busy button doesn't load it. `NewTab` "
-                    + "opens the address in a new tab and tells screen readers so, and `NewTabHint` changes what "
-                    + "they hear.",
+                    + "app or one that must start afresh, such as signing out. A busy button doesn't load it.\n"
+                    + "- `NewTab` opens the address in a new tab and tells screen readers so, and `NewTabHint` changes "
+                    + "what they hear.",
                     typeof(ButtonLinkExample)),
                 new("toggle", "Toggle", "`@bind-Pressed` makes the button a toggle that stays pressed. Keep its text "
                     + "the same when it is pressed, so the state isn't announced twice. If the text has to change, use "
@@ -5975,12 +6013,11 @@ public static class ExampleCatalog
                     + "choose, and with `Multiple` when it takes several. `Extract` answers with one of the texts, in "
                     + "any letter case, or with one on each line for a field that takes several. A text that is none "
                     + "of them is skipped."),
-                new("In a field that takes several, the options named replace the offered ones chosen before. A "
-                    + "chosen value that wasn't offered, such as a disabled option's or one that no option has, stays "
-                    + "chosen, ahead of those named. A multiple tree select, and a transfer list that isn't "
-                    + "`Reorderable`, instead keep their items' order, with a chosen value that has no item last. In a "
-                    + "multiple tree select, the tree's own rules for what its value holds take precedence over "
-                    + "these."),
+                new("In a field that takes several, the options named replace the offered ones chosen before. A chosen "
+                    + "value that wasn't offered, such as a disabled option's or one that no option has, stays chosen, "
+                    + "ahead of those named.\n\nA multiple tree select, and a transfer list that isn't `Reorderable`, "
+                    + "instead keep their items' order, with a chosen value that has no item last. In a multiple tree "
+                    + "select, the tree's own rules for what its value holds take precedence over these."),
                 new("Smart paste names an option by its plain text: a `TbOption`'s `Text`, or the text it shows when "
                     + "it has no content of its own; an item's `ItemText`, or its value's text; and the `Text` of a "
                     + "`TbRadio` or a `TbCheckboxItem`."),
@@ -6408,12 +6445,12 @@ public static class ExampleCatalog
             Notes =
             [
                 new("A swatch shows its palette's colors once the palette's CSS is on the page, as it is for a "
-                    + "built-in palette and for a seeded one in `ThemeSettings.Palettes`, which `TbThemeHead` writes. "
-                    + "A seeded palette that isn't listed there shows the page's colors in its swatch until it's "
-                    + "chosen, so list it in `ThemeSettings.Palettes`, or render a `TbPaletteStyle` for it, with the "
-                    + "page's `Nonce` when it has a Content Security Policy, as "
-                    + "[a palette from seed colors](guides/theming#seeded-palette) shows. The picker can't render one "
-                    + "itself, since it doesn't know the page's nonce."),
+                    + "built-in palette and for a seeded one in `ThemeSettings.Palettes`, which `TbThemeHead` "
+                    + "writes.\n\nA seeded palette that isn't listed there shows the page's colors in its swatch until "
+                    + "it's chosen. List it in `ThemeSettings.Palettes`, or render a `TbPaletteStyle` for it, with the "
+                    + "page's `Nonce` when it has a Content Security Policy, as [a palette from seed "
+                    + "colors](guides/theming#seeded-palette) shows. The picker can't render one itself, since it "
+                    + "doesn't know the page's nonce."),
                 new("The groups sit side by side and wrap onto more lines when there's no room."),
                 new("With `Palettes` or `ShowDensity`, `Class`, `Style` and other attributes go on a `tb-theme-picker` "
                     + "element that holds the groups, and `AriaLabel` names only the modes' group. Without them, they "
@@ -6486,13 +6523,15 @@ public static class ExampleCatalog
                     + "`IconOnly` leaves the text to a tooltip. A disabled one with a `DisabledReason`, such as "
                     + "the \"Share the album\" button here, says why it's off, as a [button](components/button#disabled) "
                     + "does, and the arrow keys still reach it.", typeof(RibbonButtonsExample)),
-                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a "
-                    + "`TbRibbonButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside the "
-                    + "name. Screen readers hear the description as the button's description, and the keys through "
-                    + "`aria-keyshortcuts`. A button with a `Label` it shows has its name in a tooltip only when it "
-                    + "has one of them. While the button is off, its `DisabledReason` takes the description's place, "
-                    + "as on the trash button until a stop is added. `Shortcut` doesn't listen for the keys, so pair "
-                    + "it with a [hotkey](components/hotkeys) that does, as this ribbon does. Try Alt+Shift+N.\n\n"
+                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a `TbRibbonButton` "
+                    + "does to its tooltip, under its name, and `Shortcut` shows its keys beside the name. Screen "
+                    + "readers hear the description as the button's description, and the keys through "
+                    + "`aria-keyshortcuts`. `Shortcut` doesn't listen for the keys, so pair it with a "
+                    + "[hotkey](components/hotkeys) that does, as this ribbon does. Try Alt+Shift+N.\n\n"
+                    + "- A button that shows its `Label` has its name in a tooltip only when it has a `Description` or "
+                    + "a `Shortcut`.\n"
+                    + "- While the button is off, its `DisabledReason` takes the description's place, as on the trash "
+                    + "button until a stop is added.\n\n"
                     + "A `Disabled` `TbRibbonTab` can have a `DisabledReason` too, as the Elevation tab does until the "
                     + "route has two stops. The arrow keys then stop on the tab so the reason can be found, but people "
                     + "can't select it.\n\n"
@@ -6538,12 +6577,13 @@ public static class ExampleCatalog
                     + "into.\n\n"
                     + "This ribbon sits in a narrow box, so its Gear group has collapsed.",
                     typeof(RibbonKeyTipsExample)),
-                new("context", "Contextual tabs", "`Context` names what a tab belongs to, for a tab that "
-                    + "shows only while something is selected in the app, such as a table. Add and remove the tab "
-                    + "with an `@if`. It is drawn in an accent color with a line above it, both set by "
-                    + "`--tb-ribbon-context-color`, and it is announced when it appears. When it goes away while "
-                    + "selected, the ribbon goes back to the tab selected before it. Here the app also selects the "
-                    + "table's first tab as the table is selected, through `ActiveKey`.",
+                new("context", "Contextual tabs", "`Context` names what a tab belongs to, for a tab that shows only "
+                    + "while something is selected in the app, such as a table. Add and remove the tab with an `@if`. "
+                    + "It is announced when it appears, and drawn in an accent color with a line above it, both set by "
+                    + "`--tb-ribbon-context-color`.\n\nWhen the tab goes away while selected, the ribbon goes back to "
+                    + "the "
+                    + "tab selected before it. Here the app also selects the table's first tab as the table is "
+                    + "selected, through `ActiveKey`.",
                     typeof(RibbonContextTabsExample)),
             ],
             Api =
@@ -6715,12 +6755,13 @@ public static class ExampleCatalog
                     + "bind `Collapsed` and set it from a [hotkey](components/hotkeys) of your own."),
                 new("An `id` on a `TbRibbonTab` goes on its tab, the button people click, while `Class`, `Style` and "
                     + "other attributes go on its panel, around its commands."),
-                new("When the selected tab goes away, the ribbon selects the tab that was selected before it, and "
-                    + "not the tab beside it as plain tabs do. With `ActiveKey` it reports that tab's key through "
-                    + "`ActiveKeyChanged`, and with `ActiveIndex` its place through `ActiveIndexChanged`. A disabled "
-                    + "tab is passed over. When no other tab has been selected yet, the ribbon selects the tab "
-                    + "beside it, or no tab at all when bound by `ActiveKey`. Focus on the tab that went away moves "
-                    + "to the tab selected in its place, or to the tab beside it when no tab is selected."),
+                new("When the selected tab goes away, the ribbon selects the tab that was selected before it, and not "
+                    + "the tab beside it as plain tabs do. A disabled tab is passed over. When no other tab has been "
+                    + "selected yet, the ribbon selects the tab beside the one that went away, or no tab at all when "
+                    + "bound by `ActiveKey`.\n\nWith "
+                    + "`ActiveKey` the ribbon reports the new tab's key through `ActiveKeyChanged`, and with "
+                    + "`ActiveIndex` its place through `ActiveIndexChanged`. Focus on the tab that went away moves to "
+                    + "the tab selected in its place, or to the tab beside it when no tab is selected."),
                 new("Key tips go to the ribbon that has focus, the innermost when one ribbon is inside another, or "
                     + "else to the first ribbon on the page that has any. A ribbon inside another, as in a dialog "
                     + "written in one of its groups, has key tips of its own, so its keys can't clash with the outer "
@@ -6748,12 +6789,13 @@ public static class ExampleCatalog
             Blocks = ["tb-ribbon", "tb-tabs"],
             DataParts =
             [
-                new("ribbon", "The ribbon, around its tabs and their commands, with `data-collapsed` while it is "
-                    + "collapsed to its tabs, `data-peek` while a tab's commands then show over the page, "
-                    + "`data-key-tips` while key tips show, with `tabs` or `commands` for their level, and "
-                    + "`data-static` on a static page. Its `data-key-tip-label` holds the words for the key tips' "
-                    + "descriptions, and its script adds a hidden `<div>` with their texts as the ribbon's last "
-                    + "child. A control with a key tip has `data-key-tip`, and "
+                new("ribbon", "The ribbon, around its tabs and their commands. Its attributes:\n\n"
+                    + "- `data-collapsed` while it is collapsed to its tabs, and `data-peek` while a tab's commands "
+                    + "then show over the page.\n"
+                    + "- `data-key-tips` while key tips show, with `tabs` or `commands` for their level.\n"
+                    + "- `data-key-tip-label`, the words for the key tips' descriptions. The ribbon's script adds a "
+                    + "hidden `<div>` with the descriptions' texts as its last child.\n"
+                    + "- `data-static` on a static page.\n\nA control with a key tip has `data-key-tip`, and "
                     + "`data-key-tip-shown` while its badge shows. A tab with a `Context` has the class "
                     + "`tb-ribbon__context-tab`."),
                 new("collapse", "The button that collapses the ribbon to its tabs, with `Collapsible`."),
@@ -6855,8 +6897,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, how long a ribbon button's `OnClick` took is recorded in "
                     + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
-                    + "exception's type. " + TimedClicks + " A control chosen by its key tip is timed as a keyboard "
-                    + "click.",
+                    + "exception's type.",
+                TimedClicks + " A control chosen by its key tip is timed as a keyboard click.",
                 "A `TbRibbonTab` with a `TelemetryName` is timed as a tab is, under `TbTab`.",
             ],
         },
@@ -6893,13 +6935,14 @@ public static class ExampleCatalog
                     + "- A disabled icon button with a `DisabledReason`, such as the Share notes button here, shows "
                     + "its name and the reason in one tooltip, and in the menu the reason is its item's description.",
                     typeof(ToolbarExample)),
-                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a "
-                    + "`TbToolbarButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside "
-                    + "the name. Screen readers hear the description as the button's description, and the keys "
-                    + "through `aria-keyshortcuts`. A text button shows its name in a tooltip only when it has one of "
-                    + "them. While the button is disabled, its `DisabledReason` takes the description's place. A button "
-                    + "that moves into the overflow menu keeps both. `Shortcut` doesn't listen for the keys, so pair "
-                    + "it with a [hotkey](components/hotkeys) that does, as this toolbar does. Try Alt+Shift+P.\n\n"
+                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a `TbToolbarButton` "
+                    + "does to its tooltip, under its name, and `Shortcut` shows its keys beside the name. Screen "
+                    + "readers hear the description as the button's description, and the keys through "
+                    + "`aria-keyshortcuts`. `Shortcut` doesn't listen for the keys, so pair it with a "
+                    + "[hotkey](components/hotkeys) that does, as this toolbar does. Try Alt+Shift+P.\n\n"
+                    + "- A text button shows its name in a tooltip only when it has a `Description` or a `Shortcut`.\n"
+                    + "- While the button is disabled, its `DisabledReason` takes the description's place.\n"
+                    + "- A button that moves into the overflow menu keeps its description and shortcut.\n\n"
                     + "Don't wrap a toolbar button in a `TbTooltip`: where the button has a tooltip of its own, with "
                     + "an `Icon`, a `Description`, a `Shortcut` or a reason it's off, the outer one never shows, yet "
                     + "screen readers still read it. Use `Description` and `Shortcut` instead.",
@@ -6973,14 +7016,14 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "A `TbToolbarButton` with a `TelemetryName`, such as `\"notes-bold\"`, counts "
-                    + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` each time it "
-                    + "is chosen, in the row or in the overflow menu. Uses in the row are tagged "
-                    + "`trailblazor.component` `TbButton`, or `TbIconButton` for an icon-only button. Uses from the "
-                    + "overflow menu are tagged `TbMenuItem`, or `TbMenuCheckboxItem` for a toggle. "
-                    + "A press in the row on a disabled button with a "
-                    + "`DisabledReason` counts as `trailblazor.control.used` with the action `press_off`; its "
-                    + "item in the overflow menu counts nothing. A click in the row that the button ignores because "
-                    + "its last one is still running counts with the action `ignore_busy`.",
+                    + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` each time it is "
+                    + "chosen, in the row or in the overflow menu. Uses in the row are tagged `trailblazor.component` "
+                    + "`TbButton`, or `TbIconButton` for an icon-only button. Uses from the overflow menu are tagged "
+                    + "`TbMenuItem`, or `TbMenuCheckboxItem` for a toggle.",
+                "A press in the row on a disabled button with a `DisabledReason` counts as `trailblazor.control.used` "
+                    + "with the action `press_off`; its item in the overflow menu counts nothing. A click in the row "
+                    + "that the button ignores because its last one is still running counts with the action "
+                    + "`ignore_busy`.",
                 "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` "
                     + "with the action `click`, in the row or from the overflow menu. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
@@ -7047,9 +7090,9 @@ public static class ExampleCatalog
                 new("between-items", "Between items", "`OnInsert` runs when the divider's button is pressed, and the "
                     + "app adds the item. The button shows when the pointer rests on the line or the button has "
                     + "keyboard focus, and stays in view on a touch screen, which can't hover, along with a light "
-                    + "line. It takes up its space whether it shows or not, so the list doesn't jump. A disabled "
-                    + "divider's button and line show dimmed. `AlwaysVisible` shows the line and the button at rest, "
-                    + "as on the first divider here.",
+                    + "line. It takes up its space whether it shows or not, so the list doesn't jump.\n\n"
+                    + "`AlwaysVisible` shows the line and the button at rest, as on the first divider here. A disabled "
+                    + "divider's button and line show dimmed.",
                     typeof(InsertDividerExample)),
             ],
             Api = [typeof(TbInsertDivider)],
@@ -7121,11 +7164,11 @@ public static class ExampleCatalog
                     + "spreads them along it, and `Wrap` lets them move onto a new line when they don't fit.",
                     typeof(StackRowExample)),
                 new("grow", "Filling the remaining space", "Wrap an item in a `TbStackItem` with `Grow` to give it the "
-                    + "room the others leave, such as a field beside its buttons. A grown item can also shrink below "
-                    + "its content's width, so a long value is cut off rather than pushing the row wider, and an "
-                    + "empty select still fills the room rather than shrinking to almost nothing. In a stack that "
-                    + "`Wrap`s, it keeps its content's width, so the row wraps first. For empty space, use a "
-                    + "[spacer](components/spacer).", typeof(StackGrowExample)),
+                    + "room the others leave, such as a field beside its buttons. For empty space, use a "
+                    + "[spacer](components/spacer).\n\nA grown item can also shrink below its content's width, so a "
+                    + "long value is cut off rather than pushing the row wider, and an empty select still fills the "
+                    + "room rather than shrinking to almost nothing. In a stack that `Wrap`s, it keeps its content's "
+                    + "width, so the row wraps first.", typeof(StackGrowExample)),
                 new("responsive", "Column to row", "`RowFrom` keeps the items in a column on narrow screens and lays "
                     + "them in a row from a breakpoint. It goes by the window's width, unless an element around the "
                     + "stack has the [`tb-own-breakpoints` class](guides/spacing#own-breakpoints). The reading order "
@@ -7393,10 +7436,10 @@ public static class ExampleCatalog
                 + "resize them, and tabs that drag from group to group. Each panel keeps its state while it's "
                 + "hidden or moved, and the dock can remember the arrangement.")
         {
-            RightToLeftKeys = "Left and Right move between tabs, and move a separator, the way they point: Left goes "
-                + "to the next tab and grows the first group, now on the right. On a window's Move button they move "
-                + "the window the way they point, and on its grip Left makes the window wider. On a slid-out panel's "
-                + "inner edge they move the edge the way they point, so Left grows a panel that slid out from the "
+            RightToLeftKeys = "Left and Right work the way they point. Between tabs, Left goes to the next tab. On a "
+                + "separator, Left grows the first group, now on the right. On a window's Move button they move the "
+                + "window, and on its grip Left makes the window wider. On a slid-out panel's inner edge, Left grows a "
+                + "panel that slid out from the "
                 + "start strip, now on the right.",
             FullWidth = true,
             WhenToUse =
@@ -7449,13 +7492,14 @@ public static class ExampleCatalog
                     + "locked layout).",
                     typeof(DockManagerDragExample)),
                 new("moving-from-code", "Moving panels from code", "`DockLayout.Move(panel, target, position)` gives "
-                    + "back a layout with a panel beside another one, for the app to set as `Layout`: "
-                    + "`DockPosition.Before` or `After` makes it a tab next to the target's and shows it, and "
-                    + "`Start`, `End`, `Top` or `Bottom` gives it a new group on that side of the target's group, "
-                    + "with half of the group's space. `MoveToEdge(panel, edge)` gives it a new group along an "
-                    + "edge of the dock, which takes a quarter of the dock, or all of it when nothing else is "
-                    + "docked. `MoveToEdge(panel, edge, 30)` gives it 30% of the dock instead. A moved panel keeps "
-                    + "its content.", typeof(DockManagerMoveExample)),
+                    + "back a layout with a panel beside another one, for the app to set as `Layout`. A moved panel "
+                    + "keeps its content.\n\n"
+                    + "- `DockPosition.Before` or `After` makes it a tab next to the target's and shows it.\n"
+                    + "- `Start`, `End`, `Top` or `Bottom` gives it a new group on that side of the target's group, "
+                    + "with half of the group's space.\n"
+                    + "- `MoveToEdge(panel, edge)` gives it a new group along an edge of the dock, which takes a "
+                    + "quarter of the dock, or all of it when nothing else is docked. `MoveToEdge(panel, edge, 30)` "
+                    + "gives it 30% of the dock instead.", typeof(DockManagerMoveExample)),
                 new("showing-from-code", "Showing a panel from code", "`FocusPanelAsync(panel)` on the dock, through "
                     + "`@ref`, shows a panel wherever it is, even closed, and moves the focus into it, as a Find "
                     + "command does. The focus goes to the control marked `autofocus`, such as a field with "
@@ -7480,18 +7524,19 @@ public static class ExampleCatalog
                     + "- `Restore()` gives back one in which every group shows.\n"
                     + "- `Maximized` is the group that fills the dock, or null.", typeof(DockManagerMaximizeExample)),
                 new("locked", "A locked layout", "`Locked` keeps the panels where they are, for a kiosk, for people "
-                    + "who must not lose a panel, or for a workspace that is still loading: the menus offer no Move, "
+                    + "who must not lose a panel, or for a workspace that is still loading. The menus offer no Move, "
                     + "New group, Auto-hide, Open in new window, Float or Dock, and tabs and strip buttons don't drag. "
-                    + "Selecting a tab, the separators, Maximize, Close and moving a floating window still work, and so "
-                    + "do the app's own layout changes. A group whose menu would be empty shows no menu and no tab "
-                    + "menu.", typeof(DockManagerLockExample)),
-                new("active-panel", "The active panel", "`@bind-ActivePanel` holds the id of the showing panel of "
-                    + "the group that people last pressed or focused, for a command such as Save to act on, as the "
-                    + "button above the dock does. It follows that group as the dock shows it: when another of its "
-                    + "tabs shows, such as Gear beside Route, that tab's panel is the active one, and when the active "
-                    + "panel closes or moves to a strip, its group's showing panel takes its place. It's null until "
-                    + "people use a group, and again when its group's last panel closes. Setting it makes the showing "
-                    + "panel of that panel's group the active one, and changes neither the layout nor the focus.",
+                    + "A group whose menu would be empty shows no menu and no tab menu.\n\nSelecting a tab, the "
+                    + "separators, Maximize, Close and moving a floating window still work, and so do the app's own "
+                    + "layout changes.", typeof(DockManagerLockExample)),
+                new("active-panel", "The active panel", "`@bind-ActivePanel` holds the id of the showing panel of the "
+                    + "group that people last pressed or focused, for a command such as Save to act on, as the button "
+                    + "above the dock does. Setting it makes the showing panel of that panel's group the active one, "
+                    + "and changes neither the layout nor the focus.\n\n"
+                    + "- When another of the group's tabs shows, such as Gear beside Route, that tab's panel is the "
+                    + "active one.\n"
+                    + "- When the active panel closes or moves to a strip, its group's showing panel takes its place.\n"
+                    + "- It's null until people use a group, and again when its group's last panel closes.",
                     typeof(DockManagerActiveExample)),
                 new("floating", "Floating windows", "Float in a panel's menus takes it out of its group into a window "
                     + "that floats above the docked groups, inside the dock. In a window that holds other panels too, "
@@ -7623,12 +7668,13 @@ public static class ExampleCatalog
                     typeof(DockManagerReopenExample)),
                 new("short-lived", "Panels the app adds and removes", "`KeepWindowFor` sets how long a panel's browser "
                     + "window stays open after the app takes the panel away while it shows there, as when a task's "
-                    + "form is done. Meanwhile the window says that the panel isn't open. When "
-                    + "the app makes the panel again, it shows in that window, with no click. The time runs only "
-                    + "while the panel is away, and starts over each time the panel goes. The kept window closes "
-                    + "when its time is up, when the user closes it, or when the page goes away, and the panel "
-                    + "then shows where it was docked when the app makes it again. `Timeout.InfiniteTimeSpan` "
-                    + "keeps the window until it is closed.", typeof(DockManagerKeepWindowExample)),
+                    + "form is done. Meanwhile the window says that the panel isn't open. When the app makes the panel "
+                    + "again, it shows in that window, with no click.\n\n"
+                    + "- The time runs only while the panel is away, and starts over each time the panel goes.\n"
+                    + "- The kept window closes when its time is up, when the user closes it, or when the page goes "
+                    + "away. The panel then shows where it was docked when the app makes it again.\n"
+                    + "- `Timeout.InfiniteTimeSpan` keeps the window until it is closed.",
+                    typeof(DockManagerKeepWindowExample)),
                 new("auto-hide", "Auto-hide strips", "Auto-hide in a panel's menus puts the panel away on a strip "
                     + "along an edge of the dock, where only a button with its title shows. The button slides the "
                     + "panel out over the dock, along that edge and a quarter of the dock deep unless its `Size` says "
@@ -7705,19 +7751,20 @@ public static class ExampleCatalog
                     + "`EmptyContent` shows when every panel is closed. A panel "
                     + "with `Closable=\"false\"` has no mark and stays open, as the Map panel does under Panels and "
                     + "their layout.", typeof(DockManagerCloseExample)),
-                new("unsaved", "Unsaved changes", "`Modified` marks a panel that holds unsaved changes: its tab "
-                    + "shows a dot, which gives way to the close mark while the pointer or the keyboard focus is "
-                    + "on the tab. A panel in a window of its own shows the dot on its button in the page's away row "
-                    + "and on its window's return button. `CanClose` is asked before the user closes the panel, by "
-                    + "any route, and returning false keeps it open, with its content and the focus as they were. "
-                    + "Change the entry and close its tab to be asked. The app's own `Layout.Close` isn't asked.",
+                new("unsaved", "Unsaved changes", "`Modified` marks a panel that holds unsaved changes: its tab shows "
+                    + "a dot, which gives way to the close mark while the pointer or the keyboard focus is on the tab. "
+                    + "A panel in a window of its own shows the dot on its button in the page's away row and on its "
+                    + "window's return button. Change the entry and close its tab to be asked before it closes.\n\n"
+                    + "`CanClose` is asked before the user closes the panel, by any route, and returning false keeps "
+                    + "it open, with its content and the focus as they were. The app's own `Layout.Close` isn't asked.",
                     typeof(DockManagerUnsavedExample)),
                 new("keeping-in-view", "Keeping a panel in view", "`KeepInView` keeps a panel that shows from being "
-                    + "covered by what the user does, such as while it holds an edit to finish. The tabs and menu "
-                    + "items that would cover it, close it or put it away on a strip are disabled, unless they open a "
-                    + "browser window, while it can still be resized, moved, floated or opened in a window of its "
-                    + "own. The app's own changes to `Layout` aren't limited. Choose Rename here, then try to show "
-                    + "Packing or fill the dock with the map.\n\n"
+                    + "covered by what the user does, such as while it holds an edit to finish. Choose Rename here, "
+                    + "then try to show Packing or fill the dock with the map.\n\n"
+                    + "- The tabs and menu items that would cover it, close it or put it away on a strip are disabled, "
+                    + "unless they open a browser window.\n"
+                    + "- The panel can still be resized, moved, floated or opened in a window of its own.\n"
+                    + "- The app's own changes to `Layout` aren't limited.\n\n"
                     + "Pair it with a [focus scope](components/focus-scope) that blocks but allows the dock's tabs, "
                     + "as here: a covered scope holds nothing, so without `KeepInView` a double click on the Map tab "
                     + "would lift the block.",
@@ -7744,12 +7791,12 @@ public static class ExampleCatalog
                     + "goes to that control, as in Start here. Any other panel is a tab stop itself, so its text "
                     + "can be reached, as Packing list is. `FocusablePanels` set to `Always` makes every showing "
                     + "panel a tab stop, and `Never` none.", typeof(DockManagerPanelStopsExample)),
-                new("many", "Many panels and long titles", "A row with more tabs than fit scrolls sideways and "
-                    + "fades at each side that has tabs past it, and the showing tab is brought into view. Go to tab, "
-                    + "in the group's menu and each tab's, lists every tab of the group, to show one that has "
-                    + "scrolled away. A long title is cut short. `Icon` puts an icon before a tab's title, and "
-                    + "`TabEnd` puts a count or a status dot after it, as on Mammals. That content is part of the "
-                    + "tab's name, but the panel, the menus and the testing helpers still go by the title.",
+                new("many", "Many panels and long titles", "A row with more tabs than fit scrolls sideways and fades "
+                    + "at each side that has tabs past it, and the showing tab is brought into view. Go to tab, in the "
+                    + "group's menu and each tab's, lists every tab of the group, to show one that has scrolled away. "
+                    + "A long title is cut short.\n\n`Icon` puts an icon before a tab's title, and `TabEnd` puts a "
+                    + "count or a status dot after it, as on Mammals. That content is part of the tab's name, but the "
+                    + "panel, the menus and the testing helpers still go by the title.",
                     typeof(DockManagerManyExample)),
                 new("panel-width", "Layouts that follow a panel", "Give a panel the `tb-own-breakpoints` class, and "
                     + "[grid](components/grid) spans, a stack's `RowFrom` and `TbHide` in it follow the panel's width "
@@ -7863,20 +7910,22 @@ public static class ExampleCatalog
                 "The button beside the menu of a group that fills the dock is named \"Restore\".",
                 "A floating window's tab list is named \"Floating panel group\" followed by its number, which "
                     + "counts on from the docked groups.",
-                "The dock's `Labels` replaces these words, the items of the menus and what is said after a move, "
-                    + "with `{0}` for the number or the title. Two take both: `GroupItem` has `{0}` for a group's "
-                    + "number and `{1}` for its showing panel's title, and `Moved` has `{0}` for the moved panel's "
-                    + "title and `{1}` for its group's number. `Maximized`, which is said when a group fills the "
-                    + "dock, has `{0}` for the group's number, and `Restored` is said when every group shows again. "
-                    + "`FloatingGroup` has `{0}` for a window's number, and `Floated`, which is said when a panel "
-                    + "ends up in a window, has `{0}` for the panel's title.",
+                "The dock's `Labels` replaces these words, the items of the menus and what is said after a move:\n\n| "
+                    + "Label | When it's used | `{0}` | `{1}` |\n| `GroupItem` | Names a group in a menu | The group's "
+                    + "number | Its showing panel's title |\n| `Moved` | Said after a move | The moved panel's title | "
+                    + "Its group's number |\n| `Maximized` | Said when a group fills the dock | The group's number | "
+                    + "None |\n| `Restored` | Said when every group shows again | None | None |\n| `FloatingGroup` | "
+                    + "Names a window's tab list | The window's number | None |\n| `Floated` | Said when a panel ends "
+                    + "up in a window | The panel's title | None |",
                 "A window's Move button is named \"Move the Notes window\", with the title of the window's showing "
-                    + "panel, and its grip \"Resize the Notes window\". `Labels.MoveWindow` and `ResizeWindow` "
-                    + "replace those, with `{0}` for the title. `MoveWindowHint` and `ResizeWindowHint` replace the "
-                    + "descriptions that mention the arrow keys, and `Left`, `Right`, `Up`, `Down`, `Wider`, "
-                    + "`Narrower`, `Taller` and `Shorter` replace the menus' items. `MovedWindow` and `ResizedWindow` "
-                    + "replace what is said after a window moves or is resized, with `{0}` and `{1}` for the two "
-                    + "percents.",
+                    + "panel, and its grip \"Resize the Notes window\". These labels replace the words for a "
+                    + "window:\n\n"
+                    + "- `Labels.MoveWindow` and `ResizeWindow`, the two names, with `{0}` for the title.\n"
+                    + "- `MoveWindowHint` and `ResizeWindowHint`, the descriptions that mention the arrow keys.\n"
+                    + "- `Left`, `Right`, `Up`, `Down`, `Wider`, `Narrower`, `Taller` and `Shorter`, the menus' "
+                    + "items.\n"
+                    + "- `MovedWindow` and `ResizedWindow`, what is said after a window moves or is resized, with "
+                    + "`{0}` and `{1}` for the two percents.",
                 "A slid-out panel's inner edge is named like a separator between groups, \"Resize Notes\", and its "
                     + "grip's button \"Size of Notes\", both with the panel's title. `Labels.Resize`, `SizeMenu`, "
                     + "`Larger` and `Smaller` replace those and the grip's two menu items.",
@@ -7885,13 +7934,15 @@ public static class ExampleCatalog
                     + "\"Auto-hidden panel\". `Labels.Strip` replaces the strip's name, with `{0}` for the edge's "
                     + "words, `RevealedGroup` the tab list's, `AutoHide` the submenu's, and `AutoHidden` what is "
                     + "said when a panel is put away, with `{0}` for its title.",
-                "A panel in a browser window of its own is a `region` named by its title, which is the window's "
-                    + "title too, and the button that brings it back is named \"Return to the dock\". "
-                    + "`Labels.PopOut` and `Return` replace the menu item and the button, `PoppedOut`, `Returned`, "
-                    + "`PopOutBlocked` and `PopOutLapsed` what is said, each with `{0}` for the panel's title, and "
-                    + "`ConnectionLost` the notice a window shows while the page has lost its connection. "
-                    + "`EmptyWindow` replaces what a window says while it is kept for a panel that is away, with "
-                    + "`{0}` for the panel's title.",
+                "A panel in a browser window of its own is a `region` named by its title, which is the window's title "
+                    + "too, and the button that brings it back is named \"Return to the dock\". These labels replace "
+                    + "the words:\n\n"
+                    + "- `Labels.PopOut` and `Return`, the menu item and the button.\n"
+                    + "- `PoppedOut`, `Returned`, `PopOutBlocked` and `PopOutLapsed`, what is said, each with `{0}` "
+                    + "for the panel's title.\n"
+                    + "- `ConnectionLost`, the notice a window shows while the page has lost its connection.\n"
+                    + "- `EmptyWindow`, what a window says while it is kept for a panel that is away, also with `{0}` "
+                    + "for the panel's title.",
                 "The buttons for the panels that are in windows of their own sit in a `group` named \"Panels in "
                     + "their own windows\". Each is named by its panel's title and described as \"In its own "
                     + "browser window\", and its menu has Show its window and Return to the dock. `Labels.Away`, "
@@ -7906,14 +7957,14 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "On a tab, screen readers say its title, that it's a tab, whether it's selected and its place "
-                    + "among the group's tabs. A panel's `TabEnd` follows the title, as in \"Mammals 2 new, tab\". "
-                    + "A closable tab adds \"Press Delete to close\". A panel with "
-                    + "`Modified` adds \"Unsaved changes\", on its tab before that hint, and on its strip button. In "
-                    + "a window of its own, it's said on the panel's button in the away row, after \"In its own "
-                    + "browser window\", and on its window's return button. A panel that `ReopenWindows` opens in a "
-                    + "window adds \"Opens in its own browser window\" first, on its tab, its strip button and its "
-                    + "button above the dock.",
+                "On a tab, screen readers say its title, that it's a tab, whether it's selected and its place among "
+                    + "the group's tabs. A panel's `TabEnd` follows the title, as in \"Mammals 2 new, tab\". A "
+                    + "closable tab adds \"Press Delete to close\".",
+                "A panel with `Modified` adds \"Unsaved changes\", on its tab before the Delete hint, and on its strip "
+                    + "button. In a window of its own, it's said on the panel's button in the away row, after \"In its "
+                    + "own browser window\", and on its window's return button.",
+                "A panel that `ReopenWindows` opens in a window adds \"Opens in its own browser window\" first, on its "
+                    + "tab, its strip button and its button above the dock.",
                 "Screen readers say that a tab or strip button that would take a panel with `KeepInView` out of view is "
                     + "unavailable.",
                 "After a panel moves, from a menu or a dropped tab or strip button, screen readers hear where it went, "
@@ -7936,10 +7987,11 @@ public static class ExampleCatalog
                     + "\"Auto-hidden panel\". A strip's button has `aria-expanded`, so on the button screen readers "
                     + "hear whether its panel is out.",
                 "When a panel opens in a browser window of its own, screen readers hear \"Notes opened in a new "
-                    + "window.\" once the panel is there, and \"Notes is back in the dock.\" when it returns. When the "
-                    + "browser refuses the window, they hear \"The browser blocked the new window for Notes.\" When "
-                    + "the window opened and then closed because the page took more than ten seconds to answer the "
-                    + "click, as on a slow connection, they hear \"The new window for Notes closed before the panel was ready. "
+                    + "window.\" once the panel is there, and \"Notes is back in the dock.\" when it returns. When it "
+                    + "can't open:\n\n"
+                    + "- The browser refused the window: \"The browser blocked the new window for Notes.\"\n"
+                    + "- The window opened and then closed because the page took more than ten seconds to answer the "
+                    + "click, as on a slow connection: \"The new window for Notes closed before the panel was ready. "
                     + "Try again.\"",
                 "While the page has lost its connection to the server, screen readers in a panel's own browser "
                     + "window hear \"The page lost its connection to the server. This panel works again when the "
@@ -7992,9 +8044,9 @@ public static class ExampleCatalog
                     + "docks it, floats it, or sends it to a group or to another strip (WCAG 2.5.7).",
                 "A slid-out panel resizes without a drag too: its inner edge is a focusable `separator` that the arrow "
                     + "keys move, and a Tab stop after the panel. The two steps in its grip's menu make the panel "
-                    + "larger or smaller by 10% of the dock, the single-pointer alternative to dragging (WCAG 2.5.7). "
-                    + "Like a separator's grip, this one stays out of the tab order, and it shows while the pointer is "
-                    + "on the edge and always where the main pointer is a finger.",
+                    + "larger or smaller by 10% of the dock, the single-pointer alternative to dragging (WCAG 2.5.7).",
+                "Like a separator's grip, a slid-out panel's grip stays out of the tab order. It shows while the "
+                    + "pointer is on the edge, and always where the main pointer is a finger.",
                 "A window moves and resizes without a drag: its Move button and its grip each have the arrow keys "
                     + "and a menu of single steps (WCAG 2.5.7). Both are stops for the Tab key: the Move button "
                     + "starts the window's row, before its tabs, and the grip comes after the window's panel.",
@@ -8003,13 +8055,13 @@ public static class ExampleCatalog
                     + "can't be focused or read. After Maximize or Restore, focus is in the group's row, on its "
                     + "showing tab or on the group's menu button; when what held the focus is now covered, the "
                     + "showing tab takes it.",
-                "Open in new window is a menu item, so nothing needs a drag. The new window takes the focus, on "
-                    + "the panel, and the panel's Return button is the first stop for the Tab key in the panel. "
-                    + "Return leaves the focus on the panel's tab in the dock; closing the window leaves it to the "
-                    + "browser. While a panel is away it has no tab in the dock, so closing the dock's last tab gives "
-                    + "the focus to the dock itself. While the page has lost its connection, everything in a panel's "
-                    + "window but the notice is `inert`, and when the connection is back the focus returns to where "
-                    + "it was.",
+                "Open in new window is a menu item, so nothing needs a drag. The new window takes the focus, on the "
+                    + "panel, and the panel's Return button is the first stop for the Tab key in the panel. Return "
+                    + "leaves the focus on the panel's tab in the dock; closing the window leaves it to the browser.",
+                "While a panel is away it has no tab in the dock, so closing the dock's last tab gives the focus to "
+                    + "the dock itself.",
+                "While the page has lost its connection, everything in a panel's window but the notice is `inert`, and "
+                    + "when the connection is back the focus returns to where it was.",
                 "Tab and screen readers meet the groups in reading order, and still do after the layout changes.",
                 "In a compact dock, the docked panels' tabs are one `tablist`, named \"Panel group 1\", and one "
                     + "stop for the Tab key. When the dock turns compact, or wide again, a tab that holds the focus "
@@ -8039,10 +8091,11 @@ public static class ExampleCatalog
                     + "pointer is a finger, as on a phone or a tablet.",
                 "A separator's grip stays out of the tab order, since the separator's keys do the same as its menu.",
                 "A step that has nowhere left to go shows as disabled (`aria-disabled`) when its menu opens, so the "
-                    + "limit is known before the step is chosen: Larger or Smaller for a separator or a slid-out "
-                    + "panel's edge at its limit, and a window's steps toward an edge of the dock it is already "
-                    + "against, or that would make it smaller than the smallest it may be. A step that can go part "
-                    + "of the way stays on and goes that far.",
+                    + "limit is known before the step is chosen:\n\n"
+                    + "- Larger or Smaller, for a separator or a slid-out panel's edge at its limit.\n"
+                    + "- A window's steps toward an edge of the dock it is already against, or that would make it "
+                    + "smaller than the smallest it may be.\n\nA step that can go part of the way stays on and goes "
+                    + "that far.",
                 "Tabs, close marks, menu buttons, the Restore button, a window's Move button and the grips work "
                     + "with a tap, and each is at least a 24px target.",
                 "In forced colors, the showing tab's line, a focused separator, the mark for a dragged tab, the "
@@ -8186,11 +8239,12 @@ public static class ExampleCatalog
                 new("The app's toasts show in the window the user is working in, the one their last key, press or "
                     + "focus was in, so a toast that follows a click or a key in a panel's window shows there. The "
                     + "toasts go back to the page when that window closes or the user works on the page again."),
-                new("A dialog, and what is built on one, such as a drawer, opens in the window the user is working "
-                    + "in, so one asked for from a panel in a window of its own opens there, with the focus inside, "
-                    + "and gives the focus back there when it closes. A dialog written inside the panel goes with it "
-                    + "to its window and back and stays open. If a window closes while a dialog is open in it, the "
-                    + "dialog comes back to the page, still open."),
+                new("A dialog, and what is built on one, such as a drawer, opens in the window the user is working in. "
+                    + "One asked for from a panel in a window of its own opens there, with the focus inside, and gives "
+                    + "the focus back there when it closes.\n\n"
+                    + "- A dialog written inside the panel goes with it to its window and back and stays open.\n"
+                    + "- If a window closes while a dialog is open in it, the dialog comes back to the page, still "
+                    + "open."),
                 new("A modal dialog blocks every window of the app. While it is open the other windows dim and take "
                     + "no input, and a press or a key in one of them brings the modal there, along with the dialog "
                     + "it is written inside, if any, and does nothing else. A modal behind it stays where it is "
@@ -8257,11 +8311,11 @@ public static class ExampleCatalog
                     + "isn't an instance of the page's `HTMLElement`, so `instanceof` checks against it fail.")
                     { Pitfall = true },
                 new("The events Blazor has handlers for, the library's own, `selectionchange` and `visibilitychange` "
-                    + "are sent on from the window to the page; others, and custom events of your own, aren't. An "
-                    + "event on an element reaches the page's root element and then its `document`, as on the page, so "
-                    + "a listener on the page's `<body>` doesn't hear it. If a listener in the window called "
-                    + "`preventDefault` on it, it arrives with its default prevented, and any properties listeners "
-                    + "there set on an event go with it.") { Pitfall = true },
+                    + "are sent on from the window to the page; others, and custom events of your own, aren't.\n\n"
+                    + "- An event on an element reaches the page's root element and then its `document`, as on the "
+                    + "page, so a listener on the page's `<body>` doesn't hear it.\n"
+                    + "- If a listener in the window called `preventDefault` on it, it arrives with its default "
+                    + "prevented, and any properties listeners there set on an event go with it.") { Pitfall = true },
                 new("A listener on the page that calls `preventDefault` on an event from the window prevents it in "
                     + "the window too, except `wheel`, `mousewheel`, `touchstart` and `touchmove`, which the window "
                     + "hears passively, as a page's document does.") { Pitfall = true },
@@ -8330,11 +8384,13 @@ public static class ExampleCatalog
                     + "tabs are past that side of a row that scrolls."),
                 new("group-menu", "The menu after a group's tabs, which moves, floats, docks, auto-hides or closes the "
                     + "group's showing panel, maximizes or restores the group and, with `AllowPopOut`, opens the panel "
-                    + "in a browser window of its own. Its items carry `data-move` (`back`, `forward`, `pop-out`, "
-                    + "`keep-docked`, `float`, `dock`, `maximize`, `restore` or `close`), `data-move-group` with a group's "
-                    + "number, or `data-move-beside`, `data-move-edge` or `data-move-hide` with `start`, `end`, `top` "
-                    + "or `bottom`. Go to tab lists the group's tabs, each item with `data-go-to` holding its panel's "
-                    + "`Id`. A locked dock leaves out the moves, and the menu itself when nothing is left."),
+                    + "in a browser window of its own. A locked dock leaves out the moves, and the menu itself when "
+                    + "nothing is left. Its items carry one of:\n\n"
+                    + "- `data-move`: `back`, `forward`, `pop-out`, `keep-docked`, `float`, `dock`, `maximize`, "
+                    + "`restore` or `close`.\n"
+                    + "- `data-move-group`: a group's number.\n"
+                    + "- `data-move-beside`, `data-move-edge` or `data-move-hide`: `start`, `end`, `top` or `bottom`.\n"
+                    + "- `data-go-to`: the `Id` of the panel an item under Go to tab shows."),
                 new("tab", "One panel's tab, with `data-panel` holding the panel's `Id`, `data-dragging` while it is "
                     + "dragged, and `data-pop` while pressing it opens the panel's browser window."),
                 new("opens-in-window", "The icon on the tab or strip button of a panel that opens in a browser window "
@@ -8346,13 +8402,15 @@ public static class ExampleCatalog
                 new("close-selected", "The unseen button over the close mark of a group's showing panel."),
                 new("modified", "The dot on the tab, strip button, away row button or return button of a panel "
                     + "with `Modified`. That tab or button also gets `data-modified`."),
-                new("panel", "One panel's content, with `data-panel` holding its `Id`. A hidden one is `inert`. "
-                    + "`data-dock-group` holds the number of its group's row. One in a floating window has "
-                    + "`data-floating`, the class `tb-dock__panel--floating` and its window's `--tb-dock-z`. One "
-                    + "that is slid out from a strip has those too, plus `data-edge` and the class "
-                    + "`tb-dock__panel--revealed`. One that a strip keeps hidden has `data-floating`, the floating "
-                    + "class and `--tb-dock-z` but neither of those two, and its `data-dock-group` is the number a "
-                    + "slid-out panel's row takes."),
+                new("panel", "One panel's content, with `data-panel` holding its `Id` and `data-dock-group` the number "
+                    + "of its group's row. A hidden one is `inert`.\n\n"
+                    + "- In a floating window, it has `data-floating`, the class `tb-dock__panel--floating` and its "
+                    + "window's `--tb-dock-z`.\n"
+                    + "- Slid out from a strip, it has those too, plus `data-edge` and the class "
+                    + "`tb-dock__panel--revealed`.\n"
+                    + "- Kept hidden by a strip, it has `data-floating`, the floating class and `--tb-dock-z`, but no "
+                    + "`data-edge` and no revealed class, and its `data-dock-group` is the number a slid-out panel's "
+                    + "row takes."),
                 new("connection-lost", "The notice that covers a panel's own browser window while the page has "
                     + "lost its connection to the server, with the class `tb-dock__connection-lost` and the role "
                     + "`alert`. The dock's script adds it to that window's body and removes it. Its text is in a "
@@ -8360,13 +8418,12 @@ public static class ExampleCatalog
                 new("empty-window", "The line a panel's own browser window shows while it stays open without its "
                     + "panel, with the class `tb-dock__empty-window` and the role `status`. The dock's script adds "
                     + "it to that window's body, and it goes when the panel is back in the window."),
-                new("return-bar", "The bar across the top of the browser window that a panel shows in, with the "
-                    + "class `tb-dock__return-bar`. It is the panel's first child, fixed above the panel's box, so "
-                    + "it doesn't scroll with the panel or count toward its height. The panel has `data-popped`, "
-                    + "the class `tb-dock__panel--popped`, the role `region` and no `data-dock-group` from the "
-                    + "moment Open in new window is chosen, or the panel is pressed to open its window again, also "
-                    + "while it waits on the page, hidden, for its "
-                    + "window's style sheets."),
+                new("return-bar", "The bar across the top of the browser window that a panel shows in, with the class "
+                    + "`tb-dock__return-bar`. It is the panel's first child, fixed above the panel's box, so it "
+                    + "doesn't scroll with the panel or count toward its height.\n\nFrom the moment Open in new window "
+                    + "is chosen, or the panel is pressed to open its window again, the panel has `data-popped`, the "
+                    + "class `tb-dock__panel--popped`, the role `region` and no `data-dock-group`, also while it waits "
+                    + "on the page, hidden, for its window's style sheets."),
                 new("return", "The button in that bar, which brings the panel back to the dock."),
                 new("away", "The row of buttons for the panels that show in browser windows of their own, above "
                     + "the strips and the groups, with the class `tb-dock__away`. It is there only while a panel "
@@ -8384,11 +8441,13 @@ public static class ExampleCatalog
                 new("grip", "A separator's handle menu, on the middle of its line, or just above the middle of the "
                     + "line between a group and the one below it: its button drags the separator "
                     + "or opens the items that resize, which carry `data-step` (`larger` or `smaller`)."),
-                new("drop-mark", "The mark over the place where a dragged tab's or strip button's panel would land. "
-                    + "`data-show` is `line` for the line beside a tab and `box` for a group, half of one, a band "
-                    + "along the dock's edge, the whole dock when nothing is docked, or the window a panel would float "
-                    + "in. It is absent while nothing is dragged, and while a dragged tab or strip button is over a "
-                    + "strip, which is outlined instead, or over a place where a drop would change nothing."),
+                new("drop-mark", "The mark over the place where a dragged tab's or strip button's panel would land. It "
+                    + "has no `data-show` while nothing is dragged, while the drag is over a strip, which is outlined "
+                    + "instead, "
+                    + "and over a place where a drop would change nothing. Otherwise its `data-show` is one of:\n\n"
+                    + "- `line`: the line beside a tab.\n"
+                    + "- `box`: a group, half of one, a band along the dock's edge, the whole dock when nothing is "
+                    + "docked, or the window a panel would float in."),
                 new("empty", "What shows when no panel is docked or in a window, as when every panel is closed or on "
                     + "a strip."),
             ],
@@ -8677,13 +8736,14 @@ public static class ExampleCatalog
                 new("vertical", "Vertical", "`Vertical` puts the panes one above the other, still resizable. Its "
                     + "parent needs a set height.", typeof(SplitterVerticalExample)),
                 new("stacking", "Stacking when narrow", "`StackBelow` names a breakpoint, such as `Breakpoint.Sm` for "
-                    + "640px, and `Xs` never stacks. While the splitter itself is narrower than that, its panes go "
-                    + "one under the other, each at least as tall as what it holds, with a line where each separator "
-                    + "was, and a collapsed pane stays hidden. The splitter keeps the height it has, and scrolls "
-                    + "when its panes need more. The sizes people chose come back when it is wide again. A `Vertical` "
-                    + "splitter that is a pane's own child stacks with it, as in Sizes, limits and collapsing on a "
-                    + "phone, and a side-by-side one inside a pane takes its own `StackBelow`. Drag the frame's "
-                    + "corner here to see it happen.",
+                    + "640px; `Xs` never stacks. While the splitter itself is narrower than that, its panes go one "
+                    + "under the other, each at least as tall as what it holds, with a line where each separator was. "
+                    + "Drag the frame's corner here to see it happen.\n\n"
+                    + "- The splitter keeps the height it has, and scrolls when its panes need more.\n"
+                    + "- A collapsed pane stays hidden.\n"
+                    + "- The sizes people chose come back when it is wide again.\n"
+                    + "- A `Vertical` splitter that is a pane's own child stacks with it, as in Sizes, limits and "
+                    + "collapsing on a phone. A side-by-side one inside a pane takes its own `StackBelow`.",
                     typeof(SplitterStackExample)),
                 new("persistence", "Remembering the layout", "`PersistenceKey` saves the panes' sizes and collapsed "
                     + "state in the browser under that key, so the layout comes back. Use a key unique to "
@@ -8815,11 +8875,13 @@ public static class ExampleCatalog
             [
                 new("pan-and-zoom", "Pan and zoom", "Put the content inside at its own size. The buttons above the box "
                     + "zoom out and in by `ZoomStep`, and the menu between them fits the content's width or the whole "
-                    + "content, or shows it at its actual size. With focus on the box, + and - zoom and 0 goes back "
-                    + "to 100%, Ctrl with the wheel or a trackpad's pinch zooms around the pointer, a drag pans, and "
-                    + "two fingers pinch. A zoom stays between `MinZoom` and `MaxZoom`, and keeps the point under the "
-                    + "pointer, or at the box's center, where it was. Here `Fit=\"ViewportFit.Page\"` starts with the "
-                    + "whole map in view.", typeof(ViewportExample)),
+                    + "content, or shows it at its actual size. Here `Fit=\"ViewportFit.Page\"` starts with the whole "
+                    + "map in view.\n\n"
+                    + "- With focus on the box, + and - zoom and 0 goes back to 100%.\n"
+                    + "- Ctrl with the wheel or a trackpad's pinch zooms around the pointer, a drag pans, and two "
+                    + "fingers pinch.\n"
+                    + "- A zoom stays between `MinZoom` and `MaxZoom`, and keeps the point under the pointer, or at "
+                    + "the box's center, where it was.", typeof(ViewportExample)),
                 new("zoom-from-code", "Zoom from code", "`@bind-Zoom` and `@bind-Fit` read and set the zoom and the "
                     + "fit. A fit sets the zoom itself, again whenever the box or the content resizes, until the user "
                     + "zooms, which sets the fit back to `None`. `ShowControls=\"false\"` leaves the controls to the "
@@ -9118,34 +9180,35 @@ public static class ExampleCatalog
                     typeof(AppShellExample)),
                 new("aside", "Aside", "`Aside` holds a panel at the end of the page, such as filters, details or "
                     + "settings for what the page shows. Bind `AsideOpen` with `@bind-AsideOpen` and toggle it from a "
-                    + "button of your own, here the app bar's Filters button. On a wide window the aside sits beside "
-                    + "the page and narrows it; on a window narrower than the shell's `DrawerBelow`, 768px by default, "
-                    + "it opens in a drawer from the end instead. Narrowing the window past the breakpoint closes it, "
-                    + "so the drawer never opens over the page by itself. `Labels.Aside` names it.",
+                    + "button of your own, here the app bar's Filters button. `Labels.Aside` names it.\n\nOn a wide "
+                    + "window the aside sits beside the page and narrows it; on a window narrower than the shell's "
+                    + "`DrawerBelow`, 768px by default, it opens in a drawer from the end instead. Narrowing the "
+                    + "window past the breakpoint closes it, so the drawer never opens over the page by itself.",
                     typeof(AppShellAsideExample)),
                 new("drawer-below", "Drawer breakpoint", "`DrawerBelow` sets the window width below which the "
                     + "navigation and the aside open in drawers: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or "
                     + "`Xl` 1280px. From that width up they sit beside the page, and `Xs` keeps them there at every "
-                    + "width. Here it's `Lg`, for pages that need room beside the navigation. The window's width "
+                    + "width. Here it's `Lg`, for pages that need room beside the navigation.\n\nThe window's width "
                     + "decides, not the shell's, so the layout is right from the first paint, before the page is "
                     + "interactive. `Labels.Navigation` names the navigation, here after the app, \"Trail log\".",
                     typeof(AppShellDrawerBelowExample)),
-                new("bottom-navigation", "Bottom navigation", "`BottomNavigation` puts three to five of the app's "
-                    + "main pages in a bar along the bottom of a window narrower than `DrawerBelow`, as many phone "
-                    + "apps do, given as a `TbNavMenu` of `TbNavLink` items with icons. Each link shows its icon above "
-                    + "a short label and marks the current page, as in the menu. The bar is hidden on a wider window, "
-                    + "and the menu button still opens the whole `Navigation` in a drawer, which hides the bar while "
-                    + "it's open. `Labels.Navigation` names the bar as it names the navigation, here \"Pages\". Narrow "
-                    + "the window below 768px to see it here.",
+                new("bottom-navigation", "Bottom navigation", "`BottomNavigation` puts three to five of the app's main "
+                    + "pages in a bar along the bottom of a window narrower than `DrawerBelow`, as many phone apps do. "
+                    + "Give it a `TbNavMenu` of `TbNavLink` items with icons: each link shows its icon above a short "
+                    + "label and marks the current page, as in the menu. Narrow the window below 768px to see it "
+                    + "here.\n\nThe bar is hidden on a wider window. The menu button still opens the whole "
+                    + "`Navigation` in a drawer, which hides the bar while it's open. `Labels.Navigation` names the "
+                    + "bar as it names the navigation, here \"Pages\".",
                     typeof(AppShellBottomNavigationExample)),
                 new("top-navigation", "Top navigation", "`NavigationPosition=\"NavigationPosition.Top\"` moves the "
                     + "same `Navigation` into the `TbAppBar`, after its title, where the `TbNavMenu` lays its links in "
-                    + "a row. Each `TbNavGroup` opens its links in a popup below its button, and only one is open at a "
-                    + "time; Escape, a click elsewhere, focus leaving the group or following a link closes it. A group "
-                    + "holding the current page stays closed, and its button is marked instead, as Trips is while "
-                    + "Upcoming or Calendar is shown. On a window narrower than `DrawerBelow`, the navigation opens in a "
-                    + "drawer from the menu button as a column, as it does from beside the page, and `BottomNavigation` "
-                    + "still shows there.",
+                    + "a row.\n\n"
+                    + "- Each `TbNavGroup` opens its links in a popup below its button, and only one is open at a "
+                    + "time. Escape, a click elsewhere, focus leaving the group or following a link closes it.\n"
+                    + "- A group holding the current page stays closed, and its button is marked instead, as Trips is "
+                    + "while Upcoming or Calendar is shown.\n"
+                    + "- On a window narrower than `DrawerBelow`, the navigation opens in a drawer from the menu "
+                    + "button as a column, as it does from beside the page, and `BottomNavigation` still shows there.",
                     typeof(AppShellTopNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
@@ -9879,12 +9942,12 @@ public static class ExampleCatalog
                     + "it's dropped on it, offered in the handles' menus by its `Label`. Its own `Accepts` and "
                     + "`OnMove` answer for a move into it.",
                     typeof(SortableGroupExample)),
-                new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) with the "
-                    + "list's `MoveGroup` takes part like another list, so a job moves between the open list and "
-                    + "the crew's grid here. Drag it across, press Left or Right on a list item's handle, or choose "
-                    + "the other list from a handle's menu. The grid's `MoveListId` names it in `FromList` and "
-                    + "`ToList`, so the same `OnMove` applies every move, and the grid's `CanMove` keeps the crew to "
-                    + "ten hours. The list and the grid must have the same item type.", typeof(SortableGridExample)),
+                new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) with the list's "
+                    + "`MoveGroup` takes part like another list, so a job moves between the open list and the crew's "
+                    + "grid here. Drag it across, press Left or Right on a list item's handle, or choose the other "
+                    + "list from a handle's menu.\n\nThe grid's `MoveListId` names it in `FromList` and `ToList`, so "
+                    + "the same `OnMove` applies every move, and the grid's `CanMove` keeps the crew to ten hours. The "
+                    + "list and the grid must have the same item type.", typeof(SortableGridExample)),
                 new("row", "In a row", "`Row` lays the items out side by side, such as each day's stops here or a "
                     + "strip of photos. A row doesn't wrap, so put a long one in a box that scrolls sideways, as each "
                     + "day is here; a drag held near the box's start or end scrolls it.\n\n"
@@ -10144,11 +10207,12 @@ public static class ExampleCatalog
                     + "zone throws, since it names the zone in the lists' menus.",
                 "The item it holds has a handle, a menu button named \"Move\" followed by the item's `ItemLabel`, "
                     + "described as \"Enter opens a menu of moves.\"",
-                "`Labels` rewords the handle's name (with `{0}` for the item's text) and description, its menu's "
-                    + "Move to items (with `{0}` for the list's label), what is read out after a move into the zone "
-                    + "(`Moved`, with `{0}` for the item's text and `{1}` for the zone's label) and after its item "
-                    + "moves out to a sortable list or data grid (`MovedToList`, with `{0}` for the item's text, `{1}` "
-                    + "for its position there, `{2}` for the number of items there and `{3}` for that list's label).",
+                "`Labels` rewords the handle's name (with `{0}` for the item's text) and description, and its menu's "
+                    + "Move to items (with `{0}` for the list's label).",
+                "`Labels` also rewords what is read out after a move. `Moved` is for a move into the zone, with `{0}` "
+                    + "for the item's text and `{1}` for the zone's label. `MovedToList` is for a move out to a "
+                    + "sortable list or data grid, with `{0}` for the item's text, `{1}` for its position there, `{2}` "
+                    + "for the number of items there and `{3}` for that list's label.",
             ],
             Announcements =
             [
@@ -10266,13 +10330,13 @@ public static class ExampleCatalog
                     + "sides, and a `mask-image` draws the fade.",
                     typeof(KanbanExample)),
                 new("collapsing", "Collapsing columns", "`Collapsible` puts a button in each column's header that "
-                    + "collapses the column to a strip with its title and count, and opens it again. "
-                    + "`@bind-CollapsedColumns` holds the collapsed columns' ids, so your app can start with some "
-                    + "collapsed, as Past is here, or keep them in the user's settings; a one-way value has to be the "
-                    + "same collection on each render, or it resets the user's choices. A collapsed column shows no "
-                    + "cards and no `ColumnFooterTemplate`, so none can move into it until it's open, and a card's "
-                    + "Left and Right skip it. Here Ideas' footer adds an idea, and `CanMove` keeps a past event from "
-                    + "moving back, saying why.", typeof(KanbanCollapseExample)),
+                    + "collapses the column to a strip with its title and count, and opens it again. Here Ideas' "
+                    + "footer adds an idea, and `CanMove` keeps a past event from moving back, saying why.\n\n"
+                    + "- `@bind-CollapsedColumns` holds the collapsed columns' ids, so your app can start with some "
+                    + "collapsed, as Past is here, or keep them in the user's settings. A one-way value has to be the "
+                    + "same collection on each render, or it resets the user's choices.\n"
+                    + "- A collapsed column shows no cards and no `ColumnFooterTemplate`, so none can move into it "
+                    + "until it's open, and a card's Left and Right skip it.", typeof(KanbanCollapseExample)),
                 new("lanes", "Swimlanes", "`Lanes` adds rows across the columns, such as a crew or a priority, as "
                     + "`KanbanLane` records, each with an `Id`, a `Title` and its `Cards` in each column by the "
                     + "column's `Id`. The columns then give only their headings and limits, and each lane's cell of a "
@@ -10286,12 +10350,13 @@ public static class ExampleCatalog
                     + "to its columns.",
                     typeof(KanbanLanesExample)),
                 new("long-columns", "Long columns", "`Virtualize` draws only the cards near the view in each column, "
-                    + "or each lane's cell, so a column of thousands of cards stays quick, as Backlog's 2,000 do here. "
-                    + "Every card is then `CardSize` pixels tall, 64 unless set, and content past that is cut off. "
-                    + "The cards scroll in a board given a height, as this one is, or in the page's own scroll. A card "
-                    + "moved by a key or its menu to a place that isn't drawn, such as with End or \"Move to "
-                    + "Backlog\", is drawn there and scrolled into view, and its handle keeps focus. Dragging works "
-                    + "as on any board.", typeof(KanbanLongColumnsExample)),
+                    + "or each lane's cell, so a column of thousands of cards stays quick, as Backlog's 2,000 do "
+                    + "here.\n\n"
+                    + "- Every card is then `CardSize` pixels tall, 64 unless set, and content past that is cut off.\n"
+                    + "- The cards scroll in a board given a height, as this one is, or in the page's own scroll.\n"
+                    + "- A card moved by a key or its menu to a place that isn't drawn, such as with End or \"Move to "
+                    + "Backlog\", is drawn there and scrolled into view, and its handle keeps focus. Dragging works as "
+                    + "on any board.", typeof(KanbanLongColumnsExample)),
                 new("limits", "Limits", "`LimitMode` says what a move that breaks a limit does:\n\n"
                     + "| `LimitMode` | A move that breaks a limit |\n"
                     + "| `Warn`, the default | The card moves, and the move reads out which limit it broke. |\n"
@@ -10322,13 +10387,13 @@ public static class ExampleCatalog
                     + "The board's limits still hold: a card that comes in counts toward its column's `Limit`, and "
                     + "one that leaves counts against its column's `MinLimit`.",
                     typeof(KanbanMoveGroupExample)),
-                new("cards", "Opening and selecting cards", "`OnCardActivate` gets the card a user opens with a "
-                    + "click on its body or Enter, such as to show its details; the text under this board names the "
-                    + "open card. Each card's body beside its handle is then a button that takes focus, and the handle "
-                    + "keeps its own keys and menu. `@bind-SelectedCards` lets people select cards: each card gets a "
-                    + "checkbox, named \"Select\" and the card's `CardLabel`, and Space on a card's body, or a click "
-                    + "on it with Ctrl, or Cmd on a Mac, selects it or deselects it too. A selected card has a thicker "
-                    + "edge. Here the button moves the selected cards to Done.\n\n"
+                new("cards", "Opening and selecting cards", "`OnCardActivate` gets the card a user opens with a click "
+                    + "on its body or Enter, such as to show its details; the text under this board names the open "
+                    + "card. Each card's body beside its handle is then a button that takes focus, and the handle "
+                    + "keeps its own keys and menu.\n\n`@bind-SelectedCards` lets people select cards, and here the "
+                    + "button moves the selected cards to Done. Each card gets a checkbox, named \"Select\" and the "
+                    + "card's `CardLabel`. Space on a card's body, or a click on it with Ctrl, or Cmd on a Mac, "
+                    + "selects it or deselects it too. A selected card has a thicker edge.\n\n"
                     + "Cards are told apart by `KeySelector`, or by the card itself without one. For cards that have "
                     + "no id and can equal one another, use `KeySelector=\"ReferenceKey.Of\"`.",
                     typeof(KanbanCardsExample)),
@@ -10378,21 +10443,23 @@ public static class ExampleCatalog
             [
                 "The board is a region named by `AriaLabel`. Each column is a `group` named by its title and described "
                     + "by its count and, under its `MinLimit`, the words that say so, and its cards are a `list` named "
-                    + "by its title. With `Lanes`, each lane's cell of a column is a `list` named by both, such as "
-                    + "\"Doing, North crew\", which is how screen readers hear the lane; the lane titles before the "
-                    + "columns are plain text. A cell with its lane's own `Limits` is also a `group` of that name, "
-                    + "described by its count and, under its `Min`, the words that say so.",
+                    + "by its title.",
+                "With `Lanes`, each lane's cell of a column is a `list` named by both, such as \"Doing, North crew\", "
+                    + "which is how screen readers hear the lane; the lane titles before the columns are plain text. A "
+                    + "cell with its lane's own `Limits` is also a `group` of that name, described by its count and, "
+                    + "under its `Min`, the words that say so.",
                 "With `OnCardActivate`, each card's body is a `button` named by its content. With `SelectedCards`, "
                     + "each card has a checkbox named \"Select\" followed by the card's `CardLabel`, whose checked "
                     + "state says whether the card is selected; the cards are in a `list`, whose items can't take "
                     + "`aria-selected`. `Labels.Select` rewords the checkbox's name, with `{0}` for the card.",
                 "Each card's handle is named \"Move\" followed by the card's `CardLabel`. `Labels.Moves` rewords the "
-                    + "handles and their announcements, `Labels.Count` and `Labels.Full` the count and the refusal, and "
-                    + "`Labels.Under` the words a column shows while it's under its minimum, with `{0}` for the "
-                    + "minimum. `Labels.UnderMinimum` and `Labels.OverLimit` reword what a move that breaks a limit "
-                    + "reads out, and `Labels.AtMinimum` the refusal of a move out of a column at or under its "
-                    + "minimum, with `{0}` for the column's title, or for a lane's cell with its own limits, its name, "
-                    + "such as \"Doing, Urgent\", and `{1}` for the minimum or the limit.",
+                    + "handles and their announcements, `Labels.Count` and `Labels.Full` the count and the refusal, "
+                    + "and `Labels.Under` the words a column shows while it's under its minimum, with `{0}` for the "
+                    + "minimum.",
+                "`Labels.UnderMinimum` and `Labels.OverLimit` reword what a move that breaks a limit reads out, and "
+                    + "`Labels.AtMinimum` the refusal of a move out of a column at or under its minimum. In all three, "
+                    + "`{0}` is the column's title, or for a lane's cell with its own limits, its name, such as "
+                    + "\"Doing, Urgent\", and `{1}` is the minimum or the limit.",
                 "With `Collapsible`, each column's button is named \"Cards in\" followed by the column's title, and "
                     + "`aria-expanded` says whether the column is open, with `aria-controls` pointing to its cards "
                     + "while it is. `Labels.Cards` rewords the name.",
@@ -10774,11 +10841,12 @@ public static class ExampleCatalog
                     + "instead, as the walks in Loading events are.", typeof(SchedulerRecurringExample)),
                 new("timeline", "Timeline", "The timeline view shows a row for each of the `Resources`, such as the "
                     + "park's vehicles, with time running across: the `TimelineDays` days from `Date`, 7 unless set, "
-                    + "here 3, in slots of `SlotDuration`, here an hour. Each `SchedulerResource` has a `Key` and a "
-                    + "`Name`, and `ItemResource` gives the key of the resource an event is on. Add `Timeline` to "
-                    + "`Views` to offer it; the default views leave it out. Each slot is "
-                    + "`--tb-scheduler-slot-width` wide, 3rem unless set, and its header puts each word of its time "
-                    + "on a line of its own; the names' column is `--tb-scheduler-resource-width`, 10rem.\n\n"
+                    + "here 3, in slots of `SlotDuration`, here an hour. Add `Timeline` to `Views` to offer it; the "
+                    + "default views leave it out.\n\n"
+                    + "- Each `SchedulerResource` has a `Key` and a `Name`, and `ItemResource` gives the key of the "
+                    + "resource an event is on.\n"
+                    + "- Each slot is `--tb-scheduler-slot-width` wide, 3rem unless set, and its header puts each word "
+                    + "of its time on a line of its own. The names' column is `--tb-scheduler-resource-width`, 10rem.\n"
                     + "- Events that overlap stack within their resource's row. `TimelineEventRows`, 2 unless set, "
                     + "here 1, is how many of them each resource shows at once; where Truck 2's bookings overlap, "
                     + "each slot they share ends with a \"+N more\" button that lists them all.\n"
@@ -10978,10 +11046,10 @@ public static class ExampleCatalog
                 "In the timeline view, the grid's first two rows of column headers hold the dates and each slot's "
                     + "time, and each resource's row starts with a `rowheader` holding its name. `aria-rowcount` and "
                     + "`aria-colcount` count every resource and every slot within the hours shown, those not drawn "
-                    + "included, and each row and cell has its `aria-rowindex` and `aria-colindex`, so a screen "
-                    + "reader says where it is among them. "
-                    + "With resource columns, a row of column headers under the dates names each day's resources, and "
-                    + "each slot's name starts with its resource.",
+                    + "included, and each row and cell has its `aria-rowindex` and `aria-colindex`, so a screen reader "
+                    + "says where it is among them.",
+                "With resource columns, a row of column headers under the dates names each day's resources, and each "
+                    + "slot's name starts with its resource.",
                 "Each slot of the timeline is named by its resource, date and times, and how many events start in "
                     + "it, then by any events or \"+N more\" button it shows.",
                 "The timeline's corner above the names reads \"Resource\", and a timeline that shows neither 1 nor "
@@ -11066,11 +11134,11 @@ public static class ExampleCatalog
                 "An event is a button inside the cell where it starts, so a screen reader hears it with that cell, "
                     + "and its name always holds its times, however short its box. In the month view, an event over "
                     + "several weeks has a button in each week, and a day's \"+N more\" list repeats its events.",
-                "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named. In "
-                    + "forced colors, events have a border in the system's text color, so a tone or a color of your own "
-                    + "doesn't show there, the selection's outline and the line for now use the highlight color, and the dates of the month view's shaded days "
-                    + "use the gray text color. A picked-up event's outline uses the highlight color, and the time "
-                    + "beside a moving event has a border in the text color.",
+                "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named.",
+                "In forced colors, events have a border in the system's text color, so a tone or a color of your own "
+                    + "doesn't show there. The selection's outline, the line for now and a picked-up event's outline "
+                    + "use the highlight color, the dates of the month view's shaded days use the gray text color, and "
+                    + "the time beside a moving event has a border in the text color.",
             ],
             AppDuties =
             [
@@ -11163,13 +11231,13 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The toolbar and the grid render with the events of the period shown, and a `DataProvider` loads "
-                    + "them as the page prerenders. It loads them again once the page is interactive, and the grid "
-                    + "is empty meanwhile, unless a `PrerenderKey` [keeps the prerendered events]"
-                    + "(components/scheduler#prerendered-events). The buttons, the keys, selecting a time, opening "
-                    + "or moving an event, the menus and the scroll to the working day start working once the page "
-                    + "is interactive; in the month view, a \"+N more\" button opens its list before then. It "
-                    + "posts nothing in a static form.",
+                "The toolbar and the grid render with the events of the period shown, and a `DataProvider` loads them "
+                    + "as the page prerenders. It loads them again once the page is interactive, and the grid is empty "
+                    + "meanwhile, unless a `PrerenderKey` [keeps the prerendered "
+                    + "events](components/scheduler#prerendered-events).",
+                "The buttons, the keys, selecting a time, opening or moving an event, the menus and the scroll to the "
+                    + "working day start working once the page is interactive; in the month view, a \"+N more\" button "
+                    + "opens its list before then. The scheduler posts nothing in a static form.",
                 "A load that fails before then shows its message without Retry. A button in your `FailedContent` "
                     + "works once the page is interactive.",
                 "The timeline renders only its first rows and the slots around the working day's start, and "
@@ -11666,7 +11734,7 @@ public static class ExampleCatalog
             [
                 new("complete-form", "A complete form", "Fields go inside the form, and a submit button checks them "
                     + "all. Sign up stays on, so a submit can show what to fix; `@bind-IsValid` and `@bind-Errors` "
-                    + "drive the line under it, and `InputAttributes` lets the browser fill in the name. The form "
+                    + "drive the line under it, and `InputAttributes` lets the browser fill in the name.\n\nThe form "
                     + "stacks what it holds in a column with a gap between each item, so fields need no spacing of "
                     + "their own. A button among the fields keeps its own width at the start; `FullWidth` makes it "
                     + "fill the form.",
@@ -11674,13 +11742,14 @@ public static class ExampleCatalog
                 new("your-own-checks", "Custom validation", "`Validation` checks one value and returns its messages. "
                     + "To compare two fields, as here when the largest group goes below the smallest, an `Error` works "
                     + "from both values and an `Invalid` marks the other field.", typeof(FormValidationExample)),
-                new("validate-on-blur", "Validating when focus leaves", "Fields show their messages once their "
-                    + "value changes or the form validates. With `ValidateOn=\"ValidateOn.Blur\"`, a field also shows "
-                    + "them when someone leaves it without changing it. That helps most where the button stays off "
-                    + "until the form is valid, as here, so a submit can't show what's missing; "
-                    + "[keeping the button enabled](guides/forms#leave-the-submit-button-on) is usually better. Moving "
-                    + "into a field's own popup, such as a calendar, isn't leaving it, and neither is switching to "
-                    + "another window. To do this in every form, set `options.Fields.ValidateOn` in `AddTrailblazor`.",
+                new("validate-on-blur", "Validating when focus leaves", "Fields show their messages once their value "
+                    + "changes or the form validates. With `ValidateOn=\"ValidateOn.Blur\"`, a field also shows them "
+                    + "when someone leaves it without changing it. Moving into a field's own popup, such as a "
+                    + "calendar, isn't leaving it, and neither is switching to another window. To do this in every "
+                    + "form, set `options.Fields.ValidateOn` in `AddTrailblazor`.\n\n`ValidateOn.Blur` helps most "
+                    + "where the button stays off until the form is valid, as here, so a submit can't show what's "
+                    + "missing; [keeping the "
+                    + "button enabled](guides/forms#leave-the-submit-button-on) is usually better.",
                     typeof(FormBlurExample)),
                 new("checks-that-take-time", "Asynchronous validation", "`ValidationAsync` checks a value with a slow "
                     + "call, such as asking the server whether a name is taken, once the field's other checks pass. A newer value "
@@ -11710,9 +11779,9 @@ public static class ExampleCatalog
                     + "submit. It answers with messages by property name, and each field shows its own. The hut check "
                     + "takes time, as an async rule does, so you can see a newer value cancel the call still running "
                     + "and a submit wait for it.", typeof(FormValidatorExample)),
-                new("steps-that-share-a-model", "Steps that share a model", "`ValidateRenderedFieldsOnly` checks "
-                    + "only the fields the form renders, so one model can back several steps. Here the model requires "
-                    + "all four answers, yet Next moves on once the trail and date are in: the annotations check only "
+                new("steps-that-share-a-model", "Steps that share a model", "`ValidateRenderedFieldsOnly` checks only "
+                    + "the fields the form renders, so one model can back several steps. Here the model requires all "
+                    + "four answers, yet Next moves on once the trail and date are in.\n\nThe annotations check only "
                     + "each rendered field's property, and any `Validator` is asked only about those that belong to "
                     + "the model itself, never the whole model. Rules for the whole model, such as "
                     + "`IValidatableObject`, and a `Validator`'s rules for nested objects don't run, so check them "
@@ -11873,20 +11942,21 @@ public static class ExampleCatalog
                     + "replaces the check that raises the other two, so a form given `OnSubmit` with either of them "
                     + "throws as it renders, and build warning [TB015](guides/analyzers#rules) reports it in markup.")
                     { Pitfall = true },
-                new("From a submit until its handler finishes, `IsSubmitting` is true, the form's submit buttons "
-                    + "show as busy, except while a dialog the handler opened is open, and another submit is dropped. "
-                    + "`ShowSubmitting=\"false\"` leaves the buttons as they are. A submit button outside the form, such as in a dialog's footer, shows as busy "
-                    + "and turns off with it too when the form has an `id` and the button's `form` attribute names "
-                    + "it: `<TbForm id=\"trip\">` and `<TbButton Type=\"ButtonType.Submit\" form=\"trip\">`. A submit "
-                    + "button inside another form follows the form it names rather than the one around it."),
+                new("From a submit until its handler finishes, `IsSubmitting` is true, the form's submit buttons show "
+                    + "as busy, except while a dialog the handler opened is open, and another submit is dropped. "
+                    + "`ShowSubmitting=\"false\"` leaves the buttons as they are.\n\nA submit button outside the form, "
+                    + "such as in a dialog's footer, shows as busy and turns off with it too when the form has an `id` "
+                    + "and the button's `form` attribute names it: `<TbForm id=\"trip\">` and `<TbButton "
+                    + "Type=\"ButtonType.Submit\" form=\"trip\">`. A submit button inside another form follows the "
+                    + "form it names rather than the one around it."),
                 new("Every field has `FocusAsync()`, to move focus from code. A disabled field doesn't take focus."),
-                new("A reset leaves a field's `Error` in place, so clear it in `OnReset` if the form is starting over. A "
-                    + "message from a `DataAnnotationsValidator` inside the form stays too, unless the reset changes "
-                    + "the field's value and the validator passes the value it goes back to. The form's own "
-                    + "`DataAnnotations` clears its messages either way. "
-                    + "A field goes back to the last value the parent set on its own, not one it set in answer to an "
-                    + "edit, such as a trimmed one. Controls that aren't Trailblazor fields are yours to reset in "
-                    + "`OnReset`."),
+                new("A reset puts each field back to the last value the parent set on its own, not one it set in "
+                    + "answer to an edit, such as a trimmed one. Some things it leaves alone:\n\n"
+                    + "- A field's `Error` stays in place, so clear it in `OnReset` if the form is starting over.\n"
+                    + "- A message from a `DataAnnotationsValidator` inside the form stays too, unless the reset "
+                    + "changes the field's value and the validator passes the value it goes back to. The form's own "
+                    + "`DataAnnotations` clears its messages either way.\n"
+                    + "- Controls that aren't Trailblazor fields are yours to reset in `OnReset`."),
             ],
             Target = new("form", "Trip sign-up"),
             Blocks = ["tb-form"],
@@ -12143,21 +12213,22 @@ public static class ExampleCatalog
                     + "typed b shows as B. A token can replace `0`, `a` or `*`, and `?` makes it optional too.",
                     typeof(TextFieldMaskTokensExample)),
                 new("alternatives", "Alternative masks", "`Masks` takes several patterns, and the text takes the "
-                    + "pattern that skips the fewest of its characters, counting only characters some slot could "
-                    + "take, so separators such as dashes don't count. On a tie, a pattern the text fills wins, then "
-                    + "the earlier one in the list. The browser picks again with each character, so here a card "
-                    + "number that starts with 34 or 37 switches to American Express's grouping. Likewise, "
-                    + "`000-0000` listed with `(000) 000-0000` takes a phone number with or without its area code. "
-                    + "List the most specific pattern first; the placeholder shows it. "
-                    + "The format in words lists every pattern, joined by `Labels.MaskOr`.",
+                    + "pattern that skips the fewest of its characters, counting only characters some slot could take, "
+                    + "so separators such as dashes don't count. Here a card number that starts with 34 or 37 switches "
+                    + "to American Express's grouping.\n\nThe browser picks again with each character. On a tie, a "
+                    + "pattern the text fills wins, then the earlier one in the list. List the most specific pattern "
+                    + "first; the placeholder shows it. `000-0000` listed with `(000) 000-0000` "
+                    + "takes a phone number with or without its area code. The format in words lists every pattern, "
+                    + "joined by `Labels.MaskOr`.",
                     typeof(TextFieldMasksExample)),
                 new("format-and-culture", "Format and culture", "A field bound to a date, a number or another "
                     + "formattable value shows it in `Format`, such as `dd MMM yyyy` or `N2`, and in `Culture`, which "
-                    + "defaults to the current culture. A date is read back only in its format, so its day and month "
-                    + "can't swap, though a one-digit day or month is fine; other values are read in the culture's "
-                    + "usual way. Pick a format the culture reads back: `N2` reads back, but a currency or percent "
-                    + "format doesn't, so put the currency symbol in `Start` or `End`. Say the format in "
-                    + "`HelperText`, as the examples here do, since an error says only that the value isn't valid.",
+                    + "defaults to the current culture. Say the format in `HelperText`, as the examples here do, since "
+                    + "an error says only that the value isn't valid.\n\n"
+                    + "- A date is read back only in its format, so its day and month can't swap, though a one-digit "
+                    + "day or month is fine.\n"
+                    + "- Other values are read in the culture's usual way, so pick a format it reads back. `N2` reads "
+                    + "back, but a currency or percent format doesn't, so put the currency symbol in `Start` or `End`.",
                     typeof(TextFieldFormatExample)),
                 new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a "
                     + "number of characters, and a longer value set from code shows an error. `ShowCount` puts a count "
@@ -12282,11 +12353,13 @@ public static class ExampleCatalog
                     + "that same `[0-9]` pattern, bring up a number keyboard. For other tokens that take only digits, "
                     + "set `inputmode=\"numeric\"` yourself, as the card number in Alternative masks does."),
                 new("A `MaskToken`'s pattern must read the same in .NET and in JavaScript's Unicode mode, since the "
-                    + "browser fits typing with it too. A plain character class such as `[0-9A-F]` does. `\\d` and "
-                    + "`\\w` don't, since .NET's also take other scripts' digits and letters, so write `[0-9]`. "
-                    + "JavaScript refuses both `\\-` outside a class and .NET's class subtraction, such as "
-                    + "`[a-z-[aeiou]]`. The field throws for a pattern .NET can't read, and the browser's script "
-                    + "throws, naming the token, for one JavaScript can't."),
+                    + "browser fits typing with it too. A plain character class such as `[0-9A-F]` does. The field "
+                    + "throws for a pattern .NET can't read, and the browser's script throws, naming the token, for "
+                    + "one JavaScript can't.\n\n"
+                    + "- `\\d` and `\\w` differ, since .NET's also take other scripts' digits and letters, so write "
+                    + "`[0-9]`.\n"
+                    + "- JavaScript refuses both `\\-` outside a class and .NET's class subtraction, such as "
+                    + "`[a-z-[aeiou]]`."),
                 new("Each `Size` is set from the theme's density, as a button's is."),
                 new("`MaxLength` counts as the browser does, in UTF-16 code units, so an emoji can take two. On a "
                     + "static page the counter shows the length the page was sent with."),
@@ -12398,12 +12471,13 @@ public static class ExampleCatalog
                     + "or a web page's, isn't kept.", typeof(RichTextEditorColorsExample)),
                 new("blocks", "Blocks", "`Blocks` lists the kinds of block the editor allows: headings, quotes, and "
                     + "bulleted and numbered lists. The toolbar shows a button for each, three for headings, with "
-                    + "Outdent and Indent for lists, and pasted text keeps only those. Typing Markdown such as `# `, "
-                    + "`> `, `- ` or `1. ` at the start of a plain paragraph turns it into a heading, quote or list. "
-                    + "Another number, such as `5. `, starts a numbered list at that number. "
-                    + "With `RichTextBlocks.Rules`, the Horizontal line button or typing `---` then Enter puts in a "
-                    + "rule. "
-                    + "`RichTextBlocks.None` allows only plain paragraphs.",
+                    + "Outdent and Indent for lists, and pasted text keeps only those. `RichTextBlocks.None` allows "
+                    + "only plain paragraphs.\n\n"
+                    + "- Typing Markdown such as `# `, `> `, `- ` or `1. ` at the start of a plain paragraph turns it "
+                    + "into a heading, quote or list. Another number, such as `5. `, starts a numbered list at that "
+                    + "number.\n"
+                    + "- With `RichTextBlocks.Rules`, the Horizontal line button or typing `---` then Enter puts in a "
+                    + "rule.",
                     typeof(RichTextEditorBlocksExample)),
                 new("links", "Links", "The Link button and Ctrl+K open a dialog to add, edit, open or remove the link "
                     + "on the selected text, or, with nothing selected, to insert linked text. A bare address such as "
@@ -12445,13 +12519,13 @@ public static class ExampleCatalog
                     typeof(RichTextEditorCodeExample)),
                 new("alignment-and-page-breaks", "Alignment and page breaks", "`AllowAlignment` adds Align start, "
                     + "Align center, Align end and Justify buttons to the toolbar, which align the selected "
-                    + "paragraphs, headings, quotes and blocks of your own. Start and end follow the way the text "
-                    + "runs, not its language: the paragraph's own direction with `AllowDirection` (see below), or "
-                    + "else the direction of the element the text is shown in, from `dir` on the editor or the page. "
-                    + "Align start is the left in a left-to-right page and the right under `dir=\"rtl\"`. "
-                    + "With `RichTextBlocks.PageBreaks` in `Blocks`, the Page break button or Ctrl+Enter (Cmd+Enter "
-                    + "on macOS) puts in a page break, which shows as a dashed line with its name under it and starts "
-                    + "a new page when the text is printed.\n\n"
+                    + "paragraphs, headings, quotes and blocks of your own. Align start is the left in a left-to-right "
+                    + "page and the right under `dir=\"rtl\"`.\n\nStart and end follow the way the text runs, not its "
+                    + "language: the paragraph's own direction with `AllowDirection` (see below), or else the "
+                    + "direction of the element the text is shown in, from `dir` on the editor or the page.\n\nWith "
+                    + "`RichTextBlocks.PageBreaks` in `Blocks`, the Page break button or Ctrl+Enter (Cmd+Enter on "
+                    + "macOS) puts in a page break, which shows as a dashed line with its name under it and starts a "
+                    + "new page when the text is printed.\n\n"
                     + "- In the value, an aligned paragraph has `data-tb-align` with `center`, `end` or `justify`, "
                     + "which the library's style sheet aligns wherever the value is shown, and a page break is an "
                     + "`<hr data-tb-break=\"page\">`.\n"
@@ -12468,11 +12542,12 @@ public static class ExampleCatalog
                     typeof(RichTextEditorLayoutExample)),
                 new("mixed-directions", "Mixed directions and languages", "`AllowDirection` lets each paragraph run "
                     + "left to right or right to left, for text that mixes languages, such as an English letter "
-                    + "quoting an Arabic address. The Left-to-right and Right-to-left buttons, after the alignment "
-                    + "buttons, set the selected paragraphs' direction, or take it off again when they all have it. A "
-                    + "paragraph without a direction runs the way its first letter does, so Arabic typed into a "
-                    + "left-to-right editor starts on the right on its own. Align start and Align end follow each "
-                    + "paragraph's own direction.\n\n"
+                    + "quoting an Arabic address.\n\n"
+                    + "- The Left-to-right and Right-to-left buttons, after the alignment buttons, set the selected "
+                    + "paragraphs' direction, or take it off again when they all have it.\n"
+                    + "- A paragraph without a direction runs the way its first letter does, so Arabic typed into a "
+                    + "left-to-right editor starts on the right on its own.\n"
+                    + "- Align start and Align end follow each paragraph's own direction.\n"
                     + "- In the value, a paragraph with a direction has `dir=\"ltr\"` or `dir=\"rtl\"`, which the "
                     + "browser follows wherever the value is shown. A paragraph without one has no `dir`, and "
                     + "follows the element the value is shown in: give it a direction to keep its side there too.\n"
@@ -12482,25 +12557,29 @@ public static class ExampleCatalog
                     + "`direction` style, and code that reads the value keeps it with `RichTextSchema.Direction`. "
                     + "Google Docs writes `dir=\"ltr\"` on every left-to-right paragraph, so those keep it too.\n"
                     + "- For text that runs one way throughout, set `dir` on the editor or the page instead, as the "
-                    + "[right-to-left guide](guides/right-to-left) describes.\n"
-                    + "- `AllowLanguage` keeps each paragraph's, list item's and table cell's language too, as `lang`, "
+                    + "[right-to-left guide](guides/right-to-left) describes.\n\n`AllowLanguage` keeps each "
+                    + "paragraph's, list item's and table cell's language too, as `lang`, "
                     + "so a screen reader reads the address in Arabic; this example turns it on. A word in another "
                     + "language inside a paragraph, such as an Arabic name in an English sentence, keeps its own as a "
-                    + "`span` with `lang`. Text pasted from Word keeps the languages Word marks it with, and code that "
-                    + "reads the value keeps them with `RichTextSchema.Language`. Enter and paste carry a language on "
-                    + "as they carry a direction. Text typed inside a word in another language joins it, and text "
-                    + "typed at either end stays outside.\n"
+                    + "`span` with `lang`.\n\n"
+                    + "- Text pasted from Word keeps the languages Word marks it with, and code that reads the value "
+                    + "keeps them with `RichTextSchema.Language`.\n"
+                    + "- Enter and paste carry a language on as they carry a direction.\n"
+                    + "- Text typed inside a word in another language joins it, and text typed at either end stays "
+                    + "outside.\n"
                     + "- With `Languages`, as here, the toolbar's Language menu sets a language on the selected "
                     + "text, or on the whole paragraph when nothing is selected or all its text is, and its Default "
                     + "item takes it off.\n"
                     + "- `ToMarkdown` leaves directions and languages out.",
                     typeof(RichTextEditorDirectionExample)),
-                new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
-                    + "the paper and margins a `RichTextPageSetup` gives: `Paper` (Letter, Legal, A4 or A5), "
-                    + "`Landscape`, and `Margin` as one to four lengths in `in`, `cm`, `mm` or `pt`, in the order of "
-                    + "CSS's `margin`. The page is never wider than the paper, so it narrows with the window, its "
-                    + "margins shrinking with it, and never scrolls sideways. The text still flows on in one piece: "
-                    + "a page break shows where a new page starts, and pages exist only in print.\n\n"
+                new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of the "
+                    + "paper and margins a `RichTextPageSetup` gives: `Paper` (Letter, Legal, A4 or A5), `Landscape`, "
+                    + "and `Margin` as one to four lengths in `in`, `cm`, `mm` or `pt`, in the order of CSS's "
+                    + "`margin`.\n\n"
+                    + "- The page is never wider than the paper, so it narrows with the window, its margins shrinking "
+                    + "with it, and never scrolls sideways.\n"
+                    + "- The text still flows on in one piece: a page break shows where a new page starts, and pages "
+                    + "exist only in print.\n\n"
                     + "`ShowPrint` adds a Print button, which Ctrl+P (Cmd+P on macOS) in the text also presses. It "
                     + "prints the text alone, without the rest of the page, on the page setup's paper and margins, "
                     + "starting a new page at each page break, and asks the browser to keep each table row that fits "
@@ -12897,11 +12976,11 @@ public static class ExampleCatalog
                 "The HTML source button is a toggle with `aria-pressed`, and the text area takes the field's label, "
                     + "so it is announced as the same field.",
                 "The toolbar is a [toolbar](components/toolbar), following its WAI-ARIA pattern: one Tab stop, with "
-                    + "the arrow keys moving between its buttons. Each format and block button uses `aria-pressed` to "
-                    + "report whether it applies to all of the selection, part of it (mixed) or none, and names its "
-                    + "shortcuts with `aria-keyshortcuts`. An alignment button is pressed when every selected "
-                    + "paragraph that can be aligned has its alignment; it's never mixed, and a direction button is "
-                    + "pressed the same way. The Link button has `aria-haspopup=\"dialog\"`.",
+                    + "the arrow keys moving between its buttons. The Link button has `aria-haspopup=\"dialog\"`.\n\n"
+                    + "- Each format and block button uses `aria-pressed` to report whether it applies to all of the "
+                    + "selection, part of it (mixed) or none, and names its shortcuts with `aria-keyshortcuts`.\n"
+                    + "- An alignment or direction button is pressed when every selected paragraph that can have its "
+                    + "setting does, and is never mixed.",
                 "The Undo and Redo buttons are `aria-disabled` while they have nothing to do. The arrow keys still "
                     + "reach them, so the toolbar's order never changes.",
                 "Buttons that would do nothing to the selection are `aria-disabled` too, and the arrow keys still "
@@ -13018,8 +13097,8 @@ public static class ExampleCatalog
                 new("Images are off by default, since the app needs somewhere to store them. With "
                     + "`RichTextBlocks.Images` in `Blocks`, each image shows on its own between paragraphs, the caret "
                     + "steps over it, and Backspace or Delete next to it removes it. A click selects an image whole, "
-                    + "so Delete or typing replaces it; an image can't be dragged on its own. `ImageSchemes` sets which "
-                    + "sources an image may use, and with `UploadImage` the Image button puts new ones in and "
+                    + "so Delete or typing replaces it; an image can't be dragged on its own.\n\n`ImageSchemes` sets "
+                    + "which sources an image may use, and with `UploadImage` the Image button puts new ones in and "
                     + "changes a selected one."),
                 new("Tables are off by default too. With `RichTextBlocks.Tables` in `Blocks`, cells never merge: "
                     + "Backspace and Delete at a cell's edge do nothing, deleting inside a table empties cells, and a "
@@ -13221,10 +13300,10 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Markdown editor", "The value is the markdown text. The toolbar's buttons and their "
-                    + "shortcuts put marks around the selected text, such as `**bold**`, or at the start of its "
-                    + "lines, such as `## ` or `- `, and take them off again; Ctrl+Z undoes each one, as for typing. "
-                    + "Enter continues a list or a quote on the next line, and on an empty item or line it ends it. "
-                    + "The Preview button shows the markdown as it will look, in place of the text, and hides it "
+                    + "shortcuts put marks around the selected text, such as `**bold**`, or at the start of its lines, "
+                    + "such as `## ` or `- `, and take them off again; Ctrl+Z undoes each one, as for typing. Enter "
+                    + "continues a list or a quote on the next line, and on an empty item or line it ends it.\n\nThe "
+                    + "Preview button shows the markdown as it will look, in place of the text, and hides it "
                     + "again.", typeof(MarkdownEditorExample)),
                 new("beside", "Preview beside the text", "With `Preview=\"MarkdownPreview.Beside\"`, the preview "
                     + "shows beside the text as it's typed when the editor is at least 40rem wide, and under it when "
@@ -14096,11 +14175,12 @@ public static class ExampleCatalog
                     + "thumbs.",
                     typeof(SliderRangeExample)),
                 new("multiple-values", "Multiple values", "`TbMultiSlider` binds a list of values, with a thumb for "
-                    + "each, such as grade boundaries or the stops of a gradient. A thumb stops at the next one, so "
-                    + "the values stay in order; with `AllowCrossing` each moves on its own, and its value keeps its "
-                    + "place in the list when it passes another. A click on the track moves the nearest thumb, and "
-                    + "thumbs on one value separate in the direction they're dragged. `ThumbLabel` names each thumb "
-                    + "from its place in the list, and adding or removing a value adds or removes a thumb.",
+                    + "each, such as grade boundaries or the stops of a gradient. `ThumbLabel` names each thumb from "
+                    + "its place in the list, and adding or removing a value adds or removes a thumb.\n\n"
+                    + "- A thumb stops at the next one, so the values stay in order. With `AllowCrossing` each moves "
+                    + "on its own, and its value keeps its place in the list when it passes another.\n"
+                    + "- A click on the track moves the nearest thumb, and thumbs on one value separate in the "
+                    + "direction they're dragged.",
                     typeof(SliderMultiExample)),
                 new("vertical", "Vertical", "On any of the sliders, `Vertical` runs the track up from `Min` at "
                     + "the bottom, which suits a level in a narrow panel or toolbar. Up and Right raise the value, and "
@@ -14494,11 +14574,11 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Signature pad", "`@bind-Value` is a `Signature`: either the strokes drawn or the name "
-                    + "typed instead, and null until there's one or the other. Strokes are kept in a space 600 wide and "
-                    + "200 high unless `SpaceHeight` says otherwise (see Shape), whatever size the pad is shown at. "
-                    + "Undo takes back the last stroke and Clear starts over. Type your name switches to a field for "
-                    + "the name, which is how people sign from the keyboard or with a screen reader; switching either "
-                    + "way starts the signature over.",
+                    + "typed instead, and null until there's one or the other. Strokes are kept in a space 600 wide "
+                    + "and 200 high unless `SpaceHeight` says otherwise (see Shape), whatever size the pad is shown "
+                    + "at.\n\nUndo takes back the last stroke and Clear starts over. Type your name switches to a "
+                    + "field for the name, which is how people sign from the keyboard or with a screen reader; "
+                    + "switching either way starts the signature over.",
                     typeof(SignaturePadExample)),
                 new("image", "Saving as an image", "`ToSvg` turns the signature into an SVG image, drawn strokes or "
                     + "the typed name in a handwriting font, and `ToPngAsync` on the pad has the browser turn it into "
@@ -14510,10 +14590,11 @@ public static class ExampleCatalog
                     + "it scales with the pad.", typeof(SignaturePadPenExample)),
                 new("space", "Shape", "`SpaceHeight` sets how high the signature's space is beside its width of 600, "
                     + "which gives the pad its shape: 200, the default, is 3:1, and 300 here is 2:1, for more room to "
-                    + "sign. Each signature keeps its space as `Signature.SpaceHeight`, so its points, `ToSvg` and "
-                    + "`ToPngAsync` match the shape it was drawn in. A signature with none, such as JSON stored "
-                    + "without one, reads as 200 high and shows as it did. A pad given a signature shows it in "
-                    + "the signature's own space, whatever the pad's `SpaceHeight`, until it's cleared.",
+                    + "sign.\n\nEach signature keeps its space as `Signature.SpaceHeight`, so its points, `ToSvg` and "
+                    + "`ToPngAsync` match the shape it was drawn in. A pad given a signature shows it in that space, "
+                    + "whatever the pad's own `SpaceHeight`, until it's cleared. A signature with no `SpaceHeight`, "
+                    + "such as JSON "
+                    + "stored without one, reads as 200 high and shows as it did.",
                     typeof(SignaturePadSpaceExample)),
                 new("full-screen", "Full screen", "`ShowFullScreen` adds a Full screen button, which opens a dialog as "
                     + "big as the window to draw in, with Undo, Clear and Done. It draws on the same signature, in the "
@@ -14696,12 +14777,13 @@ public static class ExampleCatalog
                     + "the search finds the options.",
                     typeof(SelectKeywordsExample)),
                 new("search", "Searching a server", "`Search` on a `TbMultiSelect` finds the options for what is typed "
-                    + "in the box above the list, such as people from a directory. It runs as the list opens when "
-                    + "`MinCharacters` is 0, and once typing pauses for `DebounceDelay`, 200 milliseconds unless set. "
-                    + "Here `MinCharacters` is 1, so the list asks for a letter first. The list says when a search "
-                    + "runs with no earlier results to show, finds nothing or fails, which also raises "
-                    + "`OnSearchFailed`; check the box to see a failure. A chosen value stays in the field when a "
-                    + "later search leaves it out.", typeof(SelectSearchExample)),
+                    + "in the box above the list, such as people from a directory. A chosen value stays in the field "
+                    + "when a later search leaves it out. Turn on \"Make the next search fail\" to see a failure.\n\n"
+                    + "- The search runs as the list opens when `MinCharacters` is 0, and once typing pauses for "
+                    + "`DebounceDelay`, 200 milliseconds unless set. Here `MinCharacters` is 1, so the list asks for a "
+                    + "letter first.\n"
+                    + "- The list says when a search runs with no earlier results to show, finds nothing or fails. A "
+                    + "failure also raises `OnSearchFailed`.", typeof(SelectSearchExample)),
                 new("add", "Adding a new value", "`NewItem` makes a value from text no option has, such as a new tag. "
                     + "While the box above the list holds such text, the list ends with an \"Add “text”\" option, "
                     + "which the arrows reach like any other.\n\n"
@@ -14747,14 +14829,14 @@ public static class ExampleCatalog
                     + "- On a page with many selects, such as one on every row, `AttachOnFirstUse` saves a call to "
                     + "the browser for each. It waits to set up a select's script until the select is first focused "
                     + "or pointed at, or its list is opened from code.", typeof(SelectManyExample)),
-                new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from "
-                    + "a database, in place of `TbOption` children, and renders them without a component each. "
-                    + "`ItemText` names each one, `ItemTemplate` shows more than text, here each trail's length, and "
-                    + "`ItemDisabled` turns some off. Screen readers read `ItemText` instead of the template, so the "
-                    + "length goes in both. `TbMultiSelect` takes the same parameters, as the second field "
-                    + "shows. Past 100 items, only the options in view are in "
-                    + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
-                    + "every one.\n\n"
+                new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from a "
+                    + "database, in place of `TbOption` children, and renders them without a component each. "
+                    + "`TbMultiSelect` takes the same parameters, as the second field shows.\n\n"
+                    + "- `ItemText` names each one, and `ItemDisabled` turns some off.\n"
+                    + "- `ItemTemplate` shows more than text, here each trail's length. Screen readers read `ItemText` "
+                    + "instead, so the length goes in both.\n"
+                    + "- Past 100 items, only the options in view are in the page, so a list of thousands opens "
+                    + "quickly. The keys, type-ahead and the filter still reach every one.\n\n"
                     + "On a `TbSelect` whose items are a class or record and whose bound value can be null, name the "
                     + "type, as in `TValue=\"Trail\"` for a `Trail?` field, so items are never null in `ItemText` and "
                     + "`ItemTemplate`. Without it, Razor takes `Trail?` from the field, and the compiler [warns about "
@@ -14765,12 +14847,14 @@ public static class ExampleCatalog
                     + "`ItemDisabledReason` for `Items`, says under the option why it can't be chosen. The arrows and "
                     + "typing skip a disabled option, but stop on one with a reason so screen readers can read it. "
                     + "Choosing it still does nothing.", typeof(SelectReasonExample)),
-                new("item-groups", "Groups from a list", "`ItemGroup` names the group of each of the `Items`, and "
-                    + "the list shows each group's items together under its name, in the order the groups first "
-                    + "appear. Screen readers hear each group's name. It works past 100 items too, as here, where a "
-                    + "group's heading is a row of its own among those in view, and the keys, type-ahead and the "
-                    + "filter still reach every item. Items with no group are listed together, without a heading, "
-                    + "where the first of them appears. `TbMultiSelect` takes it too, as the second field shows.",
+                new("item-groups", "Groups from a list", "`ItemGroup` names the group of each of the `Items`, and the "
+                    + "list shows each group's items together under its name, in the order the groups first appear. "
+                    + "Screen readers hear each group's name. `TbMultiSelect` takes it too, as the second field "
+                    + "shows.\n\n"
+                    + "- Items with no group are listed together, without a heading, where the first of them appears.\n"
+                    + "- Grouping works past 100 items too, as here. A group's heading is then a row of its own among "
+                    + "those "
+                    + "in view, and the keys, type-ahead and the filter still reach every item.",
                     typeof(SelectItemGroupsExample)),
                 new("comparer", "Matching reloaded values", "`Comparer` decides whether two values are the same, so a "
                     + "value from another query, equal only by id, still matches its option.",
@@ -15443,10 +15527,11 @@ public static class ExampleCatalog
                     + "autocomplete is a text field first: it shows no arrow, a click on a field that already has "
                     + "focus doesn't open its list, and with `FreeText` it takes a value the list doesn't have. To "
                     + "pick from a list you already have, use a [select](components/select#filtering) with "
-                    + "`Filterable`, which shows an arrow and opens on a click even when it already has focus. "
-                    + "Analyzer rule [TB011](guides/analyzers#rules) suggests one for an autocomplete given `Items` "
-                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns` or "
-                    + "`MinCharacters`, none of which a select has.",
+                    + "`Filterable`, which shows an arrow and opens on a click even when it already has focus.\n\n"
+                    + "Analyzer rule [TB011](guides/analyzers#rules) suggests a select for an autocomplete given "
+                    + "`Items` "
+                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns` or `MinCharacters`, "
+                    + "none of which a select has.",
                     typeof(AutocompleteOrSelectExample)),
                 new("items", "A fixed list", "`Items` is a list you already have, filtered by what someone types, "
                     + "ignoring case and accents. A long suggestion widens the list. `ItemAttributes` adds attributes "
@@ -16221,11 +16306,10 @@ public static class ExampleCatalog
                 new("button", "Button", "`DropZone=\"false\"` makes the field a button, for picking a single settings "
                     + "or project file.", typeof(FileUploadButtonExample)),
                 new("drop-target", "A larger drop area", "`DropTarget` is a CSS selector for an area that takes files "
-                    + "for the field too, such as the panel around it or, with `html`, the whole page. While a file is "
-                    + "over the area, the area shows an outline. The files arrive as if they were dropped on the "
-                    + "zone, with the same checks and messages. It works with the button too, but not with `Folder`. "
-                    + "While a file is over the area, the area has `data-tb-drop-area`, for a highlight of your "
-                    + "own.\n\n"
+                    + "for the field too, such as the panel around it or, with `html`, the whole page. The files "
+                    + "arrive as if they were dropped on the zone, with the same checks and messages. It works with "
+                    + "the button too, but not with `Folder`.\n\nWhile a file is over the area, the area shows an "
+                    + "outline and has `data-tb-drop-area`, for a highlight of your own.\n\n"
                     + "A page with a drop zone, or with a `Hidden` field, refuses a file dropped anywhere else, since "
                     + "the browser would open the file and leave the page. A drop target of your own keeps working as "
                     + "long as it has `@ondragover:preventDefault` and `@ondrop:preventDefault`. An editor that only "
@@ -16289,18 +16373,19 @@ public static class ExampleCatalog
                 new("all-or-none", "Rejecting a selection over the limit", "`MaxFiles` keeps the first files that fit. "
                     + "With `RejectAllWhenTooMany`, a choice or drop that would go past it adds none of its files and "
                     + "says how many are allowed, for a rule such as \"at most three photos, or none are taken\". "
-                    + "Files left out for another reason, such as their type, don't count. With `Append`, the files "
-                    + "already chosen count toward the limit and stay; without it, none stay chosen, as any new choice "
-                    + "replaces the last. In a field that takes several files, `SavedFiles` count too, and they stay "
-                    + "either way.",
+                    + "Files left out for another reason, such as their type, don't count.\n\n"
+                    + "- With `Append`, the files already chosen count toward the limit and stay. Without it, none "
+                    + "stay chosen, as any new choice replaces the last.\n"
+                    + "- In a field that takes several files, `SavedFiles` count too, and they stay either way.",
                     typeof(FileUploadAllOrNoneExample)),
                 new("folder", "Choosing a folder", "`Folder` makes the picker choose a folder in desktop browsers, and "
                     + "the field takes every file in it and in the folders inside it. Each file's `Name` is its path, "
                     + "starting with the chosen folder's name, such as \"survey/day-1/track.gpx\", so files with the "
-                    + "same name in different folders stay apart. `MaxFiles` still counts each file. On a phone the "
-                    + "picker may choose files instead, named without a folder, and whether a dropped folder is read "
-                    + "depends on the browser. On Blazor Server a choice sends every file's name in one message, so for "
-                    + "big folders raise `HubOptions.MaximumReceiveMessageSize`.", typeof(FileUploadFolderExample)),
+                    + "same name in different folders stay apart. `MaxFiles` still counts each file.\n\n"
+                    + "- On a phone the picker may choose files instead, named without a folder. Whether a dropped "
+                    + "folder is read depends on the browser.\n"
+                    + "- On Blazor Server a choice sends every file's name in one message, so for big folders raise "
+                    + "`HubOptions.MaximumReceiveMessageSize`.", typeof(FileUploadFolderExample)),
                 new("uploading", "Uploading", "`Upload` sends each chosen file: read it with `OpenReadStream`, report "
                     + "the bytes sent to the `IProgress<long>`, and stop when the token is canceled. The field then "
                     + "shows each file's progress and a button that cancels it while it runs, then \"Uploaded\", or a "
@@ -16543,14 +16628,14 @@ public static class ExampleCatalog
                     + "`DayTemplate` don't "
                     + "apply, since there are no days, and a value your app sets keeps its day.",
                     typeof(CalendarPickExample)),
-                new("week-numbers", "Week numbers", "`ShowWeekNumbers` shows each week's number before its days, "
-                    + "by the `Culture`'s rule, in the Gregorian dates the grid shows. Here it is en-GB, whose weeks "
+                new("week-numbers", "Week numbers", "`ShowWeekNumbers` shows each week's number before its days, by "
+                    + "the `Culture`'s rule, in the Gregorian dates the grid shows. Here it is en-GB, whose weeks "
                     + "follow ISO 8601, so the week with January 1, 2027 is 2026's 53rd; in en-US it is week 1, in "
-                    + "December's view too. `FirstDayOfWeek` starts the weeks on a day other than the culture's, and "
-                    + "the numbers follow it: the second calendar here is en-US with its weeks from Monday, so June 7, "
-                    + "2026 falls in week 23, not 24. The [date picker](components/date-picker), the "
-                    + "[date-time picker](components/date-time-picker) and the "
-                    + "[date range picker](components/date-range-picker) take both too.",
+                    + "December's view too.\n\n`FirstDayOfWeek` starts the weeks on a day other than the culture's, "
+                    + "and the numbers follow it: the second calendar here is en-US with its weeks from Monday, so "
+                    + "June 7, 2026 falls in week 23, not 24. The [date picker](components/date-picker), the "
+                    + "[date-time picker](components/date-time-picker) and the [date range "
+                    + "picker](components/date-range-picker) take `ShowWeekNumbers` and `FirstDayOfWeek` too.",
                     typeof(CalendarWeekNumbersExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing while "
                     + "the months can still be browsed. `Disabled` turns every button off and takes the calendar out "
@@ -16724,10 +16809,11 @@ public static class ExampleCatalog
                 },
                 new("value", "Value", "`@bind-Value` holds the date. It can be typed in the box or picked in the "
                     + "calendar, which opens on the chosen date. A typed date follows the field's format but may leave "
-                    + "out leading zeros, give the year in two digits, or be in "
-                    + "[any script's digits](guides/right-to-left#numbers-and-dates). `TDate` can be `DateOnly` or "
-                    + "`DateTime`; time zones are never converted, a date left alone keeps its time, and a newly typed "
-                    + "or picked date is midnight. `ShowWeekNumbers` numbers the calendar's weeks, as on the "
+                    + "out leading zeros, give the year in two digits, or be in [any script's "
+                    + "digits](guides/right-to-left#numbers-and-dates).\n\n"
+                    + "- `TDate` can be `DateOnly` or `DateTime`. Time zones are never converted, a date left alone "
+                    + "keeps its time, and a newly typed or picked date is midnight.\n"
+                    + "- `ShowWeekNumbers` numbers the calendar's weeks, as on the "
                     + "[calendar](components/calendar#week-numbers), and `FirstDayOfWeek` starts them on a day other "
                     + "than the culture's.",
                     typeof(DatePickerExample)),
@@ -16736,11 +16822,12 @@ public static class ExampleCatalog
                     + "`Max` or `IsDateDisabled` rules out is off. With `Pick`, a preset chooses the month or the year "
                     + "its date is in.", typeof(DatePickerPresetsExample)),
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
-                    + "chosen. Typing any other date shows a message and leaves `Value` as it was, so the box can show "
-                    + "a date the value doesn't hold. Before acting on the date, such as on a submit, check the "
-                    + "field's `ValidationStatusChanged` or its form's `IsValid`, not the value alone. If your app "
-                    + "sets a date that can't be chosen, the message shows once the form validates. The calendar "
-                    + "marks those days as unavailable. `Clearable` shows a button that clears the date.",
+                    + "chosen, and the calendar marks the others as unavailable. Typing any other date shows a message "
+                    + "and leaves `Value` as it was, so the box can show a date the value doesn't hold. `Clearable` "
+                    + "shows a button that clears the date.\n\n"
+                    + "- Before acting on the date, such as on a submit, check the field's "
+                    + "`ValidationStatusChanged` or its form's `IsValid`, not the value alone.\n"
+                    + "- If your app sets a date that can't be chosen, the message shows once the form validates.",
                     typeof(DatePickerLimitsExample)),
                 new("default-month", "The month it opens on", "While the field is empty, its calendar opens on "
                     + "today's month, or the nearest month `Min` and `Max` allow. `DefaultMonth` opens it on another, "
@@ -16757,8 +16844,9 @@ public static class ExampleCatalog
                     + "month, held as its first day, or the first day `Min` allows in it. The box takes the culture's "
                     + "short date without its day, such as 3/2027 in en-US, unless `Format` is set, and the calendar "
                     + "opens on the year's months. `CalendarPick.Year` takes the year alone, held as January 1, or the "
-                    + "first day `Min` allows in it. A value your app sets keeps its day. `IsDateDisabled`, "
-                    + "`ShowWeekNumbers`, `FirstDayOfWeek` and `DayTemplate` don't apply, and `MonthChanged` isn't "
+                    + "first day `Min` allows in it.\n\nWith either `Pick`, a value your app sets keeps its day, "
+                    + "`IsDateDisabled`, `ShowWeekNumbers`, `FirstDayOfWeek` and `DayTemplate` don't apply, and "
+                    + "`MonthChanged` isn't "
                     + "raised.", typeof(DatePickerPickExample)),
                 new("format-and-weeks", "Format, culture and weeks", "`Format` sets how the box shows and reads "
                     + "dates, here year first. The box shows the format while it's empty; `Placeholder` replaces it, "
@@ -17390,13 +17478,14 @@ public static class ExampleCatalog
                     + "`DatePreset` with its text and its value. Choosing one sets both boxes and closes the calendar. "
                     + "One that `Min`, `Max`, `IsDateDisabled` or `IsTimeDisabled` rules out is off.",
                     typeof(DateTimePickerPresetsExample)),
-                new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest moments; a "
-                    + "value outside them shows a message, and the calendar marks the days outside them as "
-                    + "unavailable. `IsDateDisabled` rules out whole days; a value your app sets on one shows a "
-                    + "message once the form validates. `IsTimeDisabled` gets a date and time and "
-                    + "rules out single ones, such as a booked slot, or here the hours before 8 AM and after 5 PM. "
-                    + "Once a day is chosen, the list leaves out the times that can't be chosen on it, and typing one "
-                    + "shows a message.\n\n"
+                new("limits", "Earliest, latest and steps", "Four parameters set which moments can be chosen:\n\n"
+                    + "- `Min` and `Max` set the earliest and latest moments. A value outside them shows a message, "
+                    + "and the calendar marks the days outside them as unavailable.\n"
+                    + "- `IsDateDisabled` rules out whole days. A value your app sets on one shows a message once the "
+                    + "form validates.\n"
+                    + "- `IsTimeDisabled` gets a date and time and rules out single ones, such as a booked slot, or "
+                    + "here the hours before 8 AM and after 5 PM. Once a day is chosen, the list leaves out the times "
+                    + "that can't be chosen on it, and typing one shows a message.\n\n"
                     + "`Step` sets how far apart the listed times are, such as 15 minutes; without a step, or with one "
                     + "under five minutes, the list is every half hour. `Clearable` shows a button that clears both "
                     + "boxes.\n\n"
@@ -17419,10 +17508,12 @@ public static class ExampleCatalog
                     typeof(DateTimePickerCultureExample)),
                 new("time-zone", "Another time zone", "`TimeZone` shows a `DateTimeOffset` in a set zone, such as a "
                     + "park's, whatever the app's zone is. A date and time the user chooses takes that zone's offset, "
-                    + "as the text under the field shows. On a day the clocks change, the picker reads times the way "
-                    + "calendar apps do. A time they skip moves past the gap: 2:30 becomes 3:30 when they go forward "
-                    + "from 2:00 to 3:00. A time they repeat is the first one: 1:30 when they go back from 2:00 to 1:00 "
-                    + "is the first 1:30.",
+                    + "as the text under the field shows.\n\nOn a day the clocks change, the picker reads times the "
+                    + "way calendar apps do:\n\n"
+                    + "- A time they skip moves past the gap: 2:30 becomes 3:30 when they go forward from 2:00 to "
+                    + "3:00.\n"
+                    + "- A time they repeat is the first one: 1:30 when they go back from 2:00 to 1:00 is the first "
+                    + "1:30.",
                     typeof(DateTimePickerZoneExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the value from changing: the "
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
@@ -17632,17 +17723,18 @@ public static class ExampleCatalog
                     + "message, such as \"The range must be at least 2 days long.\"",
                     typeof(DateRangePickerLengthExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, such as a "
-                    + "dot for a night with a ranger talk, as it does on the [calendar](components/calendar#day-content). "
-                    + "Give it words for screen readers, which hear them after the date. `MonthChanged` gives the first day "
-                    + "of the first of the two months shown once the page is interactive and whenever they change, so "
-                    + "your app can load what their days show. A night that can't be chosen keeps its content, and only "
-                    + "its number is struck through.", typeof(DateRangePickerDayTemplateExample)),
+                    + "dot for a night with a ranger talk, as it does on the "
+                    + "[calendar](components/calendar#day-content). Give it words for screen readers, which hear them "
+                    + "after the date. A night that can't be chosen keeps its content, and only its number is struck "
+                    + "through.\n\n`MonthChanged` gives the first day of the first of the two months shown once the "
+                    + "page is interactive and whenever they change, so your app can load what their days show.",
+                    typeof(DateRangePickerDayTemplateExample)),
                 new("format-and-culture", "Format and culture", "`Format` sets how the boxes show and read dates; "
-                    + "typed dates may also leave out leading zeros or give the year in two digits. "
-                    + "`Culture` sets the month and day names, the first day of the week, and the format when `Format` "
-                    + "isn't set. It defaults to the current culture. Dates stay Gregorian, like the calendar's grid, "
-                    + "even for a culture with its own calendar, such as th-TH. `ShowWeekNumbers` numbers each week by "
-                    + "the culture's rule, as on the [calendar](components/calendar#week-numbers), and `FirstDayOfWeek` "
+                    + "typed dates may also leave out leading zeros or give the year in two digits. `Culture` sets the "
+                    + "month and day names, the first day of the week, and the format when `Format` isn't set. It "
+                    + "defaults to the current culture. Dates stay Gregorian, like the calendar's grid, even for a "
+                    + "culture with its own calendar, such as th-TH.\n\n`ShowWeekNumbers` numbers each week by the "
+                    + "culture's rule, as on the [calendar](components/calendar#week-numbers), and `FirstDayOfWeek` "
                     + "starts the weeks on a day other than the culture's.",
                     typeof(DateRangePickerFormatExample)),
                 new("placeholders", "Placeholders", "Each empty box shows the format. `StartPlaceholder` and "
@@ -17844,12 +17936,13 @@ public static class ExampleCatalog
                 new("groups", "Groups", "`TbOptionGroup` groups options under a heading. The arrows and typing move "
                     + "through every group.", typeof(ListBoxGroupsExample)),
                 new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from a "
-                    + "database, without a `TbOption` for each, as on a [select](components/select#items). `ItemText` "
-                    + "names each one for screen readers, type-ahead and the filter. `ItemTemplate` shows more than "
-                    + "text (here, how many sites are free); screen readers read `ItemText` instead, so the count goes "
-                    + "in both. `ItemDisabled` turns off the full camps, and `ItemGroup` "
-                    + "lists them under their areas. `TbMultiListBox` takes the same parameters, as the second field "
-                    + "shows. Items come after any `TbOption` children.\n\n"
+                    + "database, without a `TbOption` for each, as on a [select](components/select#items). They come "
+                    + "after any `TbOption` children. `TbMultiListBox` takes the same parameters, as the second field "
+                    + "shows.\n\n"
+                    + "- `ItemText` names each one for screen readers, type-ahead and the filter.\n"
+                    + "- `ItemTemplate` shows more than text (here, how many sites are free). Screen readers read "
+                    + "`ItemText` instead, so the count goes in both.\n"
+                    + "- `ItemDisabled` turns off the full camps, and `ItemGroup` lists them under their areas.\n\n"
                     + "`ItemAttributes` adds attributes to each item's option, such as a hook for a script, here each "
                     + "camp's area as `data-area`.", typeof(ListBoxItemsExample)),
                 new("disabled-reason", "Explaining a disabled option", "`DisabledReason` on a disabled `TbOption`, or "
@@ -18242,12 +18335,12 @@ public static class ExampleCatalog
             Sections =
             [
                 new("verification-code", "A verification code", "`Length` sets how many characters the code has, six "
-                    + "by default, and `Characters` whether it takes only digits or letters too. The field is one "
-                    + "input, so a phone can fill it from a text message, and pasting or deleting works as in any "
-                    + "field; a paste of \"123-456\" keeps only the digits. Digits from another number system, such as "
-                    + "Arabic-Indic or full-width ones, count as 0 to 9. The value is the code once every box is "
-                    + "filled, and `OnComplete` runs when the last box is. A partly typed code isn't a value: the "
-                    + "bound value keeps the last full code, and the field shows an error once it loses focus.",
+                    + "by default, and `Characters` whether it takes only digits or letters too. The value is the code "
+                    + "once every box is filled, and `OnComplete` runs when the last box is. A partly typed code isn't "
+                    + "a value: the bound value keeps the last full code, and the field shows an error once it loses "
+                    + "focus.\n\nThe field is one input, so a phone can fill it from a text message, and pasting or "
+                    + "deleting works as in any field; a paste of \"123-456\" keeps only the digits. Digits from "
+                    + "another number system, such as Arabic-Indic or full-width ones, count as 0 to 9.",
                     typeof(CodeFieldExample)),
                 new("masked", "Hiding the code", "`Masked` shows dots in place of what's typed, as a password field "
                     + "does, for a code such as a PIN that others nearby shouldn't see.",
@@ -18748,12 +18841,14 @@ public static class ExampleCatalog
                     + "`ToODataFilter<T>()` throw for it if `T` no longer has that property.",
                     typeof(QueryBuilderMissingFieldExample)),
                 new("odata", "Send a query to an API", "`QueryGroup.ToODataFilter<T>()` writes the query as an OData "
-                    + "`$filter` for an API that takes one, comparing as `ToExpression<T>()` does: text compares in "
-                    + "lower case, a quote in text is doubled, and a day matches a date and time through `date()`, "
-                    + "which reads a `DateTimeOffset` in its own offset, not in UTC as `ToExpression<T>()` does. An "
-                    + "enum value is written as its name in quotes, as OData 4.01 allows. A query with nothing to "
-                    + "check gives an empty string. Escape the text, such as with `Uri.EscapeDataString`, to put it "
-                    + "in an address.", typeof(QueryBuilderODataExample)),
+                    + "`$filter` for an API that takes one, and an empty string for a query with nothing to check. "
+                    + "Escape the text, such as with `Uri.EscapeDataString`, to put it in an address. The filter "
+                    + "compares as `ToExpression<T>()` does, except for the day of a `DateTimeOffset`:\n\n"
+                    + "- Text compares in lower case, and a quote in text is doubled.\n"
+                    + "- A day matches a date and time through `date()`, which reads a `DateTimeOffset` in its own "
+                    + "offset, not in UTC as `ToExpression<T>()` does.\n"
+                    + "- An enum value is written as its name in quotes, as OData 4.01 "
+                    + "allows.", typeof(QueryBuilderODataExample)),
             ],
             Api =
             [
@@ -19146,9 +19241,9 @@ public static class ExampleCatalog
                     + "the press does nothing else anyway.",
                 "A finger held still on a trigger for half a second shows its tooltip, as on Android, so someone on a "
                     + "touch screen can read an icon-only button's name. That press doesn't click the button or open "
-                    + "the browser's own menu, and the next press, on the trigger or anywhere else, hides the tooltip. "
-                    + "A text field keeps the platform's long press for selecting and pasting, and inside a "
-                    + "[context menu](components/context-menu) area or a sortable item, their own long press wins.",
+                    + "the browser's own menu, and the next press, on the trigger or anywhere else, hides the tooltip.",
+                "A text field keeps the platform's long press for selecting and pasting, and inside a [context "
+                    + "menu](components/context-menu) area or a sortable item, their own long press wins.",
                 "Moving the pointer onto the tooltip keeps it open.",
                 "Only one tooltip shows at a time: showing one, by hover or focus, hides any other, including one "
                     + "shown for keyboard focus or held open with `Open`.",
@@ -19246,10 +19341,11 @@ public static class ExampleCatalog
                     + "Checkbox and radio items take all three too.", typeof(MenuShortcutExample)),
                 new("submenus", "Submenus", "`TbSubMenu` opens a second list beside an item. Resting the pointer on "
                     + "the item opens the list without moving focus into it, and on the way there the pointer can "
-                    + "cross other items without the submenu closing. `Description` adds a line under the item's "
-                    + "text. With `Disabled`, the item stays in the menu but its list doesn't open, and "
-                    + "`DisabledReason` says why in the description's place. This menu also sets `Icon`, which makes "
-                    + "its trigger an icon button named by `AriaLabel`.", typeof(MenuSubmenuExample)),
+                    + "cross other items without the submenu closing.\n\n"
+                    + "- `Description` adds a line under the item's text.\n"
+                    + "- With `Disabled`, the item stays in the menu but its list doesn't open, and `DisabledReason` "
+                    + "says why in the description's place.\n\nThis menu also sets `Icon`, which makes its trigger an "
+                    + "icon button named by `AriaLabel`.", typeof(MenuSubmenuExample)),
                 new("checks-and-radios", "Checkbox and radio items", "`TbMenuCheckboxItem` and `TbMenuRadioItem` keep "
                     + "a value in a menu. `TbMenuGroup` and `TbMenuRadioGroup` group items under a `Label`, and "
                     + "`TbMenuSeparator` draws a line between them. A radio group's `Comparer` decides whether two "
@@ -19283,23 +19379,24 @@ public static class ExampleCatalog
                     + "stays reachable.", typeof(MenuPlacementExample)),
                 new("opening-from-code", "Opening from code", "`@bind-Open` opens or closes a menu from code and tells "
                     + "you when the user does. The items are drawn again each time the menu opens, so one whose text "
-                    + "or `Disabled` depends on state that changed since the page last rendered is up to date. This "
-                    + "menu also sets `Description`, which adds text that screen readers read after the trigger's "
-                    + "name, such as a hint about other keys it takes. `AttachOnFirstUse` draws a menu's items and "
-                    + "sets up its script only once its trigger is first focused, pointed at or clicked, which keeps "
-                    + "a long list with a menu on every row light. Move handles use it.", typeof(MenuOpenExample)),
+                    + "or `Disabled` depends on state that changed since the page last rendered is up to date.\n\n"
+                    + "- `Description`, set on this menu too, adds text that screen readers read after the trigger's "
+                    + "name, such as a hint about other keys it takes.\n"
+                    + "- `AttachOnFirstUse` draws a menu's items and sets up its script only once its trigger is first "
+                    + "focused, pointed at or clicked, which keeps a long list with a menu on every row light. Move "
+                    + "handles use it.", typeof(MenuOpenExample)),
                 new("disabled", "Disabled", "`Disabled` on a menu turns off its trigger, built in or custom. "
                     + "`DisabledReason` says why the built-in trigger is off, in a tooltip and as its description, "
                     + "and keeps it a tab stop so the reason can be found, as a button's does.",
                     typeof(MenuDisabledExample)),
-                new("sizes", "Item sizes", "`ItemSize` sizes the items of one menu and its submenus: `Small`, "
-                    + "`Medium` by default, or `Large`. The steps match a [list box](components/listbox)'s and "
-                    + "follow the density. `Small` and `Large` step the height and the text, `Large` also "
-                    + "enlarges the icons, checks and chevrons, and descriptions and shortcuts stay a step "
-                    + "smaller than the text. `Size` still sizes the trigger alone. To size every menu at once, "
-                    + "set `--tb-menu-item-height`, `--tb-menu-item-font-size` and `--tb-menu-item-icon-size` on "
-                    + "`:root` instead. A menu whose `ItemSize` isn't `Medium` keeps its own steps, whose heights "
-                    + "`--tb-item-height-sm` and `--tb-item-height-lg` set.",
+                new("sizes", "Item sizes", "`ItemSize` sizes the items of one menu and its submenus: `Small`, `Medium` "
+                    + "by default, or `Large`. `Size` still sizes the trigger alone. The steps match a [list "
+                    + "box](components/listbox)'s and follow the density. `Small` and `Large` step the height and the "
+                    + "text, `Large` also enlarges the icons, checks and chevrons, and descriptions and shortcuts stay "
+                    + "a step smaller than the text.\n\nTo size every menu at once, set `--tb-menu-item-height`, "
+                    + "`--tb-menu-item-font-size` and `--tb-menu-item-icon-size` on `:root` instead. A menu whose "
+                    + "`ItemSize` isn't `Medium` keeps its own steps, whose heights `--tb-item-height-sm` and "
+                    + "`--tb-item-height-lg` set.",
                     typeof(MenuSizeExample)),
             ],
             Api =
@@ -19917,10 +20014,11 @@ public static class ExampleCatalog
                 new("text-fields", "Keys that stay out of text fields", "`IgnoreInTextFields` keeps a hotkey from "
                     + "firing while focus is in a field people type in, such as a text field, a text area or a rich "
                     + "text editor, and leaves its keys to the field and the browser. Sliders, checkboxes, radio "
-                    + "buttons and selects don't count. Without it, a page hotkey still fires there, apart from the "
-                    + "keys that edit text, so Mod+S or F2 works from a form. Use it for a hotkey that acts on "
-                    + "something outside the field, such as duplicating the selected rows, and give that hotkey keys "
-                    + "the browser doesn't use.",
+                    + "buttons and selects don't count. Use it for a hotkey that acts on something outside the field, "
+                    + "such as duplicating the selected rows, and give that hotkey keys the browser doesn't use.\n\n"
+                    + "Without `IgnoreInTextFields`, a page hotkey still fires in such a field, apart from the keys "
+                    + "that edit text, so Mod+S or F2 "
+                    + "works from a form.",
                     typeof(HotkeysFieldsExample)),
                 new("alternates-and-entries", "Alternate keys and keys handled elsewhere", "Separate alternate keys "
                     + "with spaces, as in `Keys=\"Alt+Shift+F Alt+Shift+T\"`: each runs `OnPress`, and the help lists "
@@ -19978,11 +20076,11 @@ public static class ExampleCatalog
             ],
             Notes =
             [
-                new("Trailblazor's controls prevent the default of the keys they act on, apart from Tab, and a "
-                    + "hotkey doesn't fire for a key whose default is prevented. So Delete on a tab, F2 where it "
-                    + "renames a tree row or edits a grid cell, a letter typed to jump to an item in a menu or a "
-                    + "select, or an arrow key in a list never also runs a hotkey. Where a control does nothing with "
-                    + "a key, as with F2 on a row that can't be renamed, the hotkey fires.\n\n"
+                new("Trailblazor's controls prevent the default of the keys they act on, apart from Tab, and a hotkey "
+                    + "doesn't fire for a key whose default is prevented. So these never also run a hotkey: Delete on "
+                    + "a tab, F2 where it renames a tree row or edits a grid cell, a letter typed to jump to an item "
+                    + "in a menu or a select, or an arrow key in a list.\n\nWhere a control does nothing with a key, "
+                    + "as with F2 on a row that can't be renamed, the hotkey fires.\n\n"
                     + "Give a key listener of your own the same check, `if (event.defaultPrevented) return;`, and it "
                     + "needs no list of the controls to skip. Add it to `window`, or once the "
                     + "app has started, so that it runs after the controls' own listeners."),
@@ -20067,12 +20165,15 @@ public static class ExampleCatalog
                 },
                 new("opening", "Opening a dialog", "`IDialogService.ShowAsync` opens a component that inherits "
                     + "`TbDialogContent<TResult>` and waits for its result. The content closes the dialog with "
-                    + "`Dialog.CloseAsync(value)` or `Dialog.CancelAsync()`. A dialog with no result, such as one "
-                    + "that only informs, inherits `TbDialogContent` and closes with `Dialog.ConfirmAsync()` in place "
-                    + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed. A `TbDialogContent<bool>` "
-                    + "opened with `ShowAsync<TDialog>()` returns the bool it closes with. Escape, the backdrop and "
-                    + "the close button call `OnDismissAsync`, which cancels by default. Override it to run a cancel "
-                    + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
+                    + "`Dialog.CloseAsync(value)` or `Dialog.CancelAsync()`.\n\n"
+                    + "- A dialog with no result, such as one that only informs, inherits `TbDialogContent` and closes "
+                    + "with `Dialog.ConfirmAsync()` in place of `CloseAsync`. `ShowAsync` then returns whether it was "
+                    + "confirmed.\n"
+                    + "- A `TbDialogContent<bool>` opened with `ShowAsync<TDialog>()` returns the bool it closes "
+                    + "with.\n"
+                    + "- Escape, the backdrop and the close button call `OnDismissAsync`, which cancels by default. "
+                    + "Override it to run a cancel of your own, as this rename dialog does to ask before discarding a "
+                    + "changed name.\n\n"
                     + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, ignores clicks until the "
                     + "dialog closes, but shows no spinner behind it. `BusyWhileRunning=\"false\"` on the button lets "
                     + "clicks through; see [Busy while the click handler runs](components/button#busy).",
@@ -20080,12 +20181,13 @@ public static class ExampleCatalog
                 new("confirming", "Confirming and alerting", "`ConfirmAsync` asks a question with two buttons, and "
                     + "`AlertAsync` tells the user something with one. Focus starts on the first button, so a "
                     + "confirmation dialog starts on Cancel, and Enter doesn't confirm by accident. The alert's tone "
-                    + "icon is decorative, so say what happened in the message. They open small, and a click outside "
-                    + "doesn't answer them; `DialogOptions` can change that or anything else, such as "
-                    + "`options: new() { Size = DialogSize.Medium }`. Following the alert dialog pattern, their "
-                    + "header has no close button: the buttons are the answers, and Escape cancels. So a Cancel button "
-                    + "labeled \"Close\" doesn't share its name with a header close button. `CloseButton = true` in "
-                    + "the options brings the close button back.", typeof(DialogConfirmExample)),
+                    + "icon is decorative, so say what happened in the message.\n\n"
+                    + "- Both open small, and a click outside doesn't answer them. `DialogOptions` can change that or "
+                    + "anything else, such as `options: new() { Size = DialogSize.Medium }`.\n"
+                    + "- Following the alert dialog pattern, their header has no close button: the buttons are the "
+                    + "answers, and Escape cancels. So a Cancel button labeled \"Close\" doesn't share its name with a "
+                    + "header close button. `CloseButton = true` in the options brings the close button "
+                    + "back.", typeof(DialogConfirmExample)),
                 new("three-answers", "Questions with three answers", "`AskAsync` asks a question with three answers, "
                     + "such as Save, Don't save and Cancel when closing with unsaved changes, and returns true, false, "
                     + "or null when it's canceled. Like a confirmation, it opens small, has no close button, and a "
@@ -20098,9 +20200,9 @@ public static class ExampleCatalog
                 new("prompt", "Asking for text", "`PromptAsync` asks for one line of text in a labeled field, which "
                     + "takes focus, and returns the text, or null when the prompt is canceled. Enter or the confirm "
                     + "button passes the text to `validate`; a message it returns shows under the field and keeps the "
-                    + "dialog open. Here a name shorter than three letters is refused. Like a confirmation, it opens "
-                    + "small, a click outside doesn't answer it, and `confirmText`, `cancelText` and `options` change "
-                    + "its buttons and window; this one's button says Rename.", typeof(DialogPromptExample)),
+                    + "dialog open. Here a name shorter than three letters is refused.\n\nLike a confirmation, it "
+                    + "opens small and a click outside doesn't answer it. `confirmText`, `cancelText` and `options` "
+                    + "change its buttons and window; this one's button says Rename.", typeof(DialogPromptExample)),
                 new("prompt-check", "Checking the text on a server", "`PromptAsync`'s check can also return a task, "
                     + "such as one that asks a server whether a name is taken. The confirm button is busy until the "
                     + "check answers. Editing the text or canceling the prompt cancels the check's token, and its "
@@ -20123,13 +20225,14 @@ public static class ExampleCatalog
                     + "buttons while the content scrolls, so keep it short. A `Message` that renders nothing takes no "
                     + "room. Here the first try fails halfway, and the second works.",
                     typeof(DialogActionsMessageExample)),
-                new("commands", "Opening before the page is interactive", "Until the page is interactive, a "
-                    + "`TbDialog` with an `id` renders closed, so a button with `commandfor` set to that id and "
+                new("commands", "Opening before the page is interactive", "Until the page is interactive, a `TbDialog` "
+                    + "with an `id` renders closed, so a button with `commandfor` set to that id and "
                     + "`command=\"show-modal\"` opens it in browsers that support invoker commands, and the close "
-                    + "button closes it. Where the browser supports `closedby`, Escape and the backdrop close it as "
-                    + "`DismissOnEscape` and `DismissOnBackdrop` say, except that the backdrop closes it only if Escape "
-                    + "may too. Set `commandfor` only while the page isn't interactive, and give the button an "
-                    + "`OnClick` that opens the dialog, so the button still works once the page is interactive.",
+                    + "button closes it. Set `commandfor` only while the page isn't interactive, and give the button "
+                    + "an `OnClick` that opens the dialog, so the button still works once the page is interactive.\n\n"
+                    + "Before the page is interactive, Escape and the backdrop also close the dialog where the browser "
+                    + "supports `closedby`, as `DismissOnEscape` and `DismissOnBackdrop` say, except that the backdrop "
+                    + "closes it only if Escape may too.",
                     typeof(DialogCommandExample)),
                 new("updating", "Updating an open dialog", "`Show` returns a reference without waiting. The page can "
                     + "`Update` a dialog's parameters through it, and close the dialog when the work is done. This "
@@ -20162,12 +20265,14 @@ public static class ExampleCatalog
                 new("run-time", "Choosing a dialog at run time", "`ShowDynamicAsync` opens a dialog by its type, with "
                     + "its parameters by name, for a form chosen while the app "
                     + "runs.", typeof(DialogDynamicExample), typeof(RenameDialog), typeof(NotesDialog)),
-                new("size", "Size", "`Size` sets the widest a dialog grows, in rem so it follows the user's text size: "
-                    + "`Small` 24rem (384px), `Medium` 32rem (512px), `Large` 48rem (768px), `ExtraLarge` 64rem "
-                    + "(1024px) and `Full`. Pick the step nearest the content's need, or set `Width` to a CSS length "
-                    + "for one between the steps. `Fit` makes the dialog as wide as its content, up to `Width` when "
-                    + "that is set. No dialog grows past the window. `DialogSettings.Size`, `Width`, `Height` and "
-                    + "`CloseButton` set the defaults for the app's dialogs.", typeof(DialogSizeExample)),
+                new("size", "Size", "`Size` sets the widest a dialog grows, in rem so it follows the user's text size. "
+                    + "Pick the step nearest the content's need, or set `Width` to a CSS length for one between the "
+                    + "steps. No dialog grows past the window.\n\n| Size | Widest |\n| `Small` | 24rem (384px) |\n| "
+                    + "`Medium` | 32rem (512px) |\n| `Large` | 48rem (768px) |\n| `ExtraLarge` | 64rem (1024px) |\n| "
+                    + "`Fit` | As wide as its content, up to `Width` when that is set |\n| `Full` | The whole window "
+                    + "|\n\n"
+                    + "`DialogSettings.Size`, `Width`, `Height` and `CloseButton` set the defaults for the app's "
+                    + "dialogs.", typeof(DialogSizeExample)),
                 new("position", "Position", "`Position` sets where a dialog sits in the window, in the center unless "
                     + "set.", typeof(DialogPositionExample)),
                 new("header", "The header", "`ShowHeader = false` hides a dialog's header, and the title still names "
@@ -20218,24 +20323,28 @@ public static class ExampleCatalog
                 new("height", "A set height", "`Height`, as a CSS length such as `28rem`, makes a dialog that tall, "
                     + "though never taller than the window, and lays its body out in a column, as a full dialog does. "
                     + "A filling grid under a filter field then takes the rest of the height, and only its rows "
-                    + "scroll, with no action bar needed. `DialogOptions.Height` does the same for a dialog opened "
-                    + "from code, and `DialogSettings.Height` sets one for every dialog whose options set no height, "
-                    + "size or width, so message boxes and drawers keep theirs.",
+                    + "scroll, with no action bar needed.\n\n`DialogOptions.Height` does the same for a dialog opened "
+                    + "from code. `DialogSettings.Height` sets one for every dialog whose options set no height, size "
+                    + "or width, so message boxes and drawers keep theirs.",
                     typeof(DialogHeightExample)),
-                new("saving", "Saving and errors", "While a dialog saves, its button is busy by itself as long as "
-                    + "its `OnClick` awaits the work. `Busy` keeps the dialog open until the work ends: it turns off "
-                    + "the close button, and Escape and the backdrop no longer close it. Closing it from code still "
-                    + "works. A `TbForm`'s `@bind-IsSubmitting` can drive `Busy`, and `DialogReference.Busy` does the "
-                    + "same for a dialog from `IDialogService`. Show a failure in the dialog with an alert, so "
-                    + "the user keeps what they typed and can try again. In a long dialog, put it in `Message`, as "
-                    + "under Progress and messages, so it stays in view with the buttons.",
+                new("saving", "Saving and errors", "While a dialog saves, its button is busy by itself as long as its "
+                    + "`OnClick` awaits the work. `Busy` keeps the dialog open until the work ends: it turns off the "
+                    + "close button, and Escape and the backdrop no longer close it. Closing it from code still "
+                    + "works.\n\n"
+                    + "- A `TbForm`'s `@bind-IsSubmitting` can drive `Busy`, and `DialogReference.Busy` does the same "
+                    + "for a dialog from `IDialogService`.\n"
+                    + "- Show a failure in the dialog with an alert, so the user keeps what they typed and can try "
+                    + "again. In a long dialog, put it in `Message`, as under Progress and messages, so it stays in "
+                    + "view with the buttons.",
                     typeof(DialogSavingExample)),
                 new("non-modal", "Non-modal dialogs", "`Modal = false` leaves the page usable and undimmed. Such a "
                     + "dialog can be `Draggable` by its header and `Resizable` by its bottom-end grip. Neither needs "
                     + "dragging: the header gains a Move button whose menu picks a place, and the grip is a Resize "
-                    + "button whose menu picks a size. `Minimizable` and `Maximizable` add header buttons, and "
-                    + "`WindowState` opens the dialog minimized or maximized. `Labels` rewords the header's buttons "
-                    + "and the Move and Resize menus, with their places and sizes, for this dialog alone.",
+                    + "button whose menu picks a size.\n\n"
+                    + "- `Minimizable` and `Maximizable` add header buttons, and `WindowState` opens the dialog "
+                    + "minimized or maximized.\n"
+                    + "- `Labels` rewords the header's buttons and the Move and Resize menus, with their places and "
+                    + "sizes, for this dialog alone.",
                     typeof(DialogWindowExample), typeof(RenameDialog)),
                 new("blocked-regions", "Blocking part of the page", "A non-modal dialog can still block chosen parts "
                     + "of the page: `BlockedRegions` takes CSS selectors, such as for an editor's toolbar beside the "
@@ -20243,10 +20352,10 @@ public static class ExampleCatalog
                     + "focus goes back. A region that holds the dialog, or sits inside it, stays usable. A `TbDialog` "
                     + "sets it through `Options`.", typeof(DialogBlockedRegionsExample)),
                 new("changing", "Changing an open dialog's window", "An open dialog can change. Set `Modal`, `Size`, "
-                    + "`Width`, `Position`, `WindowState`, `ShowHeader`, `CloseButton`, `Minimizable`, "
-                    + "`Maximizable`, `Draggable` or `Resizable` on its reference, or on `Dialog` from inside a "
+                    + "`Width`, `Position`, `WindowState`, `ShowHeader`, `CloseButton`, `Minimizable`, `Maximizable`, "
+                    + "`Draggable` or `Resizable` on its reference, or on `Dialog` from inside a "
                     + "`TbDialogContent<TResult>`, as this notes dialog does. Turning `Minimizable` off restores a "
-                    + "minimized dialog. The reference's `WindowStateChanged` event reports each new window state, "
+                    + "minimized dialog.\n\nThe reference's `WindowStateChanged` event reports each new window state, "
                     + "whether the user pressed a header button or code set it. In the dialog's own header, "
                     + "`TbDialogHeader`'s `WindowStateChanged` callback reports it too and, unlike the event, renders "
                     + "the component that sets it again.",
@@ -20254,10 +20363,12 @@ public static class ExampleCatalog
                 new("top-layer", "On the page instead of the top layer", "A dialog opens in the browser's top layer, "
                     + "above everything on the page. A popup another library adds to the page's body then opens "
                     + "beneath a modal and can't be used. `TopLayer = false`, or `DialogSettings.TopLayer` for the "
-                    + "app, keeps the dialog on the page, so popups added later open above it and work. It draws at "
-                    + "`--tb-dialog-z-index` (1100) plus its place among the open dialogs, so a popup that must stay "
-                    + "above it needs a z-index well above that value. A dialog on the page stays beneath any dialog "
-                    + "in the top layer, even when it comes to the front.",
+                    + "app, keeps the dialog on the page, so popups added later open above it and work.\n\n"
+                    + "- A dialog on the page draws at `--tb-dialog-z-index` (1100) plus its place among the open "
+                    + "dialogs, so a popup "
+                    + "that must stay above it needs a z-index well above that value.\n"
+                    + "- A dialog on the page stays beneath any dialog in the top layer, even when it comes to the "
+                    + "front.",
                     typeof(DialogTopLayerExample)),
             ],
             Api =
@@ -20316,12 +20427,12 @@ public static class ExampleCatalog
                 "A click that starts and ends on the backdrop cancels a modal. `ConfirmAsync`, `AskAsync`, "
                     + "`AlertAsync` and `PromptAsync` dialogs ignore it, so a stray click can't answer them, unless "
                     + "their options set `DismissOnBackdrop`.",
-                "A dialog fades in and out with the motion tokens; reduced motion opens and closes it at once. As it "
-                    + "starts to fade out, the page takes input again and focus goes back to its opener, unless focus "
-                    + "had already left the dialog. If the opener has gone by then, or the app removes it just after, "
-                    + "such as with the row a confirmation deleted, focus moves to the first control in what took its "
-                    + "place, such as the next row, instead of falling to the page. After the app goes to another page, "
-                    + "the new page places focus.",
+                "A dialog fades in and out with the motion tokens; reduced motion opens and closes it at once.",
+                "As a dialog starts to fade out, the page takes input again and focus goes back to its opener, unless "
+                    + "focus had already left the dialog. If the opener has gone by then, or the app removes it just "
+                    + "after, such as with the row a confirmation deleted, focus moves to the first control in what "
+                    + "took its place, such as the next row. After the app goes to another page, the new page places "
+                    + "focus.",
                 "If the opener is inert as the dialog closes, such as in a region the app blocks until the result "
                     + "arrives, focus goes to it once the app frees it, within 10 seconds, unless focus has moved on.",
                 "A dialog that turns non-modal while open keeps focus where it was. One that turns modal moves focus "
@@ -20360,11 +20471,12 @@ public static class ExampleCatalog
                     + "part of it."),
                 new("A modal stops the page from scrolling behind it and makes up for the width of the scrollbar it "
                     + "takes away, so the page doesn't shift sideways. An element of your own with `position: fixed` "
-                    + "against the window's right edge holds still too if it adds `var(--tb-scroll-lock-offset, 0px)` "
-                    + "to its `right`. One against the left edge adds `var(--tb-scroll-lock-offset-left, 0px)` to its "
-                    + "`left`. That makes up for a root with `scrollbar-gutter: stable both-edges`, and for Firefox, "
-                    + "which can draw the scrollbar on the left, on a right-to-left page or in a right-to-left "
-                    + "Firefox."),
+                    + "holds still too if you add an offset to it:\n\n"
+                    + "- Against the window's right edge, add `var(--tb-scroll-lock-offset, 0px)` to its `right`.\n"
+                    + "- Against the left edge, add `var(--tb-scroll-lock-offset-left, 0px)` to its `left`. This one "
+                    + "is for a root with `scrollbar-gutter: stable both-edges`, and for Firefox, which can draw the "
+                    + "scrollbar "
+                    + "on the left, on a right-to-left page or in a right-to-left Firefox."),
                 new("A non-modal dialog comes to the front when it's pressed or takes focus, along with any dialog "
                     + "nested in it."),
                 new("A dialog opened through `IDialogService` is canceled when the app goes to another page, by a "
@@ -20383,10 +20495,11 @@ public static class ExampleCatalog
                     + "a navigation it stops doesn't close the dialog."),
                 new("With `TopLayer = false`, a dialog draws its own backdrop, stops the page from scrolling, is "
                     + "marked `aria-modal` and makes the rest of the page inert itself, and keys pressed in popups "
-                    + "added later stay there. A library that makes its popup's element before the dialog opens, such "
-                    + "as a date picker's calendar made as the page loads, needs its selector in "
-                    + "`DialogSettings.OutsidePopups`; Blazor's reconnect dialog and error bar always stay usable. A "
-                    + "dialog opened from a modal in the top layer opens there too."),
+                    + "added later stay there.\n\n"
+                    + "- A library that makes its popup's element before the dialog opens, such as a date picker's "
+                    + "calendar made as the page loads, needs its selector in `DialogSettings.OutsidePopups`.\n"
+                    + "- Blazor's reconnect dialog and error bar always stay usable.\n"
+                    + "- A dialog opened from a modal in the top layer opens there too."),
                 new("With `TopLayer = false`, a popup with a lower z-index still opens beneath the dialog, and a "
                     + "parent with a transform or a stacking context of its own can hold the dialog beneath the "
                     + "page.") { Pitfall = true },
@@ -20401,10 +20514,12 @@ public static class ExampleCatalog
                     + "with the focus inside, and does nothing else."),
                 new("A modal answered in another window than its opener's leaves the focus where the user is."),
                 new("A dialog that opens in another window than the one it is written in moves to the end of that "
-                    + "window's `<body>`. A theme, direction or style set around it doesn't reach it there, the "
-                    + "elements that were around it don't hear its events, and its controls are no longer part of "
-                    + "a `<form>` it was written in. In a panel's window, a popup that another library adds to the "
-                    + "page's `document.body` shows on the page, not beside a dialog open in that window.")
+                    + "window's `<body>`, away from what was around it on the page:\n\n"
+                    + "- A theme, direction or style set around it isn't applied, and the elements that were around it "
+                    + "don't hear its events.\n"
+                    + "- Its controls are no longer part of a `<form>` it was written in.\n"
+                    + "\nIn a panel's window, a popup that another library adds to the page's `document.body` shows on "
+                    + "the page, not beside a dialog open in that window.")
                     { Pitfall = true },
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -20580,12 +20695,12 @@ public static class ExampleCatalog
                     + "which stays at the bottom however long the content is. `Options` takes other dialog options, "
                     + "such as `DismissOnBackdrop` or `InitialFocus`. `Side` sets the position, and the drawer's own "
                     + "`Modal`, `Size` and `Width` override the matching options when set.", typeof(DrawerExample)),
-                new("sides", "Sides and sheets", "`Side` sets the edge it slides in from: `End` unless set, or `Start`, "
-                    + "`Top` or `Bottom`. Start and end follow the reading direction. A drawer at the top or bottom "
-                    + "is a sheet across the window, as tall as its content. On a touch screen, dragging the header "
-                    + "toward the drawer's edge takes the drawer along, as people pull a bottom sheet down on a "
-                    + "phone: let go past a third of its width, or a sheet's height, or with a flick, and it closes "
-                    + "as the close button closes it; otherwise it slides back. `Swipeable=\"false\"` turns this off.",
+                new("sides", "Sides and sheets", "`Side` sets the edge it slides in from: `End` unless set, or "
+                    + "`Start`, `Top` or `Bottom`. Start and end follow the reading direction. A drawer at the top or "
+                    + "bottom is a sheet across the window, as tall as its content.\n\nOn a touch screen, dragging the "
+                    + "header toward the drawer's edge takes the drawer along, as people pull a bottom sheet down on a "
+                    + "phone. Let go past a third of its width, or a sheet's height, or with a flick, and it closes as "
+                    + "the close button closes it; otherwise it slides back. `Swipeable=\"false\"` turns this off.",
                     typeof(DrawerSideExample)),
                 new("non-modal", "Beside the page", "With `Modal=\"false\"` the page stays usable while the drawer is "
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
@@ -20861,13 +20976,14 @@ public static class ExampleCatalog
                     + "until it shows, so the app is never left with nothing usable. Set `KeepInView` on the dock "
                     + "panel to stop people from covering it.",
                     typeof(FocusScopeBlockingExample)),
-                new("allowing", "Leaving one region usable", "`Allow` names regions, by CSS selector, that a "
-                    + "blocking scope leaves usable: here the map, which people still zoom as they edit the "
-                    + "route, while the Routes panel and the dock's own tabs stay held. It reaches the app's "
-                    + "other windows too: open the map in a window of its own from its tab's menu, then choose "
-                    + "Edit route, and the map stays usable there with no scrim over its window. Only this "
-                    + "scope's hold lets the regions through: a modal dialog or a newer blocking scope holds "
-                    + "them like everything else, and an overlay or a tour holds those in its own window.\n\n"
+                new("allowing", "Leaving one region usable", "`Allow` names regions, by CSS selector, that a blocking "
+                    + "scope leaves usable: here the map, which people still zoom as they edit the route, while the "
+                    + "Routes panel and the dock's own tabs stay held. To see it reach another window, open the map in "
+                    + "a window of its own from its tab's menu, then choose Edit route.\n\n"
+                    + "- `Allow` reaches the app's other windows too, so the map stays usable in its own, with no "
+                    + "scrim over it.\n"
+                    + "- Only this scope's hold lets the regions through. A modal dialog or a newer blocking scope "
+                    + "holds them like everything else, and an overlay or a tour holds those in its own window.\n\n"
                     + "When `Allow` names a dock's rows of tabs, `[data-part=group]`, also set `KeepInView` on the "
                     + "scope's panel, or people can cover it with another panel, which lifts the hold.",
                     typeof(FocusScopeAllowExample)),
@@ -20999,10 +21115,12 @@ public static class ExampleCatalog
                 new("size", "Width, height and gap", "`MatchTriggerWidth` makes the panel exactly as wide as its "
                     + "trigger, or its `Anchor`, which suits a panel that drops down from a wide button. The built-in "
                     + "trigger is as wide as the popover, so here the popover's `style` makes it a 20rem grid that the "
-                    + "trigger fills. `MaxHeight`, a CSS length, sets how tall the panel grows before its content "
-                    + "scrolls, and it never grows past the room left in the window; `--tb-popover-max-height` sets a "
-                    + "height for every popover. `Offset` sets the gap between the trigger and the panel in CSS "
-                    + "pixels, and is 8 by default.", typeof(PopoverSizeExample)),
+                    + "trigger fills.\n\n"
+                    + "- `MaxHeight`, a CSS length, sets how tall the panel grows before its content scrolls, and it "
+                    + "never grows past the room left in the window. `--tb-popover-max-height` sets a height for every "
+                    + "popover.\n"
+                    + "- `Offset` sets the gap between the trigger and the panel in CSS pixels, and is 8 by "
+                    + "default.", typeof(PopoverSizeExample)),
                 new("arrow", "Arrow", "`ShowArrow` adds an arrow that points from the panel at the middle of its "
                     + "trigger or anchor, from whichever side the panel opens on, and keeps pointing there when the "
                     + "panel flips or shifts to fit. The panel's title and content then scroll in a body inside it, so "
@@ -21170,12 +21288,12 @@ public static class ExampleCatalog
                     + "of the built-in one; put `@attributes=\"context.Attributes\"` on it. Content inside the "
                     + "popconfirm shows under the title in place of `Description`, and `CancelText` words the cancel "
                     + "button.", typeof(PopconfirmTriggerExample)),
-                new("list", "One on every row", "`AttachOnFirstUse` suits a long list with a popconfirm on every "
-                    + "row: it waits to set up each one's script until its trigger is first focused, pointed at or "
-                    + "clicked, or it's opened from code. `Disabled` turns a row's trigger off, as for the booked "
-                    + "Ridge hut here. `DisabledReason` says why, in a tooltip and as the trigger's description, and "
-                    + "keeps it a tab stop so the reason can be found, as a button's does. An `Icon` beside a `Label` "
-                    + "shows before the text.", typeof(PopconfirmListExample)),
+                new("list", "One on every row", "`AttachOnFirstUse` suits a long list with a popconfirm on every row: "
+                    + "it waits to set up each one's script until its trigger is first focused, pointed at or clicked, "
+                    + "or it's opened from code. An `Icon` beside a `Label` shows before the text.\n\n`Disabled` turns "
+                    + "a row's trigger off, as for the booked Ridge hut here. `DisabledReason` says why, in a tooltip "
+                    + "and as the trigger's description, and keeps it a tab stop so the reason can be found, as a "
+                    + "button's does.", typeof(PopconfirmListExample)),
             ],
             Api = [typeof(TbPopconfirm)],
             Keyboard =
@@ -21274,10 +21392,12 @@ public static class ExampleCatalog
             [
                 new("basic", "Product tour", "`Steps` takes `TourStep` records, each with a CSS selector for its "
                     + "`Target`, a `Title`, and a `Body` or richer `Content`. Setting `Open` to true starts the tour, "
-                    + "and with `@bind-Open` it turns false again when the tour ends; `@bind-ActiveIndex` follows the "
-                    + "step shown. Each step is placed by its target, on its `Placement` side, while the rest of the "
-                    + "page is dimmed around it. `OnFinished` says whether the tour was completed or skipped, so the "
-                    + "app can remember not to show it again.",
+                    + "and with `@bind-Open` it turns false again when the tour ends.\n\n"
+                    + "- Each step is placed by its target, on its `Placement` side, while the rest of the page is "
+                    + "dimmed around it.\n"
+                    + "- `@bind-ActiveIndex` follows the step shown.\n"
+                    + "- `OnFinished` says whether the tour was completed or skipped, so the app can remember not to "
+                    + "show it again.",
                     typeof(TourExample)),
             ],
             Api = [typeof(TbTour), typeof(TourStep), typeof(TourEnd), typeof(TourLabels)],
@@ -21475,11 +21595,12 @@ public static class ExampleCatalog
                 new("tabs", "Tabs and panels", "Each `TbTab` adds a tab and its panel. `Text` or `TextContent` is the "
                     + "tab's name, so a count inside it is read as part of the name, and `Disabled` turns a tab off. "
                     + "`Key` and `@bind-ActiveKey` track the selected tab by a key you choose. Once the page is "
-                    + "interactive, only the selected panel renders. An `id` on a `TbTab` goes on its tab, the button "
-                    + "people click, while `Class`, `Style` and other attributes go on its panel. `HeaderClass` and "
-                    + "`HeaderAttributes` reach the tab itself, for a class or a `data-*` attribute of your own. An "
-                    + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, with the tab's own "
-                    + "error, hints and keys after it.",
+                    + "interactive, only the selected panel renders.\n\n"
+                    + "- An `id` on a `TbTab` goes on its tab, the button people click, while `Class`, `Style` and "
+                    + "other attributes go on its panel.\n"
+                    + "- `HeaderClass` and `HeaderAttributes` reach the tab itself, for a class or a `data-*` "
+                    + "attribute of your own. An `aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is "
+                    + "kept, with the tab's own error, hints and keys after it.",
                     typeof(TabsExample)),
                 new("disabled", "Disabled tabs", "A `Disabled` tab can't be selected, and the arrow keys skip it. "
                     + "`DisabledReason` says why it's off, in a tooltip and as the tab's description. The arrow keys "
@@ -21496,12 +21617,12 @@ public static class ExampleCatalog
                     typeof(TabsVariantExample)),
                 new("vertical", "Vertical", "`Vertical` stands a tab list beside its panel, and `Icon` adds an icon to "
                     + "a tab. The icon isn't read out.", typeof(TabsVerticalExample)),
-                new("placement", "Placement", "`Placement` puts the tabs on any side of their panels. `Top`, the "
-                    + "default, and `Bottom` lay them in a row, moved between with Left and Right; `Start` and `End` "
-                    + "stand them in a column, moved between with Up and Down. `Start` and `End` follow the reading "
-                    + "direction, and `Vertical` is shorthand for `Start`. The selected tab's line runs along the edge "
-                    + "that faces the panels. The tab list still comes first in the page, so Tab goes from the tabs "
-                    + "into the panel wherever they show.", typeof(TabsPlacementExample)),
+                new("placement", "Placement", "`Placement` puts the tabs on any side of their panels:\n\n"
+                    + "- `Top`, the default, and `Bottom` lay them in a row, moved between with Left and Right.\n"
+                    + "- `Start` and `End` stand them in a column, moved between with Up and Down. They follow the "
+                    + "reading direction, and `Vertical` is shorthand for `Start`.\n\nThe selected tab's line runs "
+                    + "along the edge that faces the panels. The tab list still comes first in the page, so Tab goes "
+                    + "from the tabs into the panel wherever they show.", typeof(TabsPlacementExample)),
                 new("fill", "Filling a container", "`Fill` makes the tabs as tall as their container, which "
                     + "needs a height of its own. The tab list stays in place, and the shown panel takes the rest and "
                     + "scrolls.", typeof(TabsFillExample)),
@@ -21513,9 +21634,11 @@ public static class ExampleCatalog
                 new("can-change", "Refusing a change", "`CanChange` is asked before a click, or a key that selects (an "
                     + "arrow, Home or End), selects another tab, with a `TabChange` that names both tabs by position "
                     + "and `Key`. Return false to keep the selected tab, such as while its form has unsaved changes; "
-                    + "focus then goes back to it, and the refused tab's `OnClick` isn't raised. It can take its time, "
-                    + "such as to ask with a dialog as here; a click or key that comes before the answer is ignored. "
-                    + "It isn't asked when the app sets `ActiveIndex` or `ActiveKey`.", typeof(TabsCanChangeExample)),
+                    + "focus then goes back to it, and the refused tab's `OnClick` isn't raised.\n\n"
+                    + "- `CanChange` can take its time, such as to ask with a dialog as here. A click or key that "
+                    + "comes before "
+                    + "the answer is ignored.\n"
+                    + "- It isn't asked when the app sets `ActiveIndex` or `ActiveKey`.", typeof(TabsCanChangeExample)),
                 new("keep-alive", "Preserving hidden panels", "`KeepAlive` keeps a tab's panel rendered once it has "
                     + "been shown, and only hides it when another tab is selected, so what's typed in a field that "
                     + "isn't bound survives switching tabs. A tab that hasn't been shown yet still has no panel, so "
@@ -21531,17 +21654,18 @@ public static class ExampleCatalog
                 new("scroll-buttons", "Scroll buttons", "`ScrollButtons` puts a button at each end of the tab list; a "
                     + "click scrolls the tabs by most of the row's width. They show only while the row overflows, each "
                     + "turns off at its own end, and they're for the pointer, since the arrow keys already bring each "
-                    + "tab into view. In a column, they sit above and below the tabs and scroll them up and down; a "
-                    + "column overflows only when its height is limited, as with `Fill`. `Labels.ScrollStart` and "
-                    + "`Labels.ScrollEnd` name the buttons.",
+                    + "tab into view. `Labels.ScrollStart` and `Labels.ScrollEnd` name the buttons.\n\nIn a column, "
+                    + "the buttons sit above and below the tabs and scroll them up and down. A column overflows only "
+                    + "when its "
+                    + "height is limited, as with `Fill`.",
                     typeof(TabsScrollButtonsExample)),
                 new("forms", "A form across tabs", "`RenderAllPanels` renders every panel from the start, hidden, so a "
                     + "form across the tabs validates and saves every field. A hidden panel's fields can't take focus, "
-                    + "so mark a tab that needs fixing with `Error`. Its header takes the danger tone and a warning "
-                    + "mark, and the message describes the tab without renaming it, so a test still selects "
-                    + "\"Itinerary\" by its name. `Invalid` marks a tab without a message of its own, as on Leader "
-                    + "here; it's described as \"Has errors\", which `Labels.HasErrors` rewords. Press Save trip "
-                    + "with the fields empty to see the marks.\n\n"
+                    + "so mark a tab that needs fixing. Press Save trip with the fields empty to see the marks.\n\n"
+                    + "- `Error` gives the tab's header the danger tone and a warning mark, and its message describes "
+                    + "the tab without renaming it, so a test still selects \"Itinerary\" by its name.\n"
+                    + "- `Invalid` marks a tab without a message of its own, as on Leader here. It's described as "
+                    + "\"Has errors\", which `Labels.HasErrors` rewords.\n\n"
                     + "Details:\n"
                     + "- Hovering the warning mark, or focusing the tab with the keyboard, shows the message in a "
                     + "tooltip. A title cut short with `ShowFullText` shows its full text on focus instead.\n"
@@ -21554,11 +21678,12 @@ public static class ExampleCatalog
                     + "selected, and not when `CanChange` refuses the change, and the arrow keys select without "
                     + "raising it.", typeof(TabsClickExample)),
                 new("closable", "Closing tabs", "A tab with an `OnClose` shows a close mark, and Delete or Backspace "
-                    + "closes it while it has focus. Closing raises `OnClose` without selecting the tab. Remove the tab "
-                    + "there, and focus moves to the next enabled tab, or to the one before it when none follows; keep "
-                    + "rendering it to leave it open, such as after asking about unsaved work. When the closed tab was "
-                    + "the selected one, focus goes to the enabled tab selected in its place, such as one you select "
-                    + "as you remove it.",
+                    + "closes it while it has focus. Closing raises `OnClose` without selecting the tab. Remove the "
+                    + "tab there, or keep rendering it to leave it open, such as after asking about unsaved work.\n\n"
+                    + "When the tab is removed, focus moves to the next enabled tab, or to the one before it when none "
+                    + "follows. When the removed tab was the selected one, focus goes to the enabled tab selected in "
+                    + "its place, "
+                    + "such as one you select as you remove it.",
                     typeof(TabsClosableExample)),
                 new("reorder", "Moving tabs", "With `Reorderable`, people move a tab by dragging it along the list, or "
                     + "with Alt+Shift and the arrow keys along the list, Home or End while it has focus. Each move "
@@ -21706,13 +21831,14 @@ public static class ExampleCatalog
             Blocks = ["tb-tabs"],
             DataParts =
             [
-                new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade, "
-                    + "and `data-reorderable` with `Reorderable` once the page is interactive. It has `data-moving` "
-                    + "from a move key or drop until it can take the next one, so a test that presses the keys itself "
-                    + "waits for that to go. Where the browser "
-                    + "supports anchor positioning and colors aren't forced, its `::after` is the selected tab's line "
-                    + "in `Text` and `Outlined` tabs, and the copy of the pill's fill that slides to a newly selected "
-                    + "tab in `Soft` and `Filled` tabs."),
+                new("list", "The row of tabs. Its attributes:\n\n"
+                    + "- `data-more-left` and `data-more-right` on the sides that fade.\n"
+                    + "- `data-reorderable` with `Reorderable` once the page is interactive.\n"
+                    + "- `data-moving` from a move key or drop until it can take the next one, so a test that presses "
+                    + "the keys itself waits for that to go.\n\nWhere the browser supports anchor positioning and "
+                    + "colors aren't forced, its `::after` is the selected tab's line in `Text` and `Outlined` tabs, "
+                    + "and the copy of the pill's fill that slides to a newly selected tab in `Soft` and `Filled` "
+                    + "tabs."),
                 new("tab", "One tab, with `data-clicks` counting its clicks and close-mark clicks once the app has "
                     + "handled them. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
                     + "it would land beside has `data-drop`, `before` or `after`."),
@@ -22241,12 +22367,13 @@ public static class ExampleCatalog
                     + "- The last row of an open row's branch also has a slot for the place after the open row, left "
                     + "of its own: below Lake camp, the left slot adds a day and the right one adds a stop.",
                     typeof(TreeViewMoveExample)),
-                new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. "
-                    + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
-                    + "one click or tap, so people who can't drag or use Alt+Shift and the arrows can move rows too. The "
-                    + "menu offers only the places `MovePositions` allows, and turns off a move with nowhere to go or "
-                    + "one `CanMove` refuses everywhere it could go, asking `CanMove` as the menu opens, as a stop's "
-                    + "menu in Move and insert shows. Its moves go through `CanMove` and `OnMove` as the keys do.",
+                new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. Its "
+                    + "menu moves the row up or down past its neighbor, into the row above, or out one level, with one "
+                    + "click or tap, so people who can't drag or use Alt+Shift and the arrows can move rows too. Its "
+                    + "moves go through `CanMove` and `OnMove` as the keys do.\n\nThe menu offers only the places "
+                    + "`MovePositions` allows, and turns off a move with nowhere to go or one `CanMove` refuses "
+                    + "everywhere it could go. It asks `CanMove` as it opens, as a stop's menu in Move and insert "
+                    + "shows.",
                     typeof(TreeViewMoveMenuExample)),
                 new("own-move-buttons", "Custom move buttons", "`ShowMoveHandles=\"false\"` hides the move "
                     + "handles, for an app that gives its own way to move a row with one click or tap, such as the "
@@ -22266,13 +22393,14 @@ public static class ExampleCatalog
                     + "below that takes it, with Right into the row above, and with Left into its parent's parent. "
                     + "`Labels` changes what is read out after a move, here with `MovedInside`.",
                     typeof(TreeViewFileIntoExample)),
-                new("positions-per-row", "Different drops on different rows", "`ItemMovePositions` sets "
-                    + "where other rows may go relative to each row, out of the places `MovePositions` allows. Here a "
-                    + "folder allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top "
-                    + "half goes before it and on its bottom half after it. The Alt+Shift keys and the move handles' "
-                    + "menus follow it too, so Move into the item above is off for Packing list, since Budget above it "
-                    + "is a file. Use `CanMove` instead to say why a place is refused, or when it depends on which row "
-                    + "is moving.",
+                new("positions-per-row", "Different drops on different rows", "`ItemMovePositions` sets where other "
+                    + "rows may go relative to each row, out of the places `MovePositions` allows. Here a folder "
+                    + "allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top half "
+                    + "goes before it and on its bottom half after it.\n\n"
+                    + "- The Alt+Shift keys and the move handles' menus follow it too, so Move into the item above is "
+                    + "off for Packing list, since Budget above it is a file.\n"
+                    + "- Use `CanMove` instead to say why a place is refused, or when it depends on which row is "
+                    + "moving.",
                     typeof(TreeViewRowPositionsExample)),
                 new("move-group", "Moving rows to and from other lists", "`MoveGroup` puts the whole tree in a group "
                     + "with the [sortable lists](components/sortable#between-lists), "
@@ -22297,13 +22425,14 @@ public static class ExampleCatalog
                     + "Here the inbox takes only maps, and a map can't hold other maps.",
                     typeof(TreeViewMoveGroupExample)),
                 new("rename", "Rename in place", "With `OnRename`, F2 turns the focused row's text into a text box "
-                    + "holding it, selected. Enter saves, leaving the box saves too, and Escape cancels; after Enter or "
-                    + "Escape, focus goes back to the row. While the box is open, its keys are its own, so typing doesn't "
-                    + "find rows and Enter doesn't activate the row. `OnRename` gets the item and the new text, and "
-                    + "the app renames its item, or sets `Error` to keep the box open showing why not, as a blank or "
-                    + "taken name does here. `StartRenameAsync(key)` opens the box from code, as each row's Rename "
-                    + "button does, and `ItemRenamable` decides which rows can be renamed, here all but the park's "
-                    + "rules.",
+                    + "holding it, selected. Enter saves, leaving the box saves too, and Escape cancels; after Enter "
+                    + "or Escape, focus goes back to the row. `OnRename` gets the item and the new text, and the app "
+                    + "renames its item, or sets `Error` to keep the box open showing why not, as a blank or taken "
+                    + "name does here.\n\n"
+                    + "- While the box is open, its keys are its own, so typing doesn't find rows and Enter doesn't "
+                    + "activate the row.\n"
+                    + "- `StartRenameAsync(key)` opens the box from code, as each row's Rename button does.\n"
+                    + "- `ItemRenamable` decides which rows can be renamed, here all but the park's rules.",
                     typeof(TreeViewRenameExample)),
                 new("context-menu", "Row context menu", "Each row carries its key as `data-context-key`, so a "
                     + "[context menu](components/context-menu) around the tree knows which row it opened on, by "
@@ -22329,19 +22458,22 @@ public static class ExampleCatalog
                 new("content-instead-of-rows", "Content instead of rows", "A row shows its toggle once a `TbTreeItem` "
                     + "inside it exists. Other content doesn't count, so a row holding only other content needs "
                     + "`HasChildren`. Without it the content never shows, and the row gets a warning in the browser "
-                    + "console. With `HasChildren`, the content renders only while the row is open: none of it "
-                    + "exists or runs until the row opens, and closing the row removes all of it. `@bind-Expanded` "
-                    + "opens a `TbTreeItem` from code, as the button does here. A `TbTreeItem`'s `Icon` goes before "
-                    + "its text, `End` holds what sits at the row's end, and `TextContent` draws the row's content in "
-                    + "place of its icon and text; keep the text in an element with `data-part=\"text\"`.\n\n"
+                    + "console.\n\n"
+                    + "- With `HasChildren`, the content renders only while the row is open: none of it exists or runs "
+                    + "until the row opens, and closing the row removes all of it.\n"
+                    + "- `@bind-Expanded` opens a `TbTreeItem` from code, as the button does here.\n"
+                    + "- A `TbTreeItem`'s `Icon` goes before its text, and `End` holds what sits at the row's end.\n"
+                    + "- `TextContent` draws the row's content in place of its icon and text; keep the text in an "
+                    + "element with `data-part=\"text\"`.\n\n"
                     + "`IndentContent` starts the content where the row's text starts, at any depth; with "
                     + "`TextContent`, where that content starts. It moves each element written straight inside the "
                     + "`TbTreeItem`, so put text in an element such as a `<p>`, and don't wrap the item's rows in an "
-                    + "element of your own. To indent content of your own another way, read `--tb-tree-level` and "
-                    + "`--tb-tree-indent`, which the content inherits from the item's `data-part=\"group\"` element: "
-                    + "the level of the row it belongs to, which is how many indents its rows have, and the width of "
-                    + "one level. `calc(var(--tb-tree-level) * var(--tb-tree-indent))` lines up with the toggles of "
-                    + "the rows inside it.",
+                    + "element of your own.\n\nTo indent content of your own another way, read these properties, which "
+                    + "the content inherits from the item's `data-part=\"group\"` element:\n\n"
+                    + "- `--tb-tree-level` is the level of the row the content belongs to, which is how many indents "
+                    + "that row's own rows have.\n"
+                    + "- `--tb-tree-indent` is the width of one level.\n\n`calc(var(--tb-tree-level) * "
+                    + "var(--tb-tree-indent))` lines up with the toggles of the rows inside the item.",
                     typeof(TreeViewContentExample)),
                 new("open-state", "Storing open state on your items", "When your items keep their own open state, such "
                     + "as an `IsOpen` flag, give `ExpandedKeys` the keys of the open items and update the items from "
@@ -22357,12 +22489,13 @@ public static class ExampleCatalog
             ],
             Keyboard =
             [
-                new(["Tab"], "Reaches the tree once. Each control at a row's end, its move handle and each insert "
-                    + "slot is a tab stop after its row. Focus that reaches a row's control another way, such as a "
-                    + "click, makes that row the tab stop. A menu in a row's end keeps its items' own order; Tab from "
-                    + "an item moves on to the row's next control. A data grid with cell navigation in a row's end is "
-                    + "one stop: the arrows move among its cells, and Tab from it moves on to the row's next "
-                    + "control.") { When = "Moving around" },
+                new(["Tab"], "Reaches the tree once. Each control at a row's end, its move handle and each insert slot "
+                    + "is a tab stop after its row. Focus that reaches a row's control another way, such as a click, "
+                    + "makes that row the tab stop.\n\n"
+                    + "- A menu in a row's end keeps its items' own order; Tab from an item moves on to the row's next "
+                    + "control.\n"
+                    + "- A data grid with cell navigation in a row's end is one stop: the arrows move among its cells, "
+                    + "and Tab from it moves on to the row's next control.") { When = "Moving around" },
                 new(["Up", "Down"], "Moves between rows.") { When = "Moving around" },
                 new(["Home", "End"], "Goes to the first or last row.") { When = "Moving around" },
                 new(["Right"], "Opens a row, or moves into it. On an open row with nothing inside, does nothing.")
@@ -22399,10 +22532,10 @@ public static class ExampleCatalog
                     When = "Moving rows, with only Inside allowed",
                 },
                 new(["Enter", "Space"], "On a row's move handle, opens its menu: Move up, Move down, Move into the "
-                    + "item above and Move out one level, each doing what the matching Alt+Shift key does, and with a "
-                    + "`MoveGroup` Move to each other list of the group, which moves the row to the end of that list. "
-                    + "Up and Down move through the menu, Enter chooses, and focus goes back to the row once it moves, "
-                    + "in the list it went to. Escape closes the menu without moving.")
+                    + "item above and Move out one level, each doing what the matching Alt+Shift key does. With a "
+                    + "`MoveGroup`, it also has Move to each other list of the group, which moves the row to the end "
+                    + "of that list.\n\nUp and Down move through the menu, Enter chooses, and focus goes back to the "
+                    + "row once it moves, in the list it went to. Escape closes the menu without moving.")
                 {
                     When = "Moving rows",
                 },
@@ -22452,13 +22585,13 @@ public static class ExampleCatalog
                 "The reason `CanMove` gives for refusing a place is read out when the move is tried.",
                 "A move chosen from a row's handle is read out as the matching Alt+Shift key's is. `CanMove` is "
                     + "asked again then, so a refusal is read out too.",
-                "With a `MoveGroup`, a row moved to a sortable list, data grid or Kanban column is read out with "
-                    + "that list's name and its place there, such as \"Heron path moved to Inbox, position 3 of 3.\" "
-                    + "(`Labels.MovedToList`); one moved to another tree is read out with that tree's labels. An item "
-                    + "that comes in is read out with the tree's name and the row it went beside or into, such as "
-                    + "\"Osprey point moved to Folders, into Trails.\" (`MovedToListBefore`, `MovedToListAfter` and "
-                    + "`MovedToListInside`). One that goes into an empty tree is read out with `MovedToList`, such as "
-                    + "\"Osprey point moved to Folders, position 1 of 1.\"",
+                "With a `MoveGroup`, a row moved to a sortable list, data grid or Kanban column is read out with that "
+                    + "list's name and its place there, such as \"Heron path moved to Inbox, position 3 of 3.\" "
+                    + "(`Labels.MovedToList`). One moved to another tree is read out with that tree's labels.",
+                "With a `MoveGroup`, an item that comes in is read out with the tree's name and the row it went beside "
+                    + "or into, such as \"Osprey point moved to Folders, into Trails.\" (`MovedToListBefore`, "
+                    + "`MovedToListAfter` and `MovedToListInside`). One that goes into an empty tree is read out with "
+                    + "`MovedToList`, such as \"Osprey point moved to Folders, position 1 of 1.\"",
                 "A rename is read out, such as \"Lake map renamed to Lake chart.\" `Labels` changes the words with "
                     + "`Renamed`.",
                 "The reason the app gives in `Error` for refusing a name is read out.",
@@ -22545,25 +22678,29 @@ public static class ExampleCatalog
                 new("Without a `KeySelector`, each item is its own key. That suits strings, and records whose members "
                     + "all compare by value. A record that holds a list or an array of its children doesn't, and "
                     + "neither do instances of other classes, which compare by reference unless the class overrides "
-                    + "`Equals` and `GetHashCode`. For those, newly loaded instances make every row new: no row shows "
-                    + "as open, selected or checked anymore, the tab stop goes back to the first row, the bound keys "
-                    + "still hold the old instances, and a click made as the rows change does nothing. Give such "
-                    + "items a `KeySelector`. "
-                    + "Analyzer rule [TB012](guides/analyzers#rules) suggests one for a class that compares by "
-                    + "reference.") { Pitfall = true },
+                    + "`Equals` and `GetHashCode`. Give such items a `KeySelector`. Analyzer rule "
+                    + "[TB012](guides/analyzers#rules) suggests one for a class that compares by reference.\n\nWithout "
+                    + "a `KeySelector`, newly loaded instances of such items make every row new:\n\n"
+                    + "- No row shows as open, selected or checked anymore, and the bound keys still hold the old "
+                    + "instances.\n"
+                    + "- The tab stop goes back to the first row.\n"
+                    + "- A click made as the rows change does nothing.") { Pitfall = true },
                 new("With an `OnActivate`, Enter and a double-click run it and leave a row that can be selected as it "
                     + "is, so the handler can wait for the user, such as in a dialog. The chevron and the arrow keys "
                     + "still open and close the row. A parent row that can't be selected, and isn't disabled, still "
                     + "opens or closes on Enter."),
                 new("With `Items`, choosing, opening or checking a row draws again only the rows that change, even "
                     + "when the page binds `SelectedKeys`, so a long tree stays quick without `Virtualize`. Every row "
-                    + "draws again when `RefreshAsync` runs or the items change, unless the tree has a "
-                    + "[`RowVersion`](components/tree-view#row-version); when a tree-wide setting such as `Classes` or "
-                    + "`Disabled` changes; or when a function or template changes to a different method, not just a "
-                    + "new instance of the same lambda. A function, "
-                    + "such as `ItemClass` or `ItemDisabled`, or a template that reads page state shows changes to "
-                    + "that state only when `RowsVersion` changes or after a call to `RenderRows()`, as "
-                    + "[Rows that read page state](components/tree-view#page-state) shows.") { Pitfall = true },
+                    + "draws again:\n\n"
+                    + "- When `RefreshAsync` runs or the items change, unless the tree has a "
+                    + "[`RowVersion`](components/tree-view#row-version).\n"
+                    + "- When a tree-wide setting such as `Classes` or `Disabled` changes.\n"
+                    + "- When a function or template changes to a different method, not just a new instance of the "
+                    + "same lambda.\n"
+                    + "- When `RowsVersion` changes, or after a call to `RenderRows()`. A function, such as "
+                    + "`ItemClass` or `ItemDisabled`, or a template that reads page state shows changes to that state "
+                    + "only then, as [Rows that read page state](components/tree-view#page-state) "
+                    + "shows.") { Pitfall = true },
                 new("With a `RowVersion`, the version must cover everything a row shows, such as a count of its children. "
                     + "A row that isn't drawn again keeps the item its templates were given, even when `Items` now "
                     + "holds a newer copy, so a template's event handlers should look up the current item by its key.")
@@ -22571,12 +22708,13 @@ public static class ExampleCatalog
                 new("Rows written as nested `TbTreeItem`s work from any component inside the tree. Each draws its row "
                     + "where it is written, followed by a `group` holding what is written inside it, so other content "
                     + "between rows shows in place and hides with its parent."),
-                new("A tree inside another tree's row is a tree of its own: its rows take their own keys, focus, clicks "
-                    + "and drags, the outer tree's arrows pass over them, and the outer row isn't selected by them, even "
-                    + "by a press that starts on one inner row and ends on another. A click on the inner tree outside "
-                    + "its rows reaches the outer row. Row keys are unique only within one tree, so with a context "
-                    + "menu around the outer tree, give the inner one a `TbContextMenu` of its own; otherwise "
-                    + "`TryGetItem` can find an outer row's item for an inner row."),
+                new("A tree inside another tree's row is a tree of its own: its rows take their own keys, focus, "
+                    + "clicks and drags, and the outer tree's arrows pass over them.\n\n"
+                    + "- The outer row isn't selected by the inner rows, even by a press that starts on one inner row "
+                    + "and ends on another. A click on the inner tree outside its rows reaches the outer row.\n"
+                    + "- Row keys are unique only within one tree, so with a context menu around the outer tree, give "
+                    + "the inner one a `TbContextMenu` of its own; otherwise `TryGetItem` can find an outer row's item "
+                    + "for an inner row."),
                 new("A row's content keeps a minimum width of about six characters (`--tb-tree-text-min-width`), so "
                     + "a row deeper than the tree is wide overflows sideways into the scrolling box around the tree "
                     + "instead of shrinking to an ellipsis."),
@@ -22838,29 +22976,31 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbDataGrid<object>.ShowSearch))),
                 },
                 new("sort-page-and-select", "Sort, page and select", "Click a header to sort by it: the next click "
-                    + "reverses it, and the next stops sorting by it. Shift adds a column to the sorts. Pages come "
-                    + "with a line such as \"1–5 of 7\" and a `TbPagination`, which in a narrow grid shows fewer "
-                    + "pages and then a page box, as a [pagination](components/pagination) does. `ShowFirstLast` adds "
-                    + "first and last page buttons to it, and `PageSizes` adds a list of page sizes; "
-                    + "`@bind-PageSize` keeps the size the user picks, and `@bind-Page` the page.\n\n`Multiple` "
+                    + "reverses it, and the next stops sorting by it. Shift adds a column to the sorts.\n\nPages come "
+                    + "with a line such as \"1–5 of 7\" and a `TbPagination`, which in a narrow grid shows fewer pages "
+                    + "and then a page box, as a [pagination](components/pagination) does. `ShowFirstLast` adds first "
+                    + "and last page buttons to it, and `PageSizes` adds a list of page sizes. `@bind-PageSize` keeps "
+                    + "the size the user picks, and `@bind-Page` the page.\n\n`Multiple` "
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
                     + "page, or on every page, as [Select rows on every page](components/data-grid#select-all-pages) "
                     + "shows. `Single` uses radio buttons.\n\nEach `TbColumn` shows a `Field` and takes its value type "
                     + "from it, so a column of `trail => trail.LengthKm` holds a `double`. A `TbTemplateColumn`, such "
                     + "as Plan here, has no field: it draws each cell with its `CellTemplate`, which can hold buttons, "
-                    + "and needs a `Title` or an `Id`. Give the buttons and fields in a cell `Size.Small`: they fit a medium or "
-                    + "large row at the comfortable density, and in a small grid they shrink to fit at either density, "
-                    + "with a gap above and below. For several actions on each row, use a "
+                    + "and needs a `Title` or an `Id`.\n\nGive the buttons and fields in a cell `Size.Small`: they fit "
+                    + "a medium or large row at the comfortable density, and in a small grid they shrink to fit at "
+                    + "either density, with a gap above and below. For several actions on each row, use a "
                     + "[`TbActionColumn`](components/data-grid#action-column).",
                     typeof(DataGridExample)),
                 new("row-click", "Clicking a row", "`SelectionMode` lets people select one row (`Single`) or several "
                     + "(`Multiple`), as [Sort, page and select](components/data-grid#sort-page-and-select) shows. A "
                     + "click on a row then selects it, unless the click lands on a button, link or field inside the "
-                    + "row. `RowClickSelects=\"false\"` leaves selecting to the checkboxes, and `OnRowClick` reports "
-                    + "the click. The second click of a double-click doesn't count, and neither does a drag that "
-                    + "selects a row's text to copy it. In a `Multiple` grid, Shift with a click on a row or its "
-                    + "checkbox selects the range from the row last chosen. In a virtualized grid with a "
-                    + "`DataProvider`, the range covers only the rows it has loaded.",
+                    + "row. `OnRowClick` reports the click.\n\n"
+                    + "- `RowClickSelects=\"false\"` leaves selecting to the checkboxes.\n"
+                    + "- The second click of a double-click doesn't count, and neither does a drag that selects a "
+                    + "row's text to copy it.\n"
+                    + "- In a `Multiple` grid, Shift with a click on a row or its checkbox selects the range from the "
+                    + "row last chosen. In a virtualized grid with a `DataProvider`, the range covers only the rows it "
+                    + "has loaded.",
                     typeof(DataGridRowClickExample)),
                 new("select-all-pages", "Select rows on every page", "With `SelectAllPages`, the header's checkbox, and "
                     + "with cell navigation Ctrl+A, selects every row of `Items` that matches the filters, search and "
@@ -22944,12 +23084,13 @@ public static class ExampleCatalog
                     + "which a link to `#trail-2` goes to.",
                     typeof(DataGridRowClassExample)),
                 new("page-state", "Cells that read page state", "Rows don't draw again when the page renders, only "
-                    + "when what they're given changes, such as their item, `RowClass` or the columns. So when a "
-                    + "`CellTemplate` reads page state, such as whether the user may cancel jobs, give the grid a "
-                    + "`RowsVersion` holding that state: when it changes, compared with `Equals`, every row draws "
-                    + "again, as the switch shows. `RowVersion` draws a row again when its item changes in place, as "
-                    + "Start does. `RenderRows()` draws every row again from code, as the Plan buttons in "
-                    + "[Sort, page and select](components/data-grid#sort-page-and-select) do.",
+                    + "when what they're given changes, such as their item, `RowClass` or the columns. When a "
+                    + "`CellTemplate` reads anything else, one of these draws the rows again:\n\n"
+                    + "- `RowsVersion` holds page state, such as whether the user may cancel jobs. When it changes, "
+                    + "compared with `Equals`, every row draws again, as the switch shows.\n"
+                    + "- `RowVersion` draws a row again when its item changes in place, as Start does.\n"
+                    + "- `RenderRows()` draws every row again from code, as the Plan buttons in [Sort, page and "
+                    + "select](components/data-grid#sort-page-and-select) do.",
                     typeof(DataGridPageStateExample)),
                 new("grid-lines", "Grid lines", "`GridLines` draws a line under each row (`Horizontal`, the default), "
                     + "between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps its line. "
@@ -23001,23 +23142,28 @@ public static class ExampleCatalog
                     + "gets it as `GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` "
                     + "writes as `q` in the address.",
                     typeof(DataGridSearchExample)),
-                new("query", "Filter by a query", "`Query` takes a `QueryGroup`, such as a "
-                    + "[query builder](components/query-builder)'s, which rows must match on top of the filters and "
-                    + "the search, with its nested groups, joins and Not. Each condition names a column by its `Id`, "
-                    + "which for a `Field` column is its path from the item, such as `Region`, as "
-                    + "`QueryField.For<T>()` names the fields. Each condition compares the column's value, or its "
-                    + "`FilterBy` value, as the column's own filters do, whether or not the column is `Filterable`. A "
-                    + "condition on a column the grid doesn't have is left out. A `DataProvider` gets it as "
-                    + "`GridRequest.Query`, and `GridState` keeps it, though `ToQueryParameters` leaves it out of "
-                    + "the address, so save it as JSON.",
+                new("query", "Filter by a query", "`Query` takes a `QueryGroup`, such as a [query "
+                    + "builder](components/query-builder)'s, which rows must match on top of the filters and the "
+                    + "search, with its nested groups, joins and Not.\n\n"
+                    + "- Each condition names a column by its `Id`, which for a `Field` column is its path from the "
+                    + "item, such as `Region`, as `QueryField.For<T>()` names the fields. A condition on a column the "
+                    + "grid doesn't have is left out.\n"
+                    + "- Each condition compares the column's value, or its `FilterBy` value, as the column's own "
+                    + "filters do, whether or not the column is `Filterable`.\n"
+                    + "- A `DataProvider` gets the query as `GridRequest.Query`.\n"
+                    + "- `GridState` keeps the query, though `ToQueryParameters` leaves it out of the address, so save "
+                    + "it as "
+                    + "JSON.",
                     typeof(DataGridQueryExample)),
                 new("group-rows", "Group rows", "The rows can be grouped by any `Groupable` column, picked from the "
-                    + "\"Group by\" list or a column's menu ([Resize, move and hide columns]"
-                    + "(components/data-grid#resize-columns)), or set from code through `Groups`. Groups nest in the order they are picked, "
-                    + "and each starts with a heading that shows its row count and opens or closes the group. "
-                    + "`GroupTotals` adds a row under each open group with that group's totals. `GroupBy` groups a "
-                    + "column by a value other than its own, here lengths in bands such as \"Under 5 km\". With a "
-                    + "`DataProvider`, see [Groups from a server](components/data-grid#server-groups).",
+                    + "\"Group by\" list or a column's menu ([Resize, move and hide "
+                    + "columns](components/data-grid#resize-columns)), or set from code through `Groups`. Groups nest "
+                    + "in the order they are picked, and each starts with a heading that shows its row count and opens "
+                    + "or closes the group.\n\n"
+                    + "- `GroupTotals` adds a row under each open group with that group's totals.\n"
+                    + "- `GroupBy` groups a column by a value other than its own, here lengths in bands such as "
+                    + "\"Under 5 km\".\n"
+                    + "- With a `DataProvider`, see [Groups from a server](components/data-grid#server-groups).",
                     typeof(DataGridGroupExample)),
                 new("group-template", "Group headings", "`GroupTemplate` draws a group's heading inside its toggle "
                     + "button, in place of the name and row count, from a `GridGroupContext`: the group's value as the "
@@ -23080,13 +23226,14 @@ public static class ExampleCatalog
                     + "- While rows can be dragged into a new order.",
                     typeof(DataGridSpanRowsExample)),
                 new("detail-rows", "Detail rows", "`DetailTemplate` starts each row with a button that opens a row of "
-                    + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` "
-                    + "tells you which rows are open and opens them from code, and `SingleDetail`, which the switch "
-                    + "here turns on, keeps one open at a time. With cell navigation, the arrow keys reach the "
-                    + "details as one wide cell: Enter goes "
-                    + "into them and Escape comes back out. They keep their own Tab stops, so a grid inside them "
-                    + "works as it would anywhere. A grid that virtualizes its rows can't show details; open them in a "
-                    + "drawer, as in [Details of virtual rows](components/data-grid#virtual-details).",
+                    + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` tells you "
+                    + "which rows are open and opens them from code, and `SingleDetail`, which the switch here turns "
+                    + "on, keeps one open at a time.\n\n"
+                    + "- With cell navigation, the arrow keys reach the details as one wide cell: Enter goes into them "
+                    + "and Escape comes back out. They keep their own Tab stops, so a grid inside them works as it "
+                    + "would anywhere.\n"
+                    + "- A grid that virtualizes its rows can't show details; open them in a drawer, as in [Details of "
+                    + "virtual rows](components/data-grid#virtual-details).",
                     typeof(DataGridDetailExample)),
                 new("export", "Export", "`Exportable` adds an Export menu that downloads the rows as a CSV file, an "
                     + "Excel workbook or a PDF: the rows the filters leave, from every page and in the order they "
@@ -23135,19 +23282,23 @@ public static class ExampleCatalog
                     + "pinning work on the columns as usual; a heading spans the columns of its group that show, and "
                     + "splits where some of them are pinned and others aren't.", typeof(DataGridBandsExample)),
                 new("pinned-columns", "Pinned columns", "A grid wider than its container scrolls sideways in its own "
-                    + "box. Where the browser shows no scrollbar until the box scrolls, as on a phone, the box fades "
-                    + "at each side that has more columns. A column's `Pinned` keeps it in view at the start or end "
-                    + "of the row while the rows scroll sideways, and the box doesn't fade on that side. A column "
-                    + "pinned at the start keeps the selection column with it. With `PinnableColumns`, as here, each "
-                    + "column's menu pins it to the start or end, or unpins it, overriding its own `Pinned`. `State` "
-                    + "keeps the user's pins in `PinnedColumns`.", typeof(DataGridPinnedExample)),
+                    + "box. A column's `Pinned` keeps that column in view at the start or end of the row while the "
+                    + "others scroll. With "
+                    + "`PinnableColumns`, as here, each column's menu pins it to the start or end, or unpins it, "
+                    + "overriding its own `Pinned`. `State` keeps the user's pins in `PinnedColumns`.\n\n"
+                    + "- A column pinned at the start keeps the selection column with it.\n"
+                    + "- Where the browser shows no scrollbar until the box scrolls, as on a phone, the box fades at "
+                    + "each side that has more columns, except a side with a pinned "
+                    + "column.", typeof(DataGridPinnedExample)),
                 new("stack-below", "Stacked rows", "`StackBelow` shows each row as a card while the grid is narrower "
-                    + "than a breakpoint, such as 640px for `Breakpoint.Sm`, instead of scrolling sideways. Each cell "
-                    + "shows its column's heading above its value, and the headers wrap in a row above the cards, where "
-                    + "they still sort and open their menus. Selection, cell navigation and editing work as they do "
-                    + "when the grid isn't stacked, with Down going to the same column in the next card, and a pinned "
-                    + "column takes its place in the card like any other. It measures the grid itself, so it stacks in "
-                    + "a narrow panel or dialog as well as on a phone. Drag the frame's corner here to see it happen.",
+                    + "than a breakpoint, such as 640px for `Breakpoint.Sm`, instead of scrolling sideways. It "
+                    + "measures the grid itself, so it stacks in a narrow panel or dialog as well as on a phone. Drag "
+                    + "the frame's corner here to see it happen.\n\n"
+                    + "- Each cell shows its column's heading above its value, and the headers wrap in a row above the "
+                    + "cards, where they still sort and open their menus.\n"
+                    + "- Selection, cell navigation and editing work as they do when the grid isn't stacked, with Down "
+                    + "going to the same column in the next card.\n"
+                    + "- A pinned column takes its place in the card like any other.",
                     typeof(DataGridStackExample)),
                 new("resize-columns", "Resize, move and hide columns", "With `ResizableColumns`, the user resizes "
                     + "a column by dragging its header's edge, or from its column menu, which the keys and a single "
@@ -23205,34 +23356,36 @@ public static class ExampleCatalog
                     + "a row even when rows are taller than the grid's `Size` sets, such as with "
                     + "`--tb-data-grid-row-height` or text that wraps.",
                     typeof(DataGridVirtualExample)),
-                new("many-rows", "Large data sets", "Pressing Show 100,000 entries fills this grid with "
-                    + "100,000 trail log entries. With `Virtualize`, it draws only the rows in view and a few around "
-                    + "them, so it scrolls as quickly as a grid of a hundred. The work in memory still grows with the "
-                    + "rows: the entries are all held there, and each sort by Distance goes through every one of them. "
-                    + "For rows kept on a server, a `DataProvider` loads only the rows that scroll into view and sorts "
-                    + "and filters where the data is.", typeof(DataGridManyRowsExample)),
-                new("virtual-add", "Add to virtual rows", "With `Virtualize`, Add row works as in "
-                    + "[Add rows](components/data-grid#add-rows), and the new row stays in view under the header while "
-                    + "the rows scroll beneath it, until it's saved or dropped; in a grid that edits in batches, so do "
-                    + "the added rows, until the changes are saved or discarded. Scroll down, then press Add row. Once "
-                    + "the new row is saved, the grid scrolls to it and puts focus on its first editable cell; with a "
-                    + "`DataProvider`, it can do that only when the saved row is among the rows loaded.",
+                new("many-rows", "Large data sets", "Pressing Show 100,000 entries fills this grid with 100,000 trail "
+                    + "log entries. With `Virtualize`, it draws only the rows in view and a few around them, so it "
+                    + "scrolls as quickly as a grid of a hundred.\n\nThe work in memory still grows with the rows: the "
+                    + "entries are all held there, and each sort by Distance goes through every one of them. For rows "
+                    + "kept on a server, a `DataProvider` loads only the rows that scroll into view and sorts and "
+                    + "filters where the data is.", typeof(DataGridManyRowsExample)),
+                new("virtual-add", "Add to virtual rows", "With `Virtualize`, Add row works as in [Add "
+                    + "rows](components/data-grid#add-rows), and the new row stays in view under the header while the "
+                    + "rows scroll beneath it, until it's saved or dropped. Scroll down, then press Add row.\n\n"
+                    + "- Once the new row is saved, the grid scrolls to it and puts focus on its first editable cell. "
+                    + "With a `DataProvider`, it can do that only when the saved row is among the rows loaded.\n"
+                    + "- In a grid that edits in batches, the added rows stay in view too, until the changes are saved "
+                    + "or discarded.",
                     typeof(DataGridVirtualAddExample)),
                 new("virtual-details", "Details of virtual rows", "A grid with `Virtualize` can't have a "
                     + "`DetailTemplate`, since it sizes and numbers rows it hasn't drawn from those it has. Open each "
                     + "row's details in a [drawer](components/drawer) instead, from a button in a column of its own, "
-                    + "as here. With cell navigation, the arrow keys reach the button and Enter opens the drawer, "
-                    + "which, holding no field, starts at its title, so screen readers read it first. Escape closes it "
-                    + "and puts focus back on the button. Click a cell, then press Control+End and Enter to see the "
-                    + "last hike's details.",
+                    + "as here. Click a cell, then press Control+End and Enter to see the last hike's details.\n\nWith "
+                    + "cell navigation, the arrow keys reach the button and Enter opens the drawer, which, holding no "
+                    + "field, starts at its title, so screen readers read it first. Escape closes it and puts focus "
+                    + "back on the button.",
                     typeof(DataGridVirtualDetailExample)),
-                new("virtual-columns", "Virtual columns", "With `VirtualizeColumns`, the grid draws only the "
-                    + "columns in view and two either side, so it can hold hundreds of columns, such as one for each "
-                    + "day of a year. "
-                    + "Pinned columns are always drawn. Each column takes the width the user resized it to, or else its "
-                    + "`Width` in px or rem, or else 160px, so the grid knows where every column sits before drawing it. "
-                    + "The arrow keys, Home and End reach columns not drawn yet, and screen readers hear each cell's "
-                    + "place among all the columns. It can't be combined with column groups.",
+                new("virtual-columns", "Virtual columns", "With `VirtualizeColumns`, the grid draws only the columns "
+                    + "in view and two either side, so it can hold hundreds of columns, such as one for each day of a "
+                    + "year. It can't be combined with column groups.\n\n"
+                    + "- Pinned columns are always drawn.\n"
+                    + "- Each column takes the width the user resized it to, or else its `Width` in px or rem, or else "
+                    + "160px, so the grid knows where every column sits before drawing it.\n"
+                    + "- The arrow keys, Home and End reach columns not drawn yet, and screen readers hear each cell's "
+                    + "place among all the columns.",
                     typeof(DataGridColumnVirtualExample)),
                 new("cell-navigation", "Cell navigation", "With `CellNavigation`, the grid is one stop for Tab, and "
                     + "the arrow keys move between its cells. A cell holding just a button, link, checkbox or radio "
@@ -23284,13 +23437,15 @@ public static class ExampleCatalog
                     + "value and saves it, as [Paste from a spreadsheet](components/data-grid#paste) describes.",
                     typeof(DataGridEditExample)),
                 new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
-                    + "here a rating for Scenery. Its context holds the row's `Item` and the `Value` being edited, "
-                    + "which `SetValue` changes; the value is in the field's own type, here an `int`. `SaveAsync` and "
-                    + "`CancelAsync` end the edit as Enter and Escape do. `Error` holds why the last save failed, for "
-                    + "the field to show: here the column's `Validate`, which gets the rating as an `int` too, "
-                    + "refuses a rating of no stars. Neither needs a cast. `OnCellEdit`'s `GridCellEdit.Value` stays "
-                    + "an `object?`, since one handler serves every column, so `Save` casts it. Give the field an "
-                    + "`AriaLabel` that names the row, since the cell has no visible label.",
+                    + "here a rating for Scenery. Give the field an `AriaLabel` that names the row, since the cell has "
+                    + "no visible label. The template's context holds:\n\n"
+                    + "- The row's `Item`, and the `Value` being edited, which `SetValue` changes. The value is in the "
+                    + "field's own type, here an `int`, so it needs no cast.\n"
+                    + "- `SaveAsync` and `CancelAsync`, which end the edit as Enter and Escape do.\n"
+                    + "- `Error`, which says why the last save failed, for the field to show. Here the column's "
+                    + "`Validate`, which gets the rating as an `int` too, refuses a rating of no stars.\n\n"
+                    + "`OnCellEdit`'s `GridCellEdit.Value` stays an `object?`, since one handler serves every column, "
+                    + "so `Save` casts it.",
                     typeof(DataGridEditTemplateExample)),
                 new("edit-button", "Edit from a button", "An app's own button, such as an Edit button in an action "
                     + "column, calls `StartEditAsync(item, columnId)` to start an edit in that cell, or, without a "
@@ -23338,10 +23493,11 @@ public static class ExampleCatalog
                 new("delete-rows", "Delete rows", "With `OnRowDelete`, each row gets a Delete button, named for the "
                     + "row, in a column at its start, and with cell navigation Delete on one of its cells presses it. "
                     + "Remove the item in the handler and the grid shows the rows again, with focus on the row that "
-                    + "took the deleted one's place. A handler that sets the delete's `Error` keeps the row, and the "
-                    + "grid shows why above the rows until the next delete or refresh, and reads it out. A grid that "
-                    + "edits in batches deletes with `Deletable` instead, as "
-                    + "[Edit in batches](components/data-grid#batch-editing) shows.\n\n"
+                    + "took the deleted one's place.\n\n"
+                    + "- A handler that sets the delete's `Error` keeps the row, and the grid shows why above the rows "
+                    + "until the next delete or refresh, and reads it out.\n"
+                    + "- A grid that edits in batches deletes with `Deletable` instead, as [Edit in "
+                    + "batches](components/data-grid#batch-editing) shows.\n\n"
                     + "`RowDeletable` leaves the button off rows the user can't delete, as "
                     + "[Rows that can't be changed](components/data-grid#row-rules) shows.",
                     typeof(DataGridDeleteExample)),
@@ -23429,11 +23585,13 @@ public static class ExampleCatalog
                     + "filter values read back from JSON take their columns' types.", typeof(DataGridStateExample)),
                 new("links", "Sort and page links", "`StateHref` turns the sort headers and the pager into links to "
                     + "the view each one leads to, so sorting and paging work in static SSR and the grid's place is in "
-                    + "the address, ready to share or reload. `GridState.ToQueryParameters` writes the sorts, page and "
-                    + "page size for the address, and `GridState.FromQuery` reads them back; a prefix keeps two grids "
-                    + "apart. A sort link sorts by its column alone, since a Shift- or Ctrl-click opens a link in a new "
-                    + "window or tab instead of adding a sort. A column menu's sort items aren't links, so the grid goes to the new "
-                    + "sort's address itself.", typeof(DataGridLinksExample)),
+                    + "the address, ready to share or reload.\n\n"
+                    + "- `GridState.ToQueryParameters` writes the sorts, page and page size for the address, and "
+                    + "`GridState.FromQuery` reads them back. A prefix keeps two grids apart.\n"
+                    + "- A sort link sorts by its column alone, since a Shift- or Ctrl-click opens a link in a new "
+                    + "window or tab instead of adding a sort.\n"
+                    + "- A column menu's sort items aren't links, so the grid goes to the new sort's address "
+                    + "itself.", typeof(DataGridLinksExample)),
                 new("empty", "Empty", "With no rows, the grid says so. `EmptyContent` shows your own content, such as "
                     + "a way to add the first row.",
                     typeof(DataGridEmptyExample)),
@@ -23541,12 +23699,14 @@ public static class ExampleCatalog
                     typeof(DataGridVirtualGroupsExample)),
                 new("uncounted-rows", "Rows without a total count", "When counting the rows would be slow, a provider "
                     + "can leave `TotalCount` null and set `HasMore` while more rows follow the page, such as by "
-                    + "taking one row more than asked. The pager then offers the pages up to the furthest reached and "
-                    + "the next, with no first or last page buttons, and reads \"of many\", until the page that says "
-                    + "no more follow gives the count. A virtualized grid instead leaves room to scroll one page past "
-                    + "the rows loaded, and loads that page as it comes into view. Either way, until a page says no "
-                    + "more follow, the table's `aria-rowcount` is -1, which tells screen readers the count isn't "
-                    + "known.",
+                    + "taking one row more than asked.\n\n"
+                    + "- The pager then offers the pages up to the furthest reached and the next, with no first or "
+                    + "last page buttons, and reads \"of many\", until the page that says no more follow gives the "
+                    + "count.\n"
+                    + "- A virtualized grid instead leaves room to scroll one page past the rows loaded, and loads "
+                    + "that page as it comes into view.\n"
+                    + "- Until a page says no more follow, the table's `aria-rowcount` is -1, which tells screen "
+                    + "readers the count isn't known.",
                     typeof(DataGridUncountedExample)),
                 new("prerendered-rows", "Rows from a prerendered page", "On a prerendered page, a grid with a "
                     + "`DataProvider` and no `Virtualize` asks it twice: once while the page prerenders and again "
@@ -23562,14 +23722,15 @@ public static class ExampleCatalog
                     + "- Totals aren't kept, so a grid with an `Aggregate` column asks once more for them, with the "
                     + "rows in view.",
                     typeof(DataGridPrerenderedExample)),
-                new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order. Each "
-                    + "row gets a handle in an \"Order\" column: drag it, press the arrow keys on it, or choose from "
-                    + "its menu. While the rows are sorted, filtered or grouped, the handles turn off and say why, as "
-                    + "sorting by distance here shows. Moves can cross pages, and the app applies each one. `CanMove` "
-                    + "can refuse a move and say why, here keeping the trailhead first. A handle's menu asks "
-                    + "`CanMove` as it opens and turns off the moves within the grid it refuses. A tree grid moves its "
-                    + "rows with "
-                    + "`OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) shows.",
+                new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order. Each row "
+                    + "gets a handle in an \"Order\" column: drag it, press the arrow keys on it, or choose from its "
+                    + "menu. Moves can cross pages, and the app applies each one.\n\n"
+                    + "- While the rows are sorted, filtered or grouped, the handles turn off and say why, as sorting "
+                    + "by distance here shows.\n"
+                    + "- `CanMove` can refuse a move and say why, here keeping the trailhead first. A handle's menu "
+                    + "asks it as it opens and turns off the moves within the grid it refuses.\n"
+                    + "- A tree grid moves its rows with `OnTreeMove` instead, as [Move "
+                    + "rows](components/tree-grid#move-rows) shows.",
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
                     + "[sortable lists](components/sortable#with-grid) do. Drag a row's handle onto the other grid, "
@@ -23793,13 +23954,13 @@ public static class ExampleCatalog
                     + "\"Blank\" and \"Not blank\" in the filter menu.",
                 "Each filter is a labeled field named \"Filter\" followed by the column's title; its placeholder isn't "
                     + "part of the name. In `Menu` mode, its icon button has that name, with \", on\" added while the "
-                    + "column is filtered, and the menu "
-                    + "holds a labeled \"Condition\" select and \"Value\" field, a \"Value\" date range, or a checkbox "
-                    + "group of values. After its Add a condition button, a condition menu also holds a "
-                    + "\"Match\" radio group of \"And\" and \"Or\", a \"Second condition\" select and "
-                    + "\"Second value\" field, and a \"Remove the second condition\" button, each worded by "
-                    + "`Labels`. A Between condition adds a \"To\" field after its value, or \"Second to\" in the "
-                    + "second condition.",
+                    + "column is filtered. The names in the menu, each worded by `Labels`:\n\n"
+                    + "- One condition: a \"Condition\" select with a \"Value\" field, a \"Value\" date range, or a "
+                    + "checkbox group of values.\n"
+                    + "- After Add a condition: also a \"Match\" radio group of \"And\" and \"Or\", a \"Second "
+                    + "condition\" select, a \"Second value\" field and a \"Remove the second condition\" button.\n"
+                    + "- A Between condition: a \"To\" field after its value, or \"Second to\" in the second "
+                    + "condition.",
                 "A group's button is named by the column, the group's value and its row count, such as \"Region: "
                     + "North ridge Rows: 2\", or by what `GroupTemplate` draws. The \"Group by\" list is a "
                     + "`TbMultiSelect`.",
@@ -23839,9 +24000,9 @@ public static class ExampleCatalog
                 "Undo and redo are read out, such as \"Undid the change to Region in Pine Hollow\", or, for a step "
                     + "that changed several cells, such as most pastes and fills, \"Undid the change to 4 cells\" or "
                     + "\"Redid the change to 4 cells\" (`Labels.Undid`, `Labels.UndidCells`, `Labels.Redid` and "
-                    + "`Labels.RedidCells`). With nothing to undo or redo, nothing is read out. A fill down is read out, such as \"Cells filled: 2\" "
-                    + "(`Labels.Filled`), or why nothing was filled, such as \"Nothing was filled: Name is "
-                    + "required.\" (`Labels.FillRejected`).",
+                    + "`Labels.RedidCells`). With nothing to undo or redo, nothing is read out.",
+                "A fill down is read out, such as \"Cells filled: 2\" (`Labels.Filled`), or why nothing was filled, "
+                    + "such as \"Nothing was filled: Name is required.\" (`Labels.FillRejected`).",
                 "Copying a range of cells reads out its size, rows first, such as \"Copied 3 by 2\" "
                     + "(`Labels.Copied`). Copying the cell in focus alone reads nothing out.",
                 "When one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a "
@@ -23913,12 +24074,12 @@ public static class ExampleCatalog
                     + "column's place.",
                 "A screen reader reads a merged cell with its first row, while Space, Left and Right act for the row "
                     + "the cell was reached from, whose cells name that row once focus moves along it.",
-                "With `Virtualize` or a `PageSize`, the table's `aria-rowcount` holds the number of rows, headers, "
-                    + "pinned rows, totals and rows being added included, and each drawn row's `aria-rowindex` its "
-                    + "place, so screen readers can say where a row is among rows that aren't drawn, such as row 12 "
-                    + "for the first row of page 2 with ten rows a page and one header row. A `DataProvider` that "
-                    + "doesn't count its rows makes the count -1. A paged grid with a `DetailTemplate`, or with "
-                    + "child rows, leaves both out.",
+                "With `Virtualize` or a `PageSize`, screen readers can say where a row is among rows that aren't "
+                    + "drawn, such as row 12 for the first row of page 2 with ten rows a page and one header row:\n\n"
+                    + "- The table's `aria-rowcount` holds the number of rows, with headers, pinned rows, totals and "
+                    + "rows being added included. It's -1 when a `DataProvider` doesn't count its rows.\n"
+                    + "- Each drawn row's `aria-rowindex` holds its place.\n"
+                    + "- A paged grid with a `DetailTemplate`, or with child rows, leaves both out.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is. On .NET 11, the table is also `aria-busy` while an async annotation checks "
                     + "pasted or filled cells.",
@@ -23943,11 +24104,11 @@ public static class ExampleCatalog
                     + "focus in the new row's first editable cell, and when that cell's edit ends, focus stays on it, "
                     + "as it does for any cell. Deleting an added row moves focus to the row in its place: the next "
                     + "added row, or the one before at the end, then the first row, then Add row.",
-                "After a delete, focus moves to the row that took the deleted one's place, or the new last row: to "
-                    + "its first cell with cell navigation, or else to its Delete button. Without cell navigation, it "
+                "After a delete, focus moves to the row that took the deleted one's place, or the new last row: to its "
+                    + "first cell with cell navigation, or else to its Delete button. Without cell navigation, it "
                     + "passes over rows that can't be deleted to the nearest one that can, or to the table when none "
-                    + "can. With no row left, it moves to the empty row. While the app's reason for keeping a row shows, that row's Delete button "
-                    + "names it as its description.",
+                    + "can. With no row left, it moves to the empty row.",
+                "While the app's reason for keeping a row shows, that row's Delete button has it as its description.",
                 "Add row puts focus in the new row's first field. Once Enter or Save saves the row, focus moves to its "
                     + "first editable cell, found by the new item's `KeySelector` key, on whichever page it is. When "
                     + "the filters hide the row, or the new row is canceled, focus moves to the Add row button. With a "
@@ -24026,11 +24187,11 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "Overflow can't be measured yet, so the box the rows scroll in is a tab stop, and with an `AriaLabel` a "
-                    + "`region`, whenever the grid has a `Height` and no cell navigation. Without a `Height`, the box "
-                    + "isn't a tab stop, so on a static page a grid too wide for its box needs a `Height` or a control "
-                    + "in its rows for keys to scroll it. The fade at the scroll box's sides waits for the page to be "
-                    + "interactive too.",
+                "Overflow can't be measured yet, so the box the rows scroll in is a tab stop, and with an `AriaLabel` "
+                    + "a `region`, whenever the grid has a `Height` and no cell navigation. The fade at the box's "
+                    + "sides waits for the page to be interactive too.",
+                "Without a `Height`, the box isn't a tab stop. So on a static page, a grid too wide for its box needs "
+                    + "a `Height` or a control in its rows for keys to scroll it.",
                 "`StackBelow` stacks the rows before the page is interactive too, since only the stylesheet does "
                     + "it.",
                 "`MaxLines` cuts text off as the page renders, and hovering shows its tooltip once Blazor's script "
@@ -24061,14 +24222,19 @@ public static class ExampleCatalog
                     + "one on a long grid. With WebAssembly or Auto that text is in the page for anyone to "
                     + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.")
                     { Pitfall = true },
-                new("Some setups throw as the grid renders: `Items` with a `DataProvider` or with `AllMatching`; a "
-                    + "`DataProvider` with `SelectAllPages` or `ExpandedGroupLevels`; a `ChildrenSelector` with a "
-                    + "`LoadChildren` or a `DataProvider`; a `ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with "
-                    + "`Items` and a `PageSize`; `Virtualize` with a `DetailTemplate`, with a `PageSize`, or with no "
-                    + "`Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a `StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
-                    + "A `MoveGroup` throws too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a "
-                    + "`MoveListId` that another list of the group already uses. For a virtualized grid's details, see "
-                    + "[Details of virtual rows](components/data-grid#virtual-details).")
+                new("Some setups throw as the grid renders, and build warning [TB013](guides/analyzers#rules) reports "
+                    + "them in markup:\n\n"
+                    + "- `Items` with a `DataProvider` or with `AllMatching`.\n"
+                    + "- A `DataProvider` with `SelectAllPages` or `ExpandedGroupLevels`.\n"
+                    + "- A `ChildrenSelector` with a `LoadChildren` or a `DataProvider`.\n"
+                    + "- A `ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with `Items` and a "
+                    + "`PageSize`.\n"
+                    + "- `Virtualize` with a `DetailTemplate`, with a `PageSize`, or with no `Height` or `Fill`. For "
+                    + "row details in a virtualized grid, see [Details of virtual "
+                    + "rows](components/data-grid#virtual-details).\n"
+                    + "- `Virtualize` or `VirtualizeColumns` with a `StackBelow` above `Xs`.\n\nA `MoveGroup` throws "
+                    + "too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a `MoveListId` that "
+                    + "another list of the group already uses.")
                     { Pitfall = true },
                 new("Each row needs a key of its own. Two rows of `Items` with the same key throw an error, and two that "
                     + "load with the same key count as a failed load. Give the grid a `KeySelector` such as an id, or "
@@ -24078,12 +24244,12 @@ public static class ExampleCatalog
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
                     + "that no constructor takes, unless it is computed from the others.") { Pitfall = true },
                 new("A row draws again only when its item, its selection, its `RowClass`, its `RowAttributes`, its "
-                    + "`RowLabel` or the columns change. When a `CellTemplate` shows something else, or a "
-                    + "`TbRowAction`'s `Visible` or `Disabled` reads it, give the grid a `RowsVersion` holding it, or "
-                    + "call `RenderRows` after it changes. After changing `Items` in "
-                    + "place, call `RefreshAsync`. After the page changes a filter of its own, call `RefreshAsync(1)`: "
-                    + "the new matches may not reach the page shown, so it goes back to page 1 and loads it in one "
-                    + "request.\n\n"
+                    + "`RowLabel` or the columns change. After any other change, tell the grid:\n\n"
+                    + "- When a `CellTemplate` shows something else, or a `TbRowAction`'s `Visible` or `Disabled` "
+                    + "reads it, give the grid a `RowsVersion` holding it, or call `RenderRows` after it changes.\n"
+                    + "- After changing `Items` in place, call `RefreshAsync`.\n"
+                    + "- After the page changes a filter of its own, call `RefreshAsync(1)`. The new matches may not "
+                    + "reach the page shown, so it goes back to page 1 and loads it in one request.\n\n"
                     + "When the same collection comes back with a different count and no `RefreshAsync`, the grid logs a warning once. For items changed in place, such as tracked "
                     + "database entities, set a `RowVersion`, for example `item => item.UpdatedAt`, instead of "
                     + "calling `RefreshAsync`: when the parent renders again, a row whose version changed draws "
@@ -24468,15 +24634,16 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"jobs\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders, and `trailblazor.control.used` with `trailblazor.action` `sort`, `filter`, `search`, "
-                    + "`page`, `set_page_size`, `select`, `move`, `group`, `expand`, `collapse`, `edit`, `resize`, "
-                    + "`reorder`, `hide`, `show`, `pin` (unpinning too), `open_detail`, `close_detail`, `save_changes`, "
-                    + "`discard_changes`, "
-                    + "`copy`, `paste`, `fill_down`, `undo`, `redo`, `delete`, `undo_delete`, `add`, `export_csv`, "
-                    + "`export_excel` or `export_pdf` "
-                    + "for each of those the user does. Most of these also say whether a `pointer` or the `keyboard` "
-                    + "made them; `select`, `filter`, `search`, `page`, `set_page_size`, `edit`, `add`, `copy`, "
-                    + "`paste`, `fill_down`, `undo` and `redo` don't.\n\n"
+                    + "renders, and `trailblazor.control.used` for each thing the user does, with one of these as its "
+                    + "`trailblazor.action`:\n\n"
+                    + "- Finding rows: `sort`, `filter`, `search`, `page`, `set_page_size` and `group`.\n"
+                    + "- Rows: `select`, `move`, `expand`, `collapse`, `open_detail` and `close_detail`.\n"
+                    + "- Columns: `resize`, `reorder`, `hide`, `show` and `pin` (unpinning too).\n"
+                    + "- Changing data: `edit`, `add`, `delete`, `undo_delete`, `copy`, `paste`, `fill_down`, `undo`, "
+                    + "`redo`, `save_changes` and `discard_changes`.\n"
+                    + "- Exports: `export_csv`, `export_excel` and `export_pdf`.\n\nMost of these also say whether a "
+                    + "`pointer` or the `keyboard` made them; `select`, `filter`, `search`, `page`, `set_page_size`, "
+                    + "`edit`, `add`, `copy`, `paste`, `fill_down`, `undo` and `redo` don't.\n\n"
                     + "Details:\n"
                     + "- A row that raises `OnRowClick`, by a click or, with cell navigation, Enter, counts "
                     + "`activate`.\n"
@@ -24593,11 +24760,14 @@ public static class ExampleCatalog
                     + "- The grid holds every top row, so for a top level too large to load at once, page it with a "
                     + "`PageSize` in place of `Virtualize`.",
                     typeof(TreeGridVirtualProviderExample)),
-                new("move-rows", "Move rows", "With `OnTreeMove`, each row gets a handle in an \"Order\" column, and "
-                    + "a row moves before, after or into another by dragging its handle onto the other row's top "
-                    + "edge, bottom edge or middle. An open row's bottom edge puts it above that row's first child. On "
-                    + "the bottom edge of the last row of an open row's branch, a pointer under the open row's indent "
-                    + "in the tree column puts it after the open row, and the drop line starts at that level.\n\n"
+                new("move-rows", "Move rows", "With `OnTreeMove`, each row gets a handle in an \"Order\" column, and a "
+                    + "row moves before, after or into another by dragging its handle onto the other row's top edge, "
+                    + "bottom edge or middle.\n\n"
+                    + "- An open row's bottom edge puts the moved row above that row's first child.\n"
+                    + "- On the bottom edge of the last row of an open row's branch, a pointer under the open row's "
+                    + "indent in the tree column puts the moved row after the open row, and the drop line starts at "
+                    + "that "
+                    + "level.\n\n"
                     + "On the handle:\n"
                     + "- Up and Down move it past its neighbors.\n"
                     + "- Alt+Shift with Right or Left moves it into the row above or out of its parent.\n"
@@ -24618,13 +24788,13 @@ public static class ExampleCatalog
                     + "sorting by files here shows. "
                     + "`OnTreeMove` needs a `ChildrenSelector`.",
                     typeof(TreeGridMoveExample)),
-                new("positions-per-row", "Different drops on different rows", "`TreeRowMovePositions` sets where "
-                    + "other rows may go relative to each row, out of the places `TreeMovePositions` allows. Here a "
-                    + "folder allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top "
-                    + "half goes before it and on its bottom half after it. The keys and the move handles' menus "
-                    + "follow it too, so Move into the item above is off for Packing list, since Budget above it is a "
-                    + "file. Use `CanTreeMove` instead to say why a place is refused, or when it depends on which row "
-                    + "is moving.",
+                new("positions-per-row", "Different drops on different rows", "`TreeRowMovePositions` sets where other "
+                    + "rows may go relative to each row, out of the places `TreeMovePositions` allows. Here a folder "
+                    + "allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top half "
+                    + "goes before it and on its bottom half after it.\n- The keys and the move handles' menus follow "
+                    + "it too, so Move into the item above is off for Packing list, since Budget above it is a file.\n"
+                    + "- Use `CanTreeMove` instead to say why a place is refused, or when it depends on which row is "
+                    + "moving.",
                     typeof(TreeGridRowPositionsExample)),
             ],
             Api =
@@ -25580,13 +25750,15 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Loading a list", "`Load` loads the content into the app's own fields, and the region "
-                    + "shows `ChildContent` once it has. A load slower than `options.Busy.ShowDelay`, 200 "
-                    + "milliseconds, shows a spinner named \"Loading groups\" from `Label`, kept for "
-                    + "`options.Busy.Minimum`, 400 milliseconds, so it doesn't flicker; a busy button uses the same "
-                    + "two settings. `IsEmpty` shows `EmptyContent`, here once the \"Load no groups\" switch is on "
-                    + "and Reload is pressed, and `HasNoMatches` shows `NoMatchesContent` while the search matches "
-                    + "nothing. Both are functions, such as `() => _groups.Count == 0`, which the region asks each "
-                    + "time it renders, so they read what `Load` filled.", typeof(AsyncContentExample)),
+                    + "shows `ChildContent` once it has. Turn on \"Load no groups\" and press Reload to see the empty "
+                    + "state.\n\n"
+                    + "- A load slower than `options.Busy.ShowDelay`, 200 milliseconds, shows a spinner named "
+                    + "\"Loading groups\" from `Label`, kept for `options.Busy.Minimum`, 400 milliseconds, so it "
+                    + "doesn't flicker. A busy button uses the same two settings.\n"
+                    + "- `IsEmpty` shows `EmptyContent`, and `HasNoMatches` shows `NoMatchesContent` while the search "
+                    + "matches nothing. Both are "
+                    + "functions, such as `() => _groups.Count == 0`, which the region asks each time it renders, so "
+                    + "they read what `Load` filled.", typeof(AsyncContentExample)),
                 new("failure", "Loading errors", "A load that throws, its own timeout included, shows \"Unable to "
                     + "load trail reports.\" with a Retry button, and `OnLoadFailed` gets the exception. The message "
                     + "stays while Retry loads again, so the button keeps focus and shows that it's busy. A failed "
@@ -25714,11 +25886,10 @@ public static class ExampleCatalog
                 new("basic", "Catching an error", "Wrap the part that can fail in a `TbErrorBoundary`. When a "
                     + "component inside it throws, as it renders, in a lifecycle method or in an event handler, the "
                     + "boundary logs the exception as Blazor's `ErrorBoundary` does and shows \"Something went "
-                    + "wrong.\" with a Retry button in that part's place. Retry calls `Recover()`, which renders the "
-                    + "content again. `OnRecovered` runs once the content has rendered again, so the app can move "
-                    + "focus into it. Here the trail report's card fails the first time it reads its report, as a "
-                    + "part whose service is down would, while the other cards show; Retry shows the report and focus "
-                    + "moves to it.",
+                    + "wrong.\" with a Retry button in that part's place.\n\nRetry calls `Recover()`, which renders "
+                    + "the content again. `OnRecovered` runs once it has, so the app can move focus into it. Here the "
+                    + "trail report's card fails the first time it reads its report, as a part whose service is down "
+                    + "would, while the other cards show; Retry shows the report and focus moves to it.",
                     typeof(ErrorBoundaryExample), typeof(TrailReport)),
                 new("labels", "Custom text without Retry", "`Labels` words the message and the Retry button for "
                     + "one boundary; the app's `TbStrings` keys word every boundary in each language. Where trying "
@@ -25729,15 +25900,14 @@ public static class ExampleCatalog
                     + "message, which is written for developers. A button of your own calls `Recover()` through a "
                     + "`@ref` to the boundary, as Try again does here, and `OnRecovered` runs after it as it does "
                     + "after Retry.", typeof(ErrorBoundaryErrorContentExample)),
-                new("plain", "A plain ErrorBoundary", "Blazor's own `ErrorBoundary` with no `ErrorContent` renders "
-                    + "an empty `div` with the class `blazor-error-boundary`, which the template's `app.css` "
-                    + "styles. Trailblazor's stylesheet styles it too, in the theme's danger colors with the text "
-                    + "\"An error has occurred.\", so an app that dropped `app.css` still shows a caught error. The "
-                    + "rule is in a cascade layer, so a rule of your own outside a cascade layer wins for each "
-                    + "property it sets. CSS can't follow each user's language, so set `--tb-error-boundary-text` to "
-                    + "word it, such as `html:lang(de) { "
-                    + "--tb-error-boundary-text: \"Ein Fehler ist aufgetreten.\"; }`, or use a `TbErrorBoundary`, "
-                    + "whose words come from the app's strings.", typeof(ErrorBoundaryPlainExample)),
+                new("plain", "A plain ErrorBoundary", "Blazor's own `ErrorBoundary` with no `ErrorContent` renders an "
+                    + "empty `div` with the class `blazor-error-boundary`, which the template's `app.css` styles. "
+                    + "Trailblazor's stylesheet styles it too, in the theme's danger colors with the text \"An error "
+                    + "has occurred.\", so an app that dropped `app.css` still shows a caught error. The rule is in a "
+                    + "cascade layer, so a rule of your own outside a cascade layer wins for each property it sets.\n\n"
+                    + "CSS can't follow each user's language, so set `--tb-error-boundary-text` to word it, such as "
+                    + "`html:lang(de) { --tb-error-boundary-text: \"Ein Fehler ist aufgetreten.\"; }`, or use a "
+                    + "`TbErrorBoundary`, whose words come from the app's strings.", typeof(ErrorBoundaryPlainExample)),
             ],
             Api = [typeof(TbErrorBoundary), typeof(ErrorBoundaryLabels)],
             Labeling =
@@ -25833,12 +26003,12 @@ public static class ExampleCatalog
             Related = ["banner", "timestamp", "toast"],
             Sections =
             [
-                new("basic", "Going to another page", "`Duration` sets how long it waits, and `Text` is the sentence it "
-                    + "shows, with `{0}` for the time left: seconds under a minute, and whole minutes, rounded up, from "
-                    + "a minute on. When the time runs out, or Go now is pressed, it goes to `Href` and runs "
-                    + "`OnElapsed`, which gets `CountdownEnd.TimeRanOut` or `CountdownEnd.GoNow`. Here `OnElapsed` "
-                    + "stands in for `Href`, so this page stays. \"Stay on this page\" stops it for good and says so. "
-                    + "While focus or the pointer is on it, it pauses.", typeof(CountdownExample)),
+                new("basic", "Going to another page", "`Duration` sets how long it waits, and `Text` is the sentence "
+                    + "it shows, with `{0}` for the time left: seconds under a minute, and whole minutes, rounded up, "
+                    + "from a minute on. While focus or the pointer is on it, it pauses, and \"Stay on this page\" "
+                    + "stops it for good and says so.\n\nWhen the time runs out, or Go now is pressed, it goes to "
+                    + "`Href` and runs `OnElapsed`, which gets `CountdownEnd.TimeRanOut` or `CountdownEnd.GoNow`. Here "
+                    + "`OnElapsed` stands in for `Href`, so this page stays.", typeof(CountdownExample)),
                 new("extend", "Extending a session", "`OnExtend` adds a button, named by `ExtendText`, that runs "
                     + "the handler, such as refreshing the session, and starts the countdown over. Staying on the "
                     + "page wouldn't keep a session, so `ShowStay=\"false\"` hides that button. It's allowed only "
@@ -26195,11 +26365,11 @@ public static class ExampleCatalog
                     + "position (`MaxVisible`, 3 unless set) and how long they stay (`Duration`, 5 seconds unless "
                     + "set, or until dismissed when null). `NewestFirst` lists the newest toast at the top, where F8 "
                     + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
-                new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts "
-                    + "show in the window the user is working in, the one their last key, press or focus was in. "
-                    + "A toast keeps the time it has left as it moves, and F8 and Escape work in that window. The "
-                    + "timers pause while the window the toasts show in is hidden, not while the page is. While a "
-                    + "modal dialog is open, toasts show in that dialog and go with it from window to window."),
+                new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts show "
+                    + "in the window the user is working in, the one their last key, press or focus was in. A toast "
+                    + "keeps the time it has left as it moves, and F8 and Escape work in that window.\n\nThe timers "
+                    + "pause while the window the toasts show in is hidden, not while the page is. While a modal "
+                    + "dialog is open, toasts show in that dialog and go with it from window to window."),
                 new("Only a finger swipes a toast, to the left or the right; a mouse or pen drag doesn't move it. A "
                     + "slide up or down scrolls the page, and a finger on an input, a text area or something it "
                     + "drags in `Content`, such as a slider, works that instead of moving the toast. A drag surface "

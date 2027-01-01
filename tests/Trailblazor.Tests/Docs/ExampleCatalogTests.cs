@@ -62,7 +62,7 @@ public partial class ExampleCatalogTests
             .. example.NotesShown.Select(note => note.Text), .. example.Keyboard.Select(row => row.Action),
             .. example.Keyboard.Select(row => row.When), .. example.TelemetryNotes,
             .. example.Sections.Select(section => section.Description), .. example.TestingTips,
-            example.RightToLeftKeys];
+            .. example.DataParts.Select(part => part.Description), example.RightToLeftKeys];
 
         // Matches the path of every link DocsText renders, and anything else written like one.
         var paths = texts.OfType<string>().SelectMany(text => Regex.Matches(text, @"\]\(([^)\s]+)\)"))
@@ -79,10 +79,20 @@ public partial class ExampleCatalogTests
     {
         var example = ExampleCatalog.Find(name)!;
         IEnumerable<string?> texts = [example.Summary, example.NoPattern, example.RightToLeftKeys,
-            .. example.Keyboard.SelectMany(row => new[] { row.Action, row.When }), example.Scenario?.Checks,
-            .. example.DataParts.Select(part => part.Description)];
+            .. example.Keyboard.Select(row => row.When), example.Scenario?.Checks];
 
         Assert.All(texts.OfType<string>(), text => Assert.DoesNotContain('\n', text));
+    }
+
+    // These show in a table's cells, where a list fits but another table doesn't.
+    [Theory, MemberData(nameof(Names))]
+    public void Example_ShouldKeepTablesOutOfItsTableCells_WhenInTheCatalog(string name)
+    {
+        var example = ExampleCatalog.Find(name)!;
+        IEnumerable<string> texts = [.. example.Keyboard.Select(row => row.Action),
+            .. example.DataParts.Select(part => part.Description)];
+
+        Assert.DoesNotContain(texts, text => CatalogMarkup.Blocks(text).OfType<CatalogTable>().Any());
     }
 
     [Theory, MemberData(nameof(Names))]
@@ -340,7 +350,7 @@ public partial class ExampleCatalogTests
         Assert.All(ExampleCatalog.All, example =>
         {
             Assert.Equal(example.DataParts.Count, example.DataParts.DistinctBy(part => part.Name).Count());
-            Assert.All(example.DataParts, part => Assert.Matches(@"^[A-Z].*\.$", part.Description));
+            Assert.All(example.DataParts, part => Assert.Matches(@"(?s)^[A-Z].*\.$", part.Description));
         });
     }
 

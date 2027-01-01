@@ -830,6 +830,24 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Empty((await page.RunAxe(AxeTests.WcagAA)).Violations.Select(violation => violation.Id));
     }
 
+    public static TheoryData<string, string> PhoneKeyboardTables => new(
+        from browser in AllBrowsers.Names
+        from path in new[] { "components/pdf-viewer", "components/tree-view" }
+        select (browser, path));
+
+    // The PDF viewer's table names a long parameter, and the tree view's has rows with many keys.
+    [Theory, MemberData(nameof(PhoneKeyboardTables))]
+    public async Task ComponentPage_ShouldShowEachKeysActionWithoutScrolling_WhenTheScreenIsAPhone(string browser,
+        string path)
+    {
+        var page = await OpenDocsAsync(browser, path, new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var keys = page.Locator(".docs-keys");
+        await Expect(keys).ToBeVisibleAsync();
+
+        Assert.True(await keys.EvaluateAsync<bool>("region => region.scrollWidth <= region.clientWidth"),
+            "The keyboard table should fit a phone without scrolling sideways.");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SkipLink_ShouldShowAndMoveFocusToTheContent_WhenFollowed(string browser)
     {

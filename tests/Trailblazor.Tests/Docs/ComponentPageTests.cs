@@ -256,7 +256,7 @@ public class ComponentPageTests : DocsTest
         var rows = cut.FindAll("[role=region][aria-label=Parts] tbody tr");
         Assert.Equal(dialog.DataParts.Select(part => part.Name),
             rows.Select(row => row.QuerySelector("th")!.TextContent));
-        Assert.Equal(dialog.DataParts.Select(part => part.Description),
+        Assert.Equal(dialog.DataParts.Select(part => part.Description.Replace("`", "")),
             rows.Select(row => row.QuerySelector("td")!.TextContent));
         var rail = Texts(cut.FindAll(".docs-article__rail nav a"));
         Assert.Equal("Anatomy", rail[0]);

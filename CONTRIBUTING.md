@@ -321,11 +321,11 @@ The [editorial guidelines](#editorial-guidelines) say how each kind of passage s
 
 - [ ] American English, short sentences, one idea per note, and no bullet longer than about four lines.
 - [ ] A section or note leads with one or two sentences that say what most readers need.
-- [ ] A paragraph keeps to about 80 words. Separate behaviors are bullets, one fact each, and edge cases go into a
+- [ ] A paragraph keeps to 80 words. Separate behaviors are bullets, one fact each, and edge cases go into a
       "Details:" list or a section of their own.
 - [ ] Facts that share a shape, such as "when X happens, the component does Y", are a table.
 - [ ] Completeness goes into structure, never into a longer paragraph. `CatalogTextTests` fails on any paragraph,
-      bullet or table cell over 120 words.
+      bullet or table cell over 80 words on a component page.
 - [ ] Terms, section names and order match the other component pages; no time-bound wording ("for now", "currently").
 - [ ] Every statement matches the code: parameter names, defaults, keys and announcements were checked against the
       component and its tests, and every demo and link works on a phone at 390 px and in both themes.

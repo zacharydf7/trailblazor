@@ -209,9 +209,9 @@ public static partial class HtmlMarkdown
         IElement { TagName: "STRONG" or "B" } strong => $"**{Text(strong.ChildNodes)}**",
         IElement { TagName: "EM" or "I" } emphasis => $"*{Text(emphasis.ChildNodes)}*",
         IElement { TagName: "IMG" } image => image.GetAttribute("alt") ?? "",
-        // A list inside a table cell reads as one line.
+        // A list inside a table cell reads as one line, which needs no semicolons between sentences.
         IElement { TagName: "UL" or "OL" } list =>
-            $" {string.Join("; ", list.Children.Select(item => Text(item.ChildNodes)))} ",
+            $" {string.Join("; ", list.Children.Select(item => Text(item.ChildNodes))).Replace(".; ", ". ")} ",
         IElement element => $" {string.Concat(element.ChildNodes.Select(InlineText))} ",
         _ => "",
     };
