@@ -70,6 +70,36 @@ public class RadioGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Option_ShouldShowItsReasonUnderItsLabel_WhenDisabledWithAReason(string browser)
+    {
+        foreach (var (path, role, name, reason) in new[]
+        {
+            ("radio-group", AriaRole.Radio, "Legal", "Out of stock until June"),
+            ("segmented-control", AriaRole.Radio, "9 or more", "Needs a permit"),
+            ("checkbox-group", AriaRole.Checkbox, "Sunday", "No drivers on Sundays"),
+        })
+        {
+            var page = await OpenAsync(browser, $"/examples/{path}");
+            var input = page.GetByRole(role, new() { Name = name, Exact = true, Disabled = true });
+            var option = page.Locator("label", new() { Has = input });
+
+            await Expect(input).ToHaveAccessibleDescriptionAsync(reason);
+            var label = (await option.Locator("[data-part=label]").BoundingBoxAsync())!;
+            var line = (await option.GetByText(reason).BoundingBoxAsync())!;
+            Assert.True(line.Y >= label.Y + label.Height - 1, $"{path}'s reason is at {line.Y}, beside its label.");
+            // Both start at the same edge, or in a segment share a center.
+            var offset = path == "segmented-control" ? line.X + line.Width / 2 - label.X - label.Width / 2
+                : line.X - label.X;
+            Assert.InRange(offset, -1, 1);
+            if (path == "segmented-control")
+            {
+                // The radio over the segment stays hidden while the label beside it dims.
+                await Expect(input).ToHaveCSSAsync("opacity", "0");
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RadioGroup_ShouldPostItsValue_WhenChosenInAStaticForm(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-form");

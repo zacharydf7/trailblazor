@@ -13,6 +13,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 
 ### Renamed and removed
 
+#### 2027-01-05
+
+- Firefox 128 to 133 → Firefox 134 or later: up to Firefox 132, the hover, pressed, subtle and text forms of the primary, secondary and status colors fall back to the text color, and 133 hasn't been checked
+
 #### 2027-01-01
 
 - TbSortable.Group and ListId → TbSortable.MoveGroup and MoveListId, as on TbDataGrid, TbTreeView, TbKanban and TbDropZone (#1190)
@@ -197,6 +201,8 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 #### 2027-01-05
 
 - The `Trailblazor` package's stylesheets and scripts are minified, so they download at about half the size: gzipped, `trailblazor.css` goes from about 83 KB to 46 KB, and all the scripts together from about 389 KB to 189 KB. A test or tool that reads a file's text finds it without comments, most line breaks or the quotes in selectors such as `[data-tb-palette="cobalt"]`, and with shorter names inside the scripts.
+- `TbRadio`, `TbCheckboxItem` and `TbToggleItem` have a `DisabledReason`, shown while the option is `Disabled`: on a line under a radio's or checkbox's label, and in a tooltip on a toggle item, which then takes focus. The testing kits read it with `DisabledReason(option)` (`DisabledReasonAsync` in Playwright).
+- In a `TbDataGrid` that edits by row or in a form, Enter or Save now moves focus to the first field whose value fails its check; it used to stay where it was. When focus leaves a row with such a value, it still stays where the user moved it.
 
 #### 2027-01-04
 

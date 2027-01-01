@@ -7,14 +7,15 @@
     <TbIconButton @ref="_button" @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@(AriaLabel ?? "")"
                   Variant="Group!.Variant"
                   Tone="Group.Tone" Size="Group.Size" Disabled="Off" FocusableWhenDisabled="KeptFocusable"
+                  DisabledReason="@Reason"
                   Pressed="Group.IsPressed(Value)" PressedChanged="OnPressedChanged" PressedLook="Look" data-part="item"
                   data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style" ShowTooltip />
 }
 else
 {
     <TbButton @ref="_button" @attributes="AdditionalAttributes" Variant="Group!.Variant" Tone="Group.Tone"
-              Size="Group.Size"
-              Disabled="Off" FocusableWhenDisabled="KeptFocusable" Pressed="Group.IsPressed(Value)"
+              Size="Group.Size" Disabled="Off" FocusableWhenDisabled="KeptFocusable" DisabledReason="@Reason"
+              Pressed="Group.IsPressed(Value)"
               PressedChanged="OnPressedChanged" PressedLook="Look" Start="StartIcon" data-part="item"
               data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style">
         @if (ChildContent is null)
@@ -60,6 +61,12 @@ else
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the item is off, shown in a tooltip on hover, keyboard focus and a press, and read as its
+    /// description. It applies only while the item is <see cref="Disabled"/>, so it can stay set after the
+    /// item is enabled again. While it applies, the arrow keys stop on the item, but the user can't press it.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>A label this item's use is counted under, such as <c>"view-as-list"</c>, so the app can see how often
     /// people see it and press it through the <c>Trailblazor</c> meter. It names what the item does, never the
     /// user.</summary>
@@ -89,6 +96,8 @@ else
 
     // A read-only group's items are off but stay focusable, so their state can still be read.
     private bool Off => Disabled || Group!.Disabled || Group.ReadOnly;
+
+    private string? Reason => Disabled ? DisabledReason : null;
 
     private bool KeptFocusable => Group!.ReadOnly && !Disabled && !Group.Disabled;
 

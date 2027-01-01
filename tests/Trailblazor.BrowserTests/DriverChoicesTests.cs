@@ -96,6 +96,8 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(["Friday", "Saturday"], await days.CheckedAsync());
         Assert.Equal(1,
             await page.GetByText("Trail days value: Saturday, Friday", new() { Exact = true }).CountAsync());
+        Assert.Equal("No drivers on Sundays",
+            await page.Tb().CheckboxGroup("Shuttle days").DisabledReasonAsync("Sunday"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -108,7 +110,11 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("A4", await paper.CheckedAsync());
         Assert.Equal(1, await page.GetByText("Paper size value: A4", new() { Exact = true }).CountAsync());
-        await Assert.ThrowsAsync<InvalidOperationException>(() => paper.ChooseAsync("Legal (out of stock)"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => paper.ChooseAsync("Legal"));
+        Assert.Equal("Out of stock until June", await paper.DisabledReasonAsync("Legal"));
+        Assert.Null(await paper.DisabledReasonAsync("A4"));
+        page.SetDefaultTimeout(1000);
+        await Assert.ThrowsAsync<TimeoutException>(() => paper.DisabledReasonAsync("Leagl"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

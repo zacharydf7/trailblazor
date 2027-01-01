@@ -57,9 +57,13 @@ internal static class Choices
         return new(text, IsDisabled(option), IsChosen(option))
         {
             Group = GroupOf(option),
-            DisabledReason = option.Children.FirstOrDefault(part => part.Matches("[data-part=reason]"))?.TextContent,
+            DisabledReason = ReasonOf(option),
         };
     }
+
+    // Why an option is off, or null when it's on or gives no reason.
+    internal static string? ReasonOf(IElement option) =>
+        option.Children.FirstOrDefault(part => part.Matches("[data-part=reason]"))?.TextContent;
 
     // A native option's group is its optgroup, and an interactive one's is the group around it inside its list.
     private static string? GroupOf(IElement option) => option.Closest("optgroup")?.GetAttribute("label")

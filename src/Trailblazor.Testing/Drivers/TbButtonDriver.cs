@@ -35,7 +35,7 @@ public sealed class TbButtonDriver
 
     /// <summary>The <c>DisabledReason</c> a disabled button shows and is described by, or null when it shows none.
     /// </summary>
-    public string? DisabledReason => _find().QuerySelector(":scope > [data-part=reason]")?.TextContent;
+    public string? DisabledReason => Choices.ReasonOf(_find());
 
     /// <summary>Clicks the button, as a user does, which raises its <c>OnClick</c>; a link button that opens in the
     /// same tab also takes the test's <c>NavigationManager</c> to its address. Throws for a busy or disabled button, and

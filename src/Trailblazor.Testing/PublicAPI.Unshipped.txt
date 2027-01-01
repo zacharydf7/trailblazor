@@ -1,1 +1,4 @@
 #nullable enable
+Trailblazor.Testing.TbCheckboxGroupDriver.DisabledReason(string! option) -> string?
+Trailblazor.Testing.TbRadioGroupDriver.DisabledReason(string! option) -> string?
+Trailblazor.Testing.TbToggleGroupDriver.DisabledReason(string! item) -> string?

@@ -24,6 +24,10 @@ public sealed class TbToggleGroupDriver
     /// name the group doesn't have.</summary>
     public bool IsDisabled(string item) => Choices.IsDisabled(Item(item));
 
+    /// <summary>The <c>DisabledReason</c> the item with this name shows and is described by, or null when it shows
+    /// none. Throws for a name the group doesn't have.</summary>
+    public string? DisabledReason(string item) => Choices.ReasonOf(Item(item));
+
     /// <summary>Presses the items with these names that aren't pressed yet, as clicking them does. Give a
     /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
     /// <c>ReadOnly</c> group, throws, and so does a group on a static page.</summary>

@@ -123,6 +123,22 @@ public class TbDataGridAsyncAnnotationsTests : BunitContext
         Assert.Empty(Announcer.Polite);
     }
 
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task RowEdit_ShouldFocusTheFieldToFixOnlyWhileFocusIsInTheRow_WhenItsCheckFails(bool leaves)
+    {
+        var cut = RenderHuts(GridEditMode.Row);
+        await Grid(cut).EditRowAsync("Ridge");
+        await Name(cut).EnterAsync("Lake");
+        var enter = PressEnterAsync(cut);
+
+        var leave = leaves ? LeaveAsync(cut.Find("tr[data-key='1']")) : Task.CompletedTask;
+        _checks.Answer(free: false);
+        await Finish(Task.WhenAll(enter, leave));
+
+        Assert.Equal(Taken, Name(cut).Error);
+        Assert.Equal(leaves ? 0 : 1, JSInterop.Invocations.Count(call => call.Identifier == "focusFirstError"));
+    }
+
     [Theory, InlineData("Taken"), InlineData("Free"), InlineData("Fails")]
     public async Task Edit_ShouldKeepTheItemsValue_WhenItIsCanceledJustAsTheAnswerComes(string answer)
     {

@@ -126,6 +126,33 @@ public class TbRadioGroupTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldDescribeTheOptionByTheReasonAndNameItByItsLabel_WhenDisabledWithAReason()
+    {
+        var cut = Render<TbRadioGroup<string>>(parameters => parameters.Add(group => group.Label, "Paper size")
+            .Add(group => group.InputAttributes, new Dictionary<string, object> { ["aria-describedby"] = "hint" })
+            .AddChildContent<TbRadio<string>>(option => option.Add(option => option.Value, "on")
+                .Add(option => option.Text, "On").Add(option => option.DisabledReason, "Not shown while it's on"))
+            .AddChildContent<TbRadio<string>>(option => option.Add(option => option.Value, "blank")
+                .Add(option => option.Text, "Blank").Add(option => option.Disabled, true)
+                .Add(option => option.DisabledReason, " "))
+            .AddChildContent<TbRadio<string>>(option => option.Add(option => option.Value, "off")
+                .Add(option => option.Text, "Off").Add(option => option.Disabled, true)
+                .Add(option => option.DisabledReason, "Out of stock")));
+
+        var reason = Assert.Single(cut.FindAll("[data-part=reason]"));
+        Assert.Equal("Out of stock", reason.TextContent);
+        var input = cut.Find("input[value=off]");
+        Assert.True(input.HasAttribute("disabled"));
+        Assert.Equal($"hint {reason.Id}", input.GetAttribute("aria-describedby"));
+        Assert.Equal("Off", cut.Find($"#{input.GetAttribute("aria-labelledby")}").TextContent);
+        Assert.Equal((null, "hint"), (cut.Find("input[value=on]").GetAttribute("aria-labelledby"),
+            cut.Find("input[value=on]").GetAttribute("aria-describedby")));
+        var group = cut.Tb().RadioGroup("Paper size");
+        Assert.Equal((null, null, "Out of stock"),
+            (group.DisabledReason("On"), group.DisabledReason("Blank"), group.DisabledReason("Off")));
+    }
+
+    [Fact]
     public void Render_ShouldDisableOneOption_WhenTheOptionIsDisabled()
     {
         var cut = RenderGroup("Letter");

@@ -23,6 +23,7 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] An option's `Text` is its label when it has no content; when it has both, its content is the label. `TbRadioGroupTests.Render_ShouldLabelAnOptionWithItsText_WhenItHasNoContent`
 - [x] All of an option's content, such as a badge, is part of its click target and name. `RadioGroupTests.RadioGroup_ShouldNameAnOptionByAllItsContent_WhenItHoldsABadge`
 - [x] A disabled option ignores clicks while the others stay usable. `TbRadioGroupTests.Render_ShouldDisableOneOption_WhenTheOptionIsDisabled`
+- [x] A disabled option with a `DisabledReason` shows it under its label, in the plain and segmented looks, and it describes the radio without being part of its name. `TbRadioGroupTests.Render_ShouldDescribeTheOptionByTheReasonAndNameItByItsLabel_WhenDisabledWithAReason`, `RadioGroupTests.Option_ShouldShowItsReasonUnderItsLabel_WhenDisabledWithAReason`
 - [x] A disabled group turns off every radio. `TbRadioGroupTests.Render_ShouldDisableTheWholeGroup_WhenDisabledIsSet`
 - [x] Clicking another option in a read-only group changes nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [x] `LabelPlacement` Start puts the label at the start edge and the option's radio at the end edge, in either reading direction. `CheckboxTests.LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart`

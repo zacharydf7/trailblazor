@@ -26,8 +26,9 @@ public sealed class GridCellEditContext<TItem, TValue>
     /// <summary>The value being edited, which starts as the cell's.</summary>
     public TValue? Value { get; }
 
-    /// <summary>Why the last attempt to save failed, such as a value out of range, for the template to show.
-    /// </summary>
+    /// <summary>Why the last attempt to save failed, such as a value out of range, for the template to show. A field
+    /// that takes it as its <c>Error</c> also gets focus when Enter or Save finds it's the first to fix in a row or
+    /// form.</summary>
     public string? Error { get; }
 
     /// <summary>Changes the value being edited.</summary>

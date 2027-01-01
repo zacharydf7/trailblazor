@@ -377,12 +377,16 @@
                         <th scope="row"><code>CheckboxGroup(label).CheckAsync(options)</code></th>
                         <td>
                             Checks options by their text, <code>UncheckAsync</code> unchecks them, and
-                            <code>Checked</code> reads the checked ones.
+                            <code>Checked</code> reads the checked ones, and <code>DisabledReason(option)</code> reads
+                            why one is disabled.
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>RadioGroup(label).ChooseAsync(option)</code></th>
-                        <td>Chooses an option by its text, and <code>Checked</code> reads it.</td>
+                        <td>
+                            Chooses an option by its text, <code>Checked</code> reads it, and
+                            <code>DisabledReason(option)</code> reads why one is disabled.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>Rating(label).RateAsync(stars)</code></th>
@@ -395,7 +399,8 @@
                         <th scope="row"><code>ToggleGroup(label).ChooseAsync(items)</code></th>
                         <td>
                             Presses items by name, <code>UnchooseAsync</code> releases them, <code>Pressed</code>
-                            reads the pressed ones, and <code>IsDisabled(item)</code> whether one is disabled.
+                            reads the pressed ones, <code>IsDisabled(item)</code> whether one is disabled, and
+                            <code>DisabledReason(item)</code> why.
                         </td>
                     </tr>
                     <tr>
@@ -5075,16 +5080,18 @@
             + "app has the value, `IsCheckedAsync()` reads it, and `IsIndeterminateAsync()` reads a `bool?` checkbox's "
             + "mixed state. `Switch(label)` works the same way."),
         new("Checkbox group", "Its label", "`CheckboxGroup(label).CheckAsync(options)` and `UncheckAsync(options)` "
-            + "change options by name, and `CheckedAsync()` reads the checked ones."),
+            + "change options by name, `CheckedAsync()` reads the checked ones, and "
+            + "`DisabledReasonAsync(option)` reads why one is disabled."),
         new("Radio group", "Its label", "`RadioGroup(label).ChooseAsync(option)` chooses an option by name, and "
-            + "`CheckedAsync()` reads it."),
+            + "`CheckedAsync()` reads it. `DisabledReasonAsync(option)` reads why one is disabled."),
         new("Rating", "Its label", "`Rating(label).RateAsync(stars)` chooses that many stars and waits until the app "
             + "has them, `ClearAsync()` takes a `Clearable` rating back to none, and `ValueAsync()` reads how many are "
             + "chosen."),
         new("Toggle group", "Its label, or its `AriaLabel`",
             "`ToggleGroup(label).ChooseAsync(items)` presses items by name.",
             "`UnchooseAsync(items)` releases them",
-            "`PressedAsync()` reads the pressed ones, and `IsDisabledAsync(item)` whether one is disabled",
+            "`PressedAsync()` reads the pressed ones, `IsDisabledAsync(item)` whether one is disabled, and "
+                + "`DisabledReasonAsync(item)` why",
             "A theme picker is a toggle group; the helper waits until the picker has read the page's theme"),
         new("List", "Its `aria-label`", "`List(name).ClickAsync(item)` clicks an item by its text and waits for its "
             + "`OnClick`, `ItemsAsync()` reads them, and `IsDisabledAsync(item)` reads whether one is disabled."),

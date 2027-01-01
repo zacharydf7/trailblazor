@@ -14,6 +14,7 @@
         <TbCheckboxGroup TItem="string" Label="Layers" LabelPlacement="ChoiceLabelPlacement.Start"
                          @bind-Value="_layers">
             <TbCheckboxItem Value="@("Water")">Water</TbCheckboxItem>
+            <TbCheckboxItem Value="@("Huts")" Text="Huts" Disabled DisabledReason="Closed for the winter" />
         </TbCheckboxGroup>
     </div>
 }

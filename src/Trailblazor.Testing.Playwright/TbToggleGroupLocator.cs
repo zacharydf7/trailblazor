@@ -33,6 +33,14 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
         return await IsDisabledAsync(Item(item));
     }
 
+    /// <summary>The <c>DisabledReason</c> the item with this name shows and is described by, or null when it shows
+    /// none. Throws for a name the group doesn't have.</summary>
+    public async Task<string?> DisabledReasonAsync(string item)
+    {
+        await FoundAsync();
+        return await Choices.ReasonOfAsync(Item(item));
+    }
+
     /// <summary>Presses the items with these names that aren't pressed yet, and waits until the app has each. Give a
     /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
     /// <c>ReadOnly</c> group, throws, and so does a statically rendered group.</summary>

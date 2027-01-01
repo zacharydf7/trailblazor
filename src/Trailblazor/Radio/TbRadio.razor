@@ -7,11 +7,18 @@
 @* An id names the radio's input, which users choose. *@
 <label @attributes="AttributesWithoutId" style="@Style"
        class="@ClassNames.Join("tb-radio", Disabled ? "tb-radio--disabled" : null, Class)">
-    <input @attributes="Group!.InputAttributes" type="radio" data-part="input" id="@GivenId" name="@Group.GroupName"
+    @* With a reason, the label alone names the input. The reason isn't aria-hidden, since a disabled input never takes
+       focus, and many screen readers read a description only then. *@
+    <input aria-labelledby="@LabelId" @attributes="Group!.InputAttributes" type="radio" data-part="input"
+           id="@GivenId" name="@Group.GroupName"
            class="@ClassNames.Join("tb-radio__input", Group.Classes?.Input)"
            value="@Group.FormatOption(Value)" checked="@Group.IsSelected(Value)" disabled="@Disabled"
-           @onchange="() => Group.SelectAsync(Value)" />
-    <span data-part="label">@Label</span>
+           aria-describedby="@DescribedBy" @onchange="() => Group.SelectAsync(Value)" />
+    <span id="@LabelId" data-part="label">@Label</span>
+    @if (Reason is not null)
+    {
+        <span id="@ReasonId" data-part="reason" class="tb-field__reason">@Reason</span>
+    }
 </label>
 
 @code {
@@ -36,10 +43,27 @@
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the option is off, shown under its label and read as its description. It applies only while the
+    /// option is <see cref="Disabled"/>, so it can stay set after the option is enabled again.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     [CascadingParameter]
     private IRadioGroup? Group { get; set; }
 
     private RenderFragment? Label => ChildContent ?? (Text is null ? null : builder => builder.AddContent(0, Text));
+
+    private string? Reason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason : null;
+
+    private string ReasonId => field ??= $"tb-radio-reason-{ElementIds.For(Services).Next()}";
+
+    private string? LabelId => Reason is null ? null : $"{ReasonId}-label";
+
+    private string? DescribedBy => ClassNames.Joined([Group!.InputAttributes?.GetValueOrDefault("aria-describedby")
+        as string, Reason is null ? null : ReasonId], " ");
 
     object? IGroupOption.Value => Value;
 

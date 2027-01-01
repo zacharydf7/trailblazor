@@ -4261,6 +4261,14 @@ internal static class Choices
         }
     }
 
+    // Why an option or item is off, or null when it shows no reason.
+    public static async Task<string?> ReasonOfAsync(ILocator option)
+    {
+        await option.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        var reason = option.Locator(":scope > [data-part=reason]");
+        return await reason.CountAsync() == 0 ? null : await reason.TextContentAsync();
+    }
+
     // A native select shows its chosen options other than the placeholder, including one that keeps a value no option
     // has.
     public const string ShownNames = "control => control.localName === 'select' "

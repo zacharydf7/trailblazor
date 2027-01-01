@@ -13,6 +13,14 @@ public sealed class TbRadioGroupLocator(ILocator scope, ILocator group) : TbFiel
     public async Task<string?> CheckedAsync() =>
         (await OnceFoundAsync(() => Group.EvaluateAsync<string[]>(Choices.CheckedNames))).SingleOrDefault();
 
+    /// <summary>The <c>DisabledReason</c> under the option with this name, or null when it shows none. Throws for a
+    /// name the group doesn't have.</summary>
+    public async Task<string?> DisabledReasonAsync(string option)
+    {
+        await FoundAsync();
+        return await Choices.ReasonOfAsync(Option(option).Locator("xpath=.."));
+    }
+
     /// <summary>Chooses the option with this name and waits until the app has it. A statically rendered group is
     /// chosen the native way. A read-only or disabled group or option throws.</summary>
     public async Task ChooseAsync(string option)
@@ -23,6 +31,8 @@ public sealed class TbRadioGroupLocator(ILocator scope, ILocator group) : TbFiel
             throw new InvalidOperationException("This group is read-only, so its options can't be chosen.");
         }
 
-        await Ticks.SetAsync(Group.GetByRole(AriaRole.Radio, new() { Name = option, Exact = true }), on: true);
+        await Ticks.SetAsync(Option(option), on: true);
     }
+
+    private ILocator Option(string name) => Group.GetByRole(AriaRole.Radio, new() { Name = name, Exact = true });
 }

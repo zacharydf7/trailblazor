@@ -59,6 +59,27 @@ public class ToggleGroupTests(BrowserFixture fixture) : ToggleGroupKeysTests(fix
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToggleGroup_ShouldStopOnADisabledItemAndShowItsReason_WhenItHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/toggle-group/disabled");
+        var detail = page.Tb().ToggleGroup("Map detail");
+        await Expect(detail.Element).ToHaveAttributeAsync("data-ready", "");
+        var relief = Item(page, "Map detail", "Relief");
+        await Item(page, "Map detail", "Flat").FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(relief).ToBeFocusedAsync();
+        await Expect(relief.Locator("[data-part=tooltip]")).ToBeVisibleAsync();
+        await Expect(relief).ToHaveAccessibleDescriptionAsync("Zoom in to see relief.");
+        Assert.Equal("Zoom in to see relief.", await detail.DisabledReasonAsync("Relief"));
+        Assert.Null(await detail.DisabledReasonAsync("Flat"));
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(relief).ToHaveAttributeAsync("data-clicks", "1");
+        Assert.Equal(["Flat"], await detail.PressedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldSayWhyAndLeaveOnlyDisabledItemsDimmed_WhenTheGroupIsDisabledOrReadOnly(
         string browser)
     {

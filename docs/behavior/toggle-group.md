@@ -10,7 +10,7 @@ Familiar apps: Word's text alignment and its bold, italic and underline buttons
 - [x] With nothing pressed, Tab enters on the first enabled item. `roving-focus.js`
 - [x] Left and Right move focus and wrap, and Home and End go to the first and last. `ToggleGroupTests.ToggleGroup_ShouldMoveFocusAndPressWithTheKeys_WhenTheArrowsHomeEndAndSpaceAreUsed`
 - [x] The arrows only move focus; the value changes on Enter or Space. `ToggleGroupTests.ToggleGroup_ShouldMoveFocusAndPressWithTheKeys_WhenTheArrowsHomeEndAndSpaceAreUsed`
-- [x] Enter and Space press the focused item, and the arrows skip disabled items. `ToggleGroupTests.MultiToggleGroup_ShouldSkipDisabledItemsAndPressSeveral_WhenUsedWithTheKeys`
+- [x] Enter and Space press the focused item, and the arrows skip disabled items without a `DisabledReason`. `ToggleGroupTests.MultiToggleGroup_ShouldSkipDisabledItemsAndPressSeveral_WhenUsedWithTheKeys`
 - [x] A vertical group moves with Up and Down, and Left and Right do nothing. `ToggleGroupTests.ToggleGroup_ShouldMoveWithUpAndDown_WhenVertical`
 - [x] Left and Right swap in right-to-left text. `ToggleGroupTests.ToggleGroup_ShouldSwapLeftAndRight_WhenTheGroupIsRightToLeft`
 - [x] Alt, Ctrl or Cmd with an arrow stays with the browser. `roving-focus.js`
@@ -26,6 +26,7 @@ Familiar apps: Word's text alignment and its bold, italic and underline buttons
 - [x] Clicking the pressed item clears a clearable group. `ToggleGroupTests.ToggleGroup_ShouldClearThePressedItem_WhenItIsPressedAgainInAClearableGroup`
 - [x] Clicks add and remove items in a multiple-selection group. `TbToggleGroupTests.Click_ShouldAddAndRemoveItems_WhenAMultipleGroupsItemsAreClicked`
 - [x] A disabled group's items ignore clicks. `TbToggleGroupTests.Render_ShouldTurnEveryItemOff_WhenTheGroupIsDisabled`
+- [x] A disabled item with a `DisabledReason` ignores clicks and stays focusable, so the arrows stop on it, and a tooltip shows the reason, which describes the item. `TbToggleGroupTests.Click_ShouldLeaveTheItemFocusableAndDescribedButUnpressed_WhenDisabledWithAReason`, `ToggleGroupTests.ToggleGroup_ShouldStopOnADisabledItemAndShowItsReason_WhenItHasOne`
 - [x] A read-only group's items ignore clicks but stay focusable, and are marked `aria-disabled`. `TbToggleGroupTests.Click_ShouldLeaveTheItemsFocusableButUnchanged_WhenTheGroupIsReadOnly`
 - [x] A read-only group's items aren't dimmed as disabled ones are, and its pressed item keeps its fill, or the system highlight in forced-colors mode. `ToggleGroupTests.ChooseAsync_ShouldSayWhyAndLeaveOnlyDisabledItemsDimmed_WhenTheGroupIsDisabledOrReadOnly`, `ToggleGroupTests.ToggleGroup_ShouldFillAReadOnlyGroupsPressedItemWithTheHighlight_WhenColorsAreForced`
 - [x] The bUnit and Playwright drivers refuse a read-only group's items and a disabled item, each with its own message. `TbToggleGroupTests.ChooseAsync_ShouldSayWhyTheItemCantBePressed_WhenTheGroupIsReadOnlyOrTheItemDisabled`, `ToggleGroupTests.ChooseAsync_ShouldSayWhyAndLeaveOnlyDisabledItemsDimmed_WhenTheGroupIsDisabledOrReadOnly`

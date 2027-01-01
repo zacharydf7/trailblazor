@@ -197,6 +197,30 @@ public class TbToggleGroupTests : BunitContext
         Assert.Equal("Trails", View);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Click_ShouldLeaveTheItemFocusableAndDescribedButUnpressed_WhenDisabledWithAReason(bool iconOnly)
+    {
+        var cut = Render<TbToggleGroup<string>>(parameters => parameters.Add(group => group.AriaLabel, "Map view")
+            .Add(group => group.ValueChanged, (string next) => View = next)
+            .AddChildContent<TbToggleItem<string>>(item => item.Add(item => item.Value, "Trails")
+                .Add(item => item.Text, "Trails").Add(item => item.DisabledReason, "Not shown while it's on"))
+            .AddChildContent<TbToggleItem<string>>(item => item.Add(item => item.Value, "Relief")
+                .Add(item => item.Text, iconOnly ? null : "Relief").Add(item => item.Icon, Square)
+                .Add(item => item.AriaLabel, iconOnly ? "Relief" : null).Add(item => item.Disabled, true)
+                .Add(item => item.DisabledReason, "Zoom in first")));
+        var relief = cut.FindAll("[data-part=item]")[1];
+
+        relief.Click();
+
+        Assert.Null(View);
+        Assert.Equal((false, "true"), (relief.HasAttribute("disabled"), relief.GetAttribute("aria-disabled")));
+        Assert.Equal("Zoom in first", cut.Find($"#{relief.GetAttribute("aria-describedby")}").TextContent);
+        var group = cut.Tb().ToggleGroup("Map view");
+        Assert.Equal((null, "Zoom in first"), (group.DisabledReason("Trails"), group.DisabledReason("Relief")));
+    }
+
     [Fact]
     public void Click_ShouldAddAndRemoveItems_WhenAMultipleGroupsItemsAreClicked()
     {

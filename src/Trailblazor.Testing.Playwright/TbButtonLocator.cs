@@ -42,8 +42,7 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     public async Task<string?> DisabledReasonAsync()
     {
         await FoundAsync();
-        var reason = Element.Locator(":scope > [data-part=reason]");
-        return await reason.CountAsync() == 0 ? null : await reason.TextContentAsync();
+        return await Choices.ReasonOfAsync(Element);
     }
 
     private async Task<string?> AttributeAsync(string attribute)

@@ -6137,7 +6137,9 @@ public static class ExampleCatalog
                     + "along the bottom.", typeof(ToggleGroupQuietExample)),
                 new("disabled", "Disabled and read-only", "`Disabled` turns the whole group off and dims it. `ReadOnly` "
                     + "keeps its items as they are: they can still be focused and read but not pressed, and are marked "
-                    + "`aria-disabled`. Unlike disabled items, they aren't dimmed, and the pressed one keeps its fill.",
+                    + "`aria-disabled`. Unlike disabled items, they aren't dimmed, and the pressed one keeps its fill. "
+                    + "`Disabled` on an item turns off that item alone, and its `DisabledReason` says why in a "
+                    + "tooltip on hover, keyboard focus and a press.",
                     typeof(ToggleGroupDisabledExample)),
             ],
             Api = [typeof(TbToggleGroup<>), typeof(TbMultiToggleGroup<>), typeof(TbToggleItem<>)],
@@ -6154,11 +6156,15 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moves into the group and out of it, as one tab stop. Focus lands on the last focused "
-                    + "item, or else the first pressed item, or else the first item that isn't disabled."),
-                new(["Left", "Right"], "Moves between the items, skipping disabled ones.") { When = "In a row" },
-                new(["Up", "Down"], "Moves between the items, skipping disabled ones.") { When = "When `Vertical`" },
-                new(["Home", "End"], "Goes to the first or last item that isn't disabled."),
-                new(["Enter", "Space"], "Presses the focused item.") { When = "Unless the group is `ReadOnly`" },
+                    + "item, or else the first pressed item, or else the first item, skipping disabled ones without a "
+                    + "`DisabledReason`."),
+                new(["Left", "Right"], "Moves between the items, skipping disabled ones, but stopping on one with a "
+                    + "`DisabledReason`.") { When = "In a row" },
+                new(["Up", "Down"], "Moves between the items in the same way.") { When = "When `Vertical`" },
+                new(["Home", "End"], "Goes to the first or last item, skipping disabled ones without a "
+                    + "`DisabledReason`."),
+                new(["Enter", "Space"], "Presses the focused item.")
+                    { When = "Unless the group is `ReadOnly` or the item is disabled" },
             ],
             Labeling =
             [
@@ -6172,6 +6178,7 @@ public static class ExampleCatalog
                 "Each item is a toggle button, whose state is announced through `aria-pressed`.",
                 "In a `ReadOnly` group each item is also announced as unavailable, through `aria-disabled`, since a "
                     + "button has no read-only state.",
+                "A disabled item's `DisabledReason` is read as its description, after its name.",
             ],
             Accessibility =
             [
@@ -6221,12 +6228,14 @@ public static class ExampleCatalog
             [
                 "Press an item by its name, as `GetByRole(AriaRole.Button, new() { Name = \"Satellite\" })`, and "
                     + "check it with `ToHaveAttributeAsync(\"aria-pressed\", \"true\")`.",
-                "Focusing an icon-only item shows a `tooltip` role with its name.",
+                "Focusing an icon-only item shows a `tooltip` role with its name. A disabled item's tooltip with its "
+                    + "`DisabledReason` is hidden from screen readers, which hear the reason as the item's "
+                    + "description, so find it with `IncludeHidden = true`.",
                 "In bUnit and Playwright, `Tb().ToggleGroup(\"Map view\").ChooseAsync(\"Satellite\")` presses items "
                     + "by name.",
                 "`UnchooseAsync` releases items in a multiple or `Clearable` group, and `Pressed` (`PressedAsync()` in "
                     + "Playwright) reads the pressed ones. `IsDisabled(\"Satellite\")` (`IsDisabledAsync`) reads "
-                    + "whether an item is disabled.",
+                    + "whether an item is disabled, and `DisabledReason` (`DisabledReasonAsync`) says why.",
                 "`ChooseAsync` and `UnchooseAsync` throw for a disabled item or any item of a `ReadOnly` group, since "
                     + "a user couldn't press it either. The message says whether the item is disabled or the group is "
                     + "read-only.",
@@ -6263,8 +6272,9 @@ public static class ExampleCatalog
                     + "chosen one filled. It is still a radio group, so `Value`, the form post and validation work the "
                     + "same way.", typeof(SegmentedControlExample)),
                 new("states", "Size, tone, disabled and read-only", "`Size` and `Tone` work as on a radio group, the "
-                    + "tone filling the chosen segment. `Disabled` on an option turns off that segment alone, and "
-                    + "`ReadOnly` keeps every segment focusable but stops the choice from changing.",
+                    + "tone filling the chosen segment. `Disabled` on an option turns off that segment alone, and its "
+                    + "`DisabledReason` says why on a second line, so keep it to a few words. `ReadOnly` keeps every "
+                    + "segment focusable but stops the choice from changing.",
                     typeof(SegmentedControlStatesExample)),
             ],
             Api = [typeof(TbRadioGroup<>), typeof(TbRadio<>), typeof(ChoiceClasses)],
@@ -6289,12 +6299,15 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The `Label` is the `fieldset`'s legend and names the group. Each segment is a native radio, named by "
-                    + "its content. An `AriaLabel` in place of the `Label` hides the legend but still names the group; use it "
+                    + "its content, and a `DisabledReason` is its description, not part of its name. An `AriaLabel` in "
+                    + "place of the `Label` hides the legend but still names the group; use it "
                     + "only when the segments make sense without a visible label.",
             ],
             Announcements =
             [
                 "Screen readers announce each segment as a radio, with its position and whether it is chosen.",
+                "The keys skip a disabled segment, so screen readers reach its `DisabledReason` only when reading "
+                    + "through the page.",
             ],
             Accessibility =
             [
@@ -6327,6 +6340,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("label", "The group's legend, and each segment's text."),
+                new("reason", "A disabled segment's `DisabledReason`, under its text."),
                 new("helper", "The help text under the group."),
                 new("error", "The validation message, shown while the value is invalid."),
                 new("options", "The row of segments. Where the browser supports anchor positioning and colors aren't "
@@ -6340,7 +6354,9 @@ public static class ExampleCatalog
             [
                 "In bUnit and Playwright, `Tb().RadioGroup(\"Trail difficulty\").ChooseAsync(\"Hard\")` chooses a "
                     + "segment by its text, refusing a read-only or disabled one.",
-                "`Checked` (`CheckedAsync()` in Playwright) reads the checked segment.",
+                "`Checked` (`CheckedAsync()` in Playwright) reads the checked segment, and "
+                    + "`DisabledReason(\"9 or more\")` (`DisabledReasonAsync`) reads why a segment is disabled, or "
+                    + "null.",
                 "Each segment is a native radio, so Playwright's `CheckAsync()` works on `GetByRole(AriaRole.Radio, "
                     + "new() { Name = \"Hard\" })` inside the group, as on a radio group.",
                 "The radio covers its segment's text, so click the radio rather than the text.",
@@ -13944,7 +13960,8 @@ public static class ExampleCatalog
                     typeof(CheckboxGroupComparerExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps each box focusable and "
                     + "posted, but neither a click nor Space changes it. `Disabled` on the group turns off every "
-                    + "option, and `Disabled` on an item turns off that option alone.",
+                    + "option. `Disabled` on an item turns off that option alone, and its `DisabledReason` says why under "
+                    + "it.",
                     typeof(CheckboxGroupStatesExample)),
                 new("tone-and-size", "Tone and size", "`Tone` colors the checked boxes, and `Size` scales the boxes, "
                     + "their labels and the space between them.", typeof(CheckboxGroupToneExample)),
@@ -13958,11 +13975,14 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The `Label` is the `fieldset`'s legend and names the group. Each option is a native checkbox, named "
-                    + "by its label: its content, or else its `Text`.",
+                    + "by its label: its content, or else its `Text`. A `DisabledReason` is the option's description, "
+                    + "not part of its name.",
             ],
             Announcements =
             [
                 "An error marks the group and every checkbox invalid, so screen readers say so on each option.",
+                "Tab skips a disabled option, so screen readers reach its `DisabledReason` only when reading through "
+                    + "the page. Put what everyone has to hear in the group's `HelperText`.",
                 "A validation message that appears as someone changes the group is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
             ],
@@ -13993,6 +14013,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("label", "The group's legend, and each option's text."),
+                new("reason", "A disabled option's `DisabledReason`, under its label."),
                 new("helper", "The help text under the group."),
                 new("error", "The validation message, shown while the value is invalid."),
                 new("options", "The list of checkboxes."),
@@ -14014,6 +14035,7 @@ public static class ExampleCatalog
                 "The helpers name options by their text.",
                 "`Checked` (`CheckedAsync()` in Playwright) reads the checked options in the page's order, which can "
                     + "differ from the order of the app's value.",
+                "`DisabledReason(\"Sunday\")` (`DisabledReasonAsync`) reads why an option is disabled, or null.",
             ],
         },
         new("switch", "Switch", ExampleCategory.Inputs,
@@ -14356,7 +14378,8 @@ public static class ExampleCatalog
                 },
                 new("options-and-value", "Options and value", "Each `TbRadio` is an option, labeled by its `Text` or "
                     + "by its content, and the group's `Value` holds the chosen option's value, which can be any type, "
-                    + "such as an enum. `Disabled` on an option turns off that option alone.",
+                    + "such as an enum. `Disabled` on an option turns off that option alone, and its `DisabledReason` "
+                    + "says why under it.",
                     typeof(RadioGroupExample)),
                 new("row", "Row", "`Row` lays the options out in a row, wrapping when they don't fit. A long option "
                     + "wraps beside its radio.", typeof(RadioGroupRowExample)),
@@ -14400,11 +14423,14 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The `Label` is the `fieldset`'s legend and names the group. Each option is a native radio, named by "
-                    + "its label: its content, or else its `Text`.",
+                    + "its label: its content, or else its `Text`. A `DisabledReason` is the option's description, not "
+                    + "part of its name.",
             ],
             Announcements =
             [
                 "Screen readers read a `ReadOnly` group as read only.",
+                "The keys skip a disabled option, so screen readers reach its `DisabledReason` only when reading "
+                    + "through the page. Put what everyone has to hear in the group's `HelperText`.",
                 "An `Error` your app sets is read out once when it appears, even after a submit.",
                 "A validation message that appears as someone changes the choice is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
@@ -14440,6 +14466,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("label", "The group's legend, and each option's text."),
+                new("reason", "A disabled option's `DisabledReason`, under its label."),
                 new("helper", "The help text under the group."),
                 new("error", "The validation message, shown while the value is invalid."),
                 new("options", "The list of radios."),
@@ -14457,7 +14484,8 @@ public static class ExampleCatalog
             [
                 "In bUnit and Playwright, `Tb().RadioGroup(\"Paper size\").ChooseAsync(\"A4\")` chooses an option by "
                     + "its text, refusing a read-only or disabled one.",
-                "`Checked` (`CheckedAsync()` in Playwright) reads the checked option.",
+                "`Checked` (`CheckedAsync()` in Playwright) reads the checked option, and "
+                    + "`DisabledReason(\"Legal\")` (`DisabledReasonAsync`) reads why an option is disabled, or null.",
                 "Each option is a native radio, so Playwright's `CheckAsync()` works on `GetByRole(AriaRole.Radio, "
                     + "...)` inside the group.",
                 "In bUnit, `Change(true)` on an option's `input` chooses it.",
@@ -23457,15 +23485,21 @@ public static class ExampleCatalog
                     + "leaving the cell saves it first, so cancel from code that leaves focus in the cell, or edit "
                     + "whole rows, which have their own Cancel button.", typeof(DataGridEditButtonExample)),
                 new("edit-rows", "Edit rows", "With `EditMode` set to `Row`, an edit opens every editable cell of "
-                    + "the row: Tab moves between its fields and its Save and Cancel buttons, Enter saves the row, "
-                    + "Escape cancels it, focus leaving the row saves it, and `OnRowEdit` gets all of its values at "
-                    + "once. While a field shows a message under it, the row's cells line up at the top, so the "
-                    + "other fields don't drop to the middle of the taller row.", typeof(DataGridRowEditExample)),
+                    + "the row, and `OnRowEdit` gets all of its values at once.\n\n"
+                    + "- Tab moves between the row's fields and its Save and Cancel buttons.\n"
+                    + "- Enter, or focus leaving the row, saves it, and Escape cancels it.\n"
+                    + "- When a value fails its check, the row stays open. Enter or Save moves focus to the first "
+                    + "field to fix; when focus left the row, it stays where the user moved it.\n"
+                    + "- While a field shows a message under it, the row's cells line up at the top, so the other "
+                    + "fields don't drop to the middle of the taller row.",
+                    typeof(DataGridRowEditExample)),
                 new("edit-forms", "Edit in a form", "With `EditMode` set to `Form`, an edit opens the row in a dialog "
                     + "titled for it, such as \"Edit Pine Hollow\", with a field for each editable column, labeled "
                     + "with its heading and checked as the column's cells are.\n\n"
                     + "- Enter or Save saves the row, and Escape, Cancel or any other way of closing the dialog "
                     + "cancels it.\n"
+                    + "- When a value fails its check, the form stays open and focus moves to the first field to "
+                    + "fix.\n"
                     + "- `OnRowEdit` gets all of the row's values at once, as in row mode.\n"
                     + "- A handler that sets the edit's `Error` keeps the form open and shows why: rename Eagle Ridge "
                     + "to Pine Hollow to see it.\n"
@@ -23848,10 +23882,12 @@ public static class ExampleCatalog
                     { When = "Editing a date or date-and-time cell" },
                 new(["Tab"], "Moves between the row's fields and its Save and Cancel buttons.")
                     { When = "Editing or adding a row, in a grid that edits by row" },
-                new(["Enter"], "Saves the row.") { When = "Editing or adding a row, in a grid that edits by row" },
+                new(["Enter"], "Saves the row, or moves to the first field to fix.")
+                    { When = "Editing or adding a row, in a grid that edits by row" },
                 new(["Escape"], "Cancels the row's edit, or drops the new row and puts focus on Add row.")
                     { When = "Editing or adding a row, in a grid that edits by row" },
-                new(["Enter"], "Saves the row and closes the form.") { When = "In a grid's form" },
+                new(["Enter"], "Saves the row and closes the form, or moves to the first field to fix.")
+                    { When = "In a grid's form" },
                 new(["Escape"], "Cancels the edit and closes the form.") { When = "In a grid's form" },
                 new(["Tab"], "Moves between the form's fields, its Save and Cancel buttons and the dialog's close "
                     + "button, and stays in the dialog.") { When = "In a grid's form" },
@@ -24104,6 +24140,8 @@ public static class ExampleCatalog
                     + "When it closes, focus goes back to that cell; after a new row is saved, to the saved row's "
                     + "first editable cell, or to the Add row button when the filters hide the row; and after a new "
                     + "row is canceled, to the Add row button.",
+                "When a row or form has a value that fails its check, Enter or Save moves focus to the first field to "
+                    + "fix. A field in an `EditTemplate` takes it only when it shows the context's `Error`.",
                 "In a grid that edits in batches, marking or restoring a row leaves focus where it is. Add row puts "
                     + "focus in the new row's first editable cell, and when that cell's edit ends, focus stays on it, "
                     + "as it does for any cell. Deleting an added row moves focus to the row in its place: the next "

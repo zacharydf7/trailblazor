@@ -17,6 +17,7 @@ Familiar apps: the filter lists on shopping sites, notification settings pages
 - [x] An option's `Text` is its label when it has no content; when it has both, its content is the label. `TbCheckboxGroupTests.Render_ShouldLabelAnOptionWithItsText_WhenItHasNoContent`
 - [x] An option whose value is a number of another type, such as `Value="5"` in a group of `decimal`, checks and adds that number in the group's type. `NumberLiteralOptionsTests.CheckboxGroup_ShouldChooseByLiteral_WhenItHoldsAnotherNumberType`
 - [x] A disabled option ignores clicks while the others stay usable. `TbCheckboxGroupTests.Render_ShouldDisableTheGroupOrOneOption_WhenEitherIsDisabled`
+- [x] A disabled option with a `DisabledReason` shows it under its label, and it describes the box without being part of its name. `TbCheckboxGroupTests.Render_ShouldDescribeTheOptionByTheReasonAndNameItByItsLabel_WhenDisabledWithAReason`, `RadioGroupTests.Option_ShouldShowItsReasonUnderItsLabel_WhenDisabledWithAReason`
 - [x] A disabled group turns off every box. `TbCheckboxGroupTests.Render_ShouldDisableTheGroupOrOneOption_WhenEitherIsDisabled`
 - [x] A click on a box in a read-only group changes nothing. `read-only.js`
 - [x] Clicking a link in an option's label opens the link without toggling, since the browser sends the click to the link. `TbCheckboxItem.razor`

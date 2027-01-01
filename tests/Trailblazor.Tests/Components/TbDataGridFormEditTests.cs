@@ -106,6 +106,37 @@ public class TbDataGridFormEditTests : BunitContext
         Assert.Equal("Give the hike a name.", cut.Tb().TextField("Name").Error);
     }
 
+    [Theory]
+    [InlineData(GridEditMode.Form)]
+    [InlineData(GridEditMode.Row)]
+    public async Task Enter_ShouldFocusTheFirstFieldToFix_WhenACellFailsItsCheck(GridEditMode mode)
+    {
+        var cut = RenderHikes(mode);
+        await OpenAsync(cut);
+        await cut.Tb().NumberField("Length km").EnterAsync("6.5");
+
+        await cut.Find("[data-column=Name] [data-part=editor]").TriggerEventAsync("ontbeditkey",
+            new GridEditKeyEventArgs { Key = "Enter" });
+
+        var editorId = cut.Find("[data-column=LengthKm] [data-part=editor]").Id;
+        cut.WaitForAssertion(() => Assert.Contains(JSInterop.Invocations, call =>
+            call.Identifier == "focusFirstError" && Equals(call.Arguments.Single(), editorId)));
+    }
+
+    [Fact]
+    public async Task RowEdit_ShouldLeaveFocusWhereItWent_WhenFocusLeavesARowThatFailsItsChecks()
+    {
+        var cut = RenderHikes(GridEditMode.Row);
+        await OpenAsync(cut);
+        await cut.Tb().TextField("Name").EnterAsync("");
+
+        await cut.Find("tr[data-key='1']").TriggerEventAsync("ontbfocusleave",
+            new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
+
+        Assert.Equal("Give the hike a name.", cut.Tb().TextField("Name").Error);
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "focusFirstError");
+    }
+
     [Fact]
     public async Task RowEdit_ShouldNameItsCheckboxForItsColumn_WhenTheGridEditsByRow()
     {

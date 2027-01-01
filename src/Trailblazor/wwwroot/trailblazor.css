@@ -5902,6 +5902,38 @@
         cursor: default;
     }
 
+    /* A disabled option's reason goes on a line under its label, at full strength while the rest of the option dims. */
+    :is(.tb-radio, .tb-checkbox__label):has(> .tb-field__reason) {
+        display: inline-grid;
+        grid-template-columns: auto 1fr;
+        row-gap: 0;
+        opacity: 1;
+    }
+
+    :is(.tb-radio, .tb-checkbox__label)
+        > :not(.tb-field__reason, .tb-radio-group--segmented .tb-radio__input):has(~ .tb-field__reason) {
+        opacity: var(--tb-disabled-opacity);
+    }
+
+    .tb-field__reason {
+        grid-column: 2;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-xs);
+    }
+
+    :is(.tb-checkbox-group--label-start, .tb-radio-group--label-start:not(.tb-radio-group--segmented))
+        :is(.tb-radio, .tb-checkbox__label):has(> .tb-field__reason) {
+        grid-template-columns: 1fr auto;
+
+        > * {
+            grid-column: 1;
+        }
+
+        > :is(.tb-radio__input, .tb-checkbox__input) {
+            grid-area: 1 / 2;
+        }
+    }
+
     /* Forced colors drop the drawn boxes, so the native controls come back. */
     @media (forced-colors: active) {
         .tb-checkbox__input,
@@ -6197,6 +6229,22 @@
         font-weight: var(--tb-font-weight-medium);
     }
 
+    .tb-radio-group--segmented .tb-radio:has(> .tb-field__reason) {
+        grid-template-columns: auto;
+        align-content: center;
+        justify-items: center;
+        padding-block: var(--tb-space-1);
+    }
+
+    .tb-radio-group--segmented .tb-field__reason {
+        grid-column: 1;
+        font-weight: var(--tb-font-weight-regular);
+    }
+
+    .tb-radio-group--segmented .tb-radio__input:checked ~ .tb-field__reason {
+        color: inherit;
+    }
+
     @media (hover: hover) {
         .tb-radio-group--segmented:not([aria-readonly=true])
             .tb-radio:not(:has(.tb-radio__input:checked, .tb-radio__input:disabled)):hover {
@@ -6241,7 +6289,7 @@
        behind the segments, so it slides to a newly chosen one, across rows too. A segment takes its own fill only when
        the slide lands, and drops it at once when another is chosen. A browser that can't animate anchored edges moves
        the copy at once, and forced colors highlight the segment itself. A disabled chosen segment has no copy, so its
-       fill dims with it. */
+       fill dims with it, unless it shows a reason. */
     @supports (position-anchor: --_tb-segment-chosen) and (inset: anchor(inside)) {
         @media (forced-colors: none) {
             .tb-radio-group--segmented .tb-radio-group__options {

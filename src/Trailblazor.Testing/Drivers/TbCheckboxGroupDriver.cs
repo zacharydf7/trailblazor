@@ -15,6 +15,10 @@ public sealed class TbCheckboxGroupDriver : TbFieldDriver
     public IReadOnlyList<string> Checked => [.. Options().Where(option => option.Input.HasAttribute("checked"))
         .Select(option => option.Name)];
 
+    /// <summary>The <c>DisabledReason</c> under the option with this name, or null when it shows none. Throws for a
+    /// name the group doesn't have.</summary>
+    public string? DisabledReason(string option) => Choices.ReasonOf(Option(option).ParentElement!);
+
     /// <summary>Checks the options with these names, as clicking them does, leaving the others as they are. A
     /// disabled group or option throws, and so does a group on a static page.</summary>
     public async Task CheckAsync(params string[] options) => await SetAsync(options, on: true);

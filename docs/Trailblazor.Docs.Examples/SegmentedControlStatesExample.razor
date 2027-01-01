@@ -3,10 +3,10 @@
         <TbRadio Value="@("km")">Kilometers</TbRadio>
         <TbRadio Value="@("mi")">Miles</TbRadio>
     </TbRadioGroup>
-    <TbRadioGroup Label="Group size" @bind-Value="_size" Segmented HelperText="Groups over eight need a permit.">
+    <TbRadioGroup Label="Group size" @bind-Value="_size" Segmented>
         <TbRadio Value="@("solo")">Solo</TbRadio>
         <TbRadio Value="@("small")">2 to 8</TbRadio>
-        <TbRadio Value="@("large")" Disabled>9 or more</TbRadio>
+        <TbRadio Value="@("large")" Disabled DisabledReason="Needs a permit">9 or more</TbRadio>
     </TbRadioGroup>
     <TbRadioGroup Label="Permit" @bind-Value="_permit" Segmented ReadOnly>
         <TbRadio Value="@("day")">Day</TbRadio>

@@ -179,6 +179,7 @@ public partial class TbDataGrid<TItem>
             return Task.FromResult(true);
         }
 
+        edit.FocusesError = refocus;
         foreach (var cell in edit.Cells)
         {
             cell.Submitted = cell.Value;
@@ -216,9 +217,14 @@ public partial class TbDataGrid<TItem>
             return false;
         }
 
-        if (edit.HasErrors)
+        if (edit.Cells.FirstOrDefault(cell => cell.Error is not null) is { } wrong)
         {
             RenderEdit();
+            if (EditsRows)
+            {
+                await FocusErrorAsync(edit, wrong);
+            }
+
             return false;
         }
 
@@ -705,6 +711,17 @@ public partial class TbDataGrid<TItem>
         }
     }
 
+    // When focus leaves the row, even while its values are being checked, it stays where the user moved it.
+    private async Task FocusErrorAsync(GridEdit edit, CellEdit cell)
+    {
+        await NextRenderAsync();
+        if (edit.FocusesError)
+        {
+            var form = await Modules.ImportAsync("./_content/Trailblazor/form.js");
+            await form.InvokeVoidAsync("focusFirstError", EditorId(cell));
+        }
+    }
+
     // A value the field can't hold, such as a fraction for a whole number, or no value for a field that can't be
     // null, fails before the column's own checks.
     private string? CheckEdit(TItem item, CellEdit cell, out object? value)
@@ -783,6 +800,8 @@ public partial class TbDataGrid<TItem>
     // The form's last edit, which it shows until it has faded out.
     private GridEdit? _formEdit;
 
+    private string EditorId(CellEdit cell) => $"{ChangedId}-editor-{cell.Column.Key}";
+
     private string FormLabelId(CellEdit cell) => $"{ChangedId}-form-{cell.Column.Key}";
 
     // Closing the form, as with Escape or its close button, cancels the edit.
@@ -804,6 +823,9 @@ public partial class TbDataGrid<TItem>
         public CellEdit StartCell => Cells.First(cell => cell.Column == Start);
 
         public Task<bool>? Saving { get; set; }
+
+        // Whether the last Enter, Save or focus leaving moves focus to a field that fails its check.
+        public bool FocusesError { get; set; }
 
         public List<object?> Submitted => [.. Cells.Select(cell => cell.Submitted)];
 

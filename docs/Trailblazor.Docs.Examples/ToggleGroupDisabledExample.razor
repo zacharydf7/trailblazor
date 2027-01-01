@@ -7,9 +7,14 @@
         <TbToggleItem Value="@("Easy")" Text="Easy" />
         <TbToggleItem Value="@("Hard")" Text="Hard" />
     </TbToggleGroup>
+    <TbToggleGroup @bind-Value="_detail" Label="Map detail">
+        <TbToggleItem Value="@("Flat")" Text="Flat" />
+        <TbToggleItem Value="@("Relief")" Text="Relief" Disabled DisabledReason="Zoom in to see relief." />
+    </TbToggleGroup>
 </TbStack>
 
 @code {
     private string? _season = "Summer";
     private string? _grade = "Hard";
+    private string? _detail = "Flat";
 }

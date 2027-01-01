@@ -9,7 +9,7 @@
     </TbCheckboxGroup>
     <TbCheckboxGroup Label="Shuttle days" @bind-Value="_shuttle">
         <TbCheckboxItem Value="@("saturday")">Saturday</TbCheckboxItem>
-        <TbCheckboxItem Value="@("sunday")" Disabled>Sunday</TbCheckboxItem>
+        <TbCheckboxItem Value="@("sunday")" Disabled DisabledReason="No drivers on Sundays">Sunday</TbCheckboxItem>
     </TbCheckboxGroup>
 </TbStack>
 

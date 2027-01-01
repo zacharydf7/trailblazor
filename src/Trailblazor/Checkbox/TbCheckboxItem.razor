@@ -7,12 +7,19 @@
 @* Each option is drawn as a checkbox, so it shares the checkbox's label and input classes; an id names its input. *@
 <label @attributes="AttributesWithoutId" style="@Style"
        class="@ClassNames.Join("tb-checkbox__label", Disabled ? "tb-checkbox-group__item--disabled" : null, Class)">
-    <input @attributes="Group!.InputAttributes" type="checkbox" data-part="input" id="@GivenId" name="@Group.ItemName"
+    @* With a reason, the label alone names the input. The reason isn't aria-hidden, since a disabled input never takes
+       focus, and many screen readers read a description only then. *@
+    <input aria-labelledby="@LabelId" @attributes="Group!.InputAttributes" type="checkbox" data-part="input"
+           id="@GivenId" name="@Group.ItemName"
            class="@ClassNames.Join("tb-checkbox__input", Group.Classes?.Input)" value="@Group.FormatItem(Value)"
            checked="@Group.IsChecked(Value)" disabled="@Disabled" aria-readonly="@(Group.ReadOnly ? "true" : null)"
-           aria-invalid="@(Group.Invalid ? "true" : null)"
+           aria-invalid="@(Group.Invalid ? "true" : null)" aria-describedby="@DescribedBy"
            @onchange="e => Group.SetCheckedAsync(Value, e.Value is true)" />
-    <span data-part="label">@Label</span>
+    <span id="@LabelId" data-part="label">@Label</span>
+    @if (Reason is not null)
+    {
+        <span id="@ReasonId" data-part="reason" class="tb-field__reason">@Reason</span>
+    }
 </label>
 
 @code {
@@ -37,10 +44,27 @@
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the option is off, shown under its label and read as its description. It applies only while the
+    /// option is <see cref="Disabled"/>, so it can stay set after the option is enabled again.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     [CascadingParameter]
     private ICheckboxGroup? Group { get; set; }
 
     private RenderFragment? Label => ChildContent ?? (Text is null ? null : builder => builder.AddContent(0, Text));
+
+    private string? Reason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason : null;
+
+    private string ReasonId => field ??= $"tb-checkbox-reason-{ElementIds.For(Services).Next()}";
+
+    private string? LabelId => Reason is null ? null : $"{ReasonId}-label";
+
+    private string? DescribedBy => ClassNames.Joined([Group!.InputAttributes?.GetValueOrDefault("aria-describedby")
+        as string, Reason is null ? null : ReasonId], " ");
 
     object? IGroupOption.Value => Value;
 

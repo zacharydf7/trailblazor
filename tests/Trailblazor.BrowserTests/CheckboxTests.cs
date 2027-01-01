@@ -20,6 +20,8 @@ public class CheckboxTests(BrowserFixture fixture) : BrowserTest(fixture)
                 (list.GetByRole(AriaRole.Checkbox, new() { Name = "Share trips" }), list.GetByText("Share trips")),
                 (list.GetByRole(AriaRole.Radio), list.GetByText("Daily")),
                 (list.GetByRole(AriaRole.Checkbox, new() { Name = "Water" }), list.GetByText("Water")),
+                (list.GetByRole(AriaRole.Checkbox, new() { Name = "Huts" }), list.GetByText("Huts")),
+                (list.GetByRole(AriaRole.Checkbox, new() { Name = "Huts" }), list.GetByText("Closed for the winter")),
             })
             {
                 var controlBox = (await control.BoundingBoxAsync())!;

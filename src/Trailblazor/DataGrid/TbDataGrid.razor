@@ -793,7 +793,7 @@
     // A cell being edited holds its field, saved when focus leaves it, or in row mode when focus leaves the row; like
     // the filters, a page's form doesn't own it, and its keys go no further than the edit.
     private RenderFragment Editor(GridEdit edit, CellEdit cell) =>
-        @<div data-part="editor" data-tb-focus-root="@(!EditsRows ? "edit" : null)"
+        @<div id="@EditorId(cell)" data-part="editor" data-tb-focus-root="@(!EditsRows ? "edit" : null)"
               class="tb-data-grid__editor" @ontbeditkey="OnEditKeyAsync" @onkeydown:stopPropagation
               @ontbfocusleave="@(Handler<FieldFocusEventArgs>(
                                   !EditsRows ? LeftHandler(edit) : null))">

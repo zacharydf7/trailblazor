@@ -39,6 +39,28 @@ public class GridFormEditTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldFocusTheFirstFieldToFix_WhenEnterIsPressedWithAValueTheFieldCantHold(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-form-edit");
+        var grid = page.Tb().Grid("Hikes");
+        await Expect(page.Locator("[data-part=grid]").First).ToHaveAttributeAsync("data-ready", "");
+        await (await grid.CellAsync("Pine Hollow", "Length (km)")).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var length = page.GetByLabel("Length (km)", new() { Exact = true });
+        await Expect(length).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+A");
+        await page.Keyboard.TypeAsync("6.5");
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(page.GetByLabel("Name", new() { Exact = true })).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(length).ToBeFocusedAsync();
+        await Expect(length).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldCancelAndFocusTheCell_WhenEscapeIsPressedInTheForm(string browser)
     {
         var page = await OpenAsync(browser, "/grid-form-edit");

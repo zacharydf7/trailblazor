@@ -1,1 +1,7 @@
 #nullable enable
+Trailblazor.TbCheckboxItem<TValue>.DisabledReason.get -> string?
+Trailblazor.TbCheckboxItem<TValue>.DisabledReason.set -> void
+Trailblazor.TbRadio<TValue>.DisabledReason.get -> string?
+Trailblazor.TbRadio<TValue>.DisabledReason.set -> void
+Trailblazor.TbToggleItem<TValue>.DisabledReason.get -> string?
+Trailblazor.TbToggleItem<TValue>.DisabledReason.set -> void
