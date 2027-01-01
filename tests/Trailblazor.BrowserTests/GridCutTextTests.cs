@@ -33,6 +33,7 @@ public class GridCutTextTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/grid-cut-text");
         var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Trails", Exact = true });
+        await page.Tb().ReadyAsync(page.Tb().Grid("Trails").Element);
         await grid.Locator("tbody td").First.ClickAsync();
 
         await page.Keyboard.PressAsync("ArrowRight");
@@ -137,6 +138,7 @@ public class GridCutTextTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/grid-cut-text");
         var grid = page.Tb().Grid("Trails");
+        await page.Tb().ReadyAsync(grid.Element);
         await grid.Row("Trail", LongName).Locator("td").First.ClickAsync();
         await page.Keyboard.PressAsync("ArrowRight");
         await Expect(grid.Element.Locator("[data-part=tooltip]")).ToBeVisibleAsync();

@@ -233,10 +233,15 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         if (await mark.EvaluateAsync<bool>("() => CSS.supports('anchor-scope: --name')"))
         {
-            var (under, over) = ((await mark.BoundingBoxAsync())!, (await button.BoundingBoxAsync())!);
+            // The button can be in the page a moment before the browser has put it in its place.
+            await button.Page.WaitForFunctionAsync("""
+                ([mark, button]) => {
+                    const [under, over] = [mark.getBoundingClientRect(), button.getBoundingClientRect()];
+                    return Math.abs(under.x - over.x) <= 0.5 && Math.abs(under.y - over.y) <= 0.5;
+                }
+                """, new[] { await mark.ElementHandleAsync(), await button.ElementHandleAsync() });
+            var over = (await button.BoundingBoxAsync())!;
             Assert.Equal((24, 24), (over.Width, over.Height));
-            Assert.Equal(under.X, over.X, tolerance: 0.5);
-            Assert.Equal(under.Y, over.Y, tolerance: 0.5);
             // Without this, WebKit takes the button from screen readers once the mark scrolls out of its row.
             Assert.Equal("always", await button.EvaluateAsync<string>("b => getComputedStyle(b).positionVisibility"));
         }
