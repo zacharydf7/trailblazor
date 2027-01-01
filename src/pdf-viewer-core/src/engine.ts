@@ -64,17 +64,19 @@ export interface TextRun {
 
 /**
  * A link on a page: its rectangle in the page's own units from its top-left corner, unrotated, whatever coordinates
- * regions use, and either a web address or a page of the same document.
+ * regions use, and either a web address or a page of the same document. `layer` is set for a link that belongs to one
+ * of the document's layers, and is what `layerFilter` takes.
  */
-export type PageLink = { rect: Rect } & ({ url: string } | { page: number });
+export type PageLink = { rect: Rect; layer?: unknown } & ({ url: string } | { page: number });
 
 /**
  * A note on a page: the text of an annotation other than a link, form field or popup, such as a sticky note or a
  * comment on a highlight, and its author ("" when it has none). `icon` is true for a sticky note the document gives no
- * appearance, which the page doesn't draw, so the viewer draws its icon. Its rectangle is in the same units as a link's.
+ * appearance, which the page doesn't draw, so the viewer draws its icon. Its rectangle and `layer` work as a link's do.
  */
 export interface PageNote {
   rect: Rect;
+  layer?: unknown;
   text: string;
   author: string;
   icon: boolean;
@@ -163,6 +165,8 @@ export interface EnginePage {
   links(): Promise<PageLink[]>;
   /** The page's notes that have text. */
   notes(): Promise<PageNote[]>;
+  /** Tells whether a link or note shows, from its `layer`, after the user's changes to the layers. */
+  layerFilter(changes: LayerChanges | undefined): Promise<(layer: unknown) => boolean>;
   /** The page's part of a tagged document's structure, or null when the document has no tags. */
   structure(): Promise<StructureNode | null>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
@@ -356,7 +360,7 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
       const page = await document.getPage(pageNumber);
       return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()),
         (destination) => pageOf(document, destination), document.numPages,
-        (intent, changes) => changes && layerConfig(document, intent, changes));
+        (intent, changes) => layerConfig(document, intent, changes));
     },
     getData: () => document.getData(),
     async getOutline() {
@@ -579,7 +583,8 @@ async function pageOf(document: PDFDocumentProxy, destination: unknown): Promise
 
 /** A link annotation as pdf.js reads it, with its rectangle in PDF units: left, bottom, right, top. */
 export type LinkAnnotation =
-  { subtype: string; rect: [number, number, number, number]; url?: string; dest?: unknown; action?: string };
+  { subtype: string; rect: [number, number, number, number]; url?: string; dest?: unknown; action?: string;
+    oc?: unknown };
 
 /** The links among a page's annotations that go somewhere, in their order, placed on a page whose box is `view`. */
 export async function pageLinks(annotations: LinkAnnotation[], view: [number, number, number, number],
@@ -592,26 +597,26 @@ export async function pageLinks(annotations: LinkAnnotation[], view: [number, nu
   };
   // Resolved together, since each destination may wait on a range request.
   const links = await Promise.all(annotations.map(async ({ subtype, rect: [left, bottom, right, top], url, dest,
-    action }): Promise<PageLink | null> => {
+    action, oc: layer }): Promise<PageLink | null> => {
     if (subtype !== "Link") {
       return null;
     }
     const rect = { x: left - x0, y: y1 - top, width: right - left, height: top - bottom };
     if (url !== undefined) {
-      return { rect, url };
+      return { rect, layer, url };
     }
     const target = action !== undefined ? named[action]
       : dest !== undefined ? await resolveDestination(dest) : null;
     return target !== undefined && target !== null && target >= 1 && target <= pageCount
-      ? { rect, page: target } : null;
+      ? { rect, layer, page: target } : null;
   }));
   return links.filter((link) => link !== null);
 }
 
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
   release: () => void, resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
-  layersFor: (intent: "display" | "print", changes: LayerChanges | undefined)
-    => Promise<OptionalContentConfig> | undefined): EnginePage {
+  layersFor: (intent: "display" | "print", changes: LayerChanges | undefined) => Promise<OptionalContentConfig>)
+  : EnginePage {
   const handle = (task: ReturnType<PDFPageProxy["render"]>, finish?: () => void): RenderHandle => ({
     done: task.promise.then(finish, (error: unknown) => {
       throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
@@ -642,7 +647,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
       annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
       recordImages: colors !== undefined,
-      optionalContentConfigPromise: layersFor("display", layers),
+      optionalContentConfigPromise: layers && layersFor("display", layers),
     });
     return handle(task, () => {
       if (colors !== undefined) {
@@ -684,7 +689,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
         transform: [canvas.width / target.width, 0, 0, canvas.height / target.height, 0, 0],
         intent: "print",
         annotationMode: pdfJs.AnnotationMode.ENABLE_STORAGE,
-        optionalContentConfigPromise: layersFor("print", layers),
+        optionalContentConfigPromise: layers && layersFor("print", layers),
       }));
     },
     renderText(container, scale, viewRotation) {
@@ -729,9 +734,9 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       const [x0, , , y1] = page.view as [number, number, number, number];
       const annotations = await page.getAnnotations({ intent: "display" }) as {
         subtype: string; rect: [number, number, number, number]; contentsObj?: { str: string };
-        titleObj?: { str: string }; hasAppearance: boolean; quadPoints?: ArrayLike<number>;
+        titleObj?: { str: string }; hasAppearance: boolean; quadPoints?: ArrayLike<number>; oc?: unknown;
       }[];
-      return annotations.flatMap(({ subtype, rect, contentsObj, titleObj, hasAppearance, quadPoints }) => {
+      return annotations.flatMap(({ subtype, rect, contentsObj, titleObj, hasAppearance, quadPoints, oc }) => {
         if (notNotes.has(subtype) || !contentsObj?.str.trim()) {
           return [];
         }
@@ -740,12 +745,17 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
           ? firstQuad(quadPoints) : rect;
         return [{
           rect: { x: left - x0, y: y1 - top, width: right - left, height: top - bottom },
+          layer: oc,
           // PDF writers often end a line with a carriage return alone, which HTML doesn't break at.
           text: contentsObj.str.replace(/\r\n?/g, "\n"),
           author: titleObj?.str.trim() ?? "",
           icon: subtype === "Text" && !hasAppearance,
         }];
       });
+    },
+    async layerFilter(changes) {
+      const config = await layersFor("display", changes);
+      return (layer) => config.isVisible(layer) as boolean;
     },
     release,
   };

@@ -198,6 +198,7 @@ export class PageView {
     }
     this.#cancelCanvasRender();
     this.#clearDetail();
+    const layersChanged = this.#display === undefined || this.#display.layers !== display.layers;
     this.#display = display;
     const { element, page } = this;
     const { scale, viewRotation, geometry } = display;
@@ -213,6 +214,9 @@ export class PageView {
     this.regions.geometry = geometry;
     this.#placeLinks();
     this.#placeNotes();
+    if (layersChanged) {
+      void this.#followLayers();
+    }
     if (this.#textReady) {
       this.#textRender!.update(scale, viewRotation);
     }
@@ -430,6 +434,10 @@ export class PageView {
       layer.append(element);
     }
     this.#placeLinks();
+    await this.#followLayers();
+    if (this.#disposed) {
+      return;
+    }
     // Before the notes, which may have been read first.
     (this.element.querySelector(".tb-pdf-notes") ?? this.regions.element).before(layer);
   }
@@ -497,8 +505,35 @@ export class PageView {
       layer.append(element);
     }
     this.#placeNotes();
+    await this.#followLayers();
+    if (this.#disposed) {
+      return;
+    }
     this.regions.element.before(layer);
     this.#listenForNoteKeys();
+  }
+
+  /** Shows or hides each link and note that has a layer to match it. Focus on one that hides moves to the page. */
+  async #followLayers(): Promise<void> {
+    const layered = [...this.#links.map(({ element, link }) => ({ element, layer: link.layer })),
+      ...this.#notes.map(({ element, note }) => ({ element, layer: note.layer }))]
+      .filter(({ layer }) => layer !== undefined);
+    if (layered.length === 0) {
+      return;
+    }
+    const layers = this.#display?.layers;
+    const shows = await this.page.layerFilter(layers);
+    if (this.#disposed || this.#display?.layers !== layers) {
+      return;
+    }
+    for (const { element, layer } of layered) {
+      const focused = element === element.ownerDocument.activeElement;
+      element.hidden = !shows(layer);
+      if (focused && element.hidden) {
+        this.element.tabIndex = -1;
+        this.element.focus({ preventScroll: true });
+      }
+    }
   }
 
   /** Moves the notes' Escape listener to the window the page shows in now, after the viewer moved there. */

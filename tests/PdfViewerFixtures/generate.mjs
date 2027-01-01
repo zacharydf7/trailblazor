@@ -50,7 +50,8 @@ const fixtures = {
   // Two pages of blocks, each in a layer of its own, with its place and color in `layerBlocks`: "Ink", the red ink;
   // "English" and "Spanish", in the same place, in a group named "Names" whose layers exclude each other, with Spanish
   // hidden at first; "Screen notes", which the document leaves out of print; and "Draft", which the document's own list
-  // of layers leaves out.
+  // of layers leaves out. To the right of the names, the first page has a link to the second page, in the English
+  // layer; a note, in the Spanish one; and a link to a web address, in no layer.
   layers: { layers: true, pages: [page(letter, { layered: true }), page(letter, { layered: true })] },
   // A document that says it reads from right to left.
   "right-to-left": { rightToLeft: true, pages: [page(letter), page(letter), page(letter)] },
@@ -233,6 +234,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       definition.annotated && `/Annots [${firstAnnotationId} 0 R ${firstAnnotationId + 2} 0 R]`,
       links && index === 0
         && `/Annots [${Array.from({ length: 9 }, (_, link) => `${firstAnnotationId + link} 0 R`).join(" ")}]`,
+      layers && index === 0
+        && `/Annots [${[0, 1, 2].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
       notes && `/Annots [${[0, 2, 3, 5, 6, 7, 9].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
       (definition.tagged || definition.section) && `/StructParents ${index}`,
     ].filter(Boolean);
@@ -268,6 +271,14 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       + "/QuadPoints [100 240 300 240 100 225 300 225 100 215 200 215 100 200 200 200]", [100, 200, 300, 240],
       "1 1 0 rg");
     add(`<< /Type /Annot /Subtype /Link /Rect [100 720 250 735] /Border [0 0 0] /Dest [${pageIds[0]} 0 R /Fit] >>`);
+  }
+  if (layers) {
+    const [, english, spanish] = layerIds;
+    add(`<< /Type /Annot /Subtype /Link /Rect [320 470 420 490] /Border [0 0 0] /OC ${english} 0 R `
+      + `/Dest [${pageIds[1]} 0 R /Fit] >>`);
+    add(`<< /Type /Annot /Subtype /Text /Rect [320 440 342 462] /F 4 /OC ${spanish} 0 R /Contents (Norte) >>`);
+    add("<< /Type /Annot /Subtype /Link /Rect [440 470 540 490] /Border [0 0 0] "
+      + "/A << /S /URI /URI (https://example.com/map) >> >>");
   }
   add.set(fontId, fonts[font].object(add));
   if (graphicsStatesId) {

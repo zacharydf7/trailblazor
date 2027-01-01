@@ -336,7 +336,7 @@
   }
 
   /* While a note's text shows, it lies above the regions. */
-  .tb-pdf-notes:has(> .tb-pdf-note:is(:hover, :focus-visible, [data-open]):not([data-dismissed])) {
+  .tb-pdf-notes:has(> .tb-pdf-note:is(:hover, :focus-visible, [data-open]):not([data-dismissed], [hidden])) {
     z-index: 2;
   }
 
@@ -473,9 +473,11 @@
     border-top-width: var(--tb-pdf-region-border-width, 2px);
   }
 
-  /* Keeps a hidden region hidden even when the application's own classes set display. */
-  .tb-pdf-region[hidden] {
-    display: none;
+  /* !important, which in a layer wins over an app's own, keeps these hidden whatever display its styles set. */
+  .tb-pdf-region[hidden],
+  .tb-pdf-link[hidden],
+  .tb-pdf-note[hidden] {
+    display: none !important;
   }
 
   .tb-pdf-region[data-locked="true"] {

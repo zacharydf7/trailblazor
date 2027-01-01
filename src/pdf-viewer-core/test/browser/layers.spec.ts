@@ -182,3 +182,62 @@ test("print_ShouldLeaveOutWhatTheDocumentDoesAndFollowTheUsersChanges_WhenItHasL
 
   expect(await printFirstPage(viewer)).toEqual(["none", "green", "none", "magenta"]);
 });
+
+test("linksAndNotes_ShouldShowOnlyWithTheirLayer_WhenItIsShownOrHidden", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 }, "layers");
+  const english = page.getByRole("link", { name: "Go to page 2" });
+  const spanish = page.getByRole("button", { name: "Note" });
+  const noLayer = page.getByRole("link", { name: "Link to https://example.com/map" });
+  // As an app's own styles for its links and buttons might.
+  await page.addStyleTag({ content: "a, button { display: inline-flex; }" });
+  await expect(english).toBeVisible();
+  await expect(viewer.pageElement(1).locator(".tb-pdf-note")).toBeHidden();
+
+  await setLayers(viewer, ["Spanish"], true);
+
+  await expect(spanish).toBeVisible();
+  await expect(english).toBeHidden();
+  await expect(noLayer).toBeVisible();
+
+  await viewer.host.evaluate((element: PdfViewerElement) => element.resetLayers());
+
+  await expect(english).toBeVisible();
+  await expect(spanish).toBeHidden();
+});
+
+test("focus_ShouldMoveToThePage_WhenItsLinkHidesWithItsLayer", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 }, "layers");
+  await page.getByRole("link", { name: "Go to page 2" }).focus();
+
+  await setLayers(viewer, ["English"], false);
+
+  await expect(viewer.pageElement(1)).toBeFocused();
+});
+
+test("linksAndNotes_ShouldFollowTheirLayers_WhenTheyAreResetWhileTheViewerIsHidden", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: "fit-width" }, "layers");
+  const display = (value: string) => viewer.host.evaluate((element, set) => { element.style.display = set; }, value);
+  await setLayers(viewer, ["Spanish"], true);
+  await expect(page.getByRole("button", { name: "Note" })).toBeVisible();
+  await display("none");
+  await expect(viewer.pageElement(1)).toHaveAttribute("data-page-state", "pending");
+
+  // It resolves only once the page is drawn again, so this doesn't wait for it.
+  await viewer.host.evaluate((element: PdfViewerElement) => { void element.resetLayers(); });
+  await display("");
+
+  await expect(page.getByRole("link", { name: "Go to page 2" })).toBeVisible();
+  await expect(viewer.pageElement(1).locator(".tb-pdf-note")).toBeHidden();
+});
+
+test("notes_ShouldGoBackUnderTheRegions_WhenAnOpenOneHidesWithItsLayer", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 }, "layers");
+  const notes = viewer.pageElement(1).locator(".tb-pdf-notes");
+  await setLayers(viewer, ["Spanish"], true);
+  await page.getByRole("button", { name: "Note" }).click();
+  await expect(notes).toHaveCSS("z-index", "2");
+
+  await setLayers(viewer, ["Spanish"], false);
+
+  await expect(notes).toHaveCSS("z-index", "1");
+});

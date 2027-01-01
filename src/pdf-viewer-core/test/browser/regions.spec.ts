@@ -1574,6 +1574,16 @@ test.describe("application fields", () => {
     await expect(viewer.region("a")).toHaveCSS("border-top-color", "rgb(0, 128, 0)");
   });
 
+  test("region_ShouldStayHidden_WhenItsClassSetsADisplay", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await page.addStyleTag({ content: ".emphasized { display: flex; }" });
+
+    await viewer.addRegion({ id: "a", page: 1, rect: start, cssClass: "emphasized", hidden: true });
+
+    await expect(viewer.region("a")).toHaveClass("tb-pdf-region emphasized");
+    await expect(viewer.region("a")).toBeHidden();
+  });
+
   test("region_ShouldBeNeitherVisibleNorReachable_WhenHidden", async ({ page }) => {
     const viewer = await openViewer(page);
     await viewer.addRegion({ id: "a", page: 1, rect: start, hidden: true });

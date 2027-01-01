@@ -236,8 +236,9 @@ alone. In forced colors every match is outlined, and the current one in `Highlig
 
 A page's links are `a` elements in its `.tb-pdf-links` layer, positioned in percent of the page, and only a page with
 links has the layer. A link to a web address has its `href`, `target="_blank"` and `data-link-url`. A link to another
-page has `data-link-page` with the page's number, and choosing it turns to that page. Find one by its role and name,
-such as `getByRole("link", { name: "Go to page 2" })`.
+page has `data-link-page` with the page's number, and choosing it turns to that page. A link that belongs to a hidden
+layer of the document is `hidden`. Find a visible link by its role and name, such as
+`getByRole("link", { name: "Go to page 2" })`.
 
 ## Note: `.tb-pdf-note`
 
@@ -247,8 +248,8 @@ text in `.tb-pdf-note__text`, which is the note's description. The text shows on
 note has `data-open`, which pressing the note toggles. Escape, wherever focus is, removes `data-open` and sets
 `data-dismissed` on each note the pointer or focus is on, which hides its text until the pointer and focus have left it.
 `data-icon` marks a sticky note the document doesn't draw, whose icon the viewer draws. Every note has `data-text-left`
-and `data-text-above` when its text opens that way. Find one by its role and name, such as
-`getByRole("button", { name: "Note by Trail crew" })`.
+and `data-text-above` when its text opens that way. A note that belongs to a hidden layer of the document is `hidden`.
+Find a visible note by its role and name, such as `getByRole("button", { name: "Note by Trail crew" })`.
 
 ## Draft: `[data-draft-id]`
 

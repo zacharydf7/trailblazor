@@ -4077,8 +4077,8 @@ public static class ExampleCatalog
                     + "says when they change, whether from the tab or your code.\n"
                     + "- A change lasts until another document opens, and printing follows it. The file itself doesn't "
                     + "change, so a download doesn't include it.\n"
-                    + "- Hiding a layer hides what it draws. Its text can still be found, selected and read by screen "
-                    + "readers, and its links and notes still work.\n"
+                    + "- Hiding a layer hides what it draws, and its links and notes. Its text can still be found, "
+                    + "selected and read by screen readers.\n"
                     + "- `ShowLayers=\"false\"` takes away the tab.",
                     typeof(PdfViewerLayersExample)),
                 new("full-screen", "Full screen", "The toolbar's Full screen button fills the screen with the whole "
@@ -4514,8 +4514,8 @@ public static class ExampleCatalog
                 "A viewer can't make an untagged PDF accessible. Without tags there's no structure to give, so screen "
                     + "readers get no headings, lists or tables, only the text layer, read in the order the page "
                     + "draws it.",
-                "Hiding one of a document's layers changes only what's drawn. Screen readers still read its text, and "
-                    + "the text of layers that start hidden.",
+                "Hiding one of a document's layers hides what it draws, and its links and notes. Screen readers still "
+                    + "read its text, and the text of layers that start hidden.",
                 "Only the pages near the view have their text and structure, so a screen reader's heading and table "
                     + "keys reach only those. In the continuous layout, the other pages are empty groups named for "
                     + "their page, such as \"Page 9 of 12\". Scrolling or turning to a page builds its text and "
