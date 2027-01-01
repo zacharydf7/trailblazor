@@ -1,4 +1,5 @@
 import type { KeyModifier } from "./keyboard-editing.js";
+import type { PageSpread } from "./spreads.js";
 
 export type ZoomSetting = number | "fit-width" | "fit-page";
 
@@ -9,8 +10,8 @@ export type ZoomSetting = number | "fit-width" | "fit-page";
 export type PageColorsMode = "original" | "dark" | "theme";
 
 /**
- * How pages are laid out. "continuous" scrolls through every page in one column. "single-page" shows one page at a
- * time, and the viewer turns pages only when asked to.
+ * How pages are laid out. "continuous" scrolls through every page in one column. "single-page" shows one page or
+ * spread at a time, and the viewer turns pages only when asked to.
  */
 export type PageLayout = "continuous" | "single-page";
 
@@ -20,6 +21,11 @@ export interface ViewerOptions {
    * Defaults to "continuous".
    */
   layout?: PageLayout;
+  /**
+   * Which pages show side by side, in either layout. The fit zooms then fit both pages. A change takes effect as a new
+   * layout does. Defaults to "none".
+   */
+  spread?: PageSpread;
   /**
    * How many bytes the pages' canvases may hold together, at four bytes a pixel. In the continuous layout, pages out of
    * view keep their canvases only while they fit, and the farthest are unmounted first. In the single-page layout, the
@@ -112,6 +118,7 @@ export type ResolvedOptions = Required<ViewerOptions>;
 
 export const defaultOptions: ResolvedOptions = Object.freeze({
   layout: "continuous",
+  spread: "none",
   canvasBudget: 192 * 1024 * 1024,
   initialZoom: "fit-width",
   keepZoom: false,
@@ -143,6 +150,7 @@ export function mergeOptions(current: ResolvedOptions, options: ViewerOptions): 
   const zoom = options.initialZoom === undefined ? undefined : normalizeZoom(options.initialZoom);
   const merged: ResolvedOptions = {
     layout: options.layout ?? current.layout,
+    spread: options.spread ?? current.spread,
     canvasBudget: positive(options.canvasBudget) ?? current.canvasBudget,
     initialZoom: zoom ?? current.initialZoom,
     keepZoom: options.keepZoom ?? current.keepZoom,

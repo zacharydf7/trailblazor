@@ -3865,6 +3865,8 @@ public static class ExampleCatalog
                     + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead. Once a page has painted, "
                     + "the pages before and after it are painted ahead, within `PdfViewerOptions.CanvasBudget`, so "
                     + "turning to either is instant.\n"
+                    + "- `Spread` shows two pages side by side; see [Two pages side by "
+                    + "side](components/pdf-viewer#two-pages).\n"
                     + "- `PdfViewerController.SetPageRotationAsync` gives one page the rotation you choose, in place "
                     + "of its own rotation and the viewing rotation, such as for a scan your server found sideways. "
                     + "Rotate then leaves that page as it is, and null gives it back.\n"
@@ -4112,6 +4114,8 @@ public static class ExampleCatalog
                     + "| `ShowSearch` | On | A button that opens a bar to find text in the document; see Search. |\n"
                     + "| `ShowSearchResults` | On | The side panel's list of a search's matches, and the find bar's "
                     + "button that opens it. Needs `ShowSidePanel`. |\n"
+                    + "| `ShowSpread` | On | A menu that shows one page across or two; see Two pages side by "
+                    + "side. |\n"
                     + "| `ShowPageColors` | On | A button that shows the pages as light text on dark paper; see Dark "
                     + "pages. |\n"
                     + "| `ShowFullScreen` | On | A button that fills the screen with the viewer; see Full screen. |\n"
@@ -4125,6 +4129,27 @@ public static class ExampleCatalog
                     + "zoom, such as one from Ctrl and the wheel, as it is. A fitted page keeps 8px of space from the "
                     + "viewer's edges; set `--tb-pdf-viewer-padding` to change it.",
                     typeof(PdfViewerFeaturesExample)),
+                new("two-pages", "Two pages side by side", "`Spread` shows two pages side by side, as an open book "
+                    + "does. `Pairs` puts pages 1 and 2 together, then 3 and 4. `PairsWithCover` shows page 1 alone, "
+                    + "as the cover, then pages 2 and 3. `None`, the default, shows one page across. On a narrow "
+                    + "screen, keep to `None`, since two pages are too small to read.\n\n"
+                    + "- The toolbar's Page view menu lets the user choose. `@bind-Spread` keeps the choice, and "
+                    + "`ShowSpread=\"false\"` takes the menu away.\n"
+                    + "- It works in both layouts. The continuous one, the default, scrolls through the pairs, and "
+                    + "`Layout=\"PdfLayout.SinglePage\"` turns from one pair to the next.\n"
+                    + "- Fit width and Fit page fit both pages.\n"
+                    + "- The toolbar's arrows, N and P go a pair at a time while both pages are in view. When the "
+                    + "zoom leaves room for only one, they go to the other page of the pair first. At either end of "
+                    + "the document, they go to the first or last page even when it's already in view. "
+                    + "`PdfViewerController.NextPageAsync` and `PreviousPageAsync` do the same.\n"
+                    + "- One page of the pair is the current one, the page that the page field, `OnPageChanged` and "
+                    + "`PdfViewerController.CurrentPage` give. Scrolling makes the page with more of it in view "
+                    + "current, or the first of the pair when they're equal. Going to a page makes that page "
+                    + "current.\n"
+                    + "- A PDF can say which way it reads, in its `Direction` viewer preference. In one that reads "
+                    + "from right to left, the first page of a pair is on the right. When the PDF doesn't say, the "
+                    + "pair follows the `dir` around the viewer.",
+                    typeof(PdfViewerSpreadExample)),
                 new("dark-pages", "Dark pages", "A white page is bright in a dark app. `PageColors` shows pages as light "
                     + "text on dark paper instead: `Dark` always does, `Theme` does while the app's theme is dark, and "
                     + "`Original`, the default, keeps the document's own colors.\n\n"
@@ -4206,7 +4231,7 @@ public static class ExampleCatalog
                     + "- A failure, such as a part of a range-loaded document that won't download, goes to `OnError`.",
                     typeof(PdfViewerPrintExample)),
                 new("own-toolbar", "Custom toolbar", "`ShowToolbar=\"false\"` hides the viewer's toolbar, and "
-                    + "its keyboard shortcuts still work. So do the controller's methods, such as `GoToPageAsync`, "
+                    + "its keyboard shortcuts still work. So do the controller's methods, such as `NextPageAsync`, "
                     + "`SetZoomAsync` and `DownloadAsync`. `OnDocumentLoaded` and `OnPageChanged` give the page count "
                     + "and the current page, and `OnZoomChanged` the zoom, which `PdfViewerController.Zoom` and "
                     + "`ZoomMode` also hold. To open the find bar from a button of your own, set `SearchOpen`, bound "
@@ -4275,7 +4300,8 @@ public static class ExampleCatalog
                     typeof(PdfViewerOwnPasswordExample)),
             ],
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
-                typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfPageColors), typeof(PdfRegion),
+                typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfLayout), typeof(PdfSpread),
+                typeof(PdfPageColors), typeof(PdfRegion),
                 typeof(PdfRegionStyle),
                 typeof(PdfGuide), typeof(PdfGuideAxis),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(PdfSearchMatch),
@@ -4289,7 +4315,8 @@ public static class ExampleCatalog
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
                         the side panel and find buttons, page buttons, the page field, zoom buttons and menu, rotate,
-                        dark pages, open, download, print, full screen and document properties
+                        the page view menu (data-part="page-view"), dark pages, open, download, print, full screen
+                        and document properties
                     <div class="tb-pdf-search" data-part="search" role="group">   while the find bar is open
                         <div data-part="search-field">            a search field
                         <span data-part="search-count">           "2 of 17" or "No matches"
@@ -4309,6 +4336,7 @@ public static class ExampleCatalog
                         <div role="progressbar" data-part="loading">   while a document opens
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
+                                <div class="tb-pdf-spread">            with a Spread, holds the one or two pages below
                                 <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
                                     <canvas>, the text layer
                                     <canvas class="tb-pdf-detail">     the part in view, sharper, at high zoom
@@ -4366,8 +4394,8 @@ public static class ExampleCatalog
                 new(["Escape"], "Cancels a drag or a drawing, or lets go of what a click picked up."),
                 new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off. Two fingers pinching on a "
                     + "touch screen zoom the same way."),
-                new(["N", "P"], "Goes to the next or previous page. These and the shortcuts below are defaults that "
-                    + "`Shortcuts` can change; see Keyboard shortcuts.")
+                new(["N", "P"], "Goes to the next or previous page, or pair of pages with a `Spread`. These and the "
+                    + "shortcuts below are defaults that `Shortcuts` can change; see Keyboard shortcuts.")
                     { When = "With focus in the viewer, outside a text field" },
                 new(["Ctrl+=", "Ctrl+Plus", "Ctrl+-"], "Zooms in or out.")
                     { When = "With focus in the viewer; ⌘ on Apple devices" },
@@ -4385,6 +4413,8 @@ public static class ExampleCatalog
                     { When = "With `ShowPrint` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
                 new(["Escape"], "Brings the viewer back to the page. An open find bar or dialog stays open.")
                     { When = "While the viewer fills the screen" },
+                new(["Enter", "Space", "Down"], "Opens the menu, which takes a [menu](components/menu)'s usual keys.")
+                    { When = "On the toolbar's Page view button" },
                 new(["D"], "Starts drawing a region from the keyboard, as `StartKeyboardDrawAsync` does.")
                     { When = "With the draw tool chosen, the viewer not read-only, and focus in the viewer, outside a "
                         + "text field" },
@@ -4435,6 +4465,9 @@ public static class ExampleCatalog
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\". The Dark pages and Full screen buttons say whether they're "
                     + "pressed.",
+                "The Page view button opens a menu of the same name with one choice checked: \"One page\", \"Two "
+                    + "pages\" or \"Two pages, separate cover\". `Labels.PageView`, `OnePage`, `TwoPages` and "
+                    + "`TwoPagesWithCover` rename them.",
                 "The find bar is a group named \"Find in document\", and so are its field and the toolbar button that "
                     + "opens it. Its buttons are \"Previous match\", \"Next match\", \"Match case\", \"Whole word\", "
                     + "\"Results\" and \"Close\". The toolbar button, Match case, Whole word and Results say whether "
@@ -4447,7 +4480,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "A polite live region announces each change of page, such as \"Page 3 of 12\", once scrolling rests "
-                    + "on it.",
+                    + "on it. With two pages side by side, it names only the current one, and choosing a page view "
+                    + "announces nothing.",
                 "It also announces a search's result, such as \"4 of 17\" or \"No matches\", from the find bar, the "
                     + "list of matches or your code, and where a key moved or resized a region.",
                 "A click that picks up a region, a handle or a rectangle's first corner announces \"Click where it "
@@ -4603,7 +4637,8 @@ public static class ExampleCatalog
                 new("The area around the pages, the toolbar and the find bar follow the app's theme, dark mode "
                     + "included. The pages keep the document's own colors unless `PageColors` or the Dark pages button "
                     + "changes them. In a right-to-left page, the toolbar and the find bar follow the page's direction "
-                    + "and the document area stays left to right, since a PDF's pages are fixed shapes."),
+                    + "and the document area stays left to right, since a PDF's pages are fixed shapes. Only a pair "
+                    + "of pages turns around; see Two pages side by side."),
                 new("To restyle one viewer, give it a `class` or `style`, and set its own custom properties on it or "
                     + "on a container:\n\n| Custom property | What it sets |\n| `--tb-pdf-viewer-background` | The "
                     + "background |\n| `--tb-pdf-viewer-min-height` | The pages' height when the viewer has no height "
@@ -4630,6 +4665,7 @@ public static class ExampleCatalog
                 new("loading", "The progress indicator over the pages while a document opens. It stays hidden for the "
                     + "first 0.4 seconds."),
                 new("zoom", "The toolbar's zoom menu."),
+                new("page-view", "The Page view button and its menu, with `ShowSpread`."),
                 new("search", "The find bar, while it's open."),
                 new("search-field", "The box around the find bar's field."),
                 new("search-count", "Which match is current and how many there are, or \"No matches\"; empty until the "
@@ -4704,6 +4740,11 @@ public static class ExampleCatalog
                 "In bUnit, `FakePdfViewer.PagesAreDark` says whether the pages show dark, and `SetDarkThemeAsync(true)` "
                     + "stands in for the app's dark theme with `PdfPageColors.Theme`. In a browser test, expect "
                     + "`data-page-colors` on `TbPdfViewerLocator.Host` to be `dark` or `original`.",
+                "`Tb().Menu(\"Page view\").ChooseAsync(\"Two pages\")` chooses in both kits. Then check "
+                    + "`FakePdfViewer.Spread` in bUnit, or `data-spread` on `TbPdfViewerLocator.Host` in Playwright. "
+                    + "The fake turns pages as if each pair fits the view.",
+                "In bUnit, the toolbar's arrows show as `NextPageAsync` and `PreviousPageAsync` entries in "
+                    + "`FakePdfViewer.Commands`, and `CurrentPage` says where they went.",
                 "`FakePdfViewer.RegionStyle` is the `RegionStyle` the viewer has, which a region's own `Style` "
                     + "overrides. In a browser test, read a "
                     + "region's border with `ToHaveCSSAsync(\"border-top-color\", ...)`.",
@@ -4769,6 +4810,7 @@ public static class ExampleCatalog
                     + "- `search`: each search from the find bar, for new text or a changed option, not for moving "
                     + "between matches.\n"
                     + "- `search_results`: each time the find bar's Results button opens the list of matches.\n"
+                    + "- `page_spread`: each choice from the toolbar's Page view menu.\n"
                     + "- `dark_pages`: each switch of dark pages from the toolbar or a shortcut.\n"
                     + "- `enter_full_screen`: each time the viewer fills the screen from the toolbar or a shortcut.\n"
                     + "- `properties`: each time the document's properties open.\n"

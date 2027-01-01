@@ -70,6 +70,9 @@ public sealed class FakePdfViewer
     /// <summary>The layout the component asked for.</summary>
     public PdfLayout Layout => Backend.Layout;
 
+    /// <summary>The spread asked for, by <see cref="TbPdfViewer.Spread"/> or the toolbar's menu.</summary>
+    public PdfSpread Spread => Backend.Spread;
+
     /// <summary>The colors asked for, by <see cref="TbPdfViewer.PageColors"/> or the toolbar's button.</summary>
     public PdfPageColors PageColors => Backend.PageColors;
 
@@ -89,8 +92,8 @@ public sealed class FakePdfViewer
     public Task ChangeDarkColorsAsync() => Backend.ChangeDarkColorsAsync();
 
     /// <summary>
-    /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
-    /// single-page layout. Empty while no document is open.
+    /// The pages the viewer has an element for: every page in the continuous layout, and in the single-page layout only
+    /// the current page, with the one beside it in a spread. Empty while no document is open.
     /// </summary>
     public IReadOnlyList<FakePdfPage> Pages => Backend.Pages;
 
@@ -302,8 +305,8 @@ public sealed class FakePdfViewer
 
     /// <summary>
     /// Scrolls the continuous layout until a page is the current one, as the user does, which mounts it and the pages
-    /// on either side of it. Throws in the single-page layout, where the user turns pages with the toolbar or the
-    /// application's own controls instead.
+    /// on either side of it. In a spread, the first of the two pages becomes current. Throws in the single-page layout,
+    /// where the user turns pages with the toolbar or the application's own controls instead.
     /// </summary>
     public Task SimulateScrollToPageAsync(int page) => Backend.SimulateScrollToPageAsync(page);
 

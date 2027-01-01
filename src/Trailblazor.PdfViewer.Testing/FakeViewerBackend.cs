@@ -79,6 +79,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     public PdfLayout Layout { get; private set; } = PdfLayout.Continuous;
 
+    public PdfSpread Spread { get; private set; }
+
     public PdfPageColors PageColors { get; private set; }
 
     public bool PagesAreDark { get; private set; }
@@ -91,8 +93,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private string _pageLabel = TbStrings.English(TbStrings.PdfViewerPageOf);
 
     public IReadOnlyList<FakePdfPage> Pages => !IsDocumentOpen ? []
-        : Layout == PdfLayout.SinglePage ? [PageAt(_pageNumber)]
-        : [.. Enumerable.Range(1, PageCount).Select(PageAt)];
+        : [.. Enumerable.Range(1, PageCount).Where(page => Layout == PdfLayout.Continuous || IsMounted(page))
+            .Select(PageAt)];
 
     public FakeViewerSettings Settings { get; }
 
@@ -386,10 +388,10 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         }
         ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(page, PageCount);
-        if (page != _pageNumber)
+        if (RowOf(page) != RowOf(_pageNumber))
         {
-            _pageNumber = page;
-            await notifications.NotifyPageChanged(new PageChangedArgs(page));
+            _pageNumber = Enumerable.Range(1, page).First(each => RowOf(each) == RowOf(page));
+            await notifications.NotifyPageChanged(new PageChangedArgs(_pageNumber));
         }
     });
 
@@ -433,6 +435,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     Task IViewerBackend.SetLabelsAsync(ViewerLabelTexts labels) => Change(() => _pageLabel = labels.Page);
 
     Task IViewerBackend.SetLayoutAsync(PdfLayout layout) => Change(() => Layout = layout);
+
+    Task IViewerBackend.SetSpreadAsync(PdfSpread spread) => Change(() => Spread = spread);
 
     Task IViewerBackend.SetPageColorsAsync(PdfPageColors colors) => ChangeColorsAsync(() => PageColors = colors);
 
@@ -494,6 +498,22 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         CommandAsync(nameof(PdfViewerController.GoToPageAsync), [page],
             notifications => TurnToAsync(notifications, page, cancellationToken));
 
+    // Both pages of a spread count as in view, so a turn passes over the one beside the current page, except at either
+    // end of the document.
+    Task IViewerBackend.TurnPageAsync(bool forward, CancellationToken cancellationToken) => CommandAsync(
+        forward ? nameof(PdfViewerController.NextPageAsync) : nameof(PdfViewerController.PreviousPageAsync), [],
+        async notifications =>
+        {
+            if (_opening)
+            {
+                await _opened.Task.WaitAsync(cancellationToken);
+            }
+            var step = forward ? 1 : -1;
+            var next = _pageNumber + step;
+            var passes = RowOf(next) == RowOf(_pageNumber) && next + step >= 1 && next + step <= PageCount;
+            await TurnToAsync(notifications, passes ? next + step : next, cancellationToken);
+        });
+
     Task IViewerBackend.SetZoomAsync(double scale) => CommandAsync(nameof(PdfViewerController.SetZoomAsync), [scale],
         notifications => ZoomToAsync(notifications, null, scale));
 
@@ -545,7 +565,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     Task IViewerBackend.ScrollRegionIntoViewAsync(string id, CancellationToken cancellationToken) =>
         CommandAsync(nameof(PdfViewerController.ScrollRegionIntoViewAsync), [id], async notifications =>
         {
-            if (RequireRegion(id).Page is { } page && (_opening || !IsMounted(page)))
+            if (RequireRegion(id).Page is { } page && (_opening || NeedsTurnTo(page)))
             {
                 await TurnToAsync(notifications, page, cancellationToken);
             }
@@ -1111,12 +1131,12 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         return result;
     }
 
-    /// <summary>Turns to the current match's page if it isn't mounted, then reports the result.</summary>
+    /// <summary>Turns to the current match's page if it has to, then reports the result.</summary>
     private async Task<PdfSearchResult> ShowMatchAsync(ViewerNotifications notifications,
         CancellationToken cancellationToken)
     {
         int? page = _matchIndex < 0 ? null : _matches[_matchIndex].Page;
-        if (page is { } shown && !IsMounted(shown))
+        if (page is { } shown && NeedsTurnTo(shown))
         {
             await TurnToAsync(notifications, shown, cancellationToken);
         }
@@ -1289,10 +1309,26 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     }
 
     /// <summary>
-    /// Whether a page is mounted: the current page, and in the continuous layout the pages on either side of it too.
+    /// Whether a page is mounted: every page in the current page's row is, and in the continuous layout so are those in
+    /// the rows on either side.
     /// </summary>
     private bool IsMounted(int page) =>
-        Layout == PdfLayout.SinglePage ? page == _pageNumber : Math.Abs(page - _pageNumber) <= 1;
+        Math.Abs(RowOf(page) - RowOf(_pageNumber)) <= (Layout == PdfLayout.SinglePage ? 0 : 1);
+
+    /// <summary>
+    /// Whether showing something on a page starts with turning to it. In the single-page layout, it does for the page
+    /// beside the current one too.
+    /// </summary>
+    private bool NeedsTurnTo(int page) =>
+        !IsMounted(page) || (Layout == PdfLayout.SinglePage && page != _pageNumber);
+
+    /// <summary>Which row a page is in. Two pages side by side share one.</summary>
+    private int RowOf(int page) => Spread switch
+    {
+        PdfSpread.Pairs => (page + 1) / 2,
+        PdfSpread.PairsWithCover => page / 2,
+        _ => page,
+    };
 
     private FakePdfPage PageAt(int page) =>
         new(page, string.Format(CultureInfo.InvariantCulture, _pageLabel, page, PageCount), IsMounted(page));

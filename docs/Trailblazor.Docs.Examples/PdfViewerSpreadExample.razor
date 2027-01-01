@@ -1,0 +1,18 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbToggleGroup TValue="PdfSpread" @bind-Value="_spread" AriaLabel="Pages side by side">
+        <TbToggleItem Value="PdfSpread.None" Text="One page" />
+        <TbToggleItem Value="PdfSpread.Pairs" Text="Two pages" />
+        <TbToggleItem Value="PdfSpread.PairsWithCover" Text="Two pages, separate cover" />
+    </TbToggleGroup>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" @bind-Spread="_spread"
+                 Labels="GuideLabels" style="height: min(85vh, 60rem)" />
+</TbStack>
+
+@code {
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide with pages side by side" };
+
+    // An app would keep this with the user's other settings. The toolbar's menu changes it too.
+    private PdfSpread _spread = PdfSpread.Pairs;
+}

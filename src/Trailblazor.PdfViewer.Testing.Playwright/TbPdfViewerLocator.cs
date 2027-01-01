@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -270,8 +271,9 @@ public sealed class TbPdfViewerLocator
 
     /// <summary>
     /// Scrolls the viewer, as the user does, until a page's top is at the top of the view, then waits until the page
-    /// is current and ready. Throws at once in the single-page layout, which doesn't scroll between pages, and when the
-    /// page's top can't reach the top of the view, as for the last page when two pages fit in it.
+    /// is current and ready. In a spread, the page beside it may be the current one instead. Throws at once in the
+    /// single-page layout, which doesn't scroll between pages, and when the page's top can't reach the top of the view,
+    /// as for the last page when two pages fit in it.
     /// </summary>
     public async Task ScrollToPageAsync(int page)
     {
@@ -303,7 +305,9 @@ public sealed class TbPdfViewerLocator
                 $"Page {page} can't reach the top of the view at this zoom, so scrolling doesn't make it current. " +
                 "Turn to it through the application or the element's goToPage instead.");
         }
-        await Expect(Host).ToHaveAttributeAsync("data-current-page", page.ToString(CultureInfo.InvariantCulture));
+        var row = await Page(page).EvaluateAsync<string[]>(
+            "page => [...(page.closest('.tb-pdf-spread')?.children ?? [page])].map(each => each.dataset.pageNumber)");
+        await Expect(Host).ToHaveAttributeAsync("data-current-page", new Regex($"^({string.Join('|', row)})$"));
         await WaitForReadyAsync(page);
     }
 

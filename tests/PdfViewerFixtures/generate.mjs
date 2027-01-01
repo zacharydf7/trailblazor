@@ -52,6 +52,8 @@ const fixtures = {
   // hidden at first; "Screen notes", which the document leaves out of print; and "Draft", which the document's own list
   // of layers leaves out.
   layers: { layers: true, pages: [page(letter, { layered: true }), page(letter, { layered: true })] },
+  // A document that says it reads from right to left.
+  "right-to-left": { rightToLeft: true, pages: [page(letter), page(letter), page(letter)] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
   // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
@@ -194,7 +196,7 @@ const fonts = {
 };
 
 function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline, notes,
-  details, layers }) {
+  details, layers, rightToLeft }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -317,10 +319,12 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   const optionalContent = layers ? ` /OCProperties << /OCGs [${layerIds.map((id) => `${id} 0 R`).join(" ")}] /D << `
     + `/Order [${inkLayer} [(Names) ${english} ${spanish}] ${screenNotes}] /OFF [${spanish}] `
     + `/RBGroups [[${english} ${spanish}]] >> >>` : "";
+  const preferences = rightToLeft ? " /ViewerPreferences << /Direction /R2L >>" : "";
   // One numbering style for the whole document, starting at its first page.
   const labels = pageLabels ? ` /PageLabels << /Nums [0 << /S ${pageLabels} >>] >>` : "";
   objects[catalogId - 1] =
-    `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines}${optionalContent}${structure} >>`;
+    `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines}${optionalContent}${preferences}`
+    + `${structure} >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`;
 
   let output = "%PDF-1.7\n";

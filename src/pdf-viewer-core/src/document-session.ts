@@ -30,6 +30,11 @@ export class DocumentSession {
     return this.#document.pageLabels;
   }
 
+  /** Which way the document says it's read, or undefined if it doesn't say. */
+  get readingDirection(): "ltr" | "rtl" | undefined {
+    return this.#document.readingDirection;
+  }
+
   /** The size of a URL source that loaded whole because the server didn't offer range requests, or null. */
   get loadedWholeSize(): number | null {
     return this.#document.loadedWholeSize;

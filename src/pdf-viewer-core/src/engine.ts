@@ -206,6 +206,8 @@ export interface EngineDocument {
   readonly pageCount: number;
   /** Each page's label in page order, or null if the document defines none. */
   readonly pageLabels: readonly string[] | null;
+  /** Which way the document says it's read, or undefined if it doesn't say. */
+  readonly readingDirection: "ltr" | "rtl" | undefined;
   /**
    * The size of an http or https URL source over 256 KB that loaded whole because the server didn't offer range
    * requests. Null for any other source, and for one that loaded only what it needed.
@@ -319,10 +321,15 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
   }
   let document: PDFDocumentProxy;
   let pageLabels: readonly string[] | null;
+  let direction: "L2R" | "R2L" | undefined;
   try {
     document = await task.promise;
+    // Damaged preferences only lose the document's reading direction, so they don't stop it from opening.
+    const [labels, preferences] = await Promise.all([document.getPageLabels(),
+      document.getViewerPreferences().catch(() => null)]);
     // Frozen, because listeners get this same array.
-    pageLabels = Object.freeze(await document.getPageLabels());
+    pageLabels = Object.freeze(labels);
+    direction = preferences?.get("Direction");
   } catch (error) {
     await task.destroy();
     // A redirect to another origin fails when that origin doesn't allow Cache-Control, so try once without it.
@@ -343,6 +350,7 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
   return {
     pageCount: document.numPages,
     pageLabels,
+    readingDirection: direction && (direction === "R2L" ? "rtl" : "ltr"),
     loadedWholeSize: loadedWhole ? progress.total : null,
     async getPage(pageNumber) {
       const page = await document.getPage(pageNumber);

@@ -1,5 +1,7 @@
 import type { Size } from "./geometry.js";
 import { formatLabel } from "./labels.js";
+import type { PageSpread } from "./spreads.js";
+import { createSpread, hasPairs, keepAcross, scrollAcrossTo, shareAcross, spreadOf } from "./spreads.js";
 
 /**
  * A page's element: a group named for its place in the document, as screen readers announce it. The label has the
@@ -31,17 +33,23 @@ interface Position {
 /** Part of a page in the scrolling area, in CSS pixels. */
 export interface VisiblePage {
   page: number;
-  /** How much of the scrolling area's height the page takes up. */
+  /** How much of the scrolling area's height the page takes up, times the share in view of a paired page's width. */
   visibleHeight: number;
-  /** Whether all of the page's height is in view. */
+  /** Whether all of the page's height is in view, and for a paired page, all of its width. */
   whole: boolean;
 }
 
+/** One page, or the pages of a spread, side by side. */
+interface Row {
+  element: HTMLElement;
+  pages: readonly number[];
+}
+
 /**
- * Every page of a document in one scrolling column, for the continuous layout. Each page has an element of its
- * displayed size from the start, which holds its canvas, text and regions only while it's mounted. A page's size is
- * known once it has been loaded; until then it takes the size of the page the document opened on, as most documents'
- * pages are all one size.
+ * Every page of a document in one scrolling column, alone or in spreads, for the continuous layout. Each page has an
+ * element of its displayed size from the start, which holds its canvas, text and regions only while it's mounted. A
+ * page's size is known once it has been loaded; until then it takes the size of the page the document opened on, as
+ * most documents' pages are all one size.
  *
  * Browsers lay nothing out in a hidden viewer, and forget where it was scrolled. The column remembers the place in the
  * document instead, and goes back to it once the viewer is laid out again.
@@ -50,6 +58,8 @@ export class PageColumn {
   readonly element: HTMLElement;
   readonly #viewport: HTMLElement;
   readonly #pages: HTMLElement[];
+  readonly #rows: Row[];
+  readonly #paired: boolean;
   /** Each page's displayed size at zoom 1, once known. */
   readonly #sizes: (Size | undefined)[];
   #fallback: Size = { width: 0, height: 0 };
@@ -62,13 +72,20 @@ export class PageColumn {
   #unplaced = true;
 
   /** The pages have no size until the first layout. */
-  constructor(viewport: HTMLElement, pageCount: number, label: string) {
+  constructor(viewport: HTMLElement, pageCount: number, label: string, spread: PageSpread) {
     this.#viewport = viewport;
     this.#sizes = new Array<Size | undefined>(pageCount).fill(undefined);
     this.element = document.createElement("div");
     this.element.className = "tb-pdf-pages";
     this.#pages = Array.from({ length: pageCount }, (_, index) => createPageElement(index + 1, pageCount, label));
-    this.element.append(...this.#pages);
+    this.#paired = hasPairs(pageCount, spread);
+    this.#rows = [];
+    for (let page = 1; page <= pageCount; page = this.#rows.at(-1)!.pages.at(-1)! + 1) {
+      const pages = spreadOf(page, pageCount, spread);
+      const elements = pages.map((number) => this.#pages[number - 1]!);
+      this.#rows.push({ element: this.#paired ? createSpread(elements) : elements[0]!, pages });
+    }
+    this.element.append(...this.#rows.map(({ element }) => element));
   }
 
   get pageCount(): number {
@@ -128,19 +145,29 @@ export class PageColumn {
     }
     const position = this.#currentPosition();
     this.#sizes[pageNumber - 1] = size;
-    this.#applySize(this.#pages[pageNumber - 1]!, pageNumber - 1);
+    const resize = () => this.#applySize(this.#pages[pageNumber - 1]!, pageNumber - 1);
+    // A wider page moves the one beside it, and every row above and below, sideways.
+    if (this.#paired) {
+      keepAcross(this.#viewport, this.pageElement(position.page), resize);
+    } else {
+      resize();
+    }
     this.#scrollTo(position);
   }
 
-  /** Scrolls the page's top to just below the viewer's top padding, at once or once the viewer is laid out. */
+  /**
+   * Scrolls the page's top to just below the viewer's top padding, at once or once the viewer is laid out, and sideways
+   * to a paired page that isn't all in view.
+   */
   scrollToPage(pageNumber: number): void {
+    this.#unplaced = true;
     this.#scrollTo({ page: pageNumber, fraction: 0 });
   }
 
   /**
-   * The pages that overlap the view, extended by `margin` above and below, with how much of the view each takes up.
-   * A view with no height still has the page at its top in it. Found by bisection, so it costs the same in a document
-   * of any length.
+   * The pages in the rows that overlap the view, extended by `margin` above and below, with how much of the view each
+   * takes up. A view with no height still has the row at its top in it. Found by bisection, so it costs the same in a
+   * document of any length.
    */
   pagesInView(margin = 0): VisiblePage[] {
     const viewport = this.#viewport;
@@ -148,15 +175,19 @@ export class PageColumn {
     const bottom = viewport.scrollTop + viewport.clientHeight + margin;
     const pages: VisiblePage[] = [];
     const first = this.#firstEndingAfter(top);
-    for (let page = first; page <= this.pageCount; page++) {
-      const pageTop = this.#top(page);
-      if (pageTop >= bottom && page > first) {
+    for (let index = first; index < this.#rows.length; index++) {
+      const row = this.#rows[index]!;
+      if (row.element.offsetTop >= bottom && index > first) {
         break;
       }
-      const height = this.#pages[page - 1]!.offsetHeight;
-      const visibleHeight = Math.max(0, Math.min(pageTop + height, viewport.scrollTop + viewport.clientHeight)
-        - Math.max(pageTop, viewport.scrollTop));
-      pages.push({ page, visibleHeight, whole: visibleHeight >= height });
+      for (const page of row.pages) {
+        const element = this.pageElement(page);
+        const { offsetTop, offsetHeight } = element;
+        const share = this.#paired ? shareAcross(viewport, element) : 1;
+        const visibleHeight = share * Math.max(0, Math.min(offsetTop + offsetHeight,
+          viewport.scrollTop + viewport.clientHeight) - Math.max(offsetTop, viewport.scrollTop));
+        pages.push({ page, visibleHeight, whole: visibleHeight >= offsetHeight });
+      }
     }
     return pages;
   }
@@ -167,8 +198,8 @@ export class PageColumn {
    */
   distanceFromView(pageNumber: number): number {
     const viewport = this.#viewport;
-    const top = this.#top(pageNumber);
-    const bottom = top + this.#pages[pageNumber - 1]!.offsetHeight;
+    const { offsetTop: top, offsetHeight } = this.pageElement(pageNumber);
+    const bottom = top + offsetHeight;
     const away = Math.max(top - (viewport.scrollTop + viewport.clientHeight), viewport.scrollTop - bottom);
     return away < 0 ? 0 : Math.max(away, 1);
   }
@@ -179,18 +210,13 @@ export class PageColumn {
     element.style.height = `${size.height * this.#scale}px`;
   }
 
-  /** A page's top within the scrolled content. */
-  #top(pageNumber: number): number {
-    return this.#pages[pageNumber - 1]!.offsetTop;
-  }
-
-  /** The first page whose bottom is below this offset, or one past the last page if there's none. */
+  /** The index of the first row whose bottom is below this offset, or one past the last row's if there's none. */
   #firstEndingAfter(offset: number): number {
-    let low = 1;
-    let high = this.pageCount + 1;
+    let low = 0;
+    let high = this.#rows.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      const element = this.#pages[middle - 1]!;
+      const { element } = this.#rows[middle]!;
       if (element.offsetTop + element.offsetHeight > offset) {
         high = middle;
       } else {
@@ -215,24 +241,33 @@ export class PageColumn {
     return this.#unplaced || !this.#laidOut() ? this.#position : this.#anchor();
   }
 
-  /** Scrolls to a place in the document, or once the viewer is laid out if it isn't. */
+  /**
+   * Scrolls to a place in the document, or once the viewer is laid out if it isn't. A view that wasn't in place is
+   * scrolled sideways to a paired page too.
+   */
   #scrollTo(position: Position): void {
+    const arriving = this.#unplaced;
     this.#position = position;
     this.#unplaced = !this.#laidOut();
     if (!this.#unplaced) {
       const element = this.#pages[position.page - 1]!;
       this.#viewport.scrollTop = element.offsetTop + position.fraction * element.offsetHeight - this.#padding();
+      if (arriving && this.#paired) {
+        scrollAcrossTo(this.#viewport, element);
+      }
     }
   }
 
   /**
-   * The place just below the viewer's top padding, where a page scrolled to starts. Only called while the pages are
-   * laid out.
+   * The place just below the viewer's top padding, where a page scrolled to starts, on the page of a spread with more
+   * of its width in view. Only called while the pages are laid out.
    */
   #anchor(): Position {
     const top = this.#viewport.scrollTop + this.#padding();
-    const page = Math.min(this.#firstEndingAfter(top), this.pageCount);
-    const element = this.#pages[page - 1]!;
+    const share = (page: number) => shareAcross(this.#viewport, this.pageElement(page));
+    const page = (this.#rows[this.#firstEndingAfter(top)] ?? this.#rows.at(-1)!).pages
+      .reduce((most, other) => share(other) > share(most) ? other : most);
+    const element = this.pageElement(page);
     return { page, fraction: (top - element.offsetTop) / element.offsetHeight };
   }
 }

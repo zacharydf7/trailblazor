@@ -7,14 +7,15 @@
         <TbSwitch Label="Print" @bind-Value="_print" />
         <TbSwitch Label="Pages and outline" @bind-Value="_sidePanel" />
         <TbSwitch Label="Find" @bind-Value="_search" />
+        <TbSwitch Label="Page view" @bind-Value="_spread" />
         <TbSwitch Label="Dark pages" @bind-Value="_pageColors" />
         <TbSwitch Label="Full screen" @bind-Value="_fullScreen" />
         <TbSwitch Label="Document properties" @bind-Value="_properties" />
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" ShowOpen="_open"
                  ShowDownload="_download" ShowPrint="_print" ShowSidePanel="_sidePanel" ShowSearch="_search"
-                 ShowPageColors="_pageColors" ShowFullScreen="_fullScreen" ShowProperties="_properties"
-                 style="height: min(85vh, 60rem)" />
+                 ShowSpread="_spread" ShowPageColors="_pageColors" ShowFullScreen="_fullScreen"
+                 ShowProperties="_properties" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {
@@ -23,6 +24,7 @@
     private bool _print = true;
     private bool _sidePanel = true;
     private bool _search = true;
+    private bool _spread = true;
     private bool _pageColors = true;
     private bool _fullScreen = true;
     private bool _properties = true;

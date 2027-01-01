@@ -90,10 +90,13 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Long documents.** In the continuous layout, the default, only the pages near the view are mounted, with their
   canvas, text and regions; the rest are placeholders (`data-mounted="false"`). Before acting on a page far from the
   view, bring it in as a user would: through your application's own controls, the toolbar's Next page button, or
-  `ScrollToPageAsync(50)`, which scrolls there and waits for the page. You can also call the element's method, such as
-  `await viewer.Host.EvaluateAsync("(host, n) => host.goToPage(n)", 50);`, then `WaitForReadyAsync(50)`. Locators such as `Regions` and the text layer now cover every mounted page, so scope a count
-  to one page with `viewer.Page(n).Locator(...)` or read its `data-region-count`. A test written for one page at a time
-  can give the viewer `Layout="PdfLayout.SinglePage"`.
+  `ScrollToPageAsync(50)`, which scrolls there and waits for the page. With a `Spread`, the page beside it may be the
+  current one. `WaitForReadyAsync()` waits only for the current page, so pass the other page's number before acting on
+  it. You can also call the element's method, such as
+  `await viewer.Host.EvaluateAsync("(host, n) => host.goToPage(n)", 50);`, then `WaitForReadyAsync(50)`. Locators such
+  as `Regions` and the text layer now cover every mounted page, so scope a count to one page with
+  `viewer.Page(n).Locator(...)` or read its `data-region-count`. A test written for one page at a time can give the
+  viewer `Layout="PdfLayout.SinglePage"`.
 - **Rotation.** Nothing changes: `DrawAsync` and `DragRegionByAsync` take the same values at every rotation. With page
   coordinates, a rectangle stays on the same content when the page turns.
 - **Drawn regions your application confirms.** With an `OnRegionDrawn` handler, a finished draw adds a draft to
@@ -164,15 +167,18 @@ Assert.Single(page.Instance.Regions);
   fails with a `JSException`, and a command that needs a document waits for one that is opening.
 - **Search.** Set `PageText`, one string per page, and the controller's `SearchAsync`, `NextMatchAsync`,
   `PreviousMatchAsync`, `GoToMatchAsync` and `ClearSearchAsync` match it as the browser does, with the same results and
-  `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current.
-  `GetSearchMatchesAsync` and the side panel's list give each match all of its page's text; the browser cuts long
-  text short.
+  `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current, and so does one on
+  the other page of a pair in the single-page layout. `GetSearchMatchesAsync` and the side panel's list give each match
+  all of its page's text; the browser cuts long text short.
 - **Stream sources.** A `PdfSource.FromStream` source opens as if the server's endpoint were set up, and the fake
   never calls its function.
-- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage`, `PageColors`,
-  `RegionStyle` and `SearchResult` show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
-  and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync`, `StartKeyboardDrawAsync` and `ChooseFile`.
-  `Regions` includes decorative regions, which the Playwright locator's `Regions` leaves out.
+- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `Spread`, `CurrentPage`,
+  `PageColors`, `RegionStyle` and `SearchResult` show what the viewer has, and `Commands` lists what your code sent
+  through the controller, such as zoom changes, and what the toolbar asked for, such as `DownloadAsync`,
+  `PrintAsync`, `StartKeyboardDrawAsync` and `ChooseFile`. `Regions` includes decorative regions, which the Playwright
+  locator's `Regions` leaves out.
+- **Pages side by side.** `NextPageAsync`, `PreviousPageAsync` and the toolbar's arrows go a pair at a time, as if each
+  pair fits the view. `SimulateScrollToPageAsync` makes the first page of the pair current.
 - **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
   show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`. `GetShownThumbnailUrlAsync`, which the side
   panel uses, gives the same with `:dark` after it while the pages are dark.
@@ -201,9 +207,10 @@ Assert.Single(page.Instance.Regions);
   `FailDocumentAsync(PdfErrorCode.PasswordRequired)` for a password that's given up.
 - **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and
   whether it's mounted. In the continuous layout, the fake counts the current page and the pages on either side of it
-  as mounted, and the user can act only on regions there. The fake's `SimulateScrollToPageAsync` scrolls another page
-  in, as the user does, and the controller's `GoToPageAsync`, and its `ScrollRegionIntoViewAsync` for a page that
-  isn't mounted, make that page current.
+  as mounted, and the user can act only on regions there. With a `Spread`, it's the current pair and the pairs on
+  either side. The fake's `SimulateScrollToPageAsync` scrolls another page in, as the user does, and the controller's
+  `GoToPageAsync` makes a page current. So does its `ScrollRegionIntoViewAsync`, for a page that isn't mounted or, in
+  the single-page layout, the other page of the pair.
 - **Your own changes.** When your code changes the regions, the viewer may answer later, for example with a selection
   that ended because its region was removed. `SettleAsync` waits until your component has heard all of it.
 - **Late reports.** The fake reports a change by the time the call that made it returns, while a browser's report can

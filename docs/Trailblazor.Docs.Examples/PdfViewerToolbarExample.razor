@@ -2,12 +2,11 @@
 
 <TbStack Gap="2">
     <TbStack Row Gap="2" Align="Align.Center" Wrap>
-        <TbButton Variant="Variant.Outlined" Disabled="@(_page <= 1)" OnClick="() => _viewer.GoToPageAsync(_page - 1)">
+        <TbButton Variant="Variant.Outlined" Disabled="@(_page <= 1)" OnClick="() => _viewer.PreviousPageAsync()">
             Back
         </TbButton>
         <TbText>Page @_page of @_pageCount</TbText>
-        <TbButton Variant="Variant.Outlined" Disabled="@(_page >= _pageCount)"
-                  OnClick="() => _viewer.GoToPageAsync(_page + 1)">
+        <TbButton Variant="Variant.Outlined" Disabled="@(_page >= _pageCount)" OnClick="() => _viewer.NextPageAsync()">
             Forward
         </TbButton>
         <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.SetZoomAsync(PdfZoomMode.FitPage)">Whole page</TbButton>

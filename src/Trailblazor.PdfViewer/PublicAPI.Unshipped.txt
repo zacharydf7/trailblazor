@@ -62,6 +62,10 @@ Trailblazor.PdfViewer.PdfSearchMatch.Page.init -> void
 Trailblazor.PdfViewer.PdfSearchMatch.PdfSearchMatch(int Index, int Page, string! Before, string! Text, string! After) -> void
 Trailblazor.PdfViewer.PdfSearchMatch.Text.get -> string!
 Trailblazor.PdfViewer.PdfSearchMatch.Text.init -> void
+Trailblazor.PdfViewer.PdfSpread
+Trailblazor.PdfViewer.PdfSpread.None = 0 -> Trailblazor.PdfViewer.PdfSpread
+Trailblazor.PdfViewer.PdfSpread.Pairs = 1 -> Trailblazor.PdfViewer.PdfSpread
+Trailblazor.PdfViewer.PdfSpread.PairsWithCover = 2 -> Trailblazor.PdfViewer.PdfSpread
 Trailblazor.PdfViewer.PdfViewerController.CopyAttachmentToAsync(string! id, System.IO.Stream! destination, long maximumSize = 1073741824, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.DownloadAttachmentAsync(string! id) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.GetAttachmentsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfAttachment!>!>!
@@ -70,6 +74,8 @@ Trailblazor.PdfViewer.PdfViewerController.GetPropertiesAsync(System.Threading.Ca
 Trailblazor.PdfViewer.PdfViewerController.GetSearchMatchesAsync(int start, int count, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfSearchMatch!>!>!
 Trailblazor.PdfViewer.PdfViewerController.GoToMatchAsync(int index, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PdfSearchResult!>!
 Trailblazor.PdfViewer.PdfViewerController.IsFullScreen.get -> bool
+Trailblazor.PdfViewer.PdfViewerController.NextPageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.PreviousPageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.ResetLayersAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.SetFullScreenAsync(bool on) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.SetLayersVisibleAsync(System.Collections.Generic.IEnumerable<string!>! ids, bool visible) -> System.Threading.Tasks.Task!
@@ -109,14 +115,22 @@ Trailblazor.PdfViewer.PdfViewerLabels.Layers.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Layers.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.LayersReset.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.LayersReset.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.OnePage.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.OnePage.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PageView.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PageView.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Properties.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Properties.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Results.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Results.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.TwoPagesWithCover.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.TwoPagesWithCover.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.init -> void
 Trailblazor.PdfViewer.TbPdfViewer.OnFullScreenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
@@ -133,6 +147,12 @@ Trailblazor.PdfViewer.TbPdfViewer.ShowProperties.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowProperties.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowSearchResults.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowSearchResults.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowSpread.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowSpread.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Spread.get -> Trailblazor.PdfViewer.PdfSpread
+Trailblazor.PdfViewer.TbPdfViewer.Spread.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SpreadChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.PdfSpread>
+Trailblazor.PdfViewer.TbPdfViewer.SpreadChanged.set -> void
 override Trailblazor.PdfViewer.PdfAttachment.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.PdfAttachment.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfAttachment.ToString() -> string!

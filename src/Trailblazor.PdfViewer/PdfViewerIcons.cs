@@ -16,6 +16,9 @@ internal static class PdfViewerIcons
 
     public static Icon Rotate { get; } = new($"<path {Lines} d=\"M19 12a7 7 0 1 1-2.1-5M19 4v4h-4\" />");
 
+    // Two pages side by side.
+    public static Icon PageView { get; } = new($"<path {Lines} d=\"M4 5h6v14H4zM14 5h6v14h-6z\" />");
+
     // A moon.
     public static Icon DarkPages { get; } = new($"<path {Lines} d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\" />");
 

@@ -20,6 +20,8 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task SetLayoutAsync(PdfLayout layout);
 
+    Task SetSpreadAsync(PdfSpread spread);
+
     Task SetPageColorsAsync(PdfPageColors colors);
 
     /// <summary>Sets how regions are drawn where their own style leaves something out, or null for the defaults.</summary>
@@ -41,6 +43,9 @@ internal interface IViewerBackend : IAsyncDisposable
     Task<SelectionApplied> SelectRegionIfPresentAsync(string? id);
 
     Task GoToPageAsync(int page, CancellationToken cancellationToken);
+
+    /// <summary>Goes to the next page, or the one before.</summary>
+    Task TurnPageAsync(bool forward, CancellationToken cancellationToken);
 
     Task SetZoomAsync(double scale);
 
@@ -191,6 +196,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task SetLayoutAsync(PdfLayout layout) => SendAsync("setLayout", layout);
 
+    public Task SetSpreadAsync(PdfSpread spread) => SendAsync("setSpread", spread);
+
     public Task SetPageColorsAsync(PdfPageColors colors) => SendAsync("setPageColors", colors);
 
     public Task SetRegionStyleAsync(PdfRegionStyle? style) => SendAsync("setRegionStyle", style);
@@ -208,6 +215,9 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task GoToPageAsync(int page, CancellationToken cancellationToken) =>
         bridge.InvokeVoidAsync("goToPage", cancellationToken, page).AsTask();
+
+    public Task TurnPageAsync(bool forward, CancellationToken cancellationToken) =>
+        bridge.InvokeVoidAsync("turnPage", cancellationToken, forward).AsTask();
 
     public Task SetZoomAsync(double scale) => SendAsync("setZoom", scale);
 

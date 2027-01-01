@@ -111,8 +111,27 @@
     background: var(--tb-pdf-dark-paper, #1c1c1e);
   }
 
-  .tb-pdf-pages > .tb-pdf-page {
+  .tb-pdf-pages > .tb-pdf-page,
+  .tb-pdf-spread > .tb-pdf-page {
     margin: 0;
+  }
+
+  /* Two pages side by side, or one in the middle when it has none beside it. */
+  .tb-pdf-spread {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: 8px;
+    margin: auto;
+  }
+
+  /*
+    In a document read from right to left, a pair starts on the right. One that doesn't say which way it's read takes
+    the direction of the page around the viewer.
+  */
+  .tb-pdf-viewer[data-reading-direction="rtl"] .tb-pdf-spread,
+  .tb-pdf-viewer:not([data-reading-direction]):dir(rtl) .tb-pdf-spread {
+    flex-direction: row-reverse;
   }
 
   .tb-pdf-canvas {

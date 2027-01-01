@@ -11,3 +11,4 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.Layers.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.get -> Trailblazor.PdfViewer.PdfDocumentProperties!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateLeaveFullScreenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Spread.get -> Trailblazor.PdfViewer.PdfSpread

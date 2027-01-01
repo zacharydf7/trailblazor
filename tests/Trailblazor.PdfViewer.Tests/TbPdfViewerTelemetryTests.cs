@@ -153,6 +153,18 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountTheSpread_WhenTheUserChoosesOne()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        var viewer = RenderViewer("spread-viewer", new PdfViewerController());
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        await viewer.Tb().Menu("Page view").ChooseAsync("Two pages");
+
+        Assert.Equal(["open", "page_spread"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountDarkPages_WhenTheToolbarSwitchesThem()
     {
         using var used = Collect<long>("trailblazor.control.used");

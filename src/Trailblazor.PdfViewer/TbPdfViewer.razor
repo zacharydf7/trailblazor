@@ -34,7 +34,7 @@
             }
             <TbToolbarButton AriaLabel="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
                              Icon="PdfViewerIcons.PreviousPage" class="tb-pdf-toolbar__arrow" Size="Size.Small"
-                             Disabled="@(controller.CurrentPage <= 1)" OnClick="() => TurnByAsync(-1)" />
+                             Disabled="@(controller.CurrentPage <= 1)" OnClick="() => controller.PreviousPageAsync()" />
             @* Not a live region: the viewer itself announces each page change. *@
             <div class="tb-pdf-toolbar__page" data-part="page">
                 @if (noDocument)
@@ -52,7 +52,7 @@
             <TbToolbarButton AriaLabel="@Text(Labels.NextPage, TbStrings.PdfViewerNextPage)"
                              Icon="PdfViewerIcons.NextPage" class="tb-pdf-toolbar__arrow" Size="Size.Small"
                              Disabled="@(controller.CurrentPage >= controller.PageCount)"
-                             OnClick="() => TurnByAsync(1)" />
+                             OnClick="() => controller.NextPageAsync()" />
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut)" Icon="PdfViewerIcons.ZoomOut"
                              Size="Size.Small" Disabled="@noDocument"
@@ -67,6 +67,30 @@
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" Icon="PdfViewerIcons.Rotate"
                              Size="Size.Small" Disabled="@noDocument" OnClick="RotateAsync" />
+            @if (ShowSpread)
+            {
+                var pageView = Text(Labels.PageView, TbStrings.PdfViewerPageView);
+                <TbMenu AttachOnFirstUse data-part="page-view">
+                    <Trigger>
+                        <TbToolbarButton @attributes="context.Attributes" AriaLabel="@pageView"
+                                         Icon="PdfViewerIcons.PageView" Size="Size.Small" Disabled="@noDocument" />
+                    </Trigger>
+                    <ChildContent>
+                        <TbMenuRadioGroup TValue="PdfSpread" aria-label="@pageView" Value="_spread"
+                                          ValueChanged="ChangeSpreadAsync">
+                            <TbMenuRadioItem Value="PdfSpread.None">
+                                @Text(Labels.OnePage, TbStrings.PdfViewerOnePage)
+                            </TbMenuRadioItem>
+                            <TbMenuRadioItem Value="PdfSpread.Pairs">
+                                @Text(Labels.TwoPages, TbStrings.PdfViewerTwoPages)
+                            </TbMenuRadioItem>
+                            <TbMenuRadioItem Value="PdfSpread.PairsWithCover">
+                                @Text(Labels.TwoPagesWithCover, TbStrings.PdfViewerTwoPagesWithCover)
+                            </TbMenuRadioItem>
+                        </TbMenuRadioGroup>
+                    </ChildContent>
+                </TbMenu>
+            }
             @if (ShowPageColors)
             {
                 <TbToolbarButton AriaLabel="@Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages)"

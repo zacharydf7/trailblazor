@@ -60,6 +60,22 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerRotate"/>.</summary>
     public string? Rotate { get; init; }
 
+    /// <summary>Names the button whose menu chooses how many pages show side by side. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerPageView"/>.</summary>
+    public string? PageView { get; init; }
+
+    /// <summary>The choice that shows one page across. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerOnePage"/>.</summary>
+    public string? OnePage { get; init; }
+
+    /// <summary>The choice that shows pages 1 and 2 side by side, then 3 and 4. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerTwoPages"/>.</summary>
+    public string? TwoPages { get; init; }
+
+    /// <summary>The choice that shows page 1 alone, then pages 2 and 3 side by side. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerTwoPagesWithCover"/>.</summary>
+    public string? TwoPagesWithCover { get; init; }
+
     /// <summary>Names the button that shows the pages as light text on dark paper. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerDarkPages"/>.</summary>
     public string? DarkPages { get; init; }

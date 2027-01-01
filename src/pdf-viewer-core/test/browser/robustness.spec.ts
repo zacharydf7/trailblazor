@@ -228,6 +228,19 @@ test.describe("failures after opening", () => {
     await expect(viewer.pageElement(1)).toHaveAttribute("data-page-state", "rendered");
   });
 
+  test("goToPage_ShouldKeepTheDocument_WhenThePageCannotLoadWhileAnotherStillIs", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "thousand-pages");
+    const errors = await viewer.recordEvents("tb-pdf-error");
+
+    await viewer.host.evaluate((element: PdfViewerElement) => {
+      void element.goToPage(500);
+      void element.goToPage(Number.NaN);
+    });
+
+    await expect.poll(errors).toMatchObject([{ code: "page", documentFailed: false }]);
+    await viewer.waitForPage(500);
+  });
+
   test("open_ShouldFailDocument_WhenFirstPageCannotLoad", async ({ page }) => {
     const viewer = new Viewer(page);
     await viewer.goto();

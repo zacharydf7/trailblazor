@@ -56,6 +56,12 @@ public partial class TbPdfViewer
     private ViewerSubscriptions _sentSubscriptions;
     /// <summary>The layout the browser has, which starts as the continuous one.</summary>
     private PdfLayout _sentLayout = PdfLayout.Continuous;
+    /// <summary>The spread asked for last, by <see cref="Spread"/> or the toolbar's menu.</summary>
+    private PdfSpread _spread;
+    /// <summary>The value of <see cref="Spread"/> last acted on, so only a new one replaces the user's choice.
+    /// </summary>
+    private PdfSpread _givenSpread;
+    private PdfSpread _sentSpread;
     /// <summary>The colors asked for last, by <see cref="PageColors"/> or the toolbar's button.</summary>
     private PdfPageColors _pageColors;
     /// <summary>The value of <see cref="PageColors"/> last acted on, so only a new one replaces the user's choice.
@@ -151,6 +157,20 @@ public partial class TbPdfViewer
     /// page, and ends any gesture in progress.
     /// </summary>
     [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
+
+    /// <summary>
+    /// Which pages show side by side, in either <see cref="Layout"/>. <see cref="PdfSpread.None"/>, the default, shows
+    /// one page across. A pair starts on the right in a document that says it reads from right to left, and in a
+    /// right-to-left app when the document doesn't say. Changing it rebuilds the pages as <see cref="Layout"/> does.
+    /// The toolbar's menu changes it too; bind it with <c>@bind-Spread</c> to keep the user's choice.
+    /// </summary>
+    [Parameter] public PdfSpread Spread { get; set; }
+
+    /// <summary>Raised with each choice the user makes from the toolbar's Page view menu.</summary>
+    [Parameter] public EventCallback<PdfSpread> SpreadChanged { get; set; }
+
+    /// <summary>Whether the toolbar has a menu that chooses the <see cref="Spread"/>. On by default.</summary>
+    [Parameter] public bool ShowSpread { get; set; } = true;
 
     /// <summary>
     /// Which colors the pages show in. <see cref="PdfPageColors.Original"/>, the default, keeps the document's own,
@@ -502,6 +522,10 @@ public partial class TbPdfViewer
                 $"it {nameof(PdfSource)}.{nameof(PdfSource.FromUrl)} instead.");
         }
         CheckShortcuts();
+        if (Spread != _givenSpread)
+        {
+            _givenSpread = _spread = Spread;
+        }
         if (PageColors != _givenPageColors)
         {
             _givenPageColors = _pageColors = PageColors;
@@ -626,6 +650,11 @@ public partial class TbPdfViewer
         {
             _sentLayout = Layout;
             await backend.SetLayoutAsync(_sentLayout);
+        }
+        if (!_disposed && _spread != _sentSpread)
+        {
+            _sentSpread = _spread;
+            await backend.SetSpreadAsync(_sentSpread);
         }
         if (!_disposed && _pageColors != _sentPageColors)
         {
@@ -866,8 +895,6 @@ public partial class TbPdfViewer
     private string PageCountText(int pageCount) => string.Format(CultureInfo.CurrentCulture,
         Text(Labels.PageCount, TbStrings.PdfViewerPageCount), pageCount);
 
-    private Task TurnByAsync(int pages) => GoToPageAsync(ActiveController.CurrentPage + pages);
-
     private Task GoToPageAsync(int page) => ActiveController.GoToPageAsync(page);
 
     // What a shortcut passes for a toolbar button's click: one without a Detail, as the keyboard makes.
@@ -891,6 +918,17 @@ public partial class TbPdfViewer
     {
         Telemetry.Clicked(TelemetryName, click, "rotate");
         return ActiveController.RotateByAsync(90);
+    }
+
+    private async Task ChangeSpreadAsync(PdfSpread spread)
+    {
+        Telemetry.Used(TelemetryName, "page_spread");
+        _spread = spread;
+        if (_backend is not null)
+        {
+            await SendChangesAsync(_backend);
+        }
+        await SpreadChanged.InvokeAsync(spread);
     }
 
     private async Task ToggleDarkPagesAsync(MouseEventArgs click)
@@ -1197,9 +1235,11 @@ public partial class TbPdfViewer
             var all = new (string Name, string? Keys, string Description, Func<Task> Run, bool On, bool NeedsDocument)[]
             {
                 (nameof(PdfViewerShortcuts.PreviousPage), Shortcuts.PreviousPage,
-                    Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage), () => TurnByAsync(-1), true, true),
+                    Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage),
+                    () => ActiveController.PreviousPageAsync(), true, true),
                 (nameof(PdfViewerShortcuts.NextPage), Shortcuts.NextPage,
-                    Text(Labels.NextPage, TbStrings.PdfViewerNextPage), () => TurnByAsync(1), true, true),
+                    Text(Labels.NextPage, TbStrings.PdfViewerNextPage), () => ActiveController.NextPageAsync(), true,
+                    true),
                 (nameof(PdfViewerShortcuts.ZoomOut), Shortcuts.ZoomOut, Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut),
                     () => ZoomByAsync(1 / ZoomStep, KeyPress), true, true),
                 (nameof(PdfViewerShortcuts.ZoomIn), Shortcuts.ZoomIn, Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn),

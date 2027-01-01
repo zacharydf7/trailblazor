@@ -13,11 +13,11 @@ test.use({ viewport: { width: 1000, height: 1100 }, deviceScaleFactor: 1 });
 /**
  * Every page of every fixture has a golden, with these exceptions: the pages of range-large (40) and thousand-pages
  * (1,000) are alike, so only their first has one; encrypted-user needs a password, tagged-pages is only for structure
- * tests, the pages of details and long-outline look like letter's, and the layers specs check the colors of layers, so
- * none of those has one.
+ * tests, the pages of details, long-outline and right-to-left look like letter's, and the layers specs check the colors
+ * of layers, so none of those has one.
  */
 const pagesWithGoldens: Record<string, number> = { "range-large": 1, "thousand-pages": 1, "encrypted-user": 0,
-  "tagged-pages": 0, details: 0, "long-outline": 0, layers: 0 };
+  "tagged-pages": 0, details: 0, "long-outline": 0, "right-to-left": 0, layers: 0 };
 
 /**
  * How far a page may drift from its golden: a pixel counts as changed once its color differs by more than the

@@ -40,6 +40,7 @@ public class KitParityTests
         [nameof(FakePdfViewer.Source)] = FromTheComponent,
         [nameof(FakePdfViewer.Options)] = FromTheComponent,
         [nameof(FakePdfViewer.Layout)] = OnTheHost,
+        [nameof(FakePdfViewer.Spread)] = OnTheHost,
         [nameof(FakePdfViewer.PageColors)] = FromTheComponent,
         [nameof(FakePdfViewer.PagesAreDark)] = OnTheHost,
         [nameof(FakePdfViewer.RegionStyle)] = FromTheComponent,

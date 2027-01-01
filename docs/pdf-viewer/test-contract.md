@@ -25,8 +25,16 @@ The viewer lays pages out in one of two ways, which the `layout` option sets and
   up most of the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the
   document, and a page turned to meanwhile is just below the viewer's top padding once it's shown again.
 - **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
-  to, with `goToPage`. Once the current page has painted, the pages before and after it are fetched and painted off
-  screen, as far as the canvas budget allows, so a turn to either shows at once. `data-pages-ahead` lists them.
+  to, with `goToPage` or `turnPage`. Once the current page has painted, the pages before and after it are fetched and
+  painted off screen, as far as the canvas budget allows, so a turn to either shows at once. `data-pages-ahead` lists
+  them.
+
+In either layout, the `spread` option shows pages side by side, which `data-spread` reports: `pairs` puts pages 1 and 2
+together, then 3 and 4, and `pairs-with-cover` shows page 1 alone, then 2 and 3. A `.tb-pdf-spread` element then holds
+each pair, and a page with none beside it, unless the document is too short for a pair. The single-page layout has an
+element for both pages of the pair shown. Of two pages equally in view, scrolling makes the first the current one, and
+`goToPage` the one asked for. `turnPage(true)` goes to the next page and `turnPage(false)` to the one before, passing
+over the page beside the current one while all of that page's width is in view, except at either end of the document.
 
 Each change of the current page is announced in `.tb-pdf-announcer`, a polite ARIA live region, as "Page 3 of 12". A
 page turned to is announced at once, and a page the user scrolls to only once scrolling has rested on it for a quarter
@@ -56,6 +64,8 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-page-count` | Number of pages, once the document is open |
 | `data-current-page` | The current page, starting at 1. In the continuous layout it changes as the user scrolls |
 | `data-layout` | `continuous` or `single-page` |
+| `data-spread` | `none`, `pairs` or `pairs-with-cover` |
+| `data-reading-direction` | `rtl` or `ltr`, from the open document's `Direction` viewer preference; absent when it has none. In an `rtl` document, the first page of a pair is on the right. When the attribute is absent, it's on the right if the page around the viewer is right to left |
 | `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted and those painted ahead in the single-page layout |
 | `data-pages-ahead` | In the single-page layout, the pages painted off screen ahead of a turn, in page order, such as `1 3`. Absent when there are none |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
@@ -153,7 +163,7 @@ focus away. To read any region in the document, mounted or not, call `getRegion(
 element; both include decorative regions. `data-region-count` gives the number on a mounted page, without
 decorative ones. The regions these return are frozen, so change one
 with `updateRegion`. `scrollRegionIntoView(id)` scrolls only as far as it takes to show a region, and first turns to
-its page if that isn't mounted.
+its page if that isn't mounted, or isn't the current one in the single-page layout.
 
 To set up a test's regions in one step, call `setRegions(list)`, which makes the list the only regions, or
 `applyRegions({ upsert, remove })`, which adds or replaces some and removes others. Either one raises at most one

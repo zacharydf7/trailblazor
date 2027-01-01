@@ -6,6 +6,7 @@ import type { SearchOptions, SearchResult } from "./search.js";
 import type { DrawDefaults, ViewerTool } from "./tool.js";
 import type { PdfViewerElement } from "./viewer-element.js";
 import type { ViewerLabels } from "./labels.js";
+import type { PageSpread } from "./spreads.js";
 import type { PageColorsMode, PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 
 /** The part of Blazor's DotNetObjectReference this module needs. */
@@ -168,6 +169,8 @@ export class ViewerBridge {
   };
   /** Rebuilds the pages in another layout, keeping the current page. */
   setLayout = (layout: PageLayout): void => this.#host.configure({ layout });
+  /** Rebuilds the pages as setLayout does. */
+  setSpread = (spread: PageSpread): void => this.#host.configure({ spread });
   setPageColors = (mode: PageColorsMode): void => {
     this.#host.pageColors = mode;
   };
@@ -225,6 +228,7 @@ export class ViewerBridge {
   close = (): void => this.#run(this.#host.close());
   /** Resolves once the page is shown, or the turn has failed or been replaced by another, so .NET can await it. */
   goToPage = (page: number): Promise<void> => this.#host.goToPage(page);
+  turnPage = (forward: boolean): Promise<void> => this.#host.turnPage(forward);
   /** Resolves once the print dialog closes, so .NET can await the whole print. A failure goes to tb-pdf-error. */
   print = (): Promise<void> => this.#host.print().catch((error: unknown) => this.#reportFailure(error));
   /** Fills the screen with the viewer, which browsers allow only soon after a click or key press, or brings it back. */

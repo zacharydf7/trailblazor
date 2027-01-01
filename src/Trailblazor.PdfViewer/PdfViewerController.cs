@@ -24,6 +24,7 @@ public sealed class PdfViewerController
     /// <summary>
     /// The current page, or 0 when no document is open. In the continuous layout, it follows the user's scrolling: it
     /// stays current while all of it is in view, and otherwise the page that takes up most of the view becomes current.
+    /// Of two pages side by side, equally in view, that's the first.
     /// </summary>
     public int CurrentPage { get; private set; }
 
@@ -70,6 +71,21 @@ public sealed class PdfViewerController
     /// </summary>
     public Task GoToPageAsync(int page, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GoToPageAsync(page, cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Goes to the next page, as the toolbar's button does, and completes as <see cref="GoToPageAsync"/> does. With a
+    /// <see cref="TbPdfViewer.Spread"/>, it passes over the page beside the current one while all of that page's width
+    /// is in view, unless that's the document's last page. On the last page, it does nothing.
+    /// </summary>
+    public Task NextPageAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.TurnPageAsync(forward: true, cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Goes to the page before, as the toolbar's button does, and passes over the page beside the current one as
+    /// <see cref="NextPageAsync"/> does, unless that's the first page. On the first page, it does nothing.
+    /// </summary>
+    public Task PreviousPageAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.TurnPageAsync(forward: false, cancellationToken), cancellationToken);
 
     /// <summary>Zooms to <paramref name="scale"/>, where 1 is 100%.</summary>
     public Task SetZoomAsync(double scale) => SendAsync(backend =>
@@ -184,8 +200,9 @@ public sealed class PdfViewerController
     }
 
     /// <summary>
-    /// Turns to a region's page if it isn't mounted, then scrolls only as far as it takes to show the region.
-    /// Completes once it's in view. Canceling stops the wait, not the scrolling.
+    /// Turns to a region's page if it isn't mounted, or isn't the current one in the single-page layout, then scrolls
+    /// only as far as it takes to show the region. Completes once it's in view. Canceling stops the wait, not the
+    /// scrolling.
     /// </summary>
     public Task ScrollRegionIntoViewAsync(string id, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.ScrollRegionIntoViewAsync(id, cancellationToken), cancellationToken);

@@ -299,6 +299,44 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void Spread_ShouldBeSentBeforeDocumentOpensAndOnceEachTime_WhenItChanges()
+    {
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Source, "/a.pdf")
+            .Add(component => component.Spread, PdfSpread.Pairs));
+        var beforeOpening = BridgeCalls.ToArray();
+
+        viewer.Render(parameters => parameters.Add(component => component.Spread, PdfSpread.Pairs));
+        viewer.Render(parameters => parameters.Add(component => component.Spread, PdfSpread.PairsWithCover));
+
+        Assert.Equal(["setSpread", "open"], beforeOpening);
+        Assert.Equal([PdfSpread.Pairs, PdfSpread.PairsWithCover],
+            _bridge.Invocations["setSpread"].Select(call => call.Arguments[0]));
+    }
+
+    [Theory]
+    [InlineData(PdfSpread.None, "\"none\"")]
+    [InlineData(PdfSpread.Pairs, "\"pairs\"")]
+    [InlineData(PdfSpread.PairsWithCover, "\"pairs-with-cover\"")]
+    public void PdfSpread_ShouldSerializeAsViewerReadsIt_WhenGivenEachSpread(PdfSpread spread, string expected)
+    {
+        Assert.Equal(expected, System.Text.Json.JsonSerializer.Serialize(spread, InteropJson));
+    }
+
+    [Fact]
+    public async Task PageCommands_ShouldTurnTheBrowsersPage_WhenCalled()
+    {
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+        var token = Xunit.TestContext.Current.CancellationToken;
+
+        await controller.NextPageAsync(token);
+        await controller.PreviousPageAsync(token);
+
+        Assert.Equal([true, false], _bridge.Invocations["turnPage"].Select(call => call.Arguments[0]));
+    }
+
+    [Fact]
     public void Layout_ShouldBeSentOnceEachTime_WhenItChanges()
     {
         var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Layout,
@@ -582,8 +620,8 @@ public class TbPdfViewerTests : BunitContext
         await viewer.Find("[aria-label='Next page']").ClickAsync(new());
 
         var call = Assert.Single(Commands);
-        Assert.Equal("goToPage", call.Identifier);
-        Assert.Equal(2, call.Arguments[0]);
+        Assert.Equal("turnPage", call.Identifier);
+        Assert.Equal(true, call.Arguments[0]);
     }
 
     [Fact]

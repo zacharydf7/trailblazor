@@ -1109,6 +1109,18 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Rechtsom draaien</value>
   </data>
+  <data name="PdfViewer.PageView" xml:space="preserve">
+    <value>Paginaweergave</value>
+  </data>
+  <data name="PdfViewer.OnePage" xml:space="preserve">
+    <value>Eén pagina</value>
+  </data>
+  <data name="PdfViewer.TwoPages" xml:space="preserve">
+    <value>Twee pagina's</value>
+  </data>
+  <data name="PdfViewer.TwoPagesWithCover" xml:space="preserve">
+    <value>Twee pagina's, omslag apart</value>
+  </data>
   <data name="PdfViewer.DarkPages" xml:space="preserve">
     <value>Donkere pagina's</value>
   </data>

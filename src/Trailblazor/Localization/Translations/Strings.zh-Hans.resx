@@ -1106,6 +1106,18 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>顺时针旋转</value>
   </data>
+  <data name="PdfViewer.PageView" xml:space="preserve">
+    <value>页面视图</value>
+  </data>
+  <data name="PdfViewer.OnePage" xml:space="preserve">
+    <value>单页</value>
+  </data>
+  <data name="PdfViewer.TwoPages" xml:space="preserve">
+    <value>双页</value>
+  </data>
+  <data name="PdfViewer.TwoPagesWithCover" xml:space="preserve">
+    <value>双页，封面单独显示</value>
+  </data>
   <data name="PdfViewer.DarkPages" xml:space="preserve">
     <value>深色页面</value>
   </data>

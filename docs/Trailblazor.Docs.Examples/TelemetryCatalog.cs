@@ -238,6 +238,7 @@ public static class TelemetryCatalog
         new("open_detail", "Open a data grid row's detail."),
         new("page", "Go to another page, such as a data grid's, or to another period in a scheduler."),
         new("page_break", "Put a page break in a rich text editor, with its button, Ctrl+Enter or a slash command."),
+        new("page_spread", "Choose how many pages a PDF viewer shows side by side, from its toolbar."),
         new("paste", "Paste something, such as cells into a data grid."),
         new("pick", "Choose a carousel's slide from its picker."),
         new("pin", "Pin or unpin a data grid's column."),

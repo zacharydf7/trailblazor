@@ -336,10 +336,10 @@ public enum PdfTool
 [JsonConverter(typeof(JsonStringEnumConverter<PdfZoomMode>))]
 public enum PdfZoomMode
 {
-    /// <summary>The page's width fills the viewer's, inside its padding.</summary>
+    /// <summary>The page's width, or that of two pages side by side, fills the viewer's, inside its padding.</summary>
     [JsonStringEnumMemberName("fit-width")] FitWidth,
 
-    /// <summary>The whole page fits in the viewer.</summary>
+    /// <summary>The whole page fits in the viewer, or both when two are side by side.</summary>
     [JsonStringEnumMemberName("fit-page")] FitPage,
 }
 
@@ -377,10 +377,25 @@ public enum PdfLayout
     [JsonStringEnumMemberName("continuous")] Continuous,
 
     /// <summary>
-    /// One page at a time. The viewer turns pages only when asked to, such as by its toolbar. The pages before and after
-    /// it are painted ahead, within <see cref="PdfViewerOptions.CanvasBudget"/>, so a turn to either shows at once.
+    /// One page at a time, or two with a <see cref="TbPdfViewer.Spread"/>. The viewer turns pages only when asked to,
+    /// such as by its toolbar. The pages before and after are painted ahead, within
+    /// <see cref="PdfViewerOptions.CanvasBudget"/>, so a turn to either shows at once.
     /// </summary>
     [JsonStringEnumMemberName("single-page")] SinglePage,
+}
+
+/// <summary>Which pages <see cref="TbPdfViewer"/> shows side by side.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PdfSpread>))]
+public enum PdfSpread
+{
+    /// <summary>None: every page has a row of its own.</summary>
+    [JsonStringEnumMemberName("none")] None,
+
+    /// <summary>Pages 1 and 2, then 3 and 4, and so on.</summary>
+    [JsonStringEnumMemberName("pairs")] Pairs,
+
+    /// <summary>Page 1 alone, as a book's cover, then pages 2 and 3, 4 and 5, and so on.</summary>
+    [JsonStringEnumMemberName("pairs-with-cover")] PairsWithCover,
 }
 
 /// <summary>What region rectangles are measured against.</summary>

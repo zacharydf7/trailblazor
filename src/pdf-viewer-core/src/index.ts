@@ -16,4 +16,5 @@ export type { SearchOptions, SearchResult } from "./search.js";
 export type { BorderStyle, ChangeOrigin, EditGesture, NewPageRegion, RegionBatch, RegionPatch, RegionsChanged,
   RegionStyle, RegionUpdate, PageRegion, SelectionChanged } from "./region-store.js";
 export type { DrawDefaults, ViewerTool } from "./tool.js";
+export type { PageSpread } from "./spreads.js";
 export type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";

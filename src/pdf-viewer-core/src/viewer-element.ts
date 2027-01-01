@@ -23,6 +23,7 @@ import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView, releaseCanvas } from "./page-view.js";
 import type { PageAhead } from "./pages-ahead.js";
 import { PagesAhead } from "./pages-ahead.js";
+import { createSpread, hasPairs, keepAcross, scrollAcrossTo, shareAcross, spreadOf } from "./spreads.js";
 import { RenderQueue } from "./render-queue.js";
 import type { SearchMatchText, SearchOptions, SearchResult } from "./search.js";
 import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch, textAround } from "./search.js";
@@ -87,14 +88,14 @@ export class PdfViewerElement extends HTMLElement {
    */
   #observedWindow: Window | undefined;
   #session: DocumentSession | undefined;
-  /** The mounted pages. The single-page layout mounts only the page it shows. */
+  /** The mounted pages. The single-page layout mounts only the page or spread it shows. */
   readonly #views = new Map<number, PageView>();
   /** The continuous layout's pages, once the document has opened in it. */
   #column: PageColumn | undefined;
   #labels: ViewerLabels = defaultLabels;
   /** Pages being fetched to mount, each with the bytes its canvas is expected to take and its mounting and painting. */
   readonly #mounting = new Map<number, { bytes: number; done: Promise<void> }>();
-  /** In the single-page layout, the pages beside the one shown, fetched and painted ahead. */
+  /** In the single-page layout, the pages before and after those shown, fetched and painted ahead. */
   readonly #ahead = new PagesAhead(() => this.#updateCanvasBytes());
   /** Pages that failed to load since they came near the view. They're fetched again only once they've left it. */
   readonly #failedPages = new Set<number>();
@@ -147,6 +148,8 @@ export class PdfViewerElement extends HTMLElement {
   #printStop: AbortController | undefined;
   /** The zoom being displayed or rendered, as a number: #zoom itself, or the scale a fit mode worked out to. */
   #scale: number | undefined;
+  /** Whether the viewer had no size when it was last resized, as in a tab that isn't shown. */
+  #hidden = false;
   #rotation: Rotation = 0;
   #tool: ViewerTool = "select";
   #drawDefaults: DrawDefaults = {};
@@ -209,6 +212,7 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.lastChange = "0";
     this.dataset.searchChanges = "0";
     this.dataset.layout = this.#options.layout;
+    this.dataset.spread = this.#options.spread;
     this.dataset.canvasBytes = "0";
     this.#viewport = document.createElement("div");
     this.#viewport.className = "tb-pdf-viewport";
@@ -252,9 +256,9 @@ export class PdfViewerElement extends HTMLElement {
 
   /**
    * Applies the options given. Any left out keep their current values. They take effect at once without ending a
-   * gesture, except a new layout, which rebuilds the pages, keeping the current page. Pages repaint only for options
-   * that change how they're painted or measured. A new initial zoom takes effect at once while no document is open,
-   * and otherwise when the next document opens, unless keepZoom is on.
+   * gesture, except a new layout or spread, which rebuilds the pages, keeping the current page. Pages repaint only for
+   * options that change how they're painted or measured. A new initial zoom takes effect at once while no document is
+   * open, and otherwise when the next document opens, unless keepZoom is on.
    */
   configure(options: ViewerOptions): void {
     const before = this.#options;
@@ -265,10 +269,11 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.regionHitArea = after.regionHitArea;
     this.dataset.wheelZoom = String(after.wheelZoom);
     this.dataset.layout = after.layout;
+    this.dataset.spread = after.spread;
     if (this.#controller !== undefined) {
       this.#controller.options = toolOptions(after);
     }
-    if (after.layout !== before.layout) {
+    if (after.layout !== before.layout || after.spread !== before.spread) {
       void this.#changeLayout();
     } else if (needsRepaint(before, after)) {
       void this.#relayout();
@@ -421,6 +426,9 @@ export class PdfViewerElement extends HTMLElement {
     // The viewer may have moved to another window while the document opened.
     session.useDocument(this.ownerDocument);
     this.dataset.pageCount = String(session.pageCount);
+    if (session.readingDirection !== undefined) {
+      this.dataset.readingDirection = session.readingDirection;
+    }
     const previousPage = this.#pageNumber;
     const firstPage = clampPage(this.#requestedPage ?? initialPage, session.pageCount);
     this.#pageNumber = firstPage;
@@ -465,9 +473,9 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Turns to a page, and resolves once it's shown. In the continuous layout, that scrolls its top to just below the
-   * viewer's top padding. While a document is opening, it opens on this page instead, and this resolves once that
-   * document is shown.
+   * Turns to a page, and resolves once it's shown, with the page beside it in a spread. In the continuous layout, that
+   * scrolls its top to just below the viewer's top padding. While a document is opening, it opens on this page instead,
+   * and this resolves once that document is shown.
    */
   async goToPage(pageNumber: number): Promise<void> {
     if (this.#session === undefined && this.#opening !== undefined) {
@@ -478,10 +486,42 @@ export class PdfViewerElement extends HTMLElement {
       // Showing the page again would rebuild it and take focus from the region the user is on. While any turn is under
       // way, the request goes ahead and replaces that turn, so the page asked for is the one that ends up shown.
       if (this.#options.layout === "single-page" && this.#views.has(target) && this.#turns === 0) {
+        // The other page of the spread shown.
+        if (target !== this.#pageNumber) {
+          const { element } = this.#views.get(target)!;
+          this.#setCurrentPage(target);
+          // One out of view shows from its top, as after any other turn.
+          if (shareAcross(this.#viewport!, element) < 1) {
+            this.#viewport!.scrollTop = 0;
+            scrollAcrossTo(this.#viewport!, element);
+          }
+          this.#pageChanged(target);
+        }
         return;
       }
       await this.#showPage(this.#session, target);
     }
+  }
+
+  /**
+   * Goes to the next page or the one before. In spreads, that passes over the page beside the current one when it's all
+   * in view already, except at either end of the document.
+   */
+  async turnPage(forward: boolean): Promise<void> {
+    const session = await this.#openedSession();
+    if (session === undefined) {
+      return;
+    }
+    const step = forward ? 1 : -1;
+    const next = this.#pageNumber + step;
+    // Going to the page a column is already on would scroll back to its top.
+    if (this.#column !== undefined && clampPage(next, session.pageCount) === this.#pageNumber) {
+      return;
+    }
+    const beside = this.#spreadWith(next).includes(this.#pageNumber) ? this.#views.get(next)?.element : undefined;
+    const passes = beside !== undefined && shareAcross(this.#viewport!, beside) === 1
+      && clampPage(next + step, session.pageCount) === next + step;
+    await this.goToPage(passes ? next + step : next);
   }
 
   /**
@@ -602,13 +642,24 @@ export class PdfViewerElement extends HTMLElement {
     this.#endSearch();
   }
 
-  /** Turns to a region's page if it isn't mounted, then scrolls only as far as it takes to show the region. */
+  /**
+   * Turns to a region's page if it isn't mounted, or isn't the current one in the single-page layout, then scrolls only
+   * as far as it takes to show the region.
+   */
   async scrollRegionIntoView(id: string): Promise<void> {
     const region = this.#requireRegion(id);
-    if (region.page !== null && !this.#views.has(region.page)) {
+    if (region.page !== null && this.#needsTurnTo(region.page)) {
       await this.goToPage(region.page);
     }
     this.#viewShowing(id)?.regions.scrollIntoView(id);
+  }
+
+  /**
+   * Whether showing something on a page starts with going to that page. In the single-page layout, scrolling to the
+   * page beside the current one doesn't make it current, so that page needs it too.
+   */
+  #needsTurnTo(pageNumber: number): boolean {
+    return !this.#views.has(pageNumber) || (this.#column === undefined && pageNumber !== this.#pageNumber);
   }
 
   /**
@@ -1055,33 +1106,43 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
+  /** Whether any pages of a document show side by side. */
+  #paired(session: DocumentSession): boolean {
+    return hasPairs(session.pageCount, this.#options.spread);
+  }
+
+  /** The pages that show together with a page of the open document: those of its spread, or it alone. */
+  #spreadWith(pageNumber: number): number[] {
+    return spreadOf(pageNumber, this.#session!.pageCount, this.#options.spread);
+  }
+
   async #turnTo(session: DocumentSession, pageNumber: number, previousPage: number): Promise<void> {
     const navigation = this.#navigation = {};
+    if (!Number.isInteger(pageNumber)) {
+      await this.#onPageFailed(new RangeError(`Page must be a whole number, but was ${pageNumber}.`));
+      return;
+    }
     const continuous = this.#options.layout === "continuous";
     if (continuous && this.#column !== undefined) {
-      // A page the document can't have fails as it would to load, keeping the pages on screen.
-      if (!Number.isInteger(pageNumber)) {
-        this.#emitError("page", new RangeError(`Page must be a whole number, but was ${pageNumber}.`));
-        return;
-      }
       this.#column.scrollToPage(pageNumber);
       await this.#arriveAt(pageNumber, previousPage);
       return;
     }
-    let page: EnginePage;
-    let ahead: PageAhead | undefined;
-    try {
-      ahead = continuous ? undefined : await this.#ahead.take(pageNumber);
-      page = ahead?.page ?? await session.getPage(pageNumber);
-    } catch (error) {
-      if (navigation === this.#navigation && session === this.#session) {
-        await this.#onPageFailed(error);
+    const shown = this.#spreadWith(pageNumber);
+    const fetched = await Promise.allSettled(shown.map(async (each): Promise<PageAhead> =>
+      await this.#ahead.take(each) ?? { page: await session.getPage(each), painted: undefined }));
+    const replaced = navigation !== this.#navigation || session !== this.#session;
+    const asked = fetched[shown.indexOf(pageNumber)]!;
+    if (replaced || asked.status === "rejected") {
+      for (const each of fetched) {
+        if (each.status === "fulfilled") {
+          each.value.page.release();
+          releaseCanvas(each.value.painted?.canvas);
+        }
       }
-      return;
-    }
-    if (navigation !== this.#navigation || session !== this.#session) {
-      page.release();
-      releaseCanvas(ahead?.painted?.canvas);
+      if (!replaced && asked.status === "rejected") {
+        await this.#onPageFailed(asked.reason);
+      }
       return;
     }
     this.#clearPages();
@@ -1089,20 +1150,30 @@ export class PdfViewerElement extends HTMLElement {
     if (continuous) {
       // Pages whose size isn't known yet take the size of this one.
       this.#fallbackPage = pageNumber;
-      const column = this.#column = new PageColumn(this.#viewport!, session.pageCount, this.#labels.page);
+      const column = this.#column = new PageColumn(this.#viewport!, session.pageCount, this.#labels.page,
+        this.#options.spread);
       this.#viewport!.replaceChildren(column.element);
-      this.#mountView(column.pageElement(pageNumber), page);
+      for (const [index, each] of fetched.entries()) {
+        // One that couldn't be fetched is tried again with the other pages near the view.
+        if (each.status === "fulfilled") {
+          this.#mountView(column.pageElement(shown[index]!), each.value.page);
+        }
+      }
       // Before the layout, which scrolls there, or once the viewer is laid out if it's hidden.
       column.scrollToPage(pageNumber);
       this.#applyLayout();
       await this.#arriveAt(pageNumber, previousPage);
       return;
     }
-    const element = createPageElement(pageNumber, session.pageCount, this.#labels.page);
-    this.#viewport!.replaceChildren(element);
-    const view = this.#mountView(element, page);
-    if (ahead?.painted !== undefined) {
-      view.offer(ahead.painted.canvas, ahead.painted.display);
+    const pages = fetched.flatMap((each, index) => each.status === "rejected" ? [] : [{ ...each.value,
+      element: createPageElement(shown[index]!, session.pageCount, this.#labels.page) }]);
+    const elements = pages.map(({ element }) => element);
+    this.#viewport!.replaceChildren(...this.#paired(session) ? [createSpread(elements)] : elements);
+    for (const { element, page, painted } of pages) {
+      const view = this.#mountView(element, page);
+      if (painted !== undefined) {
+        view.offer(painted.canvas, painted.display);
+      }
     }
     // Another page starts at its top left, rather than where the last one was scrolled to. A new document already does,
     // because closing the last one emptied the viewport.
@@ -1115,13 +1186,19 @@ export class PdfViewerElement extends HTMLElement {
     if (previousPage !== pageNumber) {
       this.#pageChanged(pageNumber);
     }
+    for (const each of fetched) {
+      // Only the page beside can have failed here, and the one asked for then shows alone.
+      if (each.status === "rejected") {
+        this.#emitError("page", each.reason);
+      }
+    }
     await rendered;
   }
 
   /**
-   * Makes a page of the continuous layout the current one once the view has scrolled to it, and resolves once it has
-   * painted. Listeners hear about the page before it finishes painting, so they can replace its regions without
-   * waiting.
+   * Makes a page of the continuous layout the current one once the view has scrolled to it, and resolves once its
+   * spread has painted. Listeners hear about the page before it finishes painting, so they can replace its regions
+   * without waiting.
    */
   async #arriveAt(pageNumber: number, previousPage: number): Promise<void> {
     this.#setCurrentPage(pageNumber);
@@ -1129,7 +1206,7 @@ export class PdfViewerElement extends HTMLElement {
     if (previousPage !== pageNumber) {
       this.#pageChanged(pageNumber);
     }
-    await this.#whenPainted(pageNumber);
+    await this.#whenSpreadPainted();
   }
 
   /**
@@ -1184,7 +1261,7 @@ export class PdfViewerElement extends HTMLElement {
 
   /** A document that can't show its first page has failed and closes. Otherwise the pages already on screen stay. */
   async #onPageFailed(error: unknown): Promise<void> {
-    if (this.#views.size > 0) {
+    if (this.#views.size > 0 || this.#column !== undefined) {
       this.#emitError("page", error);
       return;
     }
@@ -1370,7 +1447,7 @@ export class PdfViewerElement extends HTMLElement {
   /**
    * Unmounts pages farther from the view than `distance`, farthest first, until a canvas of `needed` bytes fits the
    * canvas budget beside the rest. Returns false, unmounting nothing, when it can't fit and its page could be given up,
-   * as a page out of view can. The single-page layout has only its one page, which always gets its canvas.
+   * as a page out of view can. The single-page layout has only the pages it shows, which always get their canvases.
    */
   #makeRoom(pageNumber: number, distance: number, needed: number): boolean {
     const column = this.#column;
@@ -1446,6 +1523,11 @@ export class PdfViewerElement extends HTMLElement {
       return view.painted ? Promise.resolve() : this.#schedulePaint(view);
     }
     return this.#mounting.get(pageNumber)?.done ?? Promise.resolve();
+  }
+
+  /** Resolves once the current page, and the one beside it in a spread, have painted or can't. */
+  async #whenSpreadPainted(): Promise<void> {
+    await Promise.all(this.#spreadWith(this.#pageNumber).map((page) => this.#whenPainted(page)));
   }
 
   /** The page under a point, if it belongs to this viewer. */
@@ -1549,11 +1631,11 @@ export class PdfViewerElement extends HTMLElement {
     this.#controller?.setTool(this.#tool, this.#drawDefaults, this.#readOnly);
   }
 
-  /** Lays the pages out again, and resolves once the current page has painted. */
+  /** Lays the pages out again, and resolves once the current page or spread has painted. */
   async #relayout(): Promise<void> {
     if (this.#applyLayout()) {
       this.#updateMounts();
-      await this.#whenPainted(this.#pageNumber);
+      await this.#whenSpreadPainted();
       // Only once the page shown has painted, since a turn meanwhile replaces it and paints ahead for its own page.
       if (this.#views.get(this.#pageNumber)?.painted) {
         this.#prepareNeighbors();
@@ -1562,8 +1644,8 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * In the single-page layout, fetches the pages before and after the one shown and paints them off screen, as far as
-   * the canvas budget allows, so a turn to either shows at once.
+   * In the single-page layout, fetches the pages or spreads before and after the one shown and paints them off screen,
+   * as far as the canvas budget allows, so a turn to either shows at once.
    */
   #prepareNeighbors(): void {
     const session = this.#session;
@@ -1571,14 +1653,13 @@ export class PdfViewerElement extends HTMLElement {
       this.#ahead.keepOnly([]);
       return;
     }
-    const current = this.#pageNumber;
-    const neighbors = [current - 1, current + 1].filter((pageNumber) => pageNumber >= 1
-      && pageNumber <= session.pageCount);
+    const shown = this.#spreadWith(this.#pageNumber);
+    const neighbors = [shown[0]! - 1, shown.at(-1)! + 1].filter((pageNumber) => pageNumber >= 1
+      && pageNumber <= session.pageCount).flatMap((pageNumber) => this.#spreadWith(pageNumber));
     this.#ahead.keepOnly(neighbors);
     for (const pageNumber of neighbors) {
       this.#ahead.prepare(pageNumber, () => session.getPage(pageNumber), this.ownerDocument, (page) => {
-        const scale = session === this.#session ? this.#resolveScale(session.displaySize(pageNumber, this.#rotation)!)
-          : undefined;
+        const scale = session === this.#session ? this.#resolveScale(this.#sizeToFit(session, pageNumber)) : undefined;
         if (scale === undefined) {
           return undefined;
         }
@@ -1599,9 +1680,7 @@ export class PdfViewerElement extends HTMLElement {
     if (session === undefined || (this.#views.size === 0 && this.#column === undefined)) {
       return false;
     }
-    const size = session.displaySize(this.#pageNumber, this.#rotation)
-      ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
-    const scale = this.#resolveScale(size);
+    const scale = this.#resolveScale(this.#sizeToFit(session, this.#pageNumber));
     if (scale === undefined) {
       // There's no size to fit yet, usually because the viewer is hidden, so the resize observer renders it once there
       // is. Observing again forgets the last size, because hiding and showing within one frame would otherwise look
@@ -1623,13 +1702,23 @@ export class PdfViewerElement extends HTMLElement {
       this.#reportedZoom = `${scale} ${mode}`;
       this.#emit("tb-pdf-zoom-change", { zoom: scale, mode });
     }
-    if (this.#column !== undefined) {
-      const sizes = Array.from({ length: session.pageCount },
-        (_, index) => session.displaySize(index + 1, this.#rotation));
-      this.#column.layout(scale, sizes, session.displaySize(this.#fallbackPage, this.#rotation)!);
+    const resize = () => {
+      if (this.#column !== undefined) {
+        const sizes = Array.from({ length: session.pageCount },
+          (_, index) => session.displaySize(index + 1, this.#rotation));
+        this.#column.layout(scale, sizes, session.displaySize(this.#fallbackPage, this.#rotation)!);
+      }
+      for (const view of this.#views.values()) {
+        view.show(this.#display(view, scale));
+      }
+    };
+    const current = this.#column?.pageElement(this.#pageNumber) ?? this.#views.get(this.#pageNumber)?.element;
+    if (current !== undefined && this.#paired(session)) {
+      keepAcross(this.#viewport!, current, resize);
+    } else {
+      resize();
     }
     for (const view of this.#views.values()) {
-      view.show(this.#display(view, scale));
       if (!view.painted) {
         void this.#schedulePaint(view);
       }
@@ -1637,14 +1726,31 @@ export class PdfViewerElement extends HTMLElement {
     return true;
   }
 
-  /** Returns undefined if the page should fit a size the viewer doesn't have yet, which usually means it's hidden. */
+  /**
+   * The size at zoom 1 that a fit zoom fits for a page: its own, or its spread's. One with no page beside it counts as
+   * half a spread, so a cover is as big as the pages after it.
+   */
+  #sizeToFit(session: DocumentSession, pageNumber: number): Size {
+    const own = session.displaySize(pageNumber, this.#rotation)
+      ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
+    if (!this.#paired(session)) {
+      return own;
+    }
+    const other = this.#spreadWith(pageNumber).find((each) => each !== pageNumber);
+    const beside = other === undefined ? own : session.displaySize(other, this.#rotation) ?? own;
+    return { width: own.width + beside.width, height: Math.max(own.height, beside.height) };
+  }
+
+  /** Returns undefined if the pages should fit a size the viewer doesn't have yet, which usually means it's hidden. */
   #resolveScale(pageSize: Size): number | undefined {
     if (typeof this.#zoom === "number") {
       return this.#zoom;
     }
     const viewport = this.#viewport!;
     const style = getComputedStyle(viewport);
-    const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const spread = viewport.querySelector(".tb-pdf-spread");
+    const gap = spread === null ? 0 : parseFloat(getComputedStyle(spread).columnGap);
+    const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - gap;
     const height = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     if (width <= 0 || (this.#zoom === "fit-page" && height <= 0)) {
       return undefined;
@@ -1655,8 +1761,15 @@ export class PdfViewerElement extends HTMLElement {
   #onResize(): void {
     // While the viewer was hidden, the color probe ran no transition.
     this.#updateColors();
-    // Hiding the viewer resets its scrolling, so the column notes it's out of place, to go back once it's shown.
+    // Hiding the viewer resets its scrolling, so the column notes it's out of place, to go back once it's shown. The
+    // single-page layout only goes back to the current page of the pair.
     this.#column?.place();
+    const hidden = this.#viewport!.clientWidth === 0;
+    const current = this.#views.get(this.#pageNumber)?.element;
+    if (this.#hidden && !hidden && this.#column === undefined && current !== undefined) {
+      scrollAcrossTo(this.#viewport!, current);
+    }
+    this.#hidden = hidden;
     if (typeof this.#zoom !== "number") {
       void this.#relayout();
     } else {
@@ -1710,9 +1823,11 @@ export class PdfViewerElement extends HTMLElement {
     }
     column.remember();
     const inView = column.pagesInView();
-    if (inView.length > 0 && !inView.some(({ page, whole }) => page === this.#pageNumber && whole)) {
+    const current = inView.find(({ page }) => page === this.#pageNumber);
+    if (inView.length > 0 && !current?.whole) {
       const most = inView.reduce((first, other) => other.visibleHeight > first.visibleHeight ? other : first);
-      if (most.page !== this.#pageNumber) {
+      // The pages of a spread often take up equal room, so the current one stays unless another takes up more.
+      if (most.visibleHeight > (current?.visibleHeight ?? -1)) {
         this.#setCurrentPage(most.page, true);
         this.#pageChanged(most.page, announceLater);
       }
@@ -1912,7 +2027,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#highlightMatches();
     const match = search.current;
     if (match !== undefined) {
-      if (!this.#views.has(match.page)) {
+      if (this.#needsTurnTo(match.page)) {
         await this.goToPage(match.page);
       }
       if (search === this.#search) {
@@ -2011,6 +2126,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#scale = undefined;
     this.#reportedZoom = undefined;
     delete this.dataset.pageCount;
+    delete this.dataset.readingDirection;
     delete this.dataset.currentPage;
     delete this.dataset.zoom;
     await closing?.destroy();

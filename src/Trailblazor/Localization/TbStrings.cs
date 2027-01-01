@@ -1232,6 +1232,19 @@ public static class TbStrings
     /// <summary>"Rotate clockwise": names a PDF viewer's button that turns the pages clockwise.</summary>
     public const string PdfViewerRotate = "PdfViewer.Rotate";
 
+    /// <summary>"Page view": names a PDF viewer's button whose menu chooses how many pages show side by side.</summary>
+    public const string PdfViewerPageView = "PdfViewer.PageView";
+
+    /// <summary>"One page": the PDF viewer's page view that shows one page across.</summary>
+    public const string PdfViewerOnePage = "PdfViewer.OnePage";
+
+    /// <summary>"Two pages": the PDF viewer's page view that shows pages 1 and 2 side by side, then 3 and 4.</summary>
+    public const string PdfViewerTwoPages = "PdfViewer.TwoPages";
+
+    /// <summary>"Two pages, separate cover": the PDF viewer's page view that shows page 1 alone, then pages 2 and 3
+    /// side by side.</summary>
+    public const string PdfViewerTwoPagesWithCover = "PdfViewer.TwoPagesWithCover";
+
     /// <summary>"Dark pages": names a PDF viewer's button that shows the pages as light text on dark paper.</summary>
     public const string PdfViewerDarkPages = "PdfViewer.DarkPages";
 
@@ -3793,6 +3806,10 @@ public static class TbStrings
         [PdfViewerFitWidth] = "Fit width",
         [PdfViewerFitPage] = "Fit page",
         [PdfViewerRotate] = "Rotate clockwise",
+        [PdfViewerPageView] = "Page view",
+        [PdfViewerOnePage] = "One page",
+        [PdfViewerTwoPages] = "Two pages",
+        [PdfViewerTwoPagesWithCover] = "Two pages, separate cover",
         [PdfViewerDarkPages] = "Dark pages",
         [PdfViewerOpenDocument] = "Open the PDF",
         [PdfViewerRegions] = "Regions on page {0}",

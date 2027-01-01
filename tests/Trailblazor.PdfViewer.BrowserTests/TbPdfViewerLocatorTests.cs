@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Playwright;
 using Trailblazor.PdfViewer.Testing.Playwright;
+using Trailblazor.Testing.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace Trailblazor.PdfViewer.BrowserTests;
@@ -335,6 +336,21 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
 
         await Expect(_viewer.Host).ToHaveAttributeAsync("data-current-page", "3");
         await Expect(_viewer.Page(3)).ToHaveAttributeAsync("data-mounted", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToPageAsync_ShouldStopAtThePagesPair_WhenTheUserChoseTwoPages(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("thousand-pages", headless: false);
+        await _page.Tb().Menu("Page view").ChooseAsync("Two pages");
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-spread", "pairs");
+
+        await _viewer.ScrollToPageAsync(6);
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-current-page", "5");
+        await _page.Tb().Button("Next page").ClickAsync();
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-current-page", "7");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

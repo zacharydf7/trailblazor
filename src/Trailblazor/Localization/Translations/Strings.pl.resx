@@ -1259,6 +1259,18 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Obróć w prawo</value>
   </data>
+  <data name="PdfViewer.PageView" xml:space="preserve">
+    <value>Widok stron</value>
+  </data>
+  <data name="PdfViewer.OnePage" xml:space="preserve">
+    <value>Jedna strona</value>
+  </data>
+  <data name="PdfViewer.TwoPages" xml:space="preserve">
+    <value>Dwie strony</value>
+  </data>
+  <data name="PdfViewer.TwoPagesWithCover" xml:space="preserve">
+    <value>Dwie strony, osobna okładka</value>
+  </data>
   <data name="PdfViewer.DarkPages" xml:space="preserve">
     <value>Ciemne strony</value>
   </data>

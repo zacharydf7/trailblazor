@@ -1106,6 +1106,18 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>時計回りに回転</value>
   </data>
+  <data name="PdfViewer.PageView" xml:space="preserve">
+    <value>ページ表示</value>
+  </data>
+  <data name="PdfViewer.OnePage" xml:space="preserve">
+    <value>1 ページ</value>
+  </data>
+  <data name="PdfViewer.TwoPages" xml:space="preserve">
+    <value>2 ページ</value>
+  </data>
+  <data name="PdfViewer.TwoPagesWithCover" xml:space="preserve">
+    <value>2 ページ (表紙は単独)</value>
+  </data>
   <data name="PdfViewer.DarkPages" xml:space="preserve">
     <value>ダークページ</value>
   </data>
