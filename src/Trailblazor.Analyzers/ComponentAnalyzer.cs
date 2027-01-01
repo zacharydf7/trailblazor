@@ -123,7 +123,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
-        Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection, Rules.QuotesEndEarly);
+        Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection, Rules.QuotesEndEarly,
+        Rules.KeysKeptByTheBrowser, Rules.ClashingKeys);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -528,7 +529,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    // Repeats the hotkey's own check of keys written as text. Splatted attributes may hold AllowCharacterKey.
+    // Repeats the hotkey's own check of keys written as text, and then looks for keys that aren't the page's to use.
+    // Splatted attributes may hold AllowCharacterKey.
     private static void CheckHotkeyKeys(OperationAnalysisContext context, ComponentUsage usage,
         INamedTypeSymbol? hotkey)
     {
@@ -548,6 +550,17 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         if (problem is not null)
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.HotkeyKeys, keys.Location, text, problem));
+            return;
+        }
+
+        foreach (var chord in HotkeyKeys.KeptByTheBrowser(text))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.KeysKeptByTheBrowser, keys.Location, chord));
+        }
+
+        foreach (var (chord, reason) in HotkeyKeys.Clashes(text))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.ClashingKeys, keys.Location, chord, reason));
         }
     }
 

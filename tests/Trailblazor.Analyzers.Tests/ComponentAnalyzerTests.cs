@@ -1697,7 +1697,7 @@ public class ComponentAnalyzerTests
     [InlineData("Space", "are a key people type, with no Mod, Ctrl, Alt or Meta. Set AllowCharacterKey, and let " +
         "people turn the hotkey off.")]
     [InlineData("Mod+S", "")]
-    [InlineData("ctrl + shift + p", "")]
+    [InlineData("ctrl + shift + s", "")]
     [InlineData("Escape", "")]
     [InlineData("Shift+Enter", "")]
     [InlineData("F2", "")]
@@ -1714,6 +1714,57 @@ public class ComponentAnalyzerTests
             diagnostics.Select(item => item.GetMessage()));
         Assert.All(diagnostics, diagnostic => Assert.Equal("TB014", diagnostic.Id));
     }
+
+    [Theory]
+    [InlineData("Mod+T", "Mod+T")]
+    [InlineData("ctrl + shift + n", "ctrl+shift+n")]
+    [InlineData("Meta+W", "Meta+W")]
+    [InlineData("Meta+Shift+N", "Meta+Shift+N")]
+    [InlineData("Ctrl+Tab", "Ctrl+Tab")]
+    [InlineData("Shift+Ctrl+Tab", "Shift+Ctrl+Tab")]
+    [InlineData("Ctrl+PageDown", "Ctrl+PageDown")]
+    [InlineData("Alt+F4 Ctrl+F4", "Alt+F4", "Ctrl+F4")]
+    [InlineData("Mod+S Mod+W Alt+Shift+W Mod+N", "Mod+W", "Mod+N")]
+    public async Task ComponentAnalyzer_ShouldReportEachAlternateOfAHotkey_WhenTheBrowserKeepsIt(string keys,
+        params string[] kept)
+    {
+        var diagnostics = await RunAsync(Hotkey(keys));
+
+        Assert.Equal(kept.Select(chord => $"TbHotkey's \"{chord}\" never fires in a Chrome or Edge tab, since the "
+            + "browser uses it to open, close or switch tabs or windows. Choose other keys."),
+            diagnostics.Select(item => item.GetMessage()));
+        Assert.All(diagnostics, diagnostic => Assert.Equal("TB021", diagnostic.Id));
+    }
+
+    [Theory]
+    [InlineData("Ctrl+Alt+E", "Ctrl+Alt is the same as AltGr, which types characters on many keyboards")]
+    [InlineData("Shift+Alt+Mod+2", "Ctrl+Alt is the same as AltGr, which types characters on many keyboards")]
+    [InlineData("Ctrl+Alt+Plus", "Ctrl+Alt is the same as AltGr, which types characters on many keyboards")]
+    [InlineData("Ctrl+Alt+ArrowDown", "screen readers such as NVDA move through tables with it")]
+    [InlineData("Ctrl+Alt+PageUp", "screen readers such as NVDA move through tables with it")]
+    [InlineData("Ctrl+Alt+Space", "on a Mac, the VoiceOver screen reader starts its own commands with Ctrl+Alt")]
+    [InlineData("Insert", "the NVDA and JAWS screen readers start their own commands with Insert")]
+    [InlineData("Mod+Shift+P", "Firefox opens a private window with it")]
+    public async Task ComponentAnalyzer_ShouldSuggestOtherKeys_WhenAHotkeysKeysDoNotWorkForEveryone(string keys,
+        string reason)
+    {
+        var diagnostic = Assert.Single(await RunAsync(Hotkey(keys)));
+
+        Assert.Equal($"TbHotkey's \"{keys}\" doesn't work for everyone: {reason}", diagnostic.GetMessage());
+        Assert.Equal(("TB022", DiagnosticSeverity.Info), (diagnostic.Id, diagnostic.Severity));
+    }
+
+    [Theory]
+    [InlineData("Alt+Shift+N Alt+W Mod+Alt+F2 Mod+P Shift+F4")]
+    [InlineData("Mod+Enter ArrowDown Ctrl+ArrowDown Alt+ArrowDown PageDown Shift+PageDown")]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAHotkeysKeysAreThePagesToUse(string keys) =>
+        Assert.Empty(await RunAsync(Hotkey(keys)));
+
+    private static string Hotkey(string keys) => $$"""
+        __builder.OpenComponent<TbHotkey>(0);
+        __builder.AddComponentParameter(1, "Keys", "{{keys}}");
+        __builder.CloseComponent();
+        """;
 
     [Theory]
     [InlineData("""__builder.AddComponentParameter(2, "AllowCharacterKey", true);""")]

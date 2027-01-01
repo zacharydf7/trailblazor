@@ -22,6 +22,7 @@
 <TbButton hx-get="/trails">Go</TbButton>
 <TbButton OnClick="() => Pick("files")">Files</TbButton>
 <button @onclick="() => Pick("files")">Files</button>
+<TbHotkey Keys="Mod+T" />
 
 @code {
     private string? _trail;

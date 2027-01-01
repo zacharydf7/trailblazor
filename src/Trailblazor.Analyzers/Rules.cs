@@ -153,4 +153,21 @@ internal static class Rules
         "the constructors and properties reflection needs, so the items are lost and loaded a second time. It's " +
         "reported only in a project whose trim analysis is on, as in an app published with AOT or a WebAssembly app " +
         "that sets SuppressTrimAnalysisWarnings to false.", Guide + "tb019");
+
+    public static readonly DiagnosticDescriptor KeysKeptByTheBrowser = new("TB021",
+        "A hotkey's keys belong to the browser", "TbHotkey's \"{0}\" never fires in a Chrome or Edge tab, since " +
+        "the browser uses it to open, close or switch tabs or windows. Choose other keys.", Usage,
+        DiagnosticSeverity.Warning, isEnabledByDefault: true, "Browsers keep a few keys for themselves, whatever a " +
+        "page does with them. Chrome and Edge keep Ctrl (or Command) with N, T or W, with or without Shift; Ctrl " +
+        "with Tab, with or without Shift; Ctrl with Page Up, Page Down or F4; and Alt+F4. Firefox keeps some of " +
+        "them, such as Ctrl+N, Ctrl+T and Ctrl+W. In Chrome and Edge, a hotkey on them works only in full screen or " +
+        "in an installed app, which has a window of its own.", Guide + "tb021");
+
+    public static readonly DiagnosticDescriptor ClashingKeys = new("TB022", "A hotkey's keys don't work for everyone",
+        "TbHotkey's \"{0}\" doesn't work for everyone: {1}", Usage, DiagnosticSeverity.Info, isEnabledByDefault: true,
+        "Some keys reach the page on most computers but do something else for some people. Ctrl+Alt is the same as " +
+        "AltGr, which types characters such as € and @ on many keyboards. Screen readers such as NVDA move through " +
+        "tables with Ctrl+Alt and an arrow key, Home, End, Page Up or Page Down, and NVDA and JAWS start their own " +
+        "commands with Insert. On a Mac, VoiceOver starts its own with Ctrl+Alt (Control and Option). Firefox opens " +
+        "a private window with Ctrl+Shift+P.", Guide + "tb022");
 }

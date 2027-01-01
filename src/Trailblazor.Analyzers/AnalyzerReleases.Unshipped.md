@@ -25,3 +25,5 @@ TB017 | Usage | Warning | A parameter was renamed
 TB018 | Usage | Warning | An attribute isn't a parameter or an HTML attribute
 TB019 | Usage | Warning | A PrerenderKey has no PrerenderJson in a trimmed app
 TB020 | Usage | Warning | An attribute's quotes end early
+TB021 | Usage | Warning | A hotkey's keys belong to the browser
+TB022 | Usage | Info | A hotkey's keys don't work for everyone

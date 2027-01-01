@@ -186,7 +186,7 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase, IDisposab
         {
             throw new InvalidOperationException($"{nameof(TbCommandPalette<TItem>)} can't read the shortcut "
                 + $"\"{Shortcut}\": end it with one key, after any of Mod, Ctrl, Alt, Shift and Meta, as in "
-                + "\"Mod+K\" or \"Ctrl+Shift+P\".");
+                + "\"Mod+K\" or \"Alt+Shift+P\".");
         }
 
         if (Open != _openParameter)

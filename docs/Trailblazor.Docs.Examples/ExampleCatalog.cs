@@ -20066,8 +20066,10 @@ public static class ExampleCatalog
             [
                 "Let people turn character key hotkeys off, such as with a setting bound to `Disabled` or to the "
                     + "help's `Keys` (WCAG 2.1.4).",
-                "Keep clear of keys the browser, the operating system or screen readers use, such as Ctrl+T, Alt+F4 "
-                    + "or Insert.",
+                "Keep clear of keys the browser, the operating system or a screen reader uses, such as Ctrl+T, Alt+F4 "
+                    + "or Insert. For keys written as text in markup, [TB021](guides/analyzers#tb021) warns about "
+                    + "those Chrome and Edge never let a page use, and [TB022](guides/analyzers#tb022) points out "
+                    + "those some people need for something else.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =

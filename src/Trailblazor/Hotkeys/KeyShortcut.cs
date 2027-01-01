@@ -22,7 +22,7 @@ internal static class KeyShortcut
         var unread = chords.Count == 0 ? keys : chords.FirstOrDefault(chord => !IsValid(chord));
         return unread is null ? chords : throw new InvalidOperationException($"{component} can't read the keys "
             + $"\"{unread}\": end each alternate with one key, after any of Mod, Ctrl, Alt, Shift and Meta, as in "
-            + "\"Mod+S\" or \"Ctrl+Shift+P\", and separate alternates with spaces, as in \"E Ctrl+E\".");
+            + "\"Mod+S\" or \"Alt+Shift+P\", and separate alternates with spaces, as in \"E Ctrl+E\".");
     }
 
     public static void Check(string? shortcut, string component)

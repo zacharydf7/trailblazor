@@ -291,6 +291,52 @@
                             the attribute, as in <code>OnClick='() =&gt; Pick("files")'</code>.
                         </td>
                     </tr>
+                    <tr id="tb021">
+                        <th scope="row">TB021</th>
+                        <td>
+                            A <code>TbHotkey</code> has keys Chrome and Edge keep for themselves, so it never fires in
+                            one of their tabs:
+                            <ul>
+                                <li>Mod, Ctrl or Meta with N, T or W, with or without Shift.</li>
+                                <li>Mod or Ctrl with Tab, with or without Shift.</li>
+                                <li>Mod or Ctrl with PageUp, PageDown or F4.</li>
+                                <li>Alt+F4.</li>
+                            </ul>
+                            Firefox keeps some of them, such as Ctrl+N, Ctrl+T and Ctrl+W.
+                        </td>
+                        <td>
+                            Choose other keys, such as Alt+Shift with a letter. An app that people use only in full
+                            screen, or installed in a window of its own, gets these keys in Chrome and Edge and can
+                            turn the rule off.
+                        </td>
+                    </tr>
+                    <tr id="tb022">
+                        <th scope="row">TB022</th>
+                        <td>
+                            A suggestion, not a warning: a <code>TbHotkey</code> has keys that do something else for
+                            some people.
+                            <ul>
+                                <li>
+                                    Ctrl+Alt with a letter, digit or symbol: it's the same as AltGr, which types
+                                    characters such as € and @@ on many keyboards.
+                                </li>
+                                <li>
+                                    Ctrl+Alt with an arrow key, Home, End, PageUp or PageDown: screen readers such as
+                                    NVDA move through tables with it.
+                                </li>
+                                <li>
+                                    Ctrl+Alt with any other key: on a Mac, the VoiceOver screen reader starts its own
+                                    commands with it. Mod+Alt is fine there, since Mod is ⌘.
+                                </li>
+                                <li>Insert: the NVDA and JAWS screen readers start their own commands with it.</li>
+                                <li>Ctrl+Shift+P: Firefox opens a private window with it.</li>
+                            </ul>
+                        </td>
+                        <td>
+                            Choose other keys, or let people change them. Keep the hotkey if the people who use the app
+                            don't need those keys.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -416,10 +462,10 @@
                 with <code>@@attributes</code> may get its <code>Height</code> from them, so it isn't asked for one.
             </li>
             <li>
-                TB014 checks only <code>Keys</code> written as text, such as <code>Keys="Mod+S"</code>. Keys held in a
-                variable are checked by the hotkey as it renders. A hotkey given attributes spread with
-                <code>@@attributes</code> may get <code>AllowCharacterKey</code> from them, so a key people type isn't
-                reported.
+                TB014, TB021 and TB022 check only <code>Keys</code> written as text, such as <code>Keys="Mod+S"</code>.
+                For keys held in a variable, the hotkey throws as it renders for what TB014 would report, and nothing
+                reports what TB021 and TB022 would. A hotkey given attributes spread with <code>@@attributes</code> may
+                get <code>AllowCharacterKey</code> from them, so TB014 doesn't report a key people type.
             </li>
             <li>
                 TB016 treats these as constant names, since each has a few names known when the app builds: a constant,
@@ -450,8 +496,8 @@
             The rules are warnings, or errors in a project that treats warnings as errors. To turn one off for a whole
             project, list it in <code>NoWarn</code>. A <code>#pragma warning disable</code> in a page doesn't silence a
             warning on a component with no parameters set in its markup, because that warning is reported at the
-            component's tag. TB011 and TB012 are suggestions: they show in the editor and don't fail a build, even
-            one that treats warnings as errors. They are turned off the same way.
+            component's tag. TB011, TB012 and TB022 are suggestions: they show in the editor and don't fail a
+            build, even one that treats warnings as errors. They are turned off the same way.
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@NoWarn" />
         <TbText>
