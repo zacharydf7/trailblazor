@@ -216,6 +216,7 @@ they run by version. The docs site's Upgrading page is built from both.
 - A page-wide `TbHotkey` on Enter or Space now leaves the key to a focused button, link or other control that the key presses. To have the hotkey take it, set `AllowEditingKey`. Enter on a `TbKanban` card's body no longer runs a hotkey too.
 - The analyzer has two new rules for a `TbHotkey`'s keys written as text. TB021, a warning, reports keys Chrome and Edge keep for their tabs and windows, such as Mod+T, since the hotkey never fires there. TB022, a suggestion, points out keys that do something else for some people, such as Ctrl+Alt with a letter, which types a character on many keyboards.
 - A number written as an option's value now fits a group or list of any number type that holds it exactly, so `Value="5"` works in a `TbSelect` bound to a `decimal`. This covers `TbOption`, `TbRadio`, `TbCheckboxItem`, `TbMenuRadioItem` and `TbToggleItem`, which used to throw and which the analyzer's TB007 warned about.
+- `ScrollToAsync` with `focus` on a `TbTreeView` or `TbVirtualList` no longer takes focus from a control the user went on to while the component's script, or the list's item, was still loading. It still scrolls.
 
 #### 2027-01-03
 

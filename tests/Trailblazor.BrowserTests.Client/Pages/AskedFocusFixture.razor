@@ -1,0 +1,84 @@
+@page "/asked-focus"
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+@* Focus that the app asks for on a row or an item, which comes only once a script or the item itself has loaded. *@
+<h1 tabindex="-1">Places and posts</h1>
+<TbTextField TValue="string" Label="Notes" />
+@* A plain button, since this one is pressed twice and a TbButton is busy while its ask runs. *@
+<button @onclick="@(() => AskAsync(() => _tree!.ScrollToAsync("South", focus: true)))">Go to South</button>
+<TbButton OnClick="@(() => AskAsync(() => _posts!.ScrollToAsync(3, focus: true)))">Go to Post 4</TbButton>
+<TbButton OnClick="@(() => AskAsync(() => _entries!.ScrollToAsync(200, focus: true)))">Go to Entry 201</TbButton>
+<TbButton OnClick="() => _loaded.TrySetResult()">Load entries</TbButton>
+<TbMenu Label="Options">
+    <TbMenuItem>Print</TbMenuItem>
+</TbMenu>
+<iframe title="Map" srcdoc="<input aria-label='Search the map'>"></iframe>
+<TbButton OnClick="() => _open = true">Find an entry</TbButton>
+<TbDialog @bind-Open="_open" Title="Find an entry">
+    <TbButton OnClick="ChooseAsync">Choose Entry 201</TbButton>
+</TbDialog>
+<output aria-label="Ask">@_status</output>
+
+<TbTreeView @ref="_tree" TItem="string" TKey="string" AriaLabel="Places" Items="Places" KeySelector="place => place" />
+<TbVirtualList @ref="_posts" TItem="string" AriaLabel="Posts" Items="Posts" Height="10rem" ItemLabel="@(post => post)">
+    <TbText>@context</TbText>
+    <input aria-label="@($"Reply to {context}")" />
+</TbVirtualList>
+<TbVirtualList @ref="_entries" TItem="string" AriaLabel="Entries" ItemsProvider="LoadAsync" Height="10rem"
+               ItemLabel="@(entry => entry)">
+    <TbText>@context</TbText>
+</TbVirtualList>
+
+@code {
+    private static readonly string[] Places = ["North", "South"];
+    private static readonly string[] Posts = [.. Enumerable.Range(1, 50).Select(number => $"Post {number}")];
+
+    private readonly TaskCompletionSource _loaded = new();
+    private TbTreeView<string, string>? _tree;
+    private TbVirtualList<string>? _posts;
+    private TbVirtualList<string>? _entries;
+    private bool _open;
+    private int _asked;
+    private int _ended;
+    private string _status = "None";
+
+    [Inject]
+    private IBrowserService Browser { get; set; } = null!;
+
+    private async Task AskAsync(Func<Task> scroll)
+    {
+        var scrolled = scroll();
+        // The ask reaches the browser in a render and two calls, so after more calls than that, it's there.
+        for (var calls = 0; calls < 5; calls++)
+        {
+            await Browser.GetViewportAsync();
+        }
+
+        _status = $"Asked {++_asked}";
+        StateHasChanged();
+        await scrolled;
+        _status = $"Ended {++_ended}";
+    }
+
+    // The entries load once the dialog has closed and given focus back to the button that opened it.
+    private async Task ChooseAsync()
+    {
+        _open = false;
+        var scroll = _entries!.ScrollToAsync(200, focus: true);
+        await AskAsync(() => Task.CompletedTask);
+        _loaded.TrySetResult();
+        await scroll;
+    }
+
+    // Only the first entries load at once; the others wait for the Load entries button or a choice in the dialog.
+    private async ValueTask<ItemsProviderResult<string>> LoadAsync(ItemsProviderRequest request)
+    {
+        if (request.StartIndex > 0)
+        {
+            await _loaded.Task.WaitAsync(request.CancellationToken);
+        }
+
+        return new(Enumerable.Range(request.StartIndex + 1, Math.Min(request.Count, 300 - request.StartIndex))
+            .Select(number => $"Entry {number}"), 300);
+    }
+}

@@ -801,15 +801,21 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     {
         try
         {
-            // The rows take keys only once the tree's script has loaded, so focus waits for it, unless another row is
-            // chosen meanwhile.
+            // The rows take keys only once the tree's script has loaded, so focus waits for it. It then stays where it
+            // is if another row was chosen, or the user went on to another control, meanwhile.
             var script = Modules.ImportAsync("./_content/Trailblazor/tree-view.js");
-            var waits = !script.IsCompleted;
-            await script;
-            var movedOn = waits && !key.Equals(KeyOfId(_focusId));
-            if (!_disposed && !movedOn && DrawnRow(key) is { } row)
+            if (script.IsCompleted && DrawnRow(key) is { } row)
             {
                 await row.FocusAsync();
+            }
+            else if (!script.IsCompleted)
+            {
+                await FocusScope.RememberFocusAsync(Modules, _tree);
+                await script;
+                if (!_disposed && key.Equals(KeyOfId(_focusId)) && DrawnRow(key) is { } waiting)
+                {
+                    await FocusScope.FocusUnlessMovedAsync(Modules, _tree, waiting);
+                }
             }
         }
         finally
@@ -967,7 +973,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     /// <summary>Opens the rows the row with this key sits in, and scrolls it into view, focusing it if asked. On
-    /// a slow connection, the row gets focus only once the tree's script has loaded and it takes keys.</summary>
+    /// a slow connection, the row gets focus only once the tree's script has loaded and it takes keys, and not if the
+    /// user has gone on to another control by then.</summary>
     public async Task ScrollToAsync(TKey key, bool focus = false)
     {
         if (!_nodes.TryGetValue(key, out var node))

@@ -1,4 +1,4 @@
-import { focusForLastInput, focusIsAround, focusOrigin } from './pointer-origin.js';
+import { focusForLastInput, focusIsAround, focusOrigin, userActions } from './pointer-origin.js';
 import { keepHandle } from './handles.js';
 import { viewOf } from './pages.js';
 
@@ -211,6 +211,39 @@ export function focusWentElsewhere(popover, openedFrom) {
     const page = popover.ownerDocument;
     const active = page.activeElement;
     return active !== null && active !== page.body && !popover.contains(active) && active !== openedFrom;
+}
+
+// What had focus when .NET asked a component to take it, kept while the component's own script loads.
+const asks = new WeakMap();
+const askNow = root => ({ from: root.ownerDocument.activeElement, actions: userActions() });
+export function rememberFocus(root) {
+    // Blazor passes null for an element that was removed before this call arrived.
+    if (root) {
+        asks.set(root, askNow(root));
+    }
+}
+
+// The ask rememberFocus kept, which is good for one call, or else one made now.
+export function takeAsk(root) {
+    const ask = asks.get(root) ?? askNow(root);
+    asks.delete(root);
+    return ask;
+}
+
+// Focuses the target inside root, unless the user has gone on to another control since the ask. Without a press, a key
+// or a click, it was the page that moved focus, such as to its heading after a navigation or back to what opened a
+// dialog. What the user does in an iframe isn't seen here, so focus on one counts as theirs. A move that a screen
+// reader makes without any event can't be told from the page's own.
+export function focusUnlessMoved(root, target, ask = asks.get(root)) {
+    if (!target) {
+        return;
+    }
+
+    const active = root.ownerDocument.activeElement;
+    const acted = userActions() !== ask.actions || active?.localName === 'iframe';
+    if (!acted || active === ask.from || focusIsAround(root)) {
+        target.focus();
+    }
 }
 
 // What keeps the focus while a popup that has just opened waits for its content. A click on the button in Safari leaves

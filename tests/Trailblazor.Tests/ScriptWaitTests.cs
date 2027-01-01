@@ -62,12 +62,13 @@ public class ScriptWaitTests : BunitContext
         var arrival = new TaskCompletionSource();
         var cut = RenderTreeWithAScriptHeld("tree-view.js", arrival.Task);
         var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South", focus: true));
-        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        JSInterop.VerifyInvoke("rememberFocus");
+        VerifyNoFocus();
 
         arrival.SetResult();
 
         await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
-        JSInterop.VerifyFocusAsyncInvoke();
+        JSInterop.VerifyInvoke("focusUnlessMoved");
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public class ScriptWaitTests : BunitContext
         await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
         arrival.SetResult();
         await cut.InvokeAsync(() => { });
-        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        VerifyNoFocus();
     }
 
     [Fact]
@@ -96,7 +97,7 @@ public class ScriptWaitTests : BunitContext
         arrival.SetResult();
 
         await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
-        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        VerifyNoFocus();
     }
 
     [Fact]
@@ -129,6 +130,36 @@ public class ScriptWaitTests : BunitContext
         Assert.False(scroll.IsCompleted);
         arrival.SetResult();
         await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task VirtualList_ShouldNotScroll_WhenItIsDisposedWhileTheBrowserNotesTheFocus()
+    {
+        var arrival = new TaskCompletionSource();
+        var handle = JSInterop.SetupModule("./_content/Trailblazor/virtual-list.js")
+            .SetupModule("createVirtualList", _ => true);
+        handle.Mode = JSRuntimeMode.Loose;
+        var opening = handle.SetupVoid("scrollToIndex", call => (int)call.Arguments[0]! == 1);
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "focus-scope.js", arrival.Task));
+        var cut = Render<TbVirtualList<string>>(parameters => parameters.Add(list => list.AriaLabel, "Places")
+            .Add(list => list.Items, ["North", "South", "East"]).Add(list => list.InitialIndex, 1)
+            .Add(list => list.ChildContent, place => place));
+        cut.WaitForAssertion(() => Assert.Single(opening.Invocations));
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync(2, focus: true));
+        opening.SetVoidResult();
+
+        await cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+        arrival.SetResult();
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+        await cut.InvokeAsync(() => { });
+        Assert.Single(handle.Invocations["scrollToIndex"]);
+    }
+
+    private void VerifyNoFocus()
+    {
+        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        JSInterop.VerifyNotInvoke("focusUnlessMoved");
     }
 
     private IRenderedComponent<TbTreeView<string, string>> RenderTreeWithAScriptHeld(string script, Task arrival)

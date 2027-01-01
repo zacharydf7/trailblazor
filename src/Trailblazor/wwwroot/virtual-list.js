@@ -1,4 +1,4 @@
-import { focusBeyond } from './focus-scope.js';
+import { focusBeyond, focusUnlessMoved, takeAsk } from './focus-scope.js';
 import { typedInSelector } from './pointer-origin.js';
 import { keepHandle } from './handles.js';
 
@@ -76,6 +76,8 @@ export function createVirtualList(feed) {
     // Virtualize draws only the items near the view, so the list scrolls from the nearest drawn place toward a far item
     // by its estimated distance, until Virtualize draws it.
     async function scrollToIndex(index, focus, atTop = false) {
+        // The scroll to InitialIndex runs before a waiting ScrollToAsync, so it leaves the ask kept for that call.
+        const ask = atTop ? null : takeAsk(feed);
         // A provider's list has no count until the provider first answers, so a list opening at an item waits for it.
         // An answer with no items draws the empty content instead, and a failed load its message.
         const answered = () => room() > 0
@@ -116,8 +118,10 @@ export function createVirtualList(feed) {
             target.scrollIntoView({ block: 'nearest' });
         }
         if (focus) {
+            focusUnlessMoved(feed, target, ask);
+            // Focus that stays on another item is where the keys move on from.
+            current = Number(itemOf(feed.ownerDocument.activeElement)?.dataset.index ?? index);
             holdTabStop();
-            target.focus();
         }
     }
 

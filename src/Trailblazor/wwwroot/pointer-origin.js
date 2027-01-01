@@ -3,15 +3,26 @@
 const pressableSelector = 'a[href], button, input, select, textarea, [tabindex]';
 let lastPressed = null;
 let pointerLast = false;
+let actions = 0;
 
 document.addEventListener('pointerdown', event => {
+    actions++;
     lastPressed = /** @type {Element} */ (event.target).closest?.(pressableSelector) ?? null;
     pointerLast = true;
 }, { capture: true });
 
 document.addEventListener('keydown', () => {
+    actions++;
     pointerLast = false;
 }, { capture: true });
+
+// A screen reader can click without a press or a key.
+document.addEventListener('click', () => {
+    actions++;
+}, { capture: true });
+
+// Counts presses, keys and clicks, so a caller that compares two counts knows whether the user did anything in between.
+export const userActions = () => actions;
 
 // Controls that take text.
 export const typedInSelector = 'textarea, [contenteditable]:not([contenteditable="false"]), '

@@ -21,6 +21,15 @@ internal sealed class FocusScope : IAsyncDisposable
         return handle is null ? null : new FocusScope(handle);
     }
 
+    // Notes what has focus as the app asks a component to take it, for FocusUnlessMovedAsync once its script loads.
+    public static async Task RememberFocusAsync(JsModuleLoader modules, ElementReference root) =>
+        await (await modules.ImportAsync(ModulePath)).InvokeVoidAsync("rememberFocus", root);
+
+    // Focuses the target, unless the user has gone on to another control since RememberFocusAsync was called.
+    public static async Task FocusUnlessMovedAsync(JsModuleLoader modules, ElementReference root,
+        ElementReference target) =>
+        await (await modules.ImportAsync(ModulePath)).InvokeVoidAsync("focusUnlessMoved", root, target);
+
     public ValueTask FocusMarkedIfUnmovedAsync() => _handle.InvokeVoidAsync("focusMarkedIfUnmoved");
 
     public ValueTask SetTrappedAsync(bool trapped) => _handle.InvokeVoidAsync("setTrapped", trapped);

@@ -31,8 +31,9 @@ public partial class TbVirtualList<TItem>
     private bool _disposed;
     // The items Virtualize was last given, some of which can stay in view when the next ones fail to load.
     private Exception? _failure;
-    // A ScrollToAsync call made before the script attached, run once it has, and the task its callers wait on.
-    private (int Index, bool Focus)? _waitingScroll;
+    // A ScrollToAsync call made before the script attached, which waits for it and for Noted, the browser's record of
+    // what had focus at the call. Its callers wait on _scrolled.
+    private (int Index, bool Focus, Task Noted)? _waitingScroll;
     private TaskCompletionSource? _scrolled;
     // Set once the script attached and went to InitialIndex, or failed to; until then scrolls wait and the list hides.
     private bool _settled;
@@ -171,7 +172,8 @@ public partial class TbVirtualList<TItem>
     /// before <see cref="ItemsProvider"/> has given the total. With a <see cref="PageProvider"/> that hasn't said where
     /// the items end, it can scroll as far as a page past the items loaded so far.</summary>
     /// <param name="index">The item's position.</param>
-    /// <param name="focus">Whether to move focus to it too.</param>
+    /// <param name="focus">Whether to move focus to it too. If the user has gone on to another control by the time it's
+    /// drawn, focus stays there.</param>
     /// <exception cref="ArgumentOutOfRangeException">The position is negative, or past the last item.</exception>
     public async Task ScrollToAsync(int index, bool focus = false)
     {
@@ -187,7 +189,8 @@ public partial class TbVirtualList<TItem>
         }
         else if (RendererInfo.IsInteractive && !_settled && !_disposed)
         {
-            _waitingScroll = (index, focus);
+            _waitingScroll = (index, focus,
+                focus ? FocusScope.RememberFocusAsync(Modules, _feed) : Task.CompletedTask);
             _scrolled ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
             await _scrolled.Task;
         }
@@ -304,7 +307,11 @@ public partial class TbVirtualList<TItem>
             while (handle is not null && !_disposed && _waitingScroll is { } waiting)
             {
                 _waitingScroll = null;
-                await handle.InvokeVoidAsync("scrollToIndex", waiting.Index, waiting.Focus);
+                await waiting.Noted;
+                if (!_disposed)
+                {
+                    await handle.InvokeVoidAsync("scrollToIndex", waiting.Index, waiting.Focus);
+                }
             }
         }
         catch (JSDisconnectedException)
