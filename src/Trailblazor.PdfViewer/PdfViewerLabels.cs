@@ -225,10 +225,78 @@ public sealed record PdfViewerLabels
     /// down with the next click. Leave it null for the app's text for <see cref="TbStrings.PdfViewerPlacing"/>.
     /// </summary>
     public string? Placing { get; init; }
+
+    /// <summary>Names the button that fills the screen with the viewer. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerFullScreen"/>.</summary>
+    public string? FullScreen { get; init; }
+
+    /// <summary>Announces that the viewer fills the screen. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerFullScreenOn"/>.</summary>
+    public string? FullScreenOn { get; init; }
+
+    /// <summary>Announces that the viewer no longer fills the screen. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerFullScreenOff"/>.</summary>
+    public string? FullScreenOff { get; init; }
+
+    /// <summary>Names the button that shows the document's properties, and titles their dialog. Leave it null for the
+    /// app's text for <see cref="TbStrings.PdfViewerProperties"/>.</summary>
+    public string? Properties { get; init; }
+
+    /// <summary>Names the document's title in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentTitle"/>.</summary>
+    public string? DocumentTitle { get; init; }
+
+    /// <summary>Names the document's author in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentAuthor"/>.</summary>
+    public string? DocumentAuthor { get; init; }
+
+    /// <summary>Names the document's subject in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentSubject"/>.</summary>
+    public string? DocumentSubject { get; init; }
+
+    /// <summary>Names the document's keywords in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentKeywords"/>.</summary>
+    public string? DocumentKeywords { get; init; }
+
+    /// <summary>Names the document's creation date in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentCreated"/>.</summary>
+    public string? DocumentCreated { get; init; }
+
+    /// <summary>Names the date of the document's last change in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentModified"/>.</summary>
+    public string? DocumentModified { get; init; }
+
+    /// <summary>Names the program the document was written in, in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentCreator"/>.</summary>
+    public string? DocumentCreator { get; init; }
+
+    /// <summary>Names, in the document's properties, the program that made the PDF. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentProducer"/>.</summary>
+    public string? DocumentProducer { get; init; }
+
+    /// <summary>Names the document's PDF version in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentPdfVersion"/>.</summary>
+    public string? DocumentPdfVersion { get; init; }
+
+    /// <summary>Names the document's page count in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentPageCount"/>.</summary>
+    public string? DocumentPageCount { get; init; }
+
+    /// <summary>Names the size of the document's file in its properties. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDocumentFileSize"/>.</summary>
+    public string? DocumentFileSize { get; init; }
+
+    /// <summary>Names the side panel's tab with the files attached to the document. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerAttachments"/>.</summary>
+    public string? Attachments { get; init; }
+
+    /// <summary>Names the button that downloads a file attached to the document, such as "Download {0}": {0} is the
+    /// file's name. Leave it null for the app's text for <see cref="TbStrings.PdfViewerDownloadAttachment"/>.</summary>
+    public string? DownloadAttachment { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
 internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
     string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink, string Note,
     string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled, string KeyboardDrawKept,
-    string Placing);
+    string Placing, string FullScreenOn, string FullScreenOff);

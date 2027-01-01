@@ -1,7 +1,8 @@
 import type { BudgetedPage } from "./canvas-budget.js";
 import { maximumCanvasPixels, pagesToEvict } from "./canvas-budget.js";
 import { DocumentSession } from "./document-session.js";
-import type { DocumentSource, EngineDocument, EnginePage, OutlineItem, PasswordProvider } from "./engine.js";
+import type { DocumentAttachment, DocumentProperties, DocumentSource, EngineDocument, EnginePage, OutlineItem,
+  PasswordProvider } from "./engine.js";
 import { DocumentError, openDocument } from "./engine.js";
 import type { PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
@@ -178,6 +179,7 @@ export class PdfViewerElement extends HTMLElement {
   /** The result the search attributes report. */
   #searchResult: SearchResult | null = null;
   #searchChanges = 0;
+  #moved: (() => void) | undefined;
 
   connectedCallback(): void {
     this.#listenForDeviceScheme();
@@ -187,6 +189,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#listenForOutsidePresses();
       this.#followWindow();
       this.#updateColors();
+      this.#moved?.();
       return;
     }
     this.classList.add("tb-pdf-viewer");
@@ -448,6 +451,11 @@ export class PdfViewerElement extends HTMLElement {
     this.#passwordProvider = provider;
   }
 
+  /** Sets what to run when the viewer is back in a page after a move, perhaps in another window. */
+  setMoveListener(listener: () => void): void {
+    this.#moved = listener;
+  }
+
   async close(): Promise<void> {
     this.#cancelPassword?.();
     this.#openAttempt = {};
@@ -637,6 +645,32 @@ export class PdfViewerElement extends HTMLElement {
     return (await this.#requireSession()).getOutline();
   }
 
+  /** What the document says about itself, such as its title and author, and its file's size. */
+  async getProperties(): Promise<DocumentProperties> {
+    return (await this.#requireSession()).getProperties();
+  }
+
+  /**
+   * The files attached to the document as a whole, in its order, or an empty list if it has none. Files attached to a
+   * single page, which PDF readers mark with a paperclip, aren't included.
+   */
+  async getAttachments(): Promise<DocumentAttachment[]> {
+    return (await this.#requireSession()).getAttachments();
+  }
+
+  /** An attached file's bytes. Rejects for an id no attachment has. */
+  async getAttachmentData(id: string): Promise<Uint8Array> {
+    return (await this.#requireSession()).getAttachmentData(id);
+  }
+
+  /** Saves an attached file to the user's device under its own name. Rejects for an id no attachment has. */
+  async downloadAttachment(id: string): Promise<void> {
+    const session = await this.#requireSession();
+    const attachment = (await session.getAttachments()).find((each) => each.id === id);
+    // Named as data of no particular type, so the browser saves it and never opens it.
+    this.#save(await session.getAttachmentData(id), attachment?.fileName ?? id, "application/octet-stream");
+  }
+
   /**
    * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
    * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. It
@@ -674,11 +708,14 @@ export class PdfViewerElement extends HTMLElement {
    * last segment or the chosen file's name. The bytes stay in the browser.
    */
   async download(fileName?: string): Promise<void> {
-    const data = await this.getDocumentData();
-    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/pdf" }));
+    this.#save(await this.getDocumentData(), fileName ?? this.#sourceName, "application/pdf");
+  }
+
+  #save(data: Uint8Array, fileName: string, type: string): void {
+    const url = URL.createObjectURL(new Blob([data as BlobPart], { type }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = fileName ?? this.#sourceName;
+    link.download = fileName;
     link.hidden = true;
     this.append(link);
     link.click();

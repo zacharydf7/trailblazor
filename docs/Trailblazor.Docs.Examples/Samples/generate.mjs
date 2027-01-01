@@ -1,5 +1,6 @@
 // Writes the sample PDFs the PDF viewer examples show: the trail guide, a copy of it protected with the password
-// "ridge", an invoice and a rental agreement. Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
+// "ridge", an invoice with two files attached and a rental agreement. Run with:
+// node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -223,6 +224,27 @@ const invoice = [
   text(72, 470, "Please pay within 30 days, and give the invoice number with your payment."),
 ];
 
+// The invoice's data, as an electronic invoice carries it, and a note, both attached to the document.
+const invoiceFiles = [
+  {
+    name: "PH-2048.xml", description: "The invoice's data, for accounting software", type: "text/xml",
+    content: `<?xml version="1.0" encoding="UTF-8"?>
+<invoice number="PH-2048" issued="2026-06-02" due="2026-07-02" currency="USD">
+  <seller>Pine Hollow Outfitters</seller>
+  <buyer>Ridge Trail Association</buyer>
+  <line item="Cedar trail signs" quantity="12" price="48.00" amount="576.00" />
+  <line item="Boot brushes" quantity="4" price="35.50" amount="142.00" />
+  <line item="Rope, 60 meters" quantity="3" price="72.00" amount="216.00" />
+  <total subtotal="934.00" tax="74.72" due="1008.72" />
+</invoice>
+`,
+  },
+  {
+    name: "delivery-note.txt", description: "What was delivered, and when", type: "text/plain",
+    content: "Delivered June 1, 2026 to the trail association's shed: 12 signs, 4 boot brushes and 3 ropes.\n",
+  },
+];
+
 const agreement = [
   text(72, 88, "Equipment rental agreement", { tag: "H1", size: 22, bold: true }),
   text(72, 120, "Between Pine Hollow Outfitters, the owner, and Ridge Trail Association, the renter."),
@@ -242,8 +264,8 @@ const agreement = [
   text(72, 550, "Date", { size: 9 }), text(324, 550, "Date", { size: 9 }),
 ];
 
-/** A tagged document with one page that holds the parts. */
-function buildForm(title, parts) {
+/** A tagged document with one page that holds the parts, and any files attached to it. */
+function buildForm(title, parts, { date, files = [] } = {}) {
   const { objects, add, catalog, pageTree, regular, bold } = newDocument();
   const tags = [];
   const stream = parts.map((part) => {
@@ -259,13 +281,23 @@ function buildForm(title, parts) {
   const page = add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
     + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> /StructParents 0 >>`);
   const structure = addStructure(add, [page], [tags]);
-  const info = add(`<< /Title (${escape(title)}) >>`);
-  add.set(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R${structure} >>`);
+  const made = date === undefined ? "" : ` /Author (Pine Hollow Outfitters) /CreationDate (${date})`;
+  const info = add(`<< /Title (${escape(title)})${made} >>`);
+  const attached = files.map(({ name, description, type, content }) => {
+    const file = add(`<< /Type /EmbeddedFile /Subtype /${type.replace("/", "#2F")} /Length ${content.length} >>\n`
+      + `stream\n${content}\nendstream`);
+    const spec = add(`<< /Type /Filespec /F (${name}) /UF (${name}) /Desc (${escape(description)}) `
+      + `/EF << /F ${file} 0 R >> >>`);
+    return `(${name}) ${spec} 0 R`;
+  });
+  const names = files.length === 0 ? "" : ` /Names << /EmbeddedFiles << /Names [${attached.join(" ")}] >> >>`;
+  add.set(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R${structure}${names} >>`);
   add.set(pageTree, `<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`);
   return serialize(objects, catalog, ` /Info ${info} 0 R`);
 }
 
-await writeFile(join(outputDirectory, "invoice.pdf"), buildForm("Invoice PH-2048", invoice), "latin1");
+await writeFile(join(outputDirectory, "invoice.pdf"),
+  buildForm("Invoice PH-2048", invoice, { date: "D:20260602091500-06'00'", files: invoiceFiles }), "latin1");
 await writeFile(join(outputDirectory, "rental-agreement.pdf"),
   buildForm("Equipment rental agreement", agreement), "latin1");
 await writeFile(join(outputDirectory, "trail-guide.pdf"), buildGuide(), "latin1");

@@ -1,1 +1,11 @@
 #nullable enable
+Trailblazor.PdfViewer.Testing.FakePdfViewer.AttachmentBytes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, byte[]!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.AttachmentBytes.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Attachments.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfAttachment!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Attachments.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.FullScreenAvailable.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.FullScreenAvailable.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.IsFullScreen.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.get -> Trailblazor.PdfViewer.PdfDocumentProperties!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Properties.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateLeaveFullScreenAsync() -> System.Threading.Tasks.Task!

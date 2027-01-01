@@ -163,6 +163,24 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountFullScreenOncePropertiesAndAttachments_WhenTheUserOpensThem()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        Viewer.Attachments = [new("a", "peaks.csv", null)];
+        var viewer = RenderViewer("guide-viewer", new());
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        await ClickAsync(viewer, "Full screen");
+        await ClickAsync(viewer, "Full screen");
+        await ClickAsync(viewer, "Document properties");
+        await ClickAsync(viewer, "Pages and outline");
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Attachments");
+        await ClickAsync(viewer, "Download peaks.csv");
+
+        Assert.Equal(["open", "enter_full_screen", "properties", "side_panel", "download_attachment"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide()
     {
         using var used = Collect<long>("trailblazor.control.used");

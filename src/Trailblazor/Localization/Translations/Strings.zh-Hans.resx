@@ -1223,6 +1223,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>单击要放置的位置，或按 Esc 取消。</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>已进入全屏</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>已退出全屏</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>文档属性</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>关键字</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>创建时间</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>修改时间</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>应用程序</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>PDF 生成工具</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>PDF 版本</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>页数</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>文件大小</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>附件</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>下载 {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

@@ -56,4 +56,9 @@ public sealed record PdfViewerShortcuts
     /// while <see cref="TbPdfViewer.ShowPageColors"/> is on. Null by default, since browsers' own PDF viewers have no
     /// key for it.</summary>
     public string? DarkPages { get; init; }
+
+    /// <summary>Fills the screen with the viewer, or brings it back, as the toolbar's button does, while
+    /// <see cref="TbPdfViewer.ShowFullScreen"/> is on. Null by default, since browsers' own PDF viewers have no key for
+    /// it.</summary>
+    public string? FullScreen { get; init; }
 }

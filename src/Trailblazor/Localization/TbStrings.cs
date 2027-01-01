@@ -1353,6 +1353,61 @@ public static class TbStrings
     /// region, a handle or a rectangle's first corner, to put down with the next click.</summary>
     public const string PdfViewerPlacing = "PdfViewer.Placing";
 
+    /// <summary>"Full screen": names a PDF viewer's button that fills the screen with the viewer.</summary>
+    public const string PdfViewerFullScreen = "PdfViewer.FullScreen";
+
+    /// <summary>"Full screen on": announces that a PDF viewer fills the screen.</summary>
+    public const string PdfViewerFullScreenOn = "PdfViewer.FullScreenOn";
+
+    /// <summary>"Full screen off": announces that a PDF viewer no longer fills the screen.</summary>
+    public const string PdfViewerFullScreenOff = "PdfViewer.FullScreenOff";
+
+    /// <summary>"Document properties": names the PDF viewer's button that shows what the document says about itself, and
+    /// titles the dialog it opens.</summary>
+    public const string PdfViewerProperties = "PdfViewer.Properties";
+
+    /// <summary>"Title": a PDF document's title, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentTitle = "PdfViewer.DocumentTitle";
+
+    /// <summary>"Author": a PDF document's author, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentAuthor = "PdfViewer.DocumentAuthor";
+
+    /// <summary>"Subject": a PDF document's subject, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentSubject = "PdfViewer.DocumentSubject";
+
+    /// <summary>"Keywords": a PDF document's keywords, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentKeywords = "PdfViewer.DocumentKeywords";
+
+    /// <summary>"Created": when a PDF document was made, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentCreated = "PdfViewer.DocumentCreated";
+
+    /// <summary>"Modified": when a PDF document last changed, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentModified = "PdfViewer.DocumentModified";
+
+    /// <summary>"Application": the program a PDF document was written in, in the viewer's document
+    /// properties.</summary>
+    public const string PdfViewerDocumentCreator = "PdfViewer.DocumentCreator";
+
+    /// <summary>"PDF producer": the program that made the PDF, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentProducer = "PdfViewer.DocumentProducer";
+
+    /// <summary>"PDF version": the version of PDF a document is written in, in the viewer's document
+    /// properties.</summary>
+    public const string PdfViewerDocumentPdfVersion = "PdfViewer.DocumentPdfVersion";
+
+    /// <summary>"Number of pages": how many pages a PDF document has, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentPageCount = "PdfViewer.DocumentPageCount";
+
+    /// <summary>"File size": the size of a PDF document's file, in the viewer's document properties.</summary>
+    public const string PdfViewerDocumentFileSize = "PdfViewer.DocumentFileSize";
+
+    /// <summary>"Attachments": names the PDF viewer's side panel tab with the files attached to the document.</summary>
+    public const string PdfViewerAttachments = "PdfViewer.Attachments";
+
+    /// <summary>"Download {0}": names the PDF viewer's button that downloads a file attached to the document. {0} is
+    /// the file's name.</summary>
+    public const string PdfViewerDownloadAttachment = "PdfViewer.DownloadAttachment";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -3759,6 +3814,23 @@ public static class TbStrings
         [PdfViewerKeyboardDrawCanceled] = "Drawing canceled",
         [PdfViewerKeyboardDrawKept] = "Region drawn",
         [PdfViewerPlacing] = "Click where it goes, or press Escape to cancel.",
+        [PdfViewerFullScreen] = "Full screen",
+        [PdfViewerFullScreenOn] = "Full screen on",
+        [PdfViewerFullScreenOff] = "Full screen off",
+        [PdfViewerProperties] = "Document properties",
+        [PdfViewerDocumentTitle] = "Title",
+        [PdfViewerDocumentAuthor] = "Author",
+        [PdfViewerDocumentSubject] = "Subject",
+        [PdfViewerDocumentKeywords] = "Keywords",
+        [PdfViewerDocumentCreated] = "Created",
+        [PdfViewerDocumentModified] = "Modified",
+        [PdfViewerDocumentCreator] = "Application",
+        [PdfViewerDocumentProducer] = "PDF producer",
+        [PdfViewerDocumentPdfVersion] = "PDF version",
+        [PdfViewerDocumentPageCount] = "Number of pages",
+        [PdfViewerDocumentFileSize] = "File size",
+        [PdfViewerAttachments] = "Attachments",
+        [PdfViewerDownloadAttachment] = "Download {0}",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [MultiSliderThumb] = "Value {0}",

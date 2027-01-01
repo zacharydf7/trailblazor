@@ -36,6 +36,12 @@ public partial class TbPdfViewer
     private IReadOnlyList<OutlineNode>? _outline;
     private bool _outlineFailed;
     private bool _readingOutline;
+    // The open document's attached files, once the side panel has read them.
+    private IReadOnlyList<PdfAttachment>? _attachments;
+    private bool _readingAttachments;
+    // What the properties dialog shows, or null while it's closed.
+    private PdfDocumentProperties? _properties;
+    private bool _fullScreenAvailable = true;
     private IReadOnlyCollection<string> _outlineSelection = [];
     private int? _outlinePage;
     private string _password = "";
@@ -191,6 +197,32 @@ public partial class TbPdfViewer
     /// browsers' own PDF viewers. With it off, <see cref="PdfViewerController.PrintAsync"/> still works.
     /// </summary>
     [Parameter] public bool ShowPrint { get; set; } = true;
+
+    /// <summary>
+    /// Whether the viewer offers to fill the screen, with a toolbar button, and
+    /// <see cref="PdfViewerShortcuts.FullScreen"/> if it has a key. On by default. The button is left out where the
+    /// browser has no full screen for a page, such as Safari on iPhone. With it off,
+    /// <see cref="PdfViewerController.SetFullScreenAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowFullScreen { get; set; } = true;
+
+    /// <summary>Raised when the viewer fills the screen, with true, and when it's back on the page, with false, whether
+    /// from the toolbar, a shortcut, your code or the user's Escape.</summary>
+    [Parameter] public EventCallback<bool> OnFullScreenChanged { get; set; }
+
+    /// <summary>
+    /// Whether the viewer offers the document's properties, with a toolbar button that opens a dialog: its title, author,
+    /// dates, size and anything else it says about itself. On by default, as in browsers' own PDF viewers. With it off,
+    /// <see cref="PdfViewerController.GetPropertiesAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowProperties { get; set; } = true;
+
+    /// <summary>
+    /// Whether the side panel has a tab that lists the files attached to the document, each with a button that downloads
+    /// it. The tab shows only for a document with attached files. On by default. With it off,
+    /// <see cref="PdfViewerController.GetAttachmentsAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowAttachments { get; set; } = true;
 
     /// <summary>
     /// Whether the viewer asks for the password of a document that needs one, in a dialog. On by default. With it off
@@ -408,7 +440,8 @@ public partial class TbPdfViewer
         Text(Labels.KeyboardDraw, TbStrings.PdfViewerKeyboardDraw), Text(Labels.NewRegion, TbStrings.PdfViewerNewRegion),
         Text(Labels.KeyboardDrawCanceled, TbStrings.PdfViewerKeyboardDrawCanceled),
         Text(Labels.KeyboardDrawKept, TbStrings.PdfViewerKeyboardDrawKept),
-        Text(Labels.Placing, TbStrings.PdfViewerPlacing));
+        Text(Labels.Placing, TbStrings.PdfViewerPlacing), Text(Labels.FullScreenOn, TbStrings.PdfViewerFullScreenOn),
+        Text(Labels.FullScreenOff, TbStrings.PdfViewerFullScreenOff));
 
     private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
 
@@ -471,6 +504,7 @@ public partial class TbPdfViewer
         next.SetSearchResult(previous.SearchResult);
         next.SetZoom(previous.Zoom, previous.ZoomMode);
         next.SetPagesAreDark(previous.PagesAreDark);
+        next.SetIsFullScreen(previous.IsFullScreen);
         next.TakePageRotations(previous);
         previous.Detach(this);
         await SendChangesAsync(_backend);
@@ -482,6 +516,7 @@ public partial class TbPdfViewer
             next.SetSearchResult(null);
             next.SetZoom(null, null);
             next.SetPagesAreDark(false);
+            next.SetIsFullScreen(false);
             return;
         }
         next.Attach(this, _backend, PageRotationsChanged, ZoomSet);
@@ -502,11 +537,9 @@ public partial class TbPdfViewer
         }
         if (!firstRender)
         {
-            // The one place the outline is read, so it's read however the side panel came to show.
-            if (OutlineWanted)
-            {
-                await ReadOutlineAsync();
-            }
+            // The one place the outline and attachments are read, so they're read however the side panel came to show.
+            await Task.WhenAll(OutlineWanted ? ReadOutlineAsync() : Task.CompletedTask,
+                AttachmentsWanted ? ReadAttachmentsAsync() : Task.CompletedTask);
             return;
         }
         var factory = Services.GetService<IViewerBackendFactory>() ?? new JsViewerBackendFactory(JS,
@@ -604,6 +637,9 @@ public partial class TbPdfViewer
             // A read still running for the last document mustn't hold up this one's.
             _readingOutline = false;
             _outlineSelection = [];
+            _attachments = null;
+            _readingAttachments = false;
+            _properties = null;
             // Opening or closing ends the document on display at once, so there's nothing to wait for. It also clears
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
             // so is the selected region.
@@ -849,6 +885,94 @@ public partial class TbPdfViewer
         return Task.CompletedTask;
     }
 
+    private Task ToggleFullScreenAsync(MouseEventArgs click)
+    {
+        var on = !ActiveController.IsFullScreen;
+        if (on)
+        {
+            Telemetry.Clicked(TelemetryName, click, "enter_full_screen");
+        }
+        return ActiveController.SetFullScreenAsync(on);
+    }
+
+    internal async Task HandleFullScreenChangedAsync(bool on)
+    {
+        _attachedController?.SetIsFullScreen(on);
+        await OnFullScreenChanged.InvokeAsync(on);
+        StateHasChanged();
+    }
+
+    internal void HandleFullScreenUnavailable()
+    {
+        _fullScreenAvailable = false;
+        StateHasChanged();
+    }
+
+    private async Task ShowPropertiesAsync(MouseEventArgs click)
+    {
+        Telemetry.Clicked(TelemetryName, click, "properties");
+        var source = _openedSource;
+        var properties = await ReadOrNullAsync(ActiveController.GetPropertiesAsync());
+        // The document may have closed meanwhile.
+        if (source == _openedSource && ActiveController.IsDocumentOpen)
+        {
+            _properties = properties;
+            if (properties is null)
+            {
+                await ReportFailedReadAsync("The document's properties can't be read.");
+            }
+        }
+    }
+
+    private Task ReportFailedReadAsync(string message) =>
+        HandleErrorAsync(new PdfError(PdfErrorCode.Command, message, DocumentClosed: false));
+
+    private void CloseProperties() => _properties = null;
+
+    /// <summary>The rows of the properties dialog: what the document says about itself, and its page count.</summary>
+    private IEnumerable<(string Term, string Value)> PropertyRows(PdfDocumentProperties properties)
+    {
+        var rows = new (string Term, string? Value)[]
+        {
+            (Text(Labels.DocumentTitle, TbStrings.PdfViewerDocumentTitle), properties.Title),
+            (Text(Labels.DocumentAuthor, TbStrings.PdfViewerDocumentAuthor), properties.Author),
+            (Text(Labels.DocumentSubject, TbStrings.PdfViewerDocumentSubject), properties.Subject),
+            (Text(Labels.DocumentKeywords, TbStrings.PdfViewerDocumentKeywords), properties.Keywords),
+            (Text(Labels.DocumentCreated, TbStrings.PdfViewerDocumentCreated), DateText(properties.Created)),
+            (Text(Labels.DocumentModified, TbStrings.PdfViewerDocumentModified), DateText(properties.Modified)),
+            (Text(Labels.DocumentCreator, TbStrings.PdfViewerDocumentCreator), properties.Creator),
+            (Text(Labels.DocumentProducer, TbStrings.PdfViewerDocumentProducer), properties.Producer),
+            (Text(Labels.DocumentPdfVersion, TbStrings.PdfViewerDocumentPdfVersion), properties.PdfVersion),
+            (Text(Labels.DocumentPageCount, TbStrings.PdfViewerDocumentPageCount),
+                ActiveController.PageCount.ToString("N0", CultureInfo.CurrentCulture)),
+            (Text(Labels.DocumentFileSize, TbStrings.PdfViewerDocumentFileSize),
+                properties.FileSize is { } size ? SizeText(size) : null),
+        };
+        return rows.Where(row => !string.IsNullOrWhiteSpace(row.Value)).Select(row => (row.Term, row.Value!));
+
+        // A culture's calendar may not reach the date: the one of Arabic (Saudi Arabia) covers 1900 to 2077.
+        static string? DateText(DateTimeOffset? date)
+        {
+            var calendar = CultureInfo.CurrentCulture.DateTimeFormat.Calendar;
+            return date?.DateTime >= calendar.MinSupportedDateTime && date?.DateTime <= calendar.MaxSupportedDateTime
+                ? date.Value.ToString("f", CultureInfo.CurrentCulture) : null;
+        }
+    }
+
+    // The units are the file upload's strings, so an app that renames them does so once.
+    private string SizeText(long bytes)
+    {
+        var (unit, amount) = bytes switch
+        {
+            < 1_000 => (TbStrings.FileUploadBytes, bytes),
+            < 1_000_000 => (TbStrings.FileUploadKilobytes, bytes / 1_000d),
+            < 1_000_000_000 => (TbStrings.FileUploadMegabytes, bytes / 1_000_000d),
+            _ => (TbStrings.FileUploadGigabytes, bytes / 1_000_000_000d),
+        };
+        return string.Format(CultureInfo.CurrentCulture, Text(null, unit),
+            amount.ToString("0.#", CultureInfo.CurrentCulture));
+    }
+
     private async Task DownloadAsync(MouseEventArgs click)
     {
         Telemetry.Clicked(TelemetryName, click, "download");
@@ -898,9 +1022,58 @@ public partial class TbPdfViewer
         : _openFailed ? Text(Labels.OpenFailed, TbStrings.PdfViewerOpenFailed)
         : Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument);
 
+    private bool SidePanelShows => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen;
+
     // Whether the side panel shows and its outline has yet to be read, however the panel came to show.
-    private bool OutlineWanted => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen && _outline is null
-        && !_outlineFailed && !_readingOutline;
+    private bool OutlineWanted => SidePanelShows && _outline is null && !_outlineFailed && !_readingOutline;
+
+    private bool AttachmentsWanted => SidePanelShows && ShowAttachments && _attachments is null && !_readingAttachments;
+
+    /// <summary>What a read of the document gives, or null for one that can't be read, as when it closed meanwhile.
+    /// </summary>
+    private static async Task<T?> ReadOrNullAsync<T>(Task<T> read) where T : class
+    {
+        try
+        {
+            return await read;
+        }
+        // A stream that stops partway times out.
+        catch (Exception exception) when (exception is JSException or OperationCanceledException or TimeoutException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Reads the open document's attached files once, the first time the side panel shows. If they can't be read, the
+    /// panel has no Attachments tab, as for a document without any, and <see cref="OnError"/> hears of it.
+    /// </summary>
+    private async Task ReadAttachmentsAsync()
+    {
+        _readingAttachments = true;
+        var source = _openedSource;
+        var attachments = await ReadOrNullAsync(ActiveController.GetAttachmentsAsync());
+        // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
+        if (source == _openedSource)
+        {
+            _attachments = attachments ?? [];
+            _readingAttachments = false;
+            if (attachments is null && ActiveController.IsDocumentOpen)
+            {
+                await ReportFailedReadAsync("The document's attached files can't be read.");
+            }
+        }
+        StateHasChanged();
+    }
+
+    private Task DownloadAttachmentAsync(string id, MouseEventArgs click)
+    {
+        Telemetry.Clicked(TelemetryName, click, "download_attachment");
+        return ActiveController.DownloadAttachmentAsync(id);
+    }
+
+    private string DownloadAttachmentText(string fileName) => string.Format(CultureInfo.CurrentCulture,
+        Text(Labels.DownloadAttachment, TbStrings.PdfViewerDownloadAttachment), fileName);
 
     /// <summary>
     /// Reads the open document's outline once, the first time the side panel shows it. One that can't be read shows
@@ -910,25 +1083,11 @@ public partial class TbPdfViewer
     {
         _readingOutline = true;
         var source = _openedSource;
-        IReadOnlyList<PdfOutlineItem>? items;
-        try
-        {
-            items = await ActiveController.GetOutlineAsync();
-        }
-        catch (Exception exception) when (exception is JSException or OperationCanceledException)
-        {
-            items = null;
-        }
-        finally
-        {
-            if (source == _openedSource)
-            {
-                _readingOutline = false;
-            }
-        }
+        var items = await ReadOrNullAsync(ActiveController.GetOutlineAsync());
         // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
         if (source == _openedSource)
         {
+            _readingOutline = false;
             _outline = items is null ? null : OutlineNode.From(items, "");
             _outlineFailed = items is null;
         }
@@ -1033,6 +1192,9 @@ public partial class TbPdfViewer
                 (nameof(PdfViewerShortcuts.DarkPages), Shortcuts.DarkPages,
                     Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages), () => ToggleDarkPagesAsync(KeyPress),
                     ShowPageColors, true),
+                (nameof(PdfViewerShortcuts.FullScreen), Shortcuts.FullScreen,
+                    Text(Labels.FullScreen, TbStrings.PdfViewerFullScreen), () => ToggleFullScreenAsync(KeyPress),
+                    ShowFullScreen && _fullScreenAvailable, false),
             };
             return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
                 (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));
@@ -1282,6 +1444,7 @@ public partial class TbPdfViewer
         if (error.DocumentClosed)
         {
             _passwordPrompt = null;
+            _properties = null;
             _openFailed = true;
             ActiveController.SetState(0, 0);
             var code = JsonSerializer.Serialize(error.Code).Trim('"');

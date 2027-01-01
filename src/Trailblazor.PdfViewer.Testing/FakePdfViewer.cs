@@ -106,6 +106,45 @@ public sealed class FakePdfViewer
     /// </summary>
     public IReadOnlyList<PdfOutlineItem> Outline { get => Settings.Outline; set => Settings.Outline = value; }
 
+    /// <summary>
+    /// What <see cref="PdfViewerController.GetPropertiesAsync"/> and the properties dialog say about the open document.
+    /// Each property is null unless a test sets it.
+    /// </summary>
+    public PdfDocumentProperties Properties { get => Settings.Properties; set => Settings.Properties = value; }
+
+    /// <summary>
+    /// The files attached to the open document, which <see cref="PdfViewerController.GetAttachmentsAsync"/> and the side
+    /// panel list. Empty unless a test sets some.
+    /// </summary>
+    public IReadOnlyList<PdfAttachment> Attachments
+    {
+        get => Settings.Attachments;
+        set => Settings.Attachments = value;
+    }
+
+    /// <summary>
+    /// The bytes <see cref="PdfViewerController.CopyAttachmentToAsync"/> copies, by attachment ID. An attachment with
+    /// none here is an empty file.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]> AttachmentBytes
+    {
+        get => Settings.AttachmentBytes;
+        set => Settings.AttachmentBytes = value;
+    }
+
+    /// <summary>Whether the viewer fills the screen.</summary>
+    public bool IsFullScreen => Backend.IsFullScreen;
+
+    /// <summary>
+    /// Whether the browser can fill the screen, which Safari on iPhone can't. True by default. Set it to false before
+    /// the viewer renders, since the viewer checks only once, as it starts.
+    /// </summary>
+    public bool FullScreenAvailable
+    {
+        get => Settings.FullScreenAvailable;
+        set => Settings.FullScreenAvailable = value;
+    }
+
     /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
     public double PageWidth { get => Settings.PageWidth; set => Settings.PageWidth = value; }
 
@@ -235,6 +274,12 @@ public sealed class FakePdfViewer
     /// zooms then.
     /// </summary>
     public Task SimulateWheelZoomAsync() => Backend.SimulateWheelZoomAsync();
+
+    /// <summary>
+    /// Presses Escape while the viewer fills the screen, which brings it back to the page. The browser does that
+    /// itself, so the component only hears of it. Throws while the viewer doesn't fill the screen.
+    /// </summary>
+    public Task SimulateLeaveFullScreenAsync() => Backend.SimulateLeaveFullScreenAsync();
 
     /// <summary>
     /// Asks for the opening document's password, as the browser does for a protected file, and completes when the

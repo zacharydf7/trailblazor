@@ -1226,6 +1226,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>Klik waar het moet komen, of druk op Escape om te annuleren.</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>Volledig scherm</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>Volledig scherm aan</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>Volledig scherm uit</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>Documenteigenschappen</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>Onderwerp</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>Trefwoorden</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>Gemaakt</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>Gewijzigd</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>Toepassing</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>PDF-producent</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>PDF-versie</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>Aantal pagina's</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>Bestandsgrootte</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>Bijlagen</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>{0} downloaden</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Overeenkomst</value>
   </data>

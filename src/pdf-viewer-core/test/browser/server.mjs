@@ -13,7 +13,10 @@ const contentTypes = { ".html": "text/html", ".js": "text/javascript", ".mjs": "
 const port = Number(process.argv[2]);
 
 createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
+  const { pathname: requested } = new URL(request.url, "http://localhost");
+  // Sends the same file as a server that hasn't measured it does: in chunks, without a Content-Length or ranges.
+  const unmeasured = requested.startsWith("/unmeasured/");
+  const pathname = unmeasured ? requested.slice("/unmeasured".length) : requested;
   // The harness is on 127.0.0.1, so this sends a request to the same file on another origin, localhost.
   if (pathname.startsWith("/elsewhere/")) {
     response.writeHead(302, { Location: `http://localhost:${port}${pathname.slice("/elsewhere".length)}` }).end();
@@ -44,6 +47,11 @@ createServer(async (request, response) => {
     info = await stat(path);
   } catch {
     response.writeHead(404).end();
+    return;
+  }
+  if (unmeasured) {
+    response.writeHead(200, { "Content-Type": contentTypes[extname(path)] });
+    createReadStream(path).pipe(response);
     return;
   }
   const headers = { ...cors, "Content-Type": contentTypes[extname(path)] ?? "application/octet-stream",

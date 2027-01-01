@@ -1,0 +1,9 @@
+@using Trailblazor.PdfViewer
+
+<TbPdfViewer Source="ExampleDocuments.Invoice" PageColors="PdfPageColors.Theme" @bind-SidePanelOpen="_panelOpen"
+             Labels="InvoiceLabels" style="height: min(85vh, 60rem)" />
+
+@code {
+    private static readonly PdfViewerLabels InvoiceLabels = new() { Viewer = "Invoice with attached files" };
+    private bool _panelOpen = true;
+}

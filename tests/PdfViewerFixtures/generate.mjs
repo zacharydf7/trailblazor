@@ -41,6 +41,12 @@ const fixtures = {
   notes: { notes: true, pages: [page(letter)] },
   // An outline: Chapter 1 (page 1) with Section 1.1 (page 2), Chapter 2 (page 3), and Trail map, a web address.
   outline: { outline: true, pages: [page(letter), page(letter), page(letter)] },
+  // An outline of 900 entries, which as JSON is larger than a Blazor Server hub's message size limit.
+  "long-outline": { outline: 900, pages: [page(letter)] },
+  // A document with every property the viewer shows, made in a zone two hours ahead of UTC and changed at a time given
+  // without one, and two attached files: a text file whose name and description aren't ASCII, and one without a
+  // description whose name has a folder in front of it.
+  details: { details: true, pages: [page(letter)] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
   // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
@@ -173,7 +179,8 @@ const fonts = {
   },
 };
 
-function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline, notes }) {
+function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline, notes,
+  details }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -255,9 +262,21 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     : pages.some(({ section }) => section) ? addSections(add, pageIds) : "";
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
-  const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
+  let names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
+  let info = "";
+  if (details) {
+    info = ` /Info ${add("<< /Title (Trail guide) /Author (Ranger Ana) /Subject (Day hikes) /Keywords (trails, maps) "
+      + "/Creator (Trail Writer 2) /Producer (Trail PDF 1.4) /CreationDate (D:20270105093000+02'00') "
+      + "/ModDate (D:20270106) >>")} 0 R`;
+    const notesFile = add.stream("/Type /EmbeddedFile", "Bring water.");
+    const mapFile = add.stream("/Type /EmbeddedFile", "<map/>");
+    const notesSpec = add(`<< /Type /Filespec /F (notes.txt) /UF ${utf16("señales.txt")} `
+      + `/Desc ${utf16("Señales del camino")} /EF << /F ${notesFile} 0 R >> >>`);
+    const mapSpec = add(`<< /Type /Filespec /F (maps/ridge.xml) /EF << /F ${mapFile} 0 R >> >>`);
+    names = ` /Names << /EmbeddedFiles << /Names [(a) ${notesSpec} 0 R (b) ${mapSpec} 0 R] >> >>`;
+  }
   let outlines = "";
-  if (outline) {
+  if (outline === true) {
     const [root, chapter1, section, chapter2, map] = [add(""), add(""), add(""), add(""), add("")];
     add.set(root, `<< /Type /Outlines /First ${chapter1} 0 R /Last ${map} 0 R /Count 4 >>`);
     add.set(chapter1, `<< /Title (Chapter 1) /Parent ${root} 0 R /Next ${chapter2} 0 R /First ${section} 0 R `
@@ -267,6 +286,14 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       + `/Dest [${pageIds[2]} 0 R /Fit] >>`);
     add.set(map, `<< /Title (Trail map) /Parent ${root} 0 R /Prev ${chapter2} 0 R `
       + `/A << /S /URI /URI (https://example.com/map) >> >>`);
+    outlines = ` /Outlines ${root} 0 R`;
+  } else if (outline) {
+    const root = add("");
+    const entries = Array.from({ length: outline }, () => add(""));
+    entries.forEach((id, index) => add.set(id, `<< /Title (Trail ${index + 1}) /Parent ${root} 0 R `
+      + `/Dest [${pageIds[0]} 0 R /Fit]${index > 0 ? ` /Prev ${entries[index - 1]} 0 R` : ""}`
+      + `${index < outline - 1 ? ` /Next ${entries[index + 1]} 0 R` : ""} >>`));
+    add.set(root, `<< /Type /Outlines /First ${entries[0]} 0 R /Last ${entries.at(-1)} 0 R /Count ${outline} >>`);
     outlines = ` /Outlines ${root} 0 R`;
   }
   // One numbering style for the whole document, starting at its first page.
@@ -285,9 +312,15 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   const entries = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
   const encrypt = encryption ? ` /Encrypt ${encryptId} 0 R /ID [${encryption.id} ${encryption.id}]` : "";
   output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${entries}`;
-  output += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R${encrypt} >>\n`;
+  output += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R${info}${encrypt} >>\n`;
   output += `startxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(output, "latin1");
+}
+
+/** Text as a PDF string in UTF-16, which any character can be written in. */
+function utf16(text) {
+  const units = Array.from({ length: text.length }, (_, index) => text.charCodeAt(index).toString(16).padStart(4, "0"));
+  return `<FEFF${units.join("")}>`;
 }
 
 /**

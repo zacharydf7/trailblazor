@@ -156,6 +156,32 @@ export interface OutlineItem {
   items: OutlineItem[];
 }
 
+/** What a document says about itself. Anything it doesn't say is null. */
+export interface DocumentProperties {
+  title: string | null;
+  author: string | null;
+  subject: string | null;
+  keywords: string | null;
+  /** The program the document was written in. */
+  creator: string | null;
+  /** The program that made the PDF. */
+  producer: string | null;
+  /** When it was made and last changed, in ISO 8601, at the offset from UTC the document gives. */
+  created: string | null;
+  modified: string | null;
+  pdfVersion: string | null;
+  /** The file's size in bytes, or null if pdf.js can't tell. */
+  fileSize: number | null;
+}
+
+/** A file attached to a document. */
+export interface DocumentAttachment {
+  /** Tells the document's attachments apart, since two can have the same file name. */
+  id: string;
+  fileName: string;
+  description: string | null;
+}
+
 export interface EngineDocument {
   readonly pageCount: number;
   /** Each page's label in page order, or null if the document defines none. */
@@ -170,6 +196,11 @@ export interface EngineDocument {
   getData(): Promise<Uint8Array>;
   /** The document's outline, empty if it has none. An entry whose destination isn't a page has a null page. */
   getOutline(): Promise<OutlineItem[]>;
+  getProperties(): Promise<DocumentProperties>;
+  /** The files attached to the document as a whole, in its order. Files attached to a single page aren't included. */
+  getAttachments(): Promise<DocumentAttachment[]>;
+  /** An attached file's bytes. Rejects for an id no attachment has. */
+  getAttachmentData(id: string): Promise<Uint8Array>;
   /**
    * For a viewer that moved to another window, moves the fonts loaded for the document to that window's document and
    * loads later ones there, since a canvas draws only with the fonts of its own window. The scratch canvases and SVG
@@ -308,6 +339,25 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
       })));
       return read((await document.getOutline() ?? []) as Entry[]);
     },
+    async getProperties() {
+      const { info, metadata, contentLength } = await document.getMetadata() as unknown as
+        { info: DocumentInfo; metadata: XmpMetadata | null; contentLength: number | null };
+      // pdf.js gives a content length of 0 for a response without one. A compressed one's is its size on the way here.
+      return readProperties(info, metadata, progress.total || contentLength || null);
+    },
+    async getAttachments() {
+      const attachments = await document.getAttachments() as unknown as
+        Map<string, { filename: string; description: string }> | null;
+      return [...attachments ?? []].map(([id, { filename, description }]) =>
+        ({ id, fileName: filename, description: description || null }));
+    },
+    async getAttachmentData(id) {
+      const data = await document.getAttachmentContent(id) as Uint8Array | null | undefined;
+      if (data === null || data === undefined) {
+        throw new Error(`The document has no attachment "${id}".`);
+      }
+      return data;
+    },
     useDocument(target) {
       const transport = (task as unknown as { _transport?: Transport })._transport;
       const loader = transport?.fontLoader;
@@ -331,6 +381,68 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     },
     destroy: () => task.destroy(),
   };
+}
+
+/** The entries of a document's information dictionary that the viewer reads, as pdf.js gives them. */
+export interface DocumentInfo {
+  Title?: string;
+  Author?: string;
+  Subject?: string;
+  Keywords?: string;
+  Creator?: string;
+  Producer?: string;
+  CreationDate?: string;
+  ModDate?: string;
+  PDFFormatVersion?: string | null;
+}
+
+/** A document's XMP metadata, which pdf.js reads by its lowercase names. */
+interface XmpMetadata {
+  get(name: string): string | string[] | null;
+}
+
+/**
+ * A document's properties, from its information dictionary or, for what that leaves out, from its XMP metadata, which
+ * is all that a newer document may have.
+ */
+export function readProperties(info: DocumentInfo, metadata: XmpMetadata | null, fileSize: number | null)
+  : DocumentProperties {
+  const text = (value: string | undefined, name: string): string | null => {
+    const other = metadata?.get(name);
+    return value?.trim() || (Array.isArray(other) ? other.join(", ") : other)?.trim() || null;
+  };
+  return {
+    title: text(info.Title, "dc:title"),
+    author: text(info.Author, "dc:creator"),
+    subject: text(info.Subject, "dc:description"),
+    keywords: text(info.Keywords, "pdf:keywords"),
+    creator: text(info.Creator, "xmp:creatortool"),
+    producer: text(info.Producer, "pdf:producer"),
+    created: isoDate(text(info.CreationDate, "xmp:createdate")),
+    modified: isoDate(text(info.ModDate, "xmp:modifydate")),
+    pdfVersion: info.PDFFormatVersion ?? null,
+    fileSize,
+  };
+}
+
+// A PDF date, such as D:20270105093000+02'00', or an XMP one, such as 2027-01-05T09:30:00+02:00. Either can stop early.
+const documentDate = /^(?:D:)?([12]\d{3})-?(\d\d)?-?(\d\d)?T?(\d\d)?:?(\d\d)?:?(\d\d)?(?:\.\d+)?(?:([+-])(\d\d)[':]?(\d\d)?)?/;
+
+/** A document's date in ISO 8601, in UTC when it gives no offset, or null for one that isn't a date. */
+function isoDate(text: string | null): string | null {
+  const parts = text === null ? null : documentDate.exec(text);
+  if (parts === null) {
+    return null;
+  }
+  const [, year, month = "01", day = "01", hour = "00", minute = "00", second = "00", sign = "+", offsetHours = "00",
+    offsetMinutes = "00"] = parts;
+  const local = `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+  // A day the calendar doesn't have comes back as another one.
+  const date = new Date(`${local}Z`);
+  // No clock is more than 14 hours from UTC.
+  const possible = Number(offsetMinutes) < 60 && Number(offsetHours) * 60 + Number(offsetMinutes) <= 14 * 60;
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(local) && possible
+    ? `${local}${sign}${offsetHours}:${offsetMinutes}` : null;
 }
 
 /** Returns a page's text from the cache, keeping the most recently used pages. */

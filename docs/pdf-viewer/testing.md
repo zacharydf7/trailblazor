@@ -143,10 +143,11 @@ Assert.Single(page.Instance.Regions);
   each time you use it, so you can take it before rendering. Its other members throw before any viewer has rendered,
   and when more than one is on display. For a page with several, `AddFakePdfViewers()` returns the fakes, with `All`
   holding a fake for each viewer that has rendered, in order, including any since disposed.
-- **Values to start with.** Set `DocumentBytes`, `PageText`, `Outline`, `PageWidth`, `PageHeight` or `FitZoom` on
-  `AddFakePdfViewer()`'s fake before rendering, and each viewer that renders starts with them. Set afterward, they
-  change only the viewer on display, and a viewer that renders again starts from the values set before the first
-  render, or the defaults. With `AddFakePdfViewers()`, set them on each fake in `All` once its viewer has rendered.
+- **Values to start with.** Set `DocumentBytes`, `PageText`, `Outline`, `Properties`, `Attachments`,
+  `AttachmentBytes`, `PageWidth`, `PageHeight` or `FitZoom` on `AddFakePdfViewer()`'s fake before rendering, and each
+  viewer that renders starts with them. Set afterward, they change only the viewer on display, and a viewer that
+  renders again starts from the values set before the first render, or the defaults. With `AddFakePdfViewers()`, set
+  them on each fake in `All` once its viewer has rendered.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.
@@ -173,6 +174,15 @@ Assert.Single(page.Instance.Regions);
 - **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
   show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`. `GetShownThumbnailUrlAsync`, which the side
   panel uses, gives the same with `:dark` after it while the pages are dark.
+- **Properties and attachments.** `Properties`, whose values are null unless a test sets them, is what
+  `GetPropertiesAsync` and the properties dialog show, and `Attachments`, empty by default, is what
+  `GetAttachmentsAsync` and the side panel list. `AttachmentBytes` holds each file's bytes by attachment ID, for
+  `CopyAttachmentToAsync`. A download shows in `Commands`, as `DownloadAttachmentAsync` with the ID.
+- **Full screen.** `IsFullScreen` tells whether the viewer fills the screen. The toolbar's button and
+  `SetFullScreenAsync` change it, and `SimulateLeaveFullScreenAsync` leaves as the user's Escape does. Set
+  `FullScreenAvailable` to `false` on `AddFakePdfViewer()`'s fake before rendering for a browser that can't fill the
+  screen: the viewer then has no button for it, and `SetFullScreenAsync` reports `PdfErrorCode.Command` to `OnError`.
+  In a browser test, read `data-full-screen` on the Playwright locator's `Host`.
 - **Dark pages.** `PagesAreDark` tells whether the pages show dark, and `SetDarkThemeAsync(true)` stands in for the
   app's dark theme when `PageColors` is `Theme`. `ChangeDarkColorsAsync` gives dark pages other dark colors. Both raise
   the controller's `PagesRecolored`. In a browser test, read `data-page-colors` on the Playwright locator's
@@ -222,6 +232,8 @@ acting on its regions, since the turn may not have started when the next gesture
 | Clear the selection with Escape | `SimulateClickAsync(null)`, which clears it the same way unless the viewer is read-only | Focus a region, then press `Escape` |
 | Scroll to a page | `SimulateScrollToPageAsync(page)` | `ScrollToPageAsync(page)` |
 | Press outside the viewer | `SimulatePressOutsideAsync()` | An ordinary click elsewhere on the page |
+| Fill the screen | Click the Full screen button | Click the Full screen button, then wait for `data-full-screen` |
+| Leave full screen | `SimulateLeaveFullScreenAsync()` as Escape does, or click the button again | Click the button again |
 | Find text on a page | `PageText`, which you set to each page's text | `TextRectAsync(text, page)`, which returns where the text is drawn |
 
 ## What can change

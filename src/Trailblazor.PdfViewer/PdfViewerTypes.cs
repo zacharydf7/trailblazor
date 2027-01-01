@@ -672,6 +672,46 @@ public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, st
 /// <param name="Items">The entries nested under it, in order.</param>
 public sealed record PdfOutlineItem(string Title, int? Page, IReadOnlyList<PdfOutlineItem> Items);
 
+/// <summary>What a document says about itself. Anything it doesn't say is null.</summary>
+public sealed record PdfDocumentProperties
+{
+    /// <summary>The document's title.</summary>
+    public string? Title { get; init; }
+
+    /// <summary>Who wrote it, with a comma and a space between several names.</summary>
+    public string? Author { get; init; }
+
+    /// <summary>What it's about.</summary>
+    public string? Subject { get; init; }
+
+    /// <summary>Its keywords, as the document writes them.</summary>
+    public string? Keywords { get; init; }
+
+    /// <summary>The program it was written in, such as a word processor.</summary>
+    public string? Creator { get; init; }
+
+    /// <summary>The program that made the PDF.</summary>
+    public string? Producer { get; init; }
+
+    /// <summary>When it was made, at the offset from UTC the document gives, or in UTC if it gives none.</summary>
+    public DateTimeOffset? Created { get; init; }
+
+    /// <summary>When it last changed, with its offset from UTC chosen as for <see cref="Created"/>.</summary>
+    public DateTimeOffset? Modified { get; init; }
+
+    /// <summary>The version of PDF it's written in, such as <c>1.7</c>.</summary>
+    public string? PdfVersion { get; init; }
+
+    /// <summary>The file's size in bytes, or null if the browser can't tell.</summary>
+    public long? FileSize { get; init; }
+}
+
+/// <summary>A file attached to a document.</summary>
+/// <param name="Id">Tells the document's attachments apart, since two can have the same file name.</param>
+/// <param name="FileName">The file's name, such as <c>data.csv</c>.</param>
+/// <param name="Description">What the document says about the file, or null if it says nothing.</param>
+public sealed record PdfAttachment(string Id, string FileName, string? Description);
+
 /// <summary>A document needs a password to open, and the viewer waits for one.</summary>
 /// <param name="Incorrect">Whether the password tried last was wrong.</param>
 public sealed record PasswordRequiredArgs(bool Incorrect);

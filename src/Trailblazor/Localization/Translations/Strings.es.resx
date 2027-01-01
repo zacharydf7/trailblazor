@@ -1304,6 +1304,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>Haga clic donde debe ir, o pulse Escape para cancelar.</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>Pantalla completa</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>Pantalla completa activada</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>Pantalla completa desactivada</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>Propiedades del documento</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>Asunto</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>Palabras clave</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>Creado</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>Modificado</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>Aplicación</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>Productor del PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>Versión de PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>Número de páginas</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>Tamaño del archivo</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>Archivos adjuntos</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>Descargar {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Cumplir</value>
   </data>

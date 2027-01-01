@@ -1376,6 +1376,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>Kliknij tam, gdzie ma się znaleźć, lub naciśnij Escape, aby anulować.</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>Pełny ekran</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>Pełny ekran włączony</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>Pełny ekran wyłączony</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>Właściwości dokumentu</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>Tytuł</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>Temat</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>Słowa kluczowe</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>Utworzono</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>Zmodyfikowano</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>Aplikacja</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>Producent PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>Wersja PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>Liczba stron</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>Rozmiar pliku</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>Załączniki</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>Pobierz {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

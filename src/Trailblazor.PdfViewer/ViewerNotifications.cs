@@ -48,6 +48,17 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Ta
         Run(() => viewer.HandlePageColorsChangedAsync(notification.Dark));
 
     [JSInvokable]
+    public Task NotifyFullScreenChanged(FullScreenChangedNotification notification) =>
+        Run(() => viewer.HandleFullScreenChangedAsync(notification.On));
+
+    [JSInvokable]
+    public Task NotifyFullScreenUnavailable() => Run(() =>
+    {
+        viewer.HandleFullScreenUnavailable();
+        return Task.CompletedTask;
+    });
+
+    [JSInvokable]
     public Task NotifyPasswordRequired(PasswordRequiredArgs args) =>
         Run(() => viewer.HandlePasswordRequiredAsync(args));
 
@@ -94,6 +105,9 @@ internal sealed record RegionDrawnNotification(PdfRegion Region);
 
 /// <summary>The colors pages are drawn in changed. <paramref name="Dark"/> is whether they're dark now.</summary>
 internal sealed record PageColorsChangedNotification(bool Dark);
+
+/// <summary>The viewer filled the screen or came back, which the user can also do with Escape.</summary>
+internal sealed record FullScreenChangedNotification(bool On);
 
 /// <summary>
 /// Regions to add or replace and IDs to remove, applied as one change. <paramref name="BasedOn"/> is the sequence of

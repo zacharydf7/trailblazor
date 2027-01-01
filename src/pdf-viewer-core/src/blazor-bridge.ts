@@ -1,4 +1,4 @@
-import type { DocumentSource, OutlineItem } from "./engine.js";
+import type { DocumentSource } from "./engine.js";
 import type { RegionDrawn, PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
 import type { ChangeOrigin, RegionBatch, RegionStyle, RegionUpdate, PageRegion } from "./region-store.js";
@@ -51,9 +51,17 @@ interface ChangesNotification {
   selection: { origin: ChangeOrigin; primaryId: string | null; count: number } | null;
 }
 
+/**
+ * A value as UTF-8 JSON, which .NET reads as a stream. Sent as an ordinary answer, one whose size depends on the
+ * document, such as its outline, could exceed the hub's message size limit and close the circuit.
+ */
+const toJsonBytes = (value: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(value));
+
 /** The .NET side of a viewer. Only state and commands pass through, except when .NET asks for the document's bytes. */
 export class ViewerBridge {
   readonly #host: PdfViewerElement;
+  /** What fills the screen: the whole component, with its toolbar and side panel. */
+  readonly #root: Element;
   /** Answers the password question .NET is showing, once the user does. */
   #passwordAnswer: ((password: string | null) => void) | undefined;
   readonly #dotNet: DotNetReference;
@@ -71,6 +79,7 @@ export class ViewerBridge {
 
   constructor(host: PdfViewerElement, dotNet: DotNetReference, subscriptions: ViewerSubscriptions) {
     this.#host = host;
+    this.#root = host.closest(".tb-pdf-root") ?? host;
     this.#dotNet = dotNet;
     this.#subscriptions = subscriptions;
     this.#providePasswords(subscriptions.password);
@@ -88,6 +97,19 @@ export class ViewerBridge {
     forward("tb-pdf-search-change", "NotifySearchChanged");
     forward("tb-pdf-zoom-change", "NotifyZoomChanged");
     forward("tb-pdf-page-colors-change", "NotifyPageColorsChanged");
+    host.dataset.fullScreen = "false";
+    this.#root.addEventListener("fullscreenchange", (event) => {
+      // The event bubbles, so it can be about an element inside the viewer.
+      if (event.target === this.#root) {
+        this.#followFullScreen();
+      }
+    }, { signal });
+    // An element that leaves its window stops filling the screen without hearing of it.
+    host.setMoveListener(() => this.#followFullScreen());
+    // Safari on iPhone fills the screen with videos only, and a page can forbid it in its frames.
+    if (!host.ownerDocument.fullscreenEnabled) {
+      void this.#notify("NotifyFullScreenUnavailable");
+    }
     host.addEventListener("tb-pdf-wheel-zoom", () => {
       if (this.#subscriptions.wheelZoom) {
         void this.#notify("NotifyWheelZoom");
@@ -184,7 +206,11 @@ export class ViewerBridge {
 
   /** Returned to .NET as a stream, which arrives in chunks and so isn't limited by the hub's message size. */
   getDocumentData = (): Promise<Uint8Array> => this.#host.getDocumentData();
-  getOutline = (): Promise<OutlineItem[]> => this.#host.getOutline();
+  getOutline = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getOutline());
+  getProperties = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getProperties());
+  getAttachments = async (): Promise<Uint8Array> => toJsonBytes(await this.#host.getAttachments());
+  getAttachmentData = (id: string): Promise<Uint8Array> => this.#host.getAttachmentData(id);
+  downloadAttachment = (id: string): void => this.#run(this.#host.downloadAttachment(id));
   thumbnail = (page: number, width: number, asShown: boolean): Promise<string> =>
     this.#host.thumbnail(page, width, asShown);
 
@@ -193,6 +219,8 @@ export class ViewerBridge {
   goToPage = (page: number): Promise<void> => this.#host.goToPage(page);
   /** Resolves once the print dialog closes, so .NET can await the whole print. A failure goes to tb-pdf-error. */
   print = (): Promise<void> => this.#host.print().catch((error: unknown) => this.#reportFailure(error));
+  /** Fills the screen with the viewer, which browsers allow only soon after a click or key press, or brings it back. */
+  setFullScreen = (on: boolean): void => this.#run(this.#setFullScreen(on));
   startKeyboardDraw = (): boolean => this.#host.startKeyboardDraw();
   /** Resolves once the region is in view, turning to its page first if it isn't displayed. */
   scrollRegionIntoView = (id: string): Promise<void> => this.#host.scrollRegionIntoView(id);
@@ -237,8 +265,7 @@ export class ViewerBridge {
     this.#host.selectRegion(present ? id : null);
     return { present, sequence: this.#selectionSequence };
   };
-  /** The selected ids as UTF-8 JSON, which .NET reads as a stream, so their number isn't limited by the hub. */
-  getSelectedRegionIds = (): Uint8Array => new TextEncoder().encode(JSON.stringify(this.#host.selectedRegionIds));
+  getSelectedRegionIds = (): Uint8Array => toJsonBytes(this.#host.selectedRegionIds);
   getPageInfo = (page: number): Promise<PageInfo> => this.#host.getPageInfo(page);
   /** Resolves once every page has been searched and the first match is shown, so .NET can await the result. */
   search = (query: string, options: SearchOptions | null): Promise<SearchResult> =>
@@ -291,6 +318,26 @@ export class ViewerBridge {
     this.#pending ??= { sequence, regions: null, selection: null };
     this.#pending.sequence = sequence;
     return this.#pending;
+  }
+
+  async #setFullScreen(on: boolean): Promise<void> {
+    if (on !== this.#fillsScreen) {
+      await (on ? this.#root.requestFullscreen() : this.#root.ownerDocument.exitFullscreen());
+    }
+  }
+
+  get #fillsScreen(): boolean {
+    return this.#root.ownerDocument.fullscreenElement === this.#root;
+  }
+
+  #followFullScreen(): void {
+    const on = this.#fillsScreen;
+    if (this.#host.dataset.fullScreen === String(on)) {
+      return;
+    }
+    this.#host.dataset.fullScreen = String(on);
+    this.#host.announce(on ? this.#host.labels.fullScreenOn : this.#host.labels.fullScreenOff);
+    void this.#notify("NotifyFullScreenChanged", { on });
   }
 
   /** Commands aren't awaited by .NET, so a command that fails has to report itself. */

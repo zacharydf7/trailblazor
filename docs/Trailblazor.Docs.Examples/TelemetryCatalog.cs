@@ -196,10 +196,12 @@ public static class TelemetryCatalog
         new("discard_changes", "Discard a data grid's batch of edits."),
         new("dock", "Dock a dock manager's floating or auto-hidden panel again."),
         new("download", "Download a PDF viewer's document, from its toolbar or a shortcut."),
+        new("download_attachment", "Download a file attached to a PDF viewer's document, from its side panel."),
         new("draw", "Draw something, such as a stroke on a signature pad."),
         new("draw_instead", "Switch a signature pad from typing back to drawing."),
         new("edit", "Edit a cell or row of a data grid, counted once it's saved, or start editing an in-place editor."),
-        new("enter_full_screen", "Open a signature pad's full-screen dialog."),
+        new("enter_full_screen", "Fill the screen with a PDF viewer, from its toolbar or a shortcut, or open a "
+            + "signature pad's full-screen dialog."),
         new("expand", "Expand something, such as an accordion item or a tree item."),
         new("expire", "Let a countdown run out."),
         new("export", "A data grid's export, in trailblazor.control.failed when it fails."),
@@ -243,6 +245,7 @@ public static class TelemetryCatalog
         new("press_off", "Press a button that is off and shows a DisabledReason."),
         new("print", "Print something, such as a PDF viewer's document: counted at each press, whether or not the "
             + "browser's dialog prints."),
+        new("properties", "Open the properties of a PDF viewer's document."),
         new("recognize", "A speech to text's Recognize: timed, traced, and counted when it fails."),
         new("redo", "Redo a data grid's edit."),
         new("refuse", "Ask for a change that the app's own check, such as CanMove, CanChange or CanDismiss, or the "

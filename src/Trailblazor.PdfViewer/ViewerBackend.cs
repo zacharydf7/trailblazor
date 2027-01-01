@@ -60,6 +60,10 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken);
     Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken);
+    Task<PdfDocumentProperties> GetPropertiesAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync(CancellationToken cancellationToken);
+    Task DownloadAttachmentAsync(string id);
+    Task CopyAttachmentToAsync(string id, Stream destination, long maximumSize, CancellationToken cancellationToken);
 
     /// <summary>An image of a page, in the document's own colors, or in those the pages show in now.</summary>
     Task<string> GetThumbnailUrlAsync(int page, int width, bool asShown, CancellationToken cancellationToken);
@@ -68,6 +72,7 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task DownloadAsync(string? fileName);
     Task PrintAsync(CancellationToken cancellationToken);
+    Task SetFullScreenAsync(bool on);
     Task<bool> StartKeyboardDrawAsync();
     Task SubmitPasswordAsync(string password);
     Task CancelPasswordAsync();
@@ -167,7 +172,7 @@ internal sealed class JsViewerBackendFactory(IJSRuntime js, TimeProvider? time =
 internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectReference bridge,
     DotNetObjectReference<ViewerNotifications> notifications) : IViewerBackend
 {
-    private const long MaximumSelectionSize = 64L * 1024 * 1024;
+    private const long MaximumAnswerSize = 64L * 1024 * 1024;
 
     public Task ConfigureAsync(PdfViewerOptions options) => SendAsync("configure", options);
 
@@ -205,6 +210,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task PrintAsync(CancellationToken cancellationToken) =>
         bridge.InvokeVoidAsync("print", cancellationToken).AsTask();
 
+    public Task SetFullScreenAsync(bool on) => SendAsync("setFullScreen", on);
+
     public Task<bool> StartKeyboardDrawAsync() => bridge.InvokeAsync<bool>("startKeyboardDraw").AsTask();
 
     public Task SubmitPasswordAsync(string password) => SendAsync("submitPassword", password);
@@ -229,7 +236,19 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
         Answered(bridge.InvokeAsync<PageInfo?>("getPageInfo", cancellationToken, page));
 
     public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken) =>
-        Answered(bridge.InvokeAsync<IReadOnlyList<PdfOutlineItem>?>("getOutline", cancellationToken));
+        ReadAsync<IReadOnlyList<PdfOutlineItem>>("getOutline", cancellationToken);
+
+    public Task<PdfDocumentProperties> GetPropertiesAsync(CancellationToken cancellationToken) =>
+        ReadAsync<PdfDocumentProperties>("getProperties", cancellationToken);
+
+    public Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync(CancellationToken cancellationToken) =>
+        ReadAsync<IReadOnlyList<PdfAttachment>>("getAttachments", cancellationToken);
+
+    public Task DownloadAttachmentAsync(string id) => SendAsync("downloadAttachment", id);
+
+    public Task CopyAttachmentToAsync(string id, Stream destination, long maximumSize,
+        CancellationToken cancellationToken) =>
+        CopyAsync("getAttachmentData", destination, maximumSize, cancellationToken, id);
 
     public Task<string> GetThumbnailUrlAsync(int page, int width, bool asShown, CancellationToken cancellationToken) =>
         Answered(bridge.InvokeAsync<string?>("thumbnail", cancellationToken, page, width, asShown));
@@ -237,13 +256,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults) =>
         SendAsync("setTool", tool, drawDefaults);
 
-    public async Task CopyDocumentToAsync(Stream destination, long maximumSize, CancellationToken cancellationToken)
-    {
-        await using var data =
-            await Answered(bridge.InvokeAsync<IJSStreamReference?>("getDocumentData", cancellationToken, []));
-        await using var source = await data.OpenReadStreamAsync(maximumSize, cancellationToken);
-        await source.CopyToAsync(destination, cancellationToken);
-    }
+    public Task CopyDocumentToAsync(Stream destination, long maximumSize, CancellationToken cancellationToken) =>
+        CopyAsync("getDocumentData", destination, maximumSize, cancellationToken);
 
     public Task MoveRegionByAsync(string id, double deltaX, double deltaY) =>
         SendAsync("moveRegionBy", id, deltaX, deltaY);
@@ -254,13 +268,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task SelectRegionsAsync(IEnumerable<string> ids) => SendAsync("selectRegions", ids);
 
-    public async Task<IReadOnlyList<string>> GetSelectedRegionIdsAsync(CancellationToken cancellationToken)
-    {
-        await using var data =
-            await Answered(bridge.InvokeAsync<IJSStreamReference?>("getSelectedRegionIds", cancellationToken, []));
-        await using var source = await data.OpenReadStreamAsync(MaximumSelectionSize, cancellationToken);
-        return await JsonSerializer.DeserializeAsync<string[]>(source, cancellationToken: cancellationToken) ?? [];
-    }
+    public Task<IReadOnlyList<string>> GetSelectedRegionIdsAsync(CancellationToken cancellationToken) =>
+        ReadAsync<IReadOnlyList<string>>("getSelectedRegionIds", cancellationToken);
 
     public Task<PdfSearchResult> SearchAsync(string query, PdfSearchOptions? options,
         CancellationToken cancellationToken) =>
@@ -273,6 +282,39 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
         Answered(bridge.InvokeAsync<PdfSearchResult?>("previousMatch", cancellationToken, []));
 
     public Task ClearSearchAsync() => SendAsync("clearSearch");
+
+    private async Task CopyAsync(string method, Stream destination, long maximumSize,
+        CancellationToken cancellationToken, params object?[] arguments)
+    {
+        await using var data =
+            await Answered(bridge.InvokeAsync<IJSStreamReference?>(method, cancellationToken, arguments));
+        // Over a circuit, a stream with nothing in it never ends.
+        if (data.Length > 0)
+        {
+            await using var source = await data.OpenReadStreamAsync(maximumSize, cancellationToken);
+            await source.CopyToAsync(destination, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Reads an answer the script gives as a stream of JSON. Use it for an answer whose size depends on the document,
+    /// since an ordinary one over the hub's message size limit closes the circuit.
+    /// </summary>
+    private async Task<T> ReadAsync<T>(string method, CancellationToken cancellationToken)
+    {
+        using var json = new MemoryStream();
+        try
+        {
+            await CopyAsync(method, json, MaximumAnswerSize, cancellationToken);
+            json.Position = 0;
+            return (await JsonSerializer.DeserializeAsync<T>(json, JsonSerializerOptions.Web, cancellationToken))!;
+        }
+        // As for an ordinary answer that can't be read, such as an outline nested too deep.
+        catch (Exception exception) when (exception is JsonException or ArgumentOutOfRangeException)
+        {
+            throw new JSException($"The answer to {method} can't be read.", exception);
+        }
+    }
 
     // The script always answers these calls; bUnit's loose JavaScript interop answers null.
     private static async Task<T> Answered<T>(ValueTask<T?> call) where T : class => await call

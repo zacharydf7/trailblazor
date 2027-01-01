@@ -93,6 +93,23 @@
                 <TbToolbarButton AriaLabel="@Text(Labels.Print, TbStrings.PdfViewerPrint)" Icon="PdfViewerIcons.Print"
                                  Size="Size.Small" Disabled="@noDocument" OnClick="PrintAsync" />
             }
+            @if (ShowFullScreen && _fullScreenAvailable || ShowProperties)
+            {
+                <TbToolbarSeparator />
+            }
+            @if (ShowFullScreen && _fullScreenAvailable)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.FullScreen, TbStrings.PdfViewerFullScreen)"
+                                 Icon="@(controller.IsFullScreen ? PdfViewerIcons.LeaveFullScreen : PdfViewerIcons.FullScreen)"
+                                 Size="Size.Small" aria-pressed="@(controller.IsFullScreen ? "true" : "false")"
+                                 OnClick="ToggleFullScreenAsync" />
+            }
+            @if (ShowProperties)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.Properties, TbStrings.PdfViewerProperties)"
+                                 Icon="PdfViewerIcons.Properties" Size="Size.Small" Disabled="@noDocument"
+                                 aria-haspopup="dialog" OnClick="ShowPropertiesAsync" />
+            }
         </TbToolbar>
     }
     @if (ShowSearch && SearchOpen && RendererInfo.IsInteractive)
@@ -176,8 +193,20 @@
             </form>
         </TbDialog>
     }
+    @if (_properties is { } properties)
+    {
+        <TbDialog Open OpenChanged="CloseProperties" Size="DialogSize.Small"
+                  Title="@Text(Labels.Properties, TbStrings.PdfViewerProperties)">
+            <TbDescriptionList data-part="properties">
+                @foreach (var (term, value) in PropertyRows(properties))
+                {
+                    <TbDescriptionItem @key="term" Term="@term" Value="@value" />
+                }
+            </TbDescriptionList>
+        </TbDialog>
+    }
     <div class="tb-pdf-body">
-        @if (ShowSidePanel && SidePanelOpen && RendererInfo.IsInteractive && ActiveController.IsDocumentOpen)
+        @if (SidePanelShows && RendererInfo.IsInteractive)
         {
             var panel = Text(Labels.SidePanel, TbStrings.PdfViewerSidePanel);
             var outline = Text(Labels.Outline, TbStrings.PdfViewerOutline);
@@ -204,6 +233,29 @@
                                         ItemAttributes="_ => NoContextKey" />
                         }
                     </TbTab>
+                    @if (ShowAttachments && _attachments is { Count: > 0 } attachments)
+                    {
+                        <TbTab Text="@Text(Labels.Attachments, TbStrings.PdfViewerAttachments)">
+                            <ul class="tb-pdf-attachments" data-part="attachments">
+                                @foreach (var attachment in attachments)
+                                {
+                                    <li @key="attachment.Id" class="tb-pdf-attachment" data-part="attachment">
+                                        <div class="tb-pdf-attachment__text">
+                                            <div data-part="attachment-name">@attachment.FileName</div>
+                                            @if (!string.IsNullOrWhiteSpace(attachment.Description))
+                                            {
+                                                <div class="tb-pdf-attachment__description"
+                                                     data-part="attachment-description">@attachment.Description</div>
+                                            }
+                                        </div>
+                                        <TbIconButton AriaLabel="@DownloadAttachmentText(attachment.FileName)"
+                                                      ShowTooltip Icon="PdfViewerIcons.Download" Size="Size.Small"
+                                                      OnClick="click => DownloadAttachmentAsync(attachment.Id, click)" />
+                                    </li>
+                                }
+                            </ul>
+                        </TbTab>
+                    }
                 </TbTabs>
             </aside>
         }

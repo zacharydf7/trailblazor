@@ -1223,6 +1223,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>配置する場所をクリックするか、Escape キーでキャンセルします。</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>全画面表示</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>全画面表示オン</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>全画面表示オフ</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>文書のプロパティ</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>サブタイトル</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>キーワード</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>作成日</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>更新日</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>PDF 変換</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>PDF バージョン</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>ページ数</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>添付ファイル</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>{0} をダウンロード</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

@@ -1,0 +1,8 @@
+@using Trailblazor.PdfViewer
+
+<TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Labels="GuideLabels"
+             Shortcuts="@(PdfViewerShortcuts.Default with { FullScreen = "F" })" style="height: min(85vh, 60rem)" />
+
+@code {
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide that fills the screen" };
+}

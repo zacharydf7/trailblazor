@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { ViewerBridge } from "../../src/blazor-bridge.js";
 import type { TbPdfEventMap } from "../../src/events.js";
 import type { ChangeOrigin, NewPageRegion, RegionUpdate, PageRegion } from "../../src/region-store.js";
 import type { Rect } from "../../src/geometry.js";
@@ -27,6 +28,29 @@ export async function openViewer(page: Page, options: ViewerOptions, fixture = "
 export function fixtureUrl(name: string): string {
   return `/tests/PdfViewerFixtures/${name}.pdf`;
 }
+
+export type BridgeWindow = Window & { dotNetCalls: unknown[][]; bridge: ViewerBridge };
+
+/** Attaches a bridge that records its calls to .NET, and a button over the page that asks it for full screen. */
+export async function attachWithButton(viewer: Viewer): Promise<void> {
+  await viewer.host.evaluate(async (element: PdfViewerElement) => {
+    const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
+    const shared = window as unknown as BridgeWindow;
+    shared.dotNetCalls = [];
+    shared.bridge = attach(element, {
+      invokeMethodAsync: (...call: unknown[]) => { shared.dotNetCalls.push(call); return Promise.resolve(); },
+    }, {}, { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false, password: false });
+    const button = document.createElement("button");
+    button.textContent = "Fill";
+    button.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 1000";
+    button.onclick = () => shared.bridge.setFullScreen(true);
+    document.body.append(button);
+  });
+}
+
+/** What a bridge from `attachWithButton` has told .NET about full screen. */
+export const fullScreenCalls = (viewer: Viewer) => viewer.page.evaluate(() =>
+  (window as unknown as BridgeWindow).dotNetCalls.filter(([name]) => String(name).includes("FullScreen")));
 
 /** Drives the viewer through its public element API and test contract only. */
 export class Viewer {

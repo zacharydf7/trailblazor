@@ -1379,6 +1379,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>Cliquez là où il doit aller, ou appuyez sur Échap pour annuler.</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>Plein écran activé</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>Plein écran désactivé</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>Propriétés du document</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>Mots-clés</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>Créé</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>Modifié</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>Outil de conversion PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>Version PDF</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>Nombre de pages</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>Taille du fichier</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>Pièces jointes</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>Télécharger {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Correspondance</value>
   </data>

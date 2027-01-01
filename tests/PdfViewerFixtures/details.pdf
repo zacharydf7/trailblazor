@@ -1,0 +1,59 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(a) 9 0 R (b) 10 0 R] >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [4 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 89 >>
+stream
+1 0 0 rg 100 542 200 100 re f
+0 0 0 rg BT /F1 18 Tf 100 502 Td (Page 1 sample text) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Title (Trail guide) /Author (Ranger Ana) /Subject (Day hikes) /Keywords (trails, maps) /Creator (Trail Writer 2) /Producer (Trail PDF 1.4) /CreationDate (D:20270105093000+02'00') /ModDate (D:20270106) >>
+endobj
+7 0 obj
+<< /Type /EmbeddedFile /Length 12 >>
+stream
+Bring water.
+endstream
+endobj
+8 0 obj
+<< /Type /EmbeddedFile /Length 6 >>
+stream
+<map/>
+endstream
+endobj
+9 0 obj
+<< /Type /Filespec /F (notes.txt) /UF <FEFF0073006500f10061006c00650073002e007400780074> /Desc <FEFF0053006500f10061006c00650073002000640065006c002000630061006d0069006e006f> /EF << /F 7 0 R >> >>
+endobj
+10 0 obj
+<< /Type /Filespec /F (maps/ridge.xml) /EF << /F 8 0 R >> >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000122 00000 n 
+0000000179 00000 n 
+0000000249 00000 n 
+0000000375 00000 n 
+0000000514 00000 n 
+0000000737 00000 n 
+0000000819 00000 n 
+0000000894 00000 n 
+0000001105 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 6 0 R >>
+startxref
+1182
+%%EOF

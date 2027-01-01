@@ -37,6 +37,10 @@ export interface ViewerLabels {
   keyboardDrawKept: string;
   /** Announces that a click picked up a region, a handle or a rectangle's first corner, to put down with another. */
   placing: string;
+  /** Announces that the viewer fills the screen. */
+  fullScreenOn: string;
+  /** Announces that the viewer is back on the page after filling the screen. */
+  fullScreenOff: string;
 }
 
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
@@ -58,6 +62,8 @@ export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   keyboardDrawCanceled: "Drawing canceled",
   keyboardDrawKept: "Region drawn",
   placing: "Click where it goes, or press Escape to cancel.",
+  fullScreenOn: "Full screen on",
+  fullScreenOff: "Full screen off",
 });
 
 /** Fills a label's placeholders, leaving any it has no value for as they are. */

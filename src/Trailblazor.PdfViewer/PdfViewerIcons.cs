@@ -44,6 +44,15 @@ internal static class PdfViewerIcons
 
     public static Icon Close { get; } = new($"<path {Lines} d=\"M6 6l12 12M18 6 6 18\" />");
 
+    // A box's four corners, which open outward, and inward to leave full screen.
+    public static Icon FullScreen { get; } = new($"<path {Lines} d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\" />");
+
+    public static Icon LeaveFullScreen { get; } = new($"<path {Lines} d=\"M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5\" />");
+
+    // A letter i in a circle.
+    public static Icon Properties { get; } = new($"<path {Lines} d=\"M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 11.5V16M12 "
+        + "8h.01\" />");
+
     public static Icon Print { get; } = new($"<path {Lines} d=\"M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 "
         + "0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z\" />");
 }

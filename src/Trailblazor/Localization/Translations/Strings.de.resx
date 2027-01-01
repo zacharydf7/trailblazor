@@ -1226,6 +1226,57 @@
   <data name="PdfViewer.Placing" xml:space="preserve">
     <value>Klicken Sie dorthin, wo es hin soll, oder drücken Sie Escape zum Abbrechen.</value>
   </data>
+  <data name="PdfViewer.FullScreen" xml:space="preserve">
+    <value>Vollbild</value>
+  </data>
+  <data name="PdfViewer.FullScreenOn" xml:space="preserve">
+    <value>Vollbild ein</value>
+  </data>
+  <data name="PdfViewer.FullScreenOff" xml:space="preserve">
+    <value>Vollbild aus</value>
+  </data>
+  <data name="PdfViewer.Properties" xml:space="preserve">
+    <value>Dokumenteigenschaften</value>
+  </data>
+  <data name="PdfViewer.DocumentTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="PdfViewer.DocumentAuthor" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="PdfViewer.DocumentSubject" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="PdfViewer.DocumentKeywords" xml:space="preserve">
+    <value>Stichwörter</value>
+  </data>
+  <data name="PdfViewer.DocumentCreated" xml:space="preserve">
+    <value>Erstellt</value>
+  </data>
+  <data name="PdfViewer.DocumentModified" xml:space="preserve">
+    <value>Geändert</value>
+  </data>
+  <data name="PdfViewer.DocumentCreator" xml:space="preserve">
+    <value>Anwendung</value>
+  </data>
+  <data name="PdfViewer.DocumentProducer" xml:space="preserve">
+    <value>PDF erstellt mit</value>
+  </data>
+  <data name="PdfViewer.DocumentPdfVersion" xml:space="preserve">
+    <value>PDF-Version</value>
+  </data>
+  <data name="PdfViewer.DocumentPageCount" xml:space="preserve">
+    <value>Seitenzahl</value>
+  </data>
+  <data name="PdfViewer.DocumentFileSize" xml:space="preserve">
+    <value>Dateigröße</value>
+  </data>
+  <data name="PdfViewer.Attachments" xml:space="preserve">
+    <value>Anlagen</value>
+  </data>
+  <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
+    <value>{0} herunterladen</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

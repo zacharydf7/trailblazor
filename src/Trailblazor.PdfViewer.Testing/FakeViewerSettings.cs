@@ -7,6 +7,14 @@ internal sealed class FakeViewerSettings
 
     public IReadOnlyList<PdfOutlineItem> Outline { get; set; } = [];
 
+    public PdfDocumentProperties Properties { get; set; } = new();
+
+    public IReadOnlyList<PdfAttachment> Attachments { get; set; } = [];
+
+    public IReadOnlyDictionary<string, byte[]> AttachmentBytes { get; set; } = new Dictionary<string, byte[]>();
+
+    public bool FullScreenAvailable { get; set; } = true;
+
     public double PageWidth { get; set; } = 612;
 
     public double PageHeight { get; set; } = 792;

@@ -1,4 +1,4 @@
-import type { EngineDocument, EnginePage, OutlineItem } from "./engine.js";
+import type { DocumentAttachment, DocumentProperties, EngineDocument, EnginePage, OutlineItem } from "./engine.js";
 import type { Rotation, Size } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import type { SearchableText } from "./search.js";
@@ -85,6 +85,20 @@ export class DocumentSession {
   getOutline(): Promise<OutlineItem[]> {
     this.#outline ??= this.#document.getOutline();
     return this.#outline;
+  }
+
+  getProperties(): Promise<DocumentProperties> {
+    return this.#document.getProperties();
+  }
+
+  /** The files attached to the document as a whole, in its order. */
+  getAttachments(): Promise<DocumentAttachment[]> {
+    return this.#document.getAttachments();
+  }
+
+  /** An attached file's bytes. Rejects for an id no attachment has. */
+  getAttachmentData(id: string): Promise<Uint8Array> {
+    return this.#document.getAttachmentData(id);
   }
 
   /** Sets the rotation one page ends up with. Null returns the page to its own rotation plus the viewing rotation. */

@@ -3845,8 +3845,8 @@ public static class ExampleCatalog
             Sections =
             [
                 new("reading", "Reading a document", "Give `Source` a URL and the viewer shows the document: every "
-                    + "page in one scrolling column, with a toolbar for pages, search, zoom, rotation, downloading "
-                    + "and printing. The viewer fills its container, so give it or its container a height.\n\n"
+                    + "page in one scrolling column, with a toolbar for pages, search, zoom, rotation, downloading, "
+                    + "printing and more. The viewer fills its container, so give it or its container a height.\n\n"
                     + "- Only the pages near the view are drawn, so a long document scrolls smoothly.\n"
                     + "- The viewer's height includes the toolbar, which wraps onto more rows on a narrow screen, and "
                     + "the find bar while it's open, so the pages get what's left. Most examples here are `min(85vh, "
@@ -4032,6 +4032,8 @@ public static class ExampleCatalog
                     + "- Outline shows the document's table of contents as a tree. Choosing an entry goes to its page; "
                     + "one that goes elsewhere, such as to a web address, does nothing. A document without an outline "
                     + "says so, as the guide in Password-protected documents does.\n"
+                    + "- A document with attached files has a third tab; see [Properties and "
+                    + "attachments](components/pdf-viewer#details).\n"
                     + "- The panel is as tall as the pages, and its thumbnails and outline scroll within it.\n"
                     + "- Drag the grip at the panel's bottom corner to widen it. `ShowSidePanel=\"false\"` takes away "
                     + "the button and the panel.\n"
@@ -4039,10 +4041,44 @@ public static class ExampleCatalog
                     + "and images for a panel of your own; see [Custom page "
                     + "panel](components/pdf-viewer#own-page-panel).",
                     typeof(PdfViewerPanelExample)),
+                new("details", "Properties and attachments", "The toolbar's Document properties button shows what the "
+                    + "document says about itself: its title, author, dates, size and more. Files attached to it are "
+                    + "in the side panel's Attachments tab, each with a button that downloads it. This invoice carries "
+                    + "its data as an XML file, as electronic invoices do, and a delivery note.\n\n"
+                    + "- Whoever makes a PDF can write any author or date in it, so the properties don't prove who "
+                    + "wrote it or when. The dialog leaves out what the document doesn't say.\n"
+                    + "- A date shows in the time zone the document gives it in, or in UTC when it gives none.\n"
+                    + "- The Attachments tab shows only for a document that has some. Files attached to one page, which "
+                    + "PDF readers mark with a paperclip, aren't listed.\n"
+                    + "- `PdfViewerController.GetPropertiesAsync` and `GetAttachmentsAsync` give the same to your code. "
+                    + "`DownloadAttachmentAsync` downloads a file, and `CopyAttachmentToAsync` copies one to a stream "
+                    + "on the server, such as to read the invoice's data. Pass `maximumSize` to refuse a large one.\n"
+                    + "- An attached file comes from whoever made the document, so check it as you would a file the "
+                    + "user uploads.\n"
+                    + "- `ShowProperties=\"false\"` takes away the button, and `ShowAttachments=\"false\"` the tab.",
+                    typeof(PdfViewerDetailsExample)),
+                new("full-screen", "Full screen", "The toolbar's Full screen button fills the screen with the whole "
+                    + "viewer: its toolbar, find bar, side panel and pages. Escape or the button brings it back. This "
+                    + "example gives it a key too: F, while focus is in the viewer.\n\n"
+                    + "- Set the key with the `FullScreen` shortcut, which has none by default; see [Keyboard "
+                    + "shortcuts](components/pdf-viewer#shortcuts).\n"
+                    + "- To use a button of your own, call `PdfViewerController.SetFullScreenAsync` from its click. "
+                    + "Browsers allow it only right after the user clicks or presses a key. At other times they "
+                    + "refuse, and `OnError` reports that as `Command`.\n"
+                    + "- `OnFullScreenChanged` says when it changes, whether by the button, your code or Escape, and "
+                    + "`PdfViewerController.IsFullScreen` says whether it's on now, and `StateChanged` is raised when "
+                    + "that changes.\n"
+                    + "- The button is left out where the browser can't fill the screen with a page: in Safari on "
+                    + "iPhone, and in an `iframe` from another origin without `allow=\"fullscreen\"`.\n"
+                    + "- Menus and modal dialogs work over the viewer. Don't rely on a toast: one may not show, nobody "
+                    + "can click it, since browsers turn off the rest of the page meanwhile, and screen readers may "
+                    + "not hear it. Use a dialog for anything the user has to answer.\n"
+                    + "- `ShowFullScreen=\"false\"` takes away the button and the key.",
+                    typeof(PdfViewerFullScreenExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
-                    + "`ShowOpen`, `ShowPrint`, `ShowSearch` and `ShowPageColors` also turn their keyboard shortcuts on "
-                    + "and off, while hiding the toolbar leaves every shortcut working. The controller's methods still "
-                    + "work with a feature off.\n\n"
+                    + "`ShowOpen`, `ShowPrint`, `ShowSearch`, `ShowPageColors` and `ShowFullScreen` also turn their "
+                    + "keyboard shortcuts on and off, while hiding the toolbar leaves every shortcut working. The "
+                    + "controller's methods still work with a feature off.\n\n"
                     + "| Parameter | Default | What it offers |\n"
                     + "| `ShowToolbar` | On | The toolbar itself: page buttons and field, zoom and rotation. |\n"
                     + "| `ShowDownload` | On | A button that downloads the document under its file name, as "
@@ -4054,7 +4090,12 @@ public static class ExampleCatalog
                     + "outline; see Pages and outline. |\n"
                     + "| `ShowSearch` | On | A button that opens a bar to find text in the document; see Search. |\n"
                     + "| `ShowPageColors` | On | A button that shows the pages as light text on dark paper; see Dark "
-                    + "pages. |\n\n"
+                    + "pages. |\n"
+                    + "| `ShowFullScreen` | On | A button that fills the screen with the viewer; see Full screen. |\n"
+                    + "| `ShowProperties` | On | A button that shows the document's title, author, dates and size; see "
+                    + "Properties and attachments. |\n"
+                    + "| `ShowAttachments` | On | The side panel's tab of attached files, for a document that has "
+                    + "some. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
                     + "zoom, such as one from Ctrl and the wheel, as it is. A fitted page keeps 8px of space from the "
                     + "viewer's edges; set `--tb-pdf-viewer-padding` to change it.",
@@ -4094,11 +4135,11 @@ public static class ExampleCatalog
                     + "colors, and a photo cropped to a circle keeps white corners.",
                     typeof(PdfViewerDarkPagesExample)),
                 new("shortcuts", "Keyboard shortcuts", "The shortcuts act while focus is anywhere in the viewer, its "
-                    + "toolbar included, and all but Open wait for a document to open. A letter alone doesn't fire "
-                    + "while the user types in a field, such as the page field. Mod is Ctrl, or ⌘ on Apple devices, "
-                    + "and the defaults follow browsers' own PDF viewers. This example turns N and P off and moves "
-                    + "Download to Mod+Shift+S, and its Viewer shortcuts button opens a `TbHotkeysHelp` with the "
-                    + "rest.\n\n"
+                    + "toolbar included. This example turns N and P off and moves Download to Mod+Shift+S, and its "
+                    + "Viewer shortcuts button opens a `TbHotkeysHelp` with the rest.\n\n"
+                    + "Mod is Ctrl, or ⌘ on Apple devices, and the defaults follow browsers' own PDF viewers. All but "
+                    + "Open and Full screen wait for a document to open. A letter alone doesn't fire while the user "
+                    + "types in a field, such as the page field.\n\n"
                     + "| Action | `PdfViewerShortcuts` property | Default |\n"
                     + "| Next page | `NextPage` | N |\n"
                     + "| Previous page | `PreviousPage` | P |\n"
@@ -4112,7 +4153,8 @@ public static class ExampleCatalog
                     + "| Print, with `ShowPrint` | `Print` | Mod+P |\n"
                     + "| Draw a region from the keyboard, unless `ReadOnly`; it acts only with the draw tool | `Draw` "
                     + "| D |\n"
-                    + "| Switch dark pages on or off, with `ShowPageColors` | `DarkPages` | None |\n\n"
+                    + "| Switch dark pages on or off, with `ShowPageColors` | `DarkPages` | None |\n"
+                    + "| Turn full screen on or off, with `ShowFullScreen` | `FullScreen` | None |\n\n"
                     + "Change one with `Shortcuts=\"PdfViewerShortcuts.Default with { Download = \\\"Mod+Shift+S\\\" "
                     + "}\"`, or set it to null to turn it off. A key `TbHotkey` can't read, or one key for two "
                     + "actions, throws an `ArgumentException` that names the properties. A `TbHotkeysHelp` lists the "
@@ -4207,7 +4249,8 @@ public static class ExampleCatalog
                 typeof(PdfRegionStyle),
                 typeof(PdfGuide), typeof(PdfGuideAxis),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
-                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError),
+                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem),
+                typeof(PdfDocumentProperties), typeof(PdfAttachment), typeof(PdfError),
                 typeof(RegionUpdate), typeof(EditGesture), typeof(SelectionChangedArgs), typeof(ChangeOrigin),
                 typeof(RegionDrawnArgs), typeof(DeleteRequestedArgs), typeof(DocumentLoadedArgs),
                 typeof(PageChangedArgs), typeof(PageInfo), typeof(PageRotation), typeof(PdfCoordinates)],
@@ -4215,7 +4258,7 @@ public static class ExampleCatalog
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
                         the side panel and find buttons, page buttons, the page field, zoom buttons and menu, rotate,
-                        dark pages, open, download and print
+                        dark pages, open, download, print, full screen and document properties
                     <div class="tb-pdf-search" data-part="search" role="group">   while the find bar is open
                         <div data-part="search-field">            a search field
                         <span data-part="search-count">           "2 of 17" or "No matches"
@@ -4223,10 +4266,13 @@ public static class ExampleCatalog
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <dialog data-part="dialog"> "Password needed"  while a document waits for its password
                         <form data-part="password">                the field, Cancel and Open
+                    <dialog data-part="dialog"> "Document properties"  while the properties are open
+                        <div data-part="properties">               a description list, a term and a value for each
                     <div class="tb-pdf-body">                       the side panel and the document, side by side
                         <aside data-part="side-panel">              while the side panel is open on a document
                             tabs: Pages, a feed of <button data-part="thumbnail">, aria-current on the current page;
-                            Outline, a tree
+                            Outline, a tree;
+                            Attachments, for a document with attached files, a <ul data-part="attachments">
                         <div role="progressbar" data-part="loading">   while a document opens
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
@@ -4247,9 +4293,10 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Reaches the toolbar; the find bar's field and buttons, while it's open; the side panel, "
-                    + "while it's open (its tabs, then each thumbnail shown or the outline tree); the scrolling area; "
-                    + "then each link and note on a page in turn, and its regions as one stop. The toolbar is one stop: "
-                    + "Left and Right move between its controls, and Home and End go to the first or last."),
+                    + "while it's open (its tabs, then each thumbnail shown, the outline tree or each file's button); the "
+                    + "scrolling area; then each link and note on a page in turn, and its regions as one stop. The "
+                    + "toolbar is one stop: Left and Right move between its controls, and Home and End go to the first "
+                    + "or last."),
                 new(["Page Down", "Page Up"], "Moves between thumbnails.") { When = "In the side panel's Pages tab" },
                 new(["Enter", "Shift+Enter"], "Goes to the next or previous match. If the text hasn't been searched for "
                     + "yet, searches for it instead.") { When = "In the find bar's field" },
@@ -4262,8 +4309,9 @@ public static class ExampleCatalog
                     { When = "On a note in the document" },
                 new(["Escape"], "Hides the text of the note the pointer or focus is on, pressed open or not, until the "
                     + "note is left.") { When = "While a note's text shows" },
-                new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page; the tabs and the "
-                    + "outline tree take their usual keys.") { When = "In the side panel" },
+                new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page, or downloads the "
+                    + "focused attached file; the tabs and the outline tree take their usual keys.")
+                    { When = "In the side panel" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
                 new(["Home", "End"], "Moves focus to a page's first or last region."),
@@ -4298,6 +4346,8 @@ public static class ExampleCatalog
                     { When = "With `ShowDownload` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+P"], "Prints the document, instead of the browser printing the whole page.")
                     { When = "With `ShowPrint` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
+                new(["Escape"], "Brings the viewer back to the page. An open find bar or dialog stays open.")
+                    { When = "While the viewer fills the screen" },
                 new(["D"], "Starts drawing a region from the keyboard, as `StartKeyboardDrawAsync` does.")
                     { When = "With the draw tool chosen, the viewer not read-only, and focus in the viewer, outside a "
                         + "text field" },
@@ -4312,6 +4362,7 @@ public static class ExampleCatalog
                     { When = "While drawing from the keyboard" },
                 new(["Enter"], "Tries the password.") { When = "In the password prompt" },
                 new(["Escape"], "Gives up the document, as Cancel does.") { When = "In the password prompt" },
+                new(["Escape"], "Closes the dialog.") { When = "In the document properties" },
             ],
             RightToLeftKeys = "The arrow keys don't swap in a right-to-left page, since the document area stays left "
                 + "to right.",
@@ -4333,8 +4384,14 @@ public static class ExampleCatalog
                     + "current one has `aria-current=\"page\"`. Its tabs are named \"Pages\" and \"Outline\", and so "
                     + "are the thumbnail feed and the outline's tree; the tab list takes the panel's name. "
                     + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
+                "In the side panel's Attachments tab, each file's button is named for the file, such as \"Download "
+                    + "PH-2048.xml\". `Labels.Attachments` renames the tab, and `DownloadAttachment` the buttons.",
+                "The properties dialog is named \"Document properties\", like its button, and lists each property as "
+                    + "a term with its value. `Labels.Properties` renames both, and `DocumentTitle`, `DocumentAuthor` "
+                    + "and the other `Document` labels rename the terms.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
-                    + "what it does, such as \"Next page\". The Dark pages button says whether it's pressed.",
+                    + "what it does, such as \"Next page\". The Dark pages and Full screen buttons say whether they're "
+                    + "pressed.",
                 "The find bar is a group named \"Find in document\", and so are its field and the toolbar button that "
                     + "opens it. Its buttons are \"Previous match\", \"Next match\", \"Match case\", \"Whole word\" and "
                     + "\"Close\". The toolbar button, Match case and Whole word say whether they're pressed. "
@@ -4356,6 +4413,8 @@ public static class ExampleCatalog
                     + "move it ...\", then where each key moved or resized the \"New region\", and at the end "
                     + "\"Region drawn\" or \"Drawing canceled\". `Labels.KeyboardDraw`, `NewRegion`, "
                     + "`KeyboardDrawKept` and `KeyboardDrawCanceled` reword them.",
+                "It announces \"Full screen on\" when the viewer fills the screen and \"Full screen off\" when it "
+                    + "goes back to the page, by Escape too. `Labels.FullScreenOn` and `FullScreenOff` reword them.",
                 "Nothing is announced while a document opens; the `progressbar` over the pages is named \"Loading…\" "
                     + "(`Labels.Loading`).",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
@@ -4531,7 +4590,12 @@ public static class ExampleCatalog
                 new("side-panel", "The side panel, while it's open and a document is showing."),
                 new("thumbnail", "A page's thumbnail button in the side panel, with `data-page-number`; only those "
                     + "near the panel's view are drawn."),
+                new("attachments", "The side panel's list of attached files, in its Attachments tab."),
+                new("attachment", "One attached file in the list."),
+                new("attachment-name", "An attached file's name."),
+                new("attachment-description", "What the document says about an attached file, when it says anything."),
                 new("password", "The password prompt's form, inside its dialog."),
+                new("properties", "The list of the document's properties, inside its dialog."),
             ],
             TestingTips =
             [
@@ -4592,6 +4656,18 @@ public static class ExampleCatalog
                     + "raise `PagesRecolored`, so a test can check that the panel asks again.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
                     + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
+                "Set `FakePdfViewer.Properties` to what the document says about itself, and `Attachments` to its "
+                    + "attached files, such as `[new PdfAttachment(\"1\", \"data.xml\", null)]`.",
+                "A file downloaded from `FakePdfViewer` shows as a `DownloadAttachmentAsync` entry in `Commands`, and "
+                    + "`AttachmentBytes` holds what `CopyAttachmentToAsync` copies.",
+                "`Tb().Dialog(\"Document properties\")` reaches the properties dialog in both kits. Read one with "
+                    + "`Tb().DescriptionList().ValueOf(\"Author\")` in bUnit, or with "
+                    + "`Tb().Dialog(\"Document properties\").Element.Tb().DescriptionList().ValueOfAsync(\"Author\")` in "
+                    + "Playwright.",
+                "In bUnit, `FakePdfViewer.IsFullScreen` says whether the viewer fills the screen, and "
+                    + "`SimulateLeaveFullScreenAsync` leaves it as Escape does. For a browser that can't fill the "
+                    + "screen, set `FullScreenAvailable` to false before rendering.",
+                "In a browser test, expect `data-full-screen` on `TbPdfViewerLocator.Host` to be `true` or `false`.",
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
                     + "exception, so the test fails where it made the call. In the browser, it goes to the nearest "
                     + "`ErrorBoundary`.",
@@ -4629,6 +4705,9 @@ public static class ExampleCatalog
                     + "- `search`: each search from the find bar, for new text or a changed option, not for moving "
                     + "between matches.\n"
                     + "- `dark_pages`: each switch of dark pages from the toolbar or a shortcut.\n"
+                    + "- `enter_full_screen`: each time the viewer fills the screen from the toolbar or a shortcut.\n"
+                    + "- `properties`: each time the document's properties open.\n"
+                    + "- `download_attachment`: each attached file downloaded from the side panel.\n"
                     + "- `draw`, `move`, `resize` and `delete`: each region the user draws, moves, resizes or deletes.",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "

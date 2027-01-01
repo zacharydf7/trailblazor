@@ -40,8 +40,14 @@ public sealed class PdfViewerController
     public bool PagesAreDark { get; private set; }
 
     /// <summary>
+    /// Whether the viewer fills the screen now. It follows the browser, so it's false again once the user presses
+    /// Escape. False while no viewer has this controller.
+    /// </summary>
+    public bool IsFullScreen { get; private set; }
+
+    /// <summary>
     /// Raised when <see cref="IsDocumentOpen"/>, <see cref="PageCount"/>, <see cref="CurrentPage"/>,
-    /// <see cref="SearchResult"/>, <see cref="Zoom"/> or <see cref="PagesAreDark"/> changes.
+    /// <see cref="SearchResult"/>, <see cref="Zoom"/>, <see cref="PagesAreDark"/> or <see cref="IsFullScreen"/> changes.
     /// </summary>
     public event Action? StateChanged;
 
@@ -108,6 +114,16 @@ public sealed class PdfViewerController
     /// </summary>
     public Task PrintAsync(CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.PrintAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Fills the screen with the whole viewer, toolbar and side panel included, or brings it back to the page. Call it
+    /// from a click or key handler: a browser lets a page fill the screen only within a few seconds of a click or key
+    /// press, so a call at another time fails. It also fails in Safari on iPhone, and in a frame whose page doesn't
+    /// allow it. A failure is reported through <see cref="TbPdfViewer.OnError"/> with
+    /// <see cref="PdfErrorCode.Command"/>. <see cref="IsFullScreen"/> changes once the browser has filled the screen or
+    /// left it.
+    /// </summary>
+    public Task SetFullScreenAsync(bool on) => SendAsync(backend => backend.SetFullScreenAsync(on));
 
     /// <summary>
     /// Starts drawing a region from the keyboard, for users who can't drag, and completes with whether it started: only
@@ -195,6 +211,39 @@ public sealed class PdfViewerController
     /// </summary>
     public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetOutlineAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// What the open document says about itself, such as its title and author, and its file's size. It waits for a
+    /// document being opened, and the task fails, rather than reporting through <see cref="TbPdfViewer.OnError"/>, if
+    /// the properties can't be read.
+    /// </summary>
+    public Task<PdfDocumentProperties> GetPropertiesAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetPropertiesAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// The files attached to the open document as a whole, in the document's order, or an empty list if it has none.
+    /// Files attached to a single page, which PDF readers mark with a paperclip, aren't included. It waits and fails as
+    /// <see cref="GetPropertiesAsync"/> does.
+    /// </summary>
+    public Task<IReadOnlyList<PdfAttachment>> GetAttachmentsAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetAttachmentsAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Saves an attached file to the user's device under its own name. <paramref name="id"/> is its
+    /// <see cref="PdfAttachment.Id"/>. The browser has the file's bytes, so none cross a Blazor Server circuit.
+    /// </summary>
+    public Task DownloadAttachmentAsync(string id) => SendAsync(backend => backend.DownloadAttachmentAsync(id));
+
+    /// <summary>
+    /// Copies an attached file to a stream, as <see cref="CopyDocumentToAsync"/> does the document.
+    /// <paramref name="id"/> is its <see cref="PdfAttachment.Id"/>, and the task fails if no attachment has that
+    /// ID, or if the file is larger than <paramref name="maximumSize"/> bytes, 1 GiB unless you give another. The file
+    /// comes from whoever made the document, so treat it as you would a file the user uploads.
+    /// </summary>
+    public Task CopyAttachmentToAsync(string id, Stream destination, long maximumSize = DefaultMaximumDocumentSize,
+        CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.CopyAttachmentToAsync(id, destination, maximumSize, cancellationToken),
+            cancellationToken);
 
     /// <summary>
     /// The address of an image of page <paramref name="page"/>, counting from 1, <paramref name="width"/> CSS pixels wide,
@@ -345,6 +394,7 @@ public sealed class PdfViewerController
             SetState(0, 0);
             SetSearchResult(null);
             SetPagesAreDark(false);
+            SetIsFullScreen(false);
         }
     }
 
@@ -410,6 +460,18 @@ public sealed class PdfViewerController
             return;
         }
         PagesAreDark = dark;
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>Records whether the viewer fills the screen, raising <see cref="StateChanged"/> if that changed.
+    /// </summary>
+    internal void SetIsFullScreen(bool on)
+    {
+        if (on == IsFullScreen)
+        {
+            return;
+        }
+        IsFullScreen = on;
         StateChanged?.Invoke();
     }
 

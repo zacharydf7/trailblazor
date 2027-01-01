@@ -61,6 +61,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
 | `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-page-colors` | `dark` while the pages show as light text on dark paper, otherwise `original`. When the pages follow the theme, it changes with the CSS `color-scheme` around the viewer. The element's `pageColors` property sets which colors the pages show in: `original`, `dark` or `theme`. A page being repainted keeps `data-page-state` at `rendering` until it shows the new colors |
+| `data-full-screen` | `true` while the viewer fills the screen, otherwise `false`. The element that fills the screen is the whole component, toolbar included, so `TbPdfViewer` sets this, and a `tb-pdf-viewer` used without .NET doesn't have it |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. The keys on regions work whether the option is on or off. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
@@ -337,6 +338,9 @@ selection, so it tells which of two events is newer.
 - **Read the outline and thumbnails.** `getOutline()` gives the document's outline, and `thumbnail(page, width)` an
   object URL of a page's image, which stays valid until the document closes. `thumbnail(page, width, true)` draws it in
   the colors the page shows in, dark ones included.
+- **Read the properties and attachments.** `getProperties()` gives what the document says about itself, with its dates
+  as ISO 8601 text and null for what it doesn't say. `getAttachments()` lists the attached files, each with an `id`
+  that `getAttachmentData(id)` and `downloadAttachment(id)` take.
 - **Style every region.** The element's `regionStyle` property takes `{ color, fill, borderWidth, borderStyle }` for the
   regions whose own style leaves them out.
 - **Wait for the password.** A document waiting for its password stays `data-document-state="loading"` until the

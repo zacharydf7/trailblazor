@@ -1,6 +1,4 @@
 #nullable enable
-const Trailblazor.TbStrings.LightboxLoadFailed = "Lightbox.LoadFailed" -> string!
-const Trailblazor.TbStrings.LightboxLoading = "Lightbox.Loading" -> string!
 Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
 Trailblazor.ChatLabels.Files.init -> void
 Trailblazor.LightboxLabels.LoadFailed.get -> string?
@@ -9,10 +7,10 @@ Trailblazor.LightboxLabels.Loading.get -> string?
 Trailblazor.LightboxLabels.Loading.init -> void
 Trailblazor.TbChat.Accept.get -> string?
 Trailblazor.TbChat.Accept.set -> void
-Trailblazor.TbChat.MaxFiles.get -> int?
-Trailblazor.TbChat.MaxFiles.set -> void
 Trailblazor.TbChat.MaxFileSize.get -> long
 Trailblazor.TbChat.MaxFileSize.set -> void
+Trailblazor.TbChat.MaxFiles.get -> int?
+Trailblazor.TbChat.MaxFiles.set -> void
 Trailblazor.TbCheckboxItem<TValue>.DisabledReason.get -> string?
 Trailblazor.TbCheckboxItem<TValue>.DisabledReason.set -> void
 Trailblazor.TbRadio<TValue>.DisabledReason.get -> string?
@@ -21,3 +19,22 @@ Trailblazor.TbRichTextEditor.MarkdownShortcuts.get -> bool
 Trailblazor.TbRichTextEditor.MarkdownShortcuts.set -> void
 Trailblazor.TbToggleItem<TValue>.DisabledReason.get -> string?
 Trailblazor.TbToggleItem<TValue>.DisabledReason.set -> void
+const Trailblazor.TbStrings.LightboxLoadFailed = "Lightbox.LoadFailed" -> string!
+const Trailblazor.TbStrings.LightboxLoading = "Lightbox.Loading" -> string!
+const Trailblazor.TbStrings.PdfViewerAttachments = "PdfViewer.Attachments" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentAuthor = "PdfViewer.DocumentAuthor" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentCreated = "PdfViewer.DocumentCreated" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentCreator = "PdfViewer.DocumentCreator" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentFileSize = "PdfViewer.DocumentFileSize" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentKeywords = "PdfViewer.DocumentKeywords" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentModified = "PdfViewer.DocumentModified" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentPageCount = "PdfViewer.DocumentPageCount" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentPdfVersion = "PdfViewer.DocumentPdfVersion" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentProducer = "PdfViewer.DocumentProducer" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentSubject = "PdfViewer.DocumentSubject" -> string!
+const Trailblazor.TbStrings.PdfViewerDocumentTitle = "PdfViewer.DocumentTitle" -> string!
+const Trailblazor.TbStrings.PdfViewerDownloadAttachment = "PdfViewer.DownloadAttachment" -> string!
+const Trailblazor.TbStrings.PdfViewerFullScreen = "PdfViewer.FullScreen" -> string!
+const Trailblazor.TbStrings.PdfViewerFullScreenOff = "PdfViewer.FullScreenOff" -> string!
+const Trailblazor.TbStrings.PdfViewerFullScreenOn = "PdfViewer.FullScreenOn" -> string!
+const Trailblazor.TbStrings.PdfViewerProperties = "PdfViewer.Properties" -> string!

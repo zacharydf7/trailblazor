@@ -412,6 +412,104 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await ExpectToolbarPageAsync(3, 3);
     }
 
+    /// <summary>The outline takes more than a Blazor Server hub's message size limit, which closes the circuit.
+    /// </summary>
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelOutline_ShouldShowEveryEntry_WhenThereAreHundreds(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/long-outline.pdf");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Outline" }).ClickAsync();
+
+        await Expect(_page.GetByRole(AriaRole.Treeitem)).ToHaveCountAsync(900);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarFullScreen_ShouldFillTheScreenWithAViewerThatStillWorks_WhenPressed(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        var fullScreen = _page.GetByRole(AriaRole.Button, new() { Name = "Full screen" });
+
+        await fullScreen.ClickAsync();
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-full-screen", "true");
+        await Expect(fullScreen).ToHaveAttributeAsync("aria-pressed", "true");
+        var screen = await _page.EvaluateAsync<int[]>("() => [innerWidth, innerHeight]");
+        var viewer = (await _page.Locator(".tb-pdf-root").BoundingBoxAsync())!;
+        Assert.Equal((0, 0, screen[0], screen[1]), (viewer.X, viewer.Y, viewer.Width, viewer.Height));
+        // The menu's list has to open above what fills the screen for a click to reach it.
+        await _page.Tb().Select("Zoom").ChooseAsync("200%");
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-zoom", "2");
+
+        await fullScreen.ClickAsync();
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-full-screen", "false");
+        await Expect(fullScreen).ToHaveAttributeAsync("aria-pressed", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Escape_ShouldOnlyLeaveFullScreen_WhenTheFindBarOrADialogIsOpenToo(string browser)
+    {
+        Assert.SkipWhen(browser == "chromium", "Headless Chromium doesn't leave full screen on Escape.");
+        await StartAsync(browser);
+        await OpenAsync();
+        var fullScreen = _page.GetByRole(AriaRole.Button, new() { Name = "Full screen" });
+        await fullScreen.ClickAsync();
+        await Expect(fullScreen).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.Tb().Button("Find in document").ClickAsync();
+        await Expect(_page.GetByRole(AriaRole.Searchbox, new() { Name = "Find in document" })).ToBeFocusedAsync();
+
+        await _page.Keyboard.PressAsync("Escape");
+
+        await Expect(fullScreen).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(_page.Locator("[data-part=search]")).ToBeVisibleAsync();
+
+        await fullScreen.ClickAsync();
+        await Expect(fullScreen).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.Tb().Button("Document properties").ClickAsync();
+        var properties = _page.GetByRole(AriaRole.Dialog, new() { Name = "Document properties" });
+        await Expect(properties).ToBeVisibleAsync();
+
+        await _page.Keyboard.PressAsync("Escape");
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-full-screen", "false");
+        await Expect(properties).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarProperties_ShouldShowWhatTheDocumentSays_WhenPressed(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/details.pdf");
+
+        await _page.Tb().Button("Document properties").ClickAsync();
+
+        var dialog = _page.GetByRole(AriaRole.Dialog, new() { Name = "Document properties" });
+        await Expect(dialog.Locator("dt")).ToHaveTextAsync(["Title", "Author", "Subject", "Keywords", "Created",
+            "Modified", "Application", "PDF producer", "PDF version", "Number of pages", "File size"]);
+        await Expect(dialog.Locator("dd").First).ToHaveTextAsync("Trail guide");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelAttachments_ShouldDownloadTheFileUnderItsName_WhenItsButtonIsPressed(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/details.pdf");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Attachments" }).ClickAsync();
+        await Expect(_page.Locator("[data-part=attachment-name]")).ToHaveTextAsync(["señales.txt", "ridge.xml"]);
+
+        var download = await _page.RunAndWaitForDownloadAsync(() =>
+            _page.Tb().Button("Download señales.txt").ClickAsync());
+
+        Assert.Equal("señales.txt", download.SuggestedFilename);
+        Assert.Equal("Bring water.",
+            await File.ReadAllTextAsync(await download.PathAsync(), TestContext.Current.CancellationToken));
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageLink_ShouldGoToItsPage_WhenClicked(string browser)
     {

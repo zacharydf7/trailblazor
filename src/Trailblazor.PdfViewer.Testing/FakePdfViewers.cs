@@ -78,11 +78,15 @@ public static class FakePdfViewerServiceCollectionExtensions
 
 internal sealed class FakeViewerBackendFactory(FakePdfViewers viewers) : IViewerBackendFactory
 {
-    public Task<IViewerBackend?> AttachAsync(ElementReference host, ViewerNotifications notifications,
+    public async Task<IViewerBackend?> AttachAsync(ElementReference host, ViewerNotifications notifications,
         PdfViewerOptions options, ViewerSubscriptions subscriptions, CancellationToken cancellationToken)
     {
         var backend = new FakeViewerBackend(notifications, options, subscriptions, viewers.Pending.Copy());
         viewers.Add(backend);
-        return Task.FromResult<IViewerBackend?>(backend);
+        if (!backend.Settings.FullScreenAvailable)
+        {
+            await notifications.NotifyFullScreenUnavailable();
+        }
+        return backend;
     }
 }

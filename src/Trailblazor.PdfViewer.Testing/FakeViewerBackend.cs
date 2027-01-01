@@ -81,6 +81,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     public bool PagesAreDark { get; private set; }
 
+    public bool IsFullScreen { get; private set; }
+
     public PdfRegionStyle? RegionStyle { get; private set; }
 
     // Names each page as the browser does, with the viewer's label for pages.
@@ -349,6 +351,16 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         return _subscriptions.WheelZoom ? notifications.NotifyWheelZoom() : Task.CompletedTask;
     });
 
+    public Task SimulateLeaveFullScreenAsync() => ActAsync(notifications => IsFullScreen
+        ? ChangeFullScreenAsync(notifications, false)
+        : throw new InvalidOperationException("The viewer doesn't fill the screen, so there's nothing to leave."));
+
+    private Task ChangeFullScreenAsync(ViewerNotifications notifications, bool on)
+    {
+        IsFullScreen = on;
+        return notifications.NotifyFullScreenChanged(new(on));
+    }
+
     public Task SimulatePasswordRequiredAsync(bool incorrect) => ActAsync(async notifications =>
     {
         RequireOpening();
@@ -489,6 +501,15 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     Task IViewerBackend.PrintAsync(CancellationToken cancellationToken) => Record(nameof(PdfViewerController.PrintAsync));
 
+    // As in the browser, a refusal is reported as a command that failed, and asking for the state it's already
+    // in does nothing.
+    Task IViewerBackend.SetFullScreenAsync(bool on) =>
+        CommandAsync(nameof(PdfViewerController.SetFullScreenAsync), [on], notifications =>
+            on == IsFullScreen ? Task.CompletedTask
+            : Settings.FullScreenAvailable ? ChangeFullScreenAsync(notifications, on)
+            : notifications.NotifyError(new PdfError(PdfErrorCode.Command, "Full screen isn't available.",
+                DocumentClosed: false)));
+
     /// <summary>Starts only as the browser does: with the draw tool, a document open and the viewer not read-only.</summary>
     async Task<bool> IViewerBackend.StartKeyboardDrawAsync()
     {
@@ -530,6 +551,47 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     {
         await CommandAsync(nameof(PdfViewerController.GetOutlineAsync), [], _ => WaitForDocumentAsync(cancellationToken));
         return Outline;
+    }
+
+    async Task<PdfDocumentProperties> IViewerBackend.GetPropertiesAsync(CancellationToken cancellationToken)
+    {
+        await CommandAsync(nameof(PdfViewerController.GetPropertiesAsync), [],
+            _ => WaitForDocumentAsync(cancellationToken));
+        return Settings.Properties;
+    }
+
+    async Task<IReadOnlyList<PdfAttachment>> IViewerBackend.GetAttachmentsAsync(CancellationToken cancellationToken)
+    {
+        await CommandAsync(nameof(PdfViewerController.GetAttachmentsAsync), [],
+            _ => WaitForDocumentAsync(cancellationToken));
+        return Settings.Attachments;
+    }
+
+    Task IViewerBackend.DownloadAttachmentAsync(string id) =>
+        Record(nameof(PdfViewerController.DownloadAttachmentAsync), id);
+
+    Task IViewerBackend.CopyAttachmentToAsync(string id, Stream destination, long maximumSize,
+        CancellationToken cancellationToken) =>
+        CommandAsync(nameof(PdfViewerController.CopyAttachmentToAsync), [id, destination], async _ =>
+        {
+            await WaitForDocumentAsync(cancellationToken);
+            if (Settings.Attachments.All(attachment => attachment.Id != id))
+            {
+                throw new JSException($"The document has no attachment \"{id}\".");
+            }
+            await CopyAsync(Settings.AttachmentBytes.GetValueOrDefault(id, []), destination, maximumSize,
+                cancellationToken);
+        });
+
+    private static async Task CopyAsync(byte[] bytes, Stream destination, long maximumSize,
+        CancellationToken cancellationToken)
+    {
+        if (bytes.Length > maximumSize)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumSize),
+                $"The file is {bytes.Length} bytes, more than the {maximumSize} allowed.");
+        }
+        await destination.WriteAsync(bytes, cancellationToken);
     }
 
     async Task<string> IViewerBackend.GetThumbnailUrlAsync(int page, int width, bool asShown,
@@ -575,12 +637,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         CommandAsync(nameof(PdfViewerController.CopyDocumentToAsync), [destination], async _ =>
         {
             await WaitForDocumentAsync(cancellationToken);
-            if (DocumentBytes.Length > maximumSize)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maximumSize),
-                    $"The document is {DocumentBytes.Length} bytes, more than the {maximumSize} allowed.");
-            }
-            await destination.WriteAsync(DocumentBytes, cancellationToken);
+            await CopyAsync(DocumentBytes, destination, maximumSize, cancellationToken);
         });
 
     Task IViewerBackend.MoveRegionByAsync(string id, double deltaX, double deltaY) =>

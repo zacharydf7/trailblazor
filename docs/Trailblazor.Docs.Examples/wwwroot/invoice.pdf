@@ -1,6 +1,6 @@
 %PDF-1.7
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 7 0 R /Lang (en-US) >>
+<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 7 0 R /Lang (en-US) /Names << /EmbeddedFiles << /Names [(PH-2048.xml) 45 0 R (delivery-note.txt) 47 0 R] >> >> >>
 endobj
 2 0 obj
 << /Type /Pages /Kids [6 0 R] /Count 1 >>
@@ -164,56 +164,88 @@ endobj
 << /Type /StructElem /S /P /P 8 0 R /Pg 6 0 R /K 33 >>
 endobj
 43 0 obj
-<< /Title (Invoice PH-2048) >>
+<< /Title (Invoice PH-2048) /Author (Pine Hollow Outfitters) /CreationDate (D:20260602091500-06'00') >>
+endobj
+44 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fxml /Length 499 >>
+stream
+<?xml version="1.0" encoding="UTF-8"?>
+<invoice number="PH-2048" issued="2026-06-02" due="2026-07-02" currency="USD">
+  <seller>Pine Hollow Outfitters</seller>
+  <buyer>Ridge Trail Association</buyer>
+  <line item="Cedar trail signs" quantity="12" price="48.00" amount="576.00" />
+  <line item="Boot brushes" quantity="4" price="35.50" amount="142.00" />
+  <line item="Rope, 60 meters" quantity="3" price="72.00" amount="216.00" />
+  <total subtotal="934.00" tax="74.72" due="1008.72" />
+</invoice>
+
+endstream
+endobj
+45 0 obj
+<< /Type /Filespec /F (PH-2048.xml) /UF (PH-2048.xml) /Desc (The invoice's data, for accounting software) /EF << /F 44 0 R >> >>
+endobj
+46 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fplain /Length 94 >>
+stream
+Delivered June 1, 2026 to the trail association's shed: 12 signs, 4 boot brushes and 3 ropes.
+
+endstream
+endobj
+47 0 obj
+<< /Type /Filespec /F (delivery-note.txt) /UF (delivery-note.txt) /Desc (What was delivered, and when) /EF << /F 46 0 R >> >>
 endobj
 xref
-0 44
+0 48
 0000000000 65535 f 
 0000000009 00000 n 
-0000000123 00000 n 
-0000000180 00000 n 
-0000000277 00000 n 
-0000000379 00000 n 
-0000002877 00000 n 
-0000003030 00000 n 
-0000003349 00000 n 
-0000003652 00000 n 
-0000003722 00000 n 
-0000003792 00000 n 
-0000003862 00000 n 
-0000003932 00000 n 
-0000004002 00000 n 
-0000004072 00000 n 
-0000004142 00000 n 
-0000004212 00000 n 
-0000004282 00000 n 
-0000004353 00000 n 
-0000004424 00000 n 
-0000004495 00000 n 
-0000004566 00000 n 
-0000004637 00000 n 
-0000004708 00000 n 
-0000004779 00000 n 
-0000004850 00000 n 
-0000004921 00000 n 
-0000004992 00000 n 
-0000005063 00000 n 
-0000005134 00000 n 
-0000005205 00000 n 
-0000005276 00000 n 
-0000005347 00000 n 
-0000005418 00000 n 
-0000005489 00000 n 
-0000005560 00000 n 
-0000005631 00000 n 
-0000005702 00000 n 
-0000005773 00000 n 
-0000005844 00000 n 
-0000005915 00000 n 
-0000005986 00000 n 
-0000006057 00000 n 
+0000000214 00000 n 
+0000000271 00000 n 
+0000000368 00000 n 
+0000000470 00000 n 
+0000002968 00000 n 
+0000003121 00000 n 
+0000003440 00000 n 
+0000003743 00000 n 
+0000003813 00000 n 
+0000003883 00000 n 
+0000003953 00000 n 
+0000004023 00000 n 
+0000004093 00000 n 
+0000004163 00000 n 
+0000004233 00000 n 
+0000004303 00000 n 
+0000004373 00000 n 
+0000004444 00000 n 
+0000004515 00000 n 
+0000004586 00000 n 
+0000004657 00000 n 
+0000004728 00000 n 
+0000004799 00000 n 
+0000004870 00000 n 
+0000004941 00000 n 
+0000005012 00000 n 
+0000005083 00000 n 
+0000005154 00000 n 
+0000005225 00000 n 
+0000005296 00000 n 
+0000005367 00000 n 
+0000005438 00000 n 
+0000005509 00000 n 
+0000005580 00000 n 
+0000005651 00000 n 
+0000005722 00000 n 
+0000005793 00000 n 
+0000005864 00000 n 
+0000005935 00000 n 
+0000006006 00000 n 
+0000006077 00000 n 
+0000006148 00000 n 
+0000006268 00000 n 
+0000006860 00000 n 
+0000007005 00000 n 
+0000007193 00000 n 
 trailer
-<< /Size 44 /Root 1 0 R /Info 43 0 R >>
+<< /Size 48 /Root 1 0 R /Info 43 0 R >>
 startxref
-6104
+7335
 %%EOF

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
-import { fixtureUrl, openViewer, Viewer } from "./support.js";
+import { attachWithButton, type BridgeWindow, fixtureUrl, fullScreenCalls, openViewer, Viewer } from "./support.js";
 
 // A dock panel can move a viewer into a browser window of its own, as the library's pop-out does.
 
@@ -108,6 +108,31 @@ test("viewer_ShouldFitItsNewWindow_WhenMovedThereAndResized", async ({ page }) =
 
   // Fit width follows the new window's size, which only an observer in that window hears of.
   await expect.poll(async () => (await firstPage.boundingBox())!.width).toBeGreaterThan(narrow + 200);
+});
+
+test("fullScreen_ShouldBeOff_WhenTheViewerLeavesTheWindowItFills", async ({ page, browserName }) => {
+  test.skip(browserName !== "firefox", "Headless Chromium and WebKit refuse in a window that a page opened.");
+  const viewer = await openViewer(page, { initialZoom: 1 });
+  await attachWithButton(viewer);
+  const other = await moveToWindow(page);
+  // A browser allows full screen only for a click in the viewer's own window.
+  await other.evaluate(() => {
+    const button = document.createElement("button");
+    button.textContent = "Fill here";
+    button.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 1000";
+    button.onclick = () => (window.opener as BridgeWindow).bridge.setFullScreen(true);
+    document.body.append(button);
+  });
+  await other.getByText("Fill here").click();
+  await expect(other.locator("tb-pdf-viewer")).toHaveAttribute("data-full-screen", "true");
+
+  // As a dock panel does when the user closes its window.
+  await other.evaluate(() =>
+    (window.opener as Window).document.body.append(document.querySelector("tb-pdf-viewer")!));
+
+  await expect(viewer.host).toHaveAttribute("data-full-screen", "false");
+  expect(await fullScreenCalls(viewer))
+    .toEqual([["NotifyFullScreenChanged", { on: true }], ["NotifyFullScreenChanged", { on: false }]]);
 });
 
 test("viewer_ShouldMoveTheDocumentsFontsToItsNewWindow_WhenMovedThere", async ({ page }) => {

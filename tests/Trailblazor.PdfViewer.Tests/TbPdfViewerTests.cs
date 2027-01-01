@@ -35,6 +35,17 @@ public class TbPdfViewerTests : BunitContext
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    /// <summary>A file with nothing in it, whose stream never ends over a circuit, so it must not be read.</summary>
+    private sealed class EmptyFile : IJSStreamReference
+    {
+        public long Length => 0;
+
+        public ValueTask<Stream> OpenReadStreamAsync(long maxAllowedSize = 512000,
+            CancellationToken cancellationToken = default) => throw new InvalidOperationException("It was read.");
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     /// <summary>
     /// Stands in for the browser: imports a module whose attach call returns <paramref name="bridge"/> once that task
     /// completes. bUnit's own interop can't hold attach back, and records calls later than they're sent.
@@ -657,6 +668,81 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task Controller_ShouldReadTheDocumentsDetailsFromStreams_WhenTheScriptAnswers()
+    {
+        var cancellation = Xunit.TestContext.Current.CancellationToken;
+        _bridge.Setup<IJSStreamReference>("getOutline").SetResult(new JsonStream(
+            """[{"title":"Chapter 1","page":1,"items":[{"title":"Trail map","page":null,"items":[]}]}]"""));
+        _bridge.Setup<IJSStreamReference>("getProperties").SetResult(new JsonStream("""
+            {"title":"Trail guide","author":null,"subject":null,"keywords":null,"creator":null,"producer":"Trail PDF",
+             "created":"2027-01-05T09:30:00+02:00","modified":null,"pdfVersion":"1.7","fileSize":1480}
+            """));
+        _bridge.Setup<IJSStreamReference>("getAttachments").SetResult(new JsonStream(
+            """[{"id":"a","fileName":"peaks.csv","description":null}]"""));
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        var outline = await controller.GetOutlineAsync(cancellation);
+        var properties = await controller.GetPropertiesAsync(cancellation);
+        var attachments = await controller.GetAttachmentsAsync(cancellation);
+
+        Assert.Equal(("Chapter 1", 1, "Trail map"), (outline[0].Title, outline[0].Page, outline[0].Items[0].Title));
+        Assert.Equal(new PdfDocumentProperties
+        {
+            Title = "Trail guide", Producer = "Trail PDF", PdfVersion = "1.7", FileSize = 1480,
+            Created = new DateTimeOffset(2027, 1, 5, 9, 30, 0, TimeSpan.FromHours(2)),
+        }, properties);
+        Assert.Equal([new PdfAttachment("a", "peaks.csv", null)], attachments);
+    }
+
+    [Fact]
+    public async Task GetOutlineAsync_ShouldThrowAJSException_WhenTheOutlineIsNestedTooDeep()
+    {
+        const int levels = 40;
+        _bridge.Setup<IJSStreamReference>("getOutline").SetResult(new JsonStream(string.Concat(
+            string.Concat(Enumerable.Repeat("""[{"title":"Chapter","page":1,"items":""", levels)), "[]",
+            string.Concat(Enumerable.Repeat("}]", levels)))));
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        await Assert.ThrowsAsync<JSException>(() =>
+            controller.GetOutlineAsync(Xunit.TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Details_ShouldBeReportedAsAFailedCommand_WhenTheyCannotBeRead()
+    {
+        _bridge.Setup<IJSStreamReference>("getOutline").SetResult(new JsonStream("[]"));
+        _bridge.Setup<string>("thumbnail", _ => true).SetResult("blob:page");
+        _bridge.Setup<IJSStreamReference>("getAttachments").SetException(new JSException("Gone"));
+        _bridge.Setup<IJSStreamReference>("getProperties").SetResult(new JsonStream("""{"created":"soon"}"""));
+        var errors = new List<PdfError>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.OnError, errors.Add));
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 1)));
+
+        await viewer.Find("[aria-label='Document properties']").ClickAsync(new MouseEventArgs());
+        await viewer.Find("[aria-label='Pages and outline']").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal([(PdfErrorCode.Command, false), (PdfErrorCode.Command, false)],
+            errors.Select(error => (error.Code, error.DocumentClosed)));
+        Assert.Empty(viewer.FindAll("[data-part=properties]"));
+        Assert.Equal(["Pages", "Outline"], viewer.Tb().Tabs("Pages and outline").Tabs);
+    }
+
+    [Fact]
+    public async Task CopyAttachmentToAsync_ShouldFinishWithoutReading_WhenTheFileIsEmpty()
+    {
+        _bridge.Setup<IJSStreamReference>("getAttachmentData", "a").SetResult(new EmptyFile());
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+        using var copy = new MemoryStream();
+
+        await controller.CopyAttachmentToAsync("a", copy, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, copy.Length);
+    }
+
+    [Fact]
     public void PdfError_ShouldReadCodeAndDocumentClosed_WhenDeserializedFromViewerEvent()
     {
         const string json = """{"code":"password-required","message":"No password given","documentFailed":true}""";
@@ -984,7 +1070,7 @@ public class TbPdfViewerTests : BunitContext
             "Link to {0}", "Go to page {0}", "Note", "Note by {0}",
             "Drawing a region on page {0}. Arrow keys move it, Shift with arrow keys resizes it, Enter keeps it and "
                 + "Escape cancels.", "New region", "Drawing canceled", "Region drawn",
-            "Click where it goes, or press Escape to cancel."),
+            "Click where it goes, or press Escape to cancel.", "Full screen on", "Full screen off"),
             sent);
     }
 
@@ -1463,6 +1549,7 @@ public class TbPdfViewerTests : BunitContext
         var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, first));
         await viewer.InvokeAsync(() => viewer.Instance.HandleDocumentLoadedAsync(new DocumentLoadedNotification(5, 2)));
         await viewer.InvokeAsync(() => viewer.Instance.HandlePageColorsChangedAsync(true));
+        await viewer.InvokeAsync(() => viewer.Instance.HandleFullScreenChangedAsync(true));
         var answered = new TaskCompletionSource();
         bridge.Held = ("configure", answered.Task);
 
@@ -1475,6 +1562,7 @@ public class TbPdfViewerTests : BunitContext
         Assert.Equal((false, 0, 0), (second.IsDocumentOpen, second.PageCount, second.CurrentPage));
         Assert.Equal((5, 2), (third.PageCount, third.CurrentPage));
         Assert.Equal((false, true), (second.PagesAreDark, third.PagesAreDark));
+        Assert.Equal((false, true), (second.IsFullScreen, third.IsFullScreen));
     }
 
     [Theory]
