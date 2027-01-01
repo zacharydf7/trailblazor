@@ -9141,8 +9141,10 @@
         font-size: var(--tb-font-size-sm);
     }
 
-    /* A tree select's popup scrolls as one, so its filter box sticks to the top, and scroll padding as tall as the box
-       keeps it from covering the row the popup opens at. */
+    /* A tree select's popup scrolls as one, so its filter box sticks to the top, and each row has a scroll margin that
+       keeps the box from covering the row the popup opens at. The margin uses the normal line height, not the box's own
+       tight one, because WebKit gives the box a taller line. With scroll padding instead, WebKit would scroll to bring
+       the box's text cursor out of the padding. */
     .tb-tree-select__filter {
         position: sticky;
         inset-block-start: 0;
@@ -9150,8 +9152,8 @@
         background: var(--tb-color-surface-raised);
     }
 
-    .tb-tree-select__popover .tb-popover__panel:has(> .tb-tree-select__filter) {
-        scroll-padding-block-start: calc(2 * var(--tb-space-2) + var(--tb-font-size-sm) * var(--tb-line-height-tight)
+    .tb-tree-select__filter ~ * .tb-tree__item {
+        scroll-margin-block-start: calc(2 * var(--tb-space-2) + var(--tb-font-size-sm) * var(--tb-line-height-normal)
             + 1px);
     }
 

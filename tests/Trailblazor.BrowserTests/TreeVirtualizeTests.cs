@@ -146,6 +146,76 @@ public class TreeVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldMoveARowForEachArrow_WhenTheyArePressedQuickly(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Number ") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        var popup = page.GetByRole(AriaRole.Dialog, new() { Name = "Number", Exact = true });
+        var filter = popup.GetByRole(AriaRole.Searchbox);
+        await field.ClickAsync();
+        await Expect(filter).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        ILocator Number(int number) => popup.Locator($"[role=treeitem][data-text='Number {number}']");
+        await Expect(Number(1500)).ToBeFocusedAsync();
+
+        for (var number = 1499; number >= 1480; number--)
+        {
+            await page.Keyboard.PressAsync("ArrowUp");
+            await Expect(Number(number)).ToBeFocusedAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldOpenAtItsChoiceBelowTheFilterBox_WhenItWasLeftFurtherDown(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Number ") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        var popup = page.GetByRole(AriaRole.Dialog, new() { Name = "Number", Exact = true });
+        var filter = popup.GetByRole(AriaRole.Searchbox);
+        var choice = popup.Locator("[role=treeitem][data-text='Number 1500']");
+        await field.ClickAsync();
+        await Expect(choice).ToBeInViewportAsync(new() { Ratio = 1 });
+        await filter.EvaluateAsync("filter => filter.parentElement.scrollTop += 2000");
+        await Expect(choice).Not.ToBeInViewportAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(field).Not.ToHaveAttributeAsync("data-open", "");
+
+        await field.ClickAsync();
+
+        await Expect(choice).ToBeInViewportAsync(new() { Ratio = 1 });
+        var (box, row) = ((await filter.BoundingBoxAsync())!, (await choice.BoundingBoxAsync())!);
+        Assert.True(row.Y >= box.Y + box.Height - 1,
+            $"The row at {row.Y} is under the filter box, which ends at {box.Y + box.Height}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldStayAtItsChoice_WhenItClosesAndOpensAtOnce(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Number ") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        var popup = page.GetByRole(AriaRole.Dialog, new() { Name = "Number", Exact = true });
+        var choice = popup.Locator("[role=treeitem][data-text='Number 1500']");
+        await field.ClickAsync();
+        await Expect(choice).ToBeInViewportAsync(new() { Ratio = 1 });
+
+        // The browser reports one toggle for both, from open to open, so the app doesn't scroll to the choice again.
+        await field.EvaluateAsync("""
+            field => {
+                document.activeElement.closest('[popover]').hidePopover();
+                window.focusMoved = false;
+                document.addEventListener('focusin', event => window.focusMoved ||= event.target.type === 'search');
+                field.click();
+            }
+            """);
+        await page.WaitForFunctionAsync("() => window.focusMoved");
+
+        await Expect(choice).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelect_ShouldOpenAtItsChoiceAndReachTheOthers_WhenItsTreeIsVirtualized(string browser)
     {
         var page = await OpenAsync(browser, "/tree-virtualize");

@@ -73,6 +73,27 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldFocusItsChoiceOnceItTakesKeys_WhenTheTreesScriptArrivesLate(string browser)
+    {
+        var (page, script) = await OpenWithAScriptHeldAsync(browser, "/tree-select-states", "**/tree-view*.js");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new("^Picked trail") });
+        await Expect(field).ToHaveAttributeAsync("data-ready", "");
+        var choice = page.GetByRole(AriaRole.Treeitem, new() { Name = "Pine Hollow" });
+
+        await field.ClickAsync();
+        await Expect(choice).ToBeVisibleAsync();
+        // Long enough for focus to come too soon, if it's going to.
+        await page.WaitForTimeoutAsync(300);
+        var early = await page.Locator("[role=treeitem]:focus").CountAsync();
+        script.SetResult();
+
+        Assert.Equal(0, early);
+        await Expect(choice).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(page.GetByRole(AriaRole.Treeitem, new() { Name = "North ridge" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelectLocator_ShouldUncheckEveryRow_WhenTheRegionIsPartlyChecked(string browser)
     {
         var page = await OpenAsync(browser, "/tree-select-states");

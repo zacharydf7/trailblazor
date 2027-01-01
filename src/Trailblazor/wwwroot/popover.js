@@ -57,8 +57,11 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     // nothing to tab to, a panel with an arrow gives focus to the box that scrolls its content, so keys scroll it.
     const focusMark = () => panel.querySelector('[data-tb-popover-focus]');
     const scroller = () => panel.querySelector(':scope > [data-part="body"]');
-    const takeFocus = () => ((focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? scroller() ?? panel)
-        .focus();
+    const takeFocus = () => {
+        const target = (focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? scroller() ?? panel;
+        // Chromium and WebKit would scroll the panel for a sticky box that is already in view, as a tree select's is.
+        target.focus({ preventScroll: getComputedStyle(target).position === 'sticky' });
+    };
     // A field's calendar or tree is drawn as its button is first used, and takes keys once its own script has attached,
     // so focus stays on the button until both have happened.
     const canTakeFocus = () => !trigger?.hasAttribute('data-draw-on-use')

@@ -57,6 +57,88 @@ public class ScriptWaitTests : BunitContext
     }
 
     [Fact]
+    public async Task Tree_ShouldFocusTheRowOnceItsScriptArrives_WhenScrolledToOnASlowConnection()
+    {
+        var arrival = new TaskCompletionSource();
+        var cut = RenderTreeWithAScriptHeld("tree-view.js", arrival.Task);
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South", focus: true));
+        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+
+        arrival.SetResult();
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
+    public async Task Tree_ShouldEndTheScrollWithoutFocus_WhenItIsDisposedBeforeItsScriptArrives()
+    {
+        var arrival = new TaskCompletionSource();
+        var cut = RenderTreeWithAScriptHeld("tree-view.js", arrival.Task);
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South", focus: true));
+
+        await cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+        arrival.SetResult();
+        await cut.InvokeAsync(() => { });
+        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+    }
+
+    [Fact]
+    public async Task Tree_ShouldLeaveFocusOnTheRowClicked_WhenItsScriptArrivesAfterTheClick()
+    {
+        var arrival = new TaskCompletionSource();
+        var cut = RenderTreeWithAScriptHeld("tree-view.js", arrival.Task);
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South", focus: true));
+        await cut.Find("[role=treeitem][data-text=North]").ClickAsync(new());
+
+        arrival.SetResult();
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+    }
+
+    [Fact]
+    public async Task Tree_ShouldEndTheScroll_WhenItIsAlreadyDisposed()
+    {
+        var tree = RenderTreeWithAScriptHeld("tree-view.js", Task.CompletedTask).Instance;
+        await DisposeComponentsAsync();
+
+        var scroll = Renderer.Dispatcher.InvokeAsync(() => tree.ScrollToAsync("South"));
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Tree_ShouldFocusTheRowWithoutWaitingForTheScroll_WhenTheScrollIsSlow()
+    {
+        var arrival = new TaskCompletionSource();
+        Services.AddScoped<IBrowserService, BrowserService>();
+        var cut = RenderTreeWithAScriptHeld("browser.js", arrival.Task);
+
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South", focus: true));
+
+        JSInterop.VerifyFocusAsyncInvoke();
+        // An arrow key pressed meanwhile counts, and the next one moves on from it.
+        var events = ((DotNetObjectReference<TreeViewEvents>)JSInterop.Invocations["createTreeView"].Single()
+            .Arguments[1]!).Value;
+        await cut.InvokeAsync(() => events.OnFocus("North"));
+        cut.Render();
+        Assert.Equal("0", cut.Find("[role=treeitem][data-text=North]").GetAttribute("tabindex"));
+        Assert.False(scroll.IsCompleted);
+        arrival.SetResult();
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    private IRenderedComponent<TbTreeView<string, string>> RenderTreeWithAScriptHeld(string script, Task arrival)
+    {
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, script, arrival));
+        return Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Places")
+            .Add(tree => tree.Items, ["North", "South"]).Add(tree => tree.KeySelector, place => place));
+    }
+
+    [Fact]
     public async Task Popover_ShouldWaitForItsScript_WhenABoundOpenAttachesItLate()
     {
         var token = Xunit.TestContext.Current.CancellationToken;

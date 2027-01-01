@@ -62,16 +62,16 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private string? _focusId;
     // The row the browser last said has focus, which a virtualized tree keeps rendered until focus has moved on.
     private string? _browserFocusId;
-    // Set while the tree moves focus itself, so the browser's word about a row it passed on the way doesn't undo it.
-    private bool _focusing;
+    // The scroll still moving focus, if any: until it's done, the browser's word about a row it passes doesn't undo it.
+    private TaskCompletionSource? _focusing;
     private bool _initialExpandDone;
     private bool _itemsChanged;
     private bool _itemsRegistered;
     private (object Key, bool Focus, TaskCompletionSource Done)? _scrollAfterRender;
     // The scroll the last render drew its row for; one asked for after that render waits for the next.
     private TaskCompletionSource? _scrollRendered;
-    // The rows being scrolled to while the browser does it, which a virtualized tree keeps rendered till then.
-    private readonly List<object> _scrollingKeys = [];
+    // The scrolls still running, whose rows a virtualized tree keeps rendered until they end.
+    private readonly List<(object Key, bool Focus, TaskCompletionSource Done)> _scrolls = [];
     // With Virtualize, the rows the browser last said were in view; until it says, the first ones render.
     private readonly ShownWindow _window = new();
     private ElementReference _tree;
@@ -775,22 +775,18 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             if (_scrollAfterRender is { } scroll && scroll.Done == _scrollRendered)
             {
                 _scrollAfterRender = null;
-                _scrollingKeys.Add(scroll.Key);
+                _scrolls.Add(scroll);
                 try
                 {
-                    if (_rowIndex.ContainsKey(scroll.Key) && _rowRefs.TryGetValue(scroll.Key, out var row))
-                    {
-                        await Browser.ScrollIntoViewAsync(row);
-                        if (scroll.Focus)
-                        {
-                            await row.FocusAsync();
-                        }
-                    }
+                    var scrolled = DrawnRow(scroll.Key) is { } row ? Browser.ScrollIntoViewAsync(row)
+                        : Task.CompletedTask;
+                    // Waiting for the scroll's answer first would undo an arrow key pressed meanwhile.
+                    var focused = scroll.Focus ? FocusRowAsync(scroll.Key, scroll.Done) : Task.CompletedTask;
+                    await Task.WhenAll(scrolled, focused);
                 }
                 finally
                 {
-                    _scrollingKeys.Remove(scroll.Key);
-                    _focusing &= _scrollAfterRender is not null || _scrollingKeys.Count > 0;
+                    _scrolls.Remove(scroll);
                     scroll.Done.TrySetResult();
                 }
             }
@@ -800,6 +796,33 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             // The circuit is gone, and the tree went with it.
         }
     }
+
+    private async Task FocusRowAsync(object key, TaskCompletionSource scroll)
+    {
+        try
+        {
+            // The rows take keys only once the tree's script has loaded, so focus waits for it, unless another row is
+            // chosen meanwhile.
+            var script = Modules.ImportAsync("./_content/Trailblazor/tree-view.js");
+            var waits = !script.IsCompleted;
+            await script;
+            var movedOn = waits && !key.Equals(KeyOfId(_focusId));
+            if (!_disposed && !movedOn && DrawnRow(key) is { } row)
+            {
+                await row.FocusAsync();
+            }
+        }
+        finally
+        {
+            if (_focusing == scroll)
+            {
+                _focusing = null;
+            }
+        }
+    }
+
+    private ElementReference? DrawnRow(object key) =>
+        _rowIndex.ContainsKey(key) && _rowRefs.TryGetValue(key, out var row) ? row : null;
 
     private async Task AttachAsync()
     {
@@ -943,8 +966,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         return false;
     }
 
-    /// <summary>Opens the rows the row with this key sits in, and scrolls it into view, focusing it if asked.
-    /// </summary>
+    /// <summary>Opens the rows the row with this key sits in, and scrolls it into view, focusing it if asked. On
+    /// a slow connection, the row gets focus only once the tree's script has loaded and it takes keys.</summary>
     public async Task ScrollToAsync(TKey key, bool focus = false)
     {
         if (!_nodes.TryGetValue(key, out var node))
@@ -987,15 +1010,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     private async Task ScrollAfterRenderAsync(TreeNode<TItem> node, bool focus)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         if (focus)
         {
             _focusId = node.Id;
         }
 
-        _focusing = focus;
         // A newer scroll replaces one still waiting for its render, which then ends without scrolling.
         _scrollAfterRender?.Done.TrySetResult();
         var done = new TaskCompletionSource();
+        _focusing = focus ? done : null;
         _scrollAfterRender = (node.Key, focus, done);
         StateHasChanged();
         await done.Task;
@@ -1011,7 +1039,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return Enumerable.Range(0, _rows.Count);
         }
 
-        object?[] pinned = [KeyOfId(focusId), KeyOfId(_browserFocusId), _scrollAfterRender?.Key, .. _scrollingKeys];
+        object?[] pinned = [KeyOfId(focusId), KeyOfId(_browserFocusId), _scrollAfterRender?.Key,
+            .. _scrolls.Select(scroll => scroll.Key)];
         return _window.Shown(_rows.Count, pinned.Select(key =>
             key is not null && _rowIndex.TryGetValue(key, out var index) ? index : -1));
     }
@@ -1342,7 +1371,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private Task OnFocusAsync(string id)
     {
         _browserFocusId = id;
-        if (!_focusing)
+        if (_focusing is null)
         {
             _focusId = id;
         }
@@ -1351,7 +1380,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     // Keys pressed while the tree is still moving focus count from where it is moving to, as they would once there.
-    private string Moving(string id) => _focusing && _focusId is { } target ? target : id;
+    private string Moving(string id) => _focusing is not null && _focusId is { } target ? target : id;
 
     private async Task OnKeyAsync(string id, string key, bool shift, bool ctrl)
     {
@@ -2398,6 +2427,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         MoveGroups.Leave(_joinedGroup, this);
         _keepsPrerendered?.Dispose();
         _scrollAfterRender?.Done.TrySetResult();
+        _scrolls.ForEach(scroll => scroll.Done.TrySetResult());
         foreach (var load in _loads.Values)
         {
             await load.CancelAsync();
