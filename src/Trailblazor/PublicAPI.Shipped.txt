@@ -9178,6 +9178,8 @@ Trailblazor.ToastOptions.Key.get -> string?
 Trailblazor.ToastOptions.Key.init -> void
 Trailblazor.ToastOptions.Position.get -> Trailblazor.ToastPosition?
 Trailblazor.ToastOptions.Position.init -> void
+Trailblazor.ToastOptions.SecondaryAction.get -> Trailblazor.ToastAction?
+Trailblazor.ToastOptions.SecondaryAction.init -> void
 Trailblazor.ToastOptions.ShowIcon.get -> bool
 Trailblazor.ToastOptions.ShowIcon.init -> void
 Trailblazor.ToastOptions.StayOpen.get -> bool
@@ -10476,6 +10478,7 @@ const Trailblazor.TbStrings.TimestampYearsAgo = "Timestamp.YearsAgo" -> string!
 const Trailblazor.TbStrings.TimestampYearsAgoOne = "Timestamp.YearsAgoOne" -> string!
 const Trailblazor.TbStrings.TimestampZone = "Timestamp.Zone" -> string!
 const Trailblazor.TbStrings.ToastActionAvailable = "Toast.ActionAvailable" -> string!
+const Trailblazor.TbStrings.ToastActionsAvailable = "Toast.ActionsAvailable" -> string!
 const Trailblazor.TbStrings.ToastDismiss = "Toast.Dismiss" -> string!
 const Trailblazor.TbStrings.ToastRegion = "Toast.Region" -> string!
 const Trailblazor.TbStrings.ToolbarMore = "Toolbar.More" -> string!
@@ -11263,6 +11266,7 @@ override Trailblazor.TbToggleGroupBase<TValue>.OnAfterRenderAsync(bool firstRend
 override Trailblazor.TbToggleGroupBase<TValue>.OnParametersSet() -> void
 override Trailblazor.TbToggleItem<TValue>.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbToggleItem<TValue>.OnInitialized() -> void
+override Trailblazor.TbToggleItem<TValue>.OnParametersSet() -> void
 override Trailblazor.TbToolbar.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbToolbar.OnParametersSet() -> void
 override Trailblazor.TbToolbarButton.OnInitialized() -> void

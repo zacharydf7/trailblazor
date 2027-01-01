@@ -1,13 +1,13 @@
 # Changelog
 
-The release candidate 1.0.0-rc.10 holds every change dated 2027-01-03 or earlier, 1.0.0-rc.9 every change dated
-2027-01-01 or earlier, 1.0.0-rc.8 every change dated 2026-12-31 or earlier, 1.0.0-rc.7 every change dated 2026-12-30
-or earlier, 1.0.0-rc.6 every change dated 2026-12-29 or earlier, 1.0.0-rc.5 every change dated 2026-12-24 or
-earlier, 1.0.0-rc.4 every change dated 2026-12-10 or earlier, 1.0.0-rc.3 every change dated 2026-12-09 or earlier,
-1.0.0-rc.2 every change dated 2026-12-07 or earlier, and 1.0.0-rc.1 every change dated 2026-12-03 or earlier;
-changes after rc.10 are dated 2027-01-04 or after. Until 1.0.0, two lists below run by date, newest first: renamed
-and removed public API, and changes to markup and behavior that tests, styles or scripts can depend on. From 1.0.0
-they run by version. The docs site's Upgrading page is built from both.
+The release candidate 1.0.0-rc.11 holds every change dated 2027-01-04 or earlier, 1.0.0-rc.10 every change dated
+2027-01-03 or earlier, 1.0.0-rc.9 every change dated 2027-01-01 or earlier, 1.0.0-rc.8 every change dated 2026-12-31
+or earlier, 1.0.0-rc.7 every change dated 2026-12-30 or earlier, 1.0.0-rc.6 every change dated 2026-12-29 or earlier,
+1.0.0-rc.5 every change dated 2026-12-24 or earlier, 1.0.0-rc.4 every change dated 2026-12-10 or earlier, 1.0.0-rc.3
+every change dated 2026-12-09 or earlier, 1.0.0-rc.2 every change dated 2026-12-07 or earlier, and 1.0.0-rc.1 every
+change dated 2026-12-03 or earlier; changes after rc.11 are dated 2027-01-05 or after. Until 1.0.0, two lists below
+run by date, newest first: renamed and removed public API, and changes to markup and behavior that tests, styles or
+scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading page is built from both.
 
 ## Unreleased
 
