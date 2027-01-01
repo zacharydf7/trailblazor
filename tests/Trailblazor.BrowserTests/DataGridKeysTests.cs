@@ -227,7 +227,8 @@ public abstract class DataGridKeysTests(BrowserFixture fixture) : BrowserTest(fi
             .ToHaveAttributeAsync("data-ready", "");
         var menu = page.GetByRole(AriaRole.Dialog, new() { Name = "Filter Name" });
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Filter Name", Exact = true }).ClickAsync();
+        await Table(page, "Campsites").GetByRole(AriaRole.Button, new() { Name = "Filter Name", Exact = true })
+            .ClickAsync();
         // The menu focuses its first field as it opens, so typing waits for that.
         await Expect(menu.GetByRole(AriaRole.Combobox)).ToBeFocusedAsync();
         await menu.GetByLabel("Value").PressSequentiallyAsync("dune");

@@ -1,5 +1,6 @@
 import { focusForLastInput, focusOrigin } from './pointer-origin.js';
 import { keepHandle } from './handles.js';
+import { viewOf } from './pages.js';
 
 const players = 'audio[controls], video[controls]';
 const summary = 'details > summary:first-of-type';
@@ -213,11 +214,12 @@ export function focusWentElsewhere(popover, openedFrom) {
     return active !== null && active !== page.body && !popover.contains(active) && active !== openedFrom;
 }
 
-// What keeps the focus while a popup that has just opened waits for its content. Safari leaves focus on the page when
-// the button is clicked, so the button takes it, for Escape and Tab to start from.
+// What keeps the focus while a popup that has just opened waits for its content. A click on the button in Safari leaves
+// focus on the page or on an element around the button, such as an app shell's main area or a tab's panel. The button
+// takes it then, for Escape and Tab to start from.
 export function holdFocus(trigger) {
     const page = trigger.ownerDocument;
-    if (page.activeElement === page.body) {
+    if (page.activeElement?.contains(trigger)) {
         // A popup that code opens beside another element can have its trigger out of view.
         trigger.focus({ preventScroll: true });
     }
@@ -226,18 +228,19 @@ export function holdFocus(trigger) {
 }
 
 // Tells when focus leaves root. Tab past the page's last control sends focus to the browser with no related target, as
-// leaving the window does, so a missing target counts only in the Tab's own task, where focus moves: a control can keep
-// the Tab for itself and lose focus later.
+// leaving the window does, so a missing target counts only in the Tab's own task, where focus moves, and not when a
+// control kept the Tab for itself.
 export function watchTab(root) {
-    let tabbing = false;
+    let tab = null;
     const onKeyDown = event => {
-        tabbing = event.key === 'Tab';
-        setTimeout(() => tabbing = false);
+        tab = event.key === 'Tab' ? event : null;
+        viewOf(root).setTimeout(() => tab = null);
     };
     root.addEventListener('keydown', onKeyDown);
     return {
         // Whether this focusout takes focus out of the part.
-        leaves: (event, part = root) => event.relatedTarget ? !part.contains(event.relatedTarget) : tabbing,
+        leaves: (event, part = root) =>
+            event.relatedTarget ? !part.contains(event.relatedTarget) : tab !== null && !tab.defaultPrevented,
         dispose: () => root.removeEventListener('keydown', onKeyDown),
     };
 }
