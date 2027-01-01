@@ -520,6 +520,26 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage(string browser)
+    {
+        Assert.SkipWhen(browser == "firefox", "Headless Firefox keeps focus on the last control when Tab has nowhere "
+            + "to go, where a browser with a toolbar moves it to the toolbar.");
+        var page = await OpenWithCalendarAsync(browser);
+        // Turns off everything after the calendar, so its last control is the page's.
+        await Calendar(page).EvaluateAsync("""
+            calendar => document.querySelectorAll('button, input').forEach(control => {
+                control.disabled ||= !calendar.contains(control)
+                    && Boolean(calendar.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING);
+            })
+            """);
+        await Calendar(page).Locator("button:not([tabindex='-1']):not(:disabled)").Last.FocusAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(Calendar(page)).Not.ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldCloseAndKeepTheRange_WhenClickedOutside(string browser)
     {
         var page = await OpenWithCalendarAsync(browser);

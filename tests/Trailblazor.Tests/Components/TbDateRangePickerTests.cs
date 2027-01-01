@@ -884,6 +884,20 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Empty(opens);
     }
 
+    [Fact]
+    public async Task Title_ShouldFocusTheYearOnceItsScriptCanTakeKeys_WhenClicked()
+    {
+        var calendar = JSInterop.SetupModule("./_content/Trailblazor/calendar.js");
+        calendar.SetupModule("createCalendar", _ => true).Mode = JSRuntimeMode.Loose;
+        calendar.SetupVoid("focusGrid", _ => true).SetVoidResult();
+        var cut = RenderPicker(June3To10);
+
+        await cut.Find("[data-part=title]").ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Equal(["createCalendar", "focusGrid"], calendar.Invocations
+            .Select(call => call.Identifier).Where(name => name is "createCalendar" or "focusGrid")));
+    }
+
     // The picker's script, with a handle of its own, and the events the picker passes it.
     private (BunitJSModuleInterop Handle, Func<DateRangePickerEvents> Events) SetUpScript()
     {

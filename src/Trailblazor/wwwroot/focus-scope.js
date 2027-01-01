@@ -218,10 +218,28 @@ export function focusWentElsewhere(popover, openedFrom) {
 export function holdFocus(trigger) {
     const page = trigger.ownerDocument;
     if (page.activeElement === page.body) {
-        trigger.focus();
+        // A popup that code opens beside another element can have its trigger out of view.
+        trigger.focus({ preventScroll: true });
     }
 
     return page.activeElement;
+}
+
+// Tells when focus leaves root. Tab past the page's last control sends focus to the browser with no related target, as
+// leaving the window does, so a missing target counts only in the Tab's own task, where focus moves: a control can keep
+// the Tab for itself and lose focus later.
+export function watchTab(root) {
+    let tabbing = false;
+    const onKeyDown = event => {
+        tabbing = event.key === 'Tab';
+        setTimeout(() => tabbing = false);
+    };
+    root.addEventListener('keydown', onKeyDown);
+    return {
+        // Whether this focusout takes focus out of the part.
+        leaves: (event, part = root) => event.relatedTarget ? !part.contains(event.relatedTarget) : tabbing,
+        dispose: () => root.removeEventListener('keydown', onKeyDown),
+    };
 }
 
 // The first control Tab would reach in the container, or null.

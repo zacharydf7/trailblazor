@@ -1,8 +1,8 @@
 import { createAnchoredPosition } from './anchored-position.js';
-import { callDotNet } from './dotnet-call.js';
+import { createToggleReports } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
-import { giveFocusBack, pathOf } from './focus-scope.js';
+import { giveFocusBack, holdFocus, pathOf } from './focus-scope.js';
 import { keepHandle } from './handles.js';
 
 const itemSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
@@ -41,6 +41,7 @@ export function createMenu(root, menu, options, events) {
     let used = menu.matches(':popover-open');
     const lists = attachLists(menu, events, {
         place: () => createAnchoredPosition(menu, trigger, options),
+        opening: () => holdFocus(trigger),
         toggled: open => {
             used = true;
             trigger.setAttribute('aria-expanded', String(open));
@@ -61,6 +62,12 @@ export function createMenu(root, menu, options, events) {
         // A held Enter acts once: it would close the menu it opened, or open it again after choosing an item.
         if (event.key === 'Enter' && event.repeat) {
             event.preventDefault();
+            return;
+        }
+
+        // Tab can come as the menu opens, before it has taken focus. It closes the menu and moves on, as on an item.
+        if (event.key === 'Tab' && menu.matches(':popover-open')) {
+            menu.hidePopover();
             return;
         }
 
@@ -123,6 +130,7 @@ export function createContextMenu(target, menu, events) {
     let keyOpened = false;
     const lists = attachLists(menu, events, {
         place: () => keepAtPoint(menu, point),
+        opening: () => {},
         toggled: () => {},
         firstItem: () => 0,
         // Focus goes back without scrolling, as the scroll that closed the menu may have moved that element out of view.
@@ -352,8 +360,7 @@ function attachLists(menu, events, hooks) {
     const positions = new Map();
     const openedByHover = new Set();
     const shown = new Set();
-    // Whether the server last knew the menu as open, from its own setOpen or from a toggle reported to it.
-    let reported = false;
+    const toggles = createToggleReports(events);
     // Set from the menu's close until its toggle event, which reports it.
     let closing = false;
     let hovered = null;
@@ -403,6 +410,10 @@ function attachLists(menu, events, hooks) {
             return;
         }
 
+        if (list === menu) {
+            hooks.opening();
+        }
+
         // toggle fires a task later, possibly after a paint, so the list is placed in the next frame, before it paints.
         viewOf(list).requestAnimationFrame(() => {
             if (list.matches(':popover-open') && !positions.has(list)) {
@@ -411,14 +422,6 @@ function attachLists(menu, events, hooks) {
             }
         });
     };
-    const report = open => {
-        if (open !== reported) {
-            reported = open;
-            if (events) {
-                callDotNet(events, 'OnToggle', open);
-            }
-        }
-    };
     const onToggle = event => {
         const list = event.target;
         if (!list.matches('[role="menu"]')) {
@@ -426,11 +429,10 @@ function attachLists(menu, events, hooks) {
         }
 
         const open = event.newState === 'open';
-        // The server hears the menu, not its submenus, whenever it differs from what the server last knew: if code
-        // opens the menu and it closes before the toggle event runs, the browser fires one toggle that stays closed.
+        // The server hears the menu, not its submenus.
         if (list === menu) {
             closing = false;
-            report(open);
+            toggles.report(open);
         }
 
         // A list that closed and opened again before the browser reported either gets one toggle, from open to open.
@@ -679,7 +681,7 @@ function attachLists(menu, events, hooks) {
             }
         },
         setOpen(open) {
-            reported = open;
+            toggles.setByServer(open);
             if (open !== menu.matches(':popover-open')) {
                 menu.togglePopover(open);
             }
@@ -687,7 +689,7 @@ function attachLists(menu, events, hooks) {
         dispose() {
             // In WebAssembly, a menu that the chosen item removes is gone before its toggle event.
             if (closing) {
-                report(false);
+                toggles.report(false);
             }
 
             // Closing the menu closes any submenu open inside it.

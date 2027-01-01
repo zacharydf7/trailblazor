@@ -1,7 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
-import { callDotNet } from './dotnet-call.js';
-import { focusWentElsewhere, holdFocus } from './focus-scope.js';
+import { callDotNet, createToggleReports } from './dotnet-call.js';
+import { focusWentElsewhere, holdFocus, watchTab } from './focus-scope.js';
 import { ignoreHeldKey } from './held-key.js';
 import { keepHandle } from './handles.js';
 
@@ -19,8 +19,7 @@ export function createDateRangePicker(panel, events) {
     let givingFocusBack = false;
     // The replay at attach and a toggle still queued from before it can both report one opening.
     let opened = false;
-    // Whether the server last knew the calendar as open, from its own setOpen or from a toggle reported to it.
-    let reported = false;
+    const toggles = createToggleReports(events);
     // Set from a press on the calendar button until the calendar next opens or closes.
     let pressedTrigger = false;
     // The day focus last moved to; keys start here, since a render can reuse the focused button for another day.
@@ -44,7 +43,11 @@ export function createDateRangePicker(panel, events) {
     // what had it at opening, and WebKit on Linux rings that even after a click. Focus that has left the calendar
     // stays put.
     const onBeforeToggle = event => {
-        if (event.newState === 'closed' && panel.contains(panel.ownerDocument.activeElement)) {
+        if (event.newState === 'open') {
+            // Focus is held here as well as on toggle, so a Tab that comes before the toggle event starts from the
+            // calendar button.
+            holdFocus(trigger);
+        } else if (panel.contains(panel.ownerDocument.activeElement)) {
             givingFocusBack = true;
             ignoreHeldKey(panel.ownerDocument);
             trigger.focus();
@@ -53,12 +56,7 @@ export function createDateRangePicker(panel, events) {
     };
     const onToggle = event => {
         const open = event.newState === 'open';
-        // The server hears the calendar whenever it differs from what the server last knew: if code opens it and it
-        // closes before the toggle event runs, the browser fires one toggle that stays closed.
-        if (open !== reported) {
-            reported = open;
-            callDotNet(events, 'OnToggle', open);
-        }
+        toggles.report(open);
 
         // A calendar that closed and opened again before the browser reported either gets one toggle, from open to
         // open. It is still placed, and takes focus as any opening does.
@@ -128,17 +126,16 @@ export function createDateRangePicker(panel, events) {
     };
     // Tabbing out of the calendar closes it, so it doesn't cover what focus moves to (WCAG 2.4.11). A press on the
     // calendar button doesn't close it here, since the button's click would then open it again.
+    const tab = watchTab(control);
     const onFocusOut = event => {
-        if (event.relatedTarget && !panel.contains(event.relatedTarget) && !pressedTrigger && !givingFocusBack
-            && panel.matches(':popover-open')) {
+        if (tab.leaves(event, panel) && !pressedTrigger && !givingFocusBack && panel.matches(':popover-open')) {
             panel.hidePopover();
         }
     };
     // So does tabbing on from the button before the calendar has taken focus. A press on the button in Safari moves
     // focus to an element around it, and its click closes the calendar.
     const onTriggerFocusOut = event => {
-        if (event.relatedTarget && !panel.contains(event.relatedTarget) && !event.relatedTarget.contains(trigger)
-            && panel.matches(':popover-open')) {
+        if (tab.leaves(event, panel) && !event.relatedTarget?.contains(trigger) && panel.matches(':popover-open')) {
             panel.hidePopover();
         }
     };
@@ -219,7 +216,7 @@ export function createDateRangePicker(panel, events) {
         today: browserToday,
         // Opens or closes the calendar for the parent's Open.
         setOpen(open) {
-            reported = open;
+            toggles.setByServer(open);
             if (open !== panel.matches(':popover-open')) {
                 panel.togglePopover(open);
             }
@@ -232,6 +229,7 @@ export function createDateRangePicker(panel, events) {
         dispose() {
             position?.dispose();
             renders.disconnect();
+            tab.dispose();
             panel.removeEventListener('beforetoggle', onBeforeToggle);
             panel.removeEventListener('toggle', onToggle);
             panel.removeEventListener('keydown', onKeyDown);

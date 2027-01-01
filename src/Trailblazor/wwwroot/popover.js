@@ -1,6 +1,6 @@
 import { createAnchoredPosition } from './anchored-position.js';
-import { firstTabbable, focusWentElsewhere, holdFocus, markedTarget } from './focus-scope.js';
-import { callDotNet } from './dotnet-call.js';
+import { firstTabbable, focusWentElsewhere, holdFocus, markedTarget, watchTab } from './focus-scope.js';
+import { createToggleReports } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
 import { keepHandle } from './handles.js';
@@ -50,8 +50,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     };
     // The replay at attach and a toggle still queued from before it can both report one opening.
     let shown = false;
-    // Whether the server last knew the panel as open, from its own setOpen or from a toggle reported to it.
-    let reported = false;
+    const toggles = createToggleReports(dotNetReference);
 
     // A part marked data-tb-popover-focus, such as a date picker's calendar grid, takes focus instead of the first
     // tabbable control. It isn't autofocus, which a dialog or focus scope around a closed popover would look for. With
@@ -93,6 +92,12 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             return;
         }
 
+        // Focus is held here as well as on toggle, so a Tab that comes before the toggle event starts from the
+        // trigger.
+        if (trigger && takesFocus && !openedByHover) {
+            holdFocus(trigger);
+        }
+
         // toggle fires a task later, possibly after a paint, so the panel is placed in the next frame.
         viewOf(panel).requestAnimationFrame(() => {
             if (panel.matches(':popover-open') && !position) {
@@ -102,14 +107,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     };
     const onToggle = event => {
         const open = event.newState === 'open';
-        // The server hears the panel whenever it differs from what the server last knew: if code opens the panel and
-        // it closes before the toggle event runs, the browser fires one toggle that stays closed.
-        if (open !== reported) {
-            reported = open;
-            if (dotNetReference) {
-                callDotNet(dotNetReference, 'OnToggle', open);
-            }
-        }
+        toggles.report(open);
 
         // A panel that closed and opened again before the browser reported either gets one toggle, from open to open,
         // and takes focus as any opening does.
@@ -148,17 +146,10 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     const onPanelFocusIn = () => {
         openedByHover = false;
     };
-    // Tabbing out of the panel closes it, so it doesn't cover what focus moves to (WCAG 2.4.11). Tab past the page's
-    // last control sends focus to the browser with no related target, as leaving the window does, so a missing target
-    // counts only in the Tab's own task, where focus moves: a control can keep the Tab for itself and lose focus later.
-    let tabbing = false;
-    const onKeyDown = event => {
-        tabbing = event.key === 'Tab';
-        setTimeout(() => tabbing = false);
-    };
+    // Tabbing out of the panel closes it, so it doesn't cover what focus moves to (WCAG 2.4.11).
+    const tab = watchTab(root);
     const onFocusOut = event => {
-        const left = event.relatedTarget ? !root.contains(event.relatedTarget) : tabbing;
-        if (left && panel.matches(':popover-open')) {
+        if (tab.leaves(event) && panel.matches(':popover-open')) {
             panel.hidePopover();
         }
     };
@@ -200,7 +191,6 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     panel.addEventListener('beforetoggle', onBeforeToggle);
     panel.addEventListener('toggle', onToggle);
     panel.addEventListener('focusin', onPanelFocusIn);
-    root.addEventListener('keydown', onKeyDown);
     root.addEventListener('focusout', onFocusOut);
     // The panel sits inside the root, so moving the pointer onto it keeps the popover open.
     if (hover) {
@@ -226,7 +216,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     marked.dataset.ready = '';
     return keepHandle(root, {
         setOpen(open) {
-            reported = open;
+            toggles.setByServer(open);
             openedByHover = false;
             if (open && !panel.matches(':popover-open')) {
                 panel.showPopover();
@@ -251,7 +241,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             panel.removeEventListener('beforetoggle', onBeforeToggle);
             panel.removeEventListener('toggle', onToggle);
             panel.removeEventListener('focusin', onPanelFocusIn);
-            root.removeEventListener('keydown', onKeyDown);
+            tab.dispose();
             root.removeEventListener('focusout', onFocusOut);
             trigger?.removeEventListener('click', onTriggerClick);
             trigger?.removeEventListener('pointerenter', showSoon);

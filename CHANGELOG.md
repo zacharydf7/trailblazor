@@ -199,6 +199,10 @@ they run by version. The docs site's Upgrading page is built from both.
 - Move keys pressed on a `TbSortable` or `TbKanban` item while it goes to another list, as on a slow connection or while the app saves, are no longer lost. They wait for the app's answer and then move the item on from there. Its handle there gets focus a round trip sooner, and no longer takes it from an item the user has gone on to.
 - When a `TbTableOfContents` is in an element that scrolls, such as a tall list beside a page, that element now scrolls to keep the marked link in view, except while the mouse is over it or focus is in it. Contents that were hidden, such as in a closed `<details>`, open at that link.
 - `ToastOptions.SecondaryAction` adds a second button to a toast, such as "View" after "Undo". In the testing kits, `Toasts.ChooseAsync` clicks either one by its name.
+- In Safari, a Tab pressed just as a `TbDatePicker`, `TbDateTimePicker`, `TbDateRangePicker` or `TbTreeSelect` opens from a mouse click now closes the picker and moves on from its button. Focus used to go back into the picker.
+- A Tab pressed just as a `TbMenu` opens now closes the menu and moves on, as Tab on an item does. The menu used to take focus back.
+- In a `TbDateRangePicker` on a slow connection, a Tab from the calendar button before the calendar is drawn now closes it even when that button is the page's last control, and the first arrow key after a month's title is chosen now moves through the year's months.
+- When the app opens a `TbPopover`, a `TbMenu` or a picker such as a `TbDatePicker` from code just as the user opens and closes it, the bound `Open` now says whether the popup ended up open. It could say closed while the popup stayed open.
 - A number written as an option's value now fits a group or list of any number type that holds it exactly, so `Value="5"` works in a `TbSelect` bound to a `decimal`. This covers `TbOption`, `TbRadio`, `TbCheckboxItem`, `TbMenuRadioItem` and `TbToggleItem`, which used to throw and which the analyzer's TB007 warned about.
 
 #### 2027-01-03

@@ -328,7 +328,8 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         _firstMonth = FirstShown(_focus);
     }
 
-    // The script reports only what the user does, so opening from code isn't echoed back.
+    // The script reports what the user does. A change from code is echoed back only if an earlier report was still on
+    // its way.
     private async Task OnToggleAsync(bool open)
     {
         try
@@ -422,13 +423,14 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         return ReportMonthAsync();
     }
 
-    // The button that was clicked goes with the view it was in, so focus moves into the one that replaced it. The year's
-    // calendar moves it itself, once its script can take the keys.
+    // The button that was clicked goes with the view it was in, so focus moves into the one that replaced it.
     private async Task MoveFocusAsync()
     {
-        if (_replacing is not null && _months is not null)
+        if (_replacing is not null && _months is { } months)
         {
-            await _months.FocusAsync();
+            // The year's calendar attaches its script after this render, and only then can it take the keys.
+            await Task.Yield();
+            await months.FocusAsync();
         }
         else if (_handle is not null)
         {

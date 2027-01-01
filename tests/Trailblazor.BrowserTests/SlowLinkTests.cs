@@ -156,14 +156,19 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
     public static TheoryData<string, string> Popups => new(AllBrowsers.Names.SelectMany(browser =>
         new[] { "Start date", "Meeting", "Trip dates", "Trail" }.Select(label => (browser, label))));
 
-    // The click opens the popup before the server has heard of the button's focus, which draws what it holds.
-    private async Task<(IPage Page, ILocator Trigger, ILocator Panel)> OpenPopupAsync(string browser, string label)
+    private async Task<(IPage Page, ILocator Trigger, ILocator Panel)> FindPopupAsync(string browser, string label)
     {
         var page = await OpenAsync(browser, "/pickers-open?mode=server");
         var field = page.Locator(".tb-field").Filter(new() { Has = page.GetByText(label, new() { Exact = true }) });
         var (trigger, panel) = (field.Locator("[aria-haspopup]").First, field.Locator("[data-part=panel]").First);
         await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        return (page, trigger, panel);
+    }
 
+    // The click opens the popup before the server has heard of the button's focus, which draws what it holds.
+    private async Task<(IPage Page, ILocator Trigger, ILocator Panel)> OpenPopupAsync(string browser, string label)
+    {
+        var (page, trigger, panel) = await FindPopupAsync(browser, label);
         var opened = await trigger.EvaluateAsync<string[]>("""
             trigger => {
                 trigger.focus();
@@ -223,16 +228,14 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(panel.Locator(":focus")).ToHaveCountAsync(0);
     }
 
-    // The busy page has the Tab waiting as the calendar opens, so it can come before the calendar's toggle event.
-    [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task DateRangePicker_ShouldCloseAndLeaveFocusAlone_WhenTheTabComesAsItOpens(string browser)
+    // The busy page has the Tab waiting as the popup opens, so it can come before the popup's toggle event. The click
+    // leaves focus on the page, as a click on a button does in Safari.
+    [Theory, MemberData(nameof(Popups))]
+    public async Task Popup_ShouldCloseAndLeaveFocusAlone_WhenTheTabComesAsItOpens(string browser, string label)
     {
-        var page = await OpenAsync(browser, "/pickers-open?mode=server");
-        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Choose dates" });
-        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        var (page, trigger, panel) = await FindPopupAsync(browser, label);
         await trigger.EvaluateAsync("""
             trigger => {
-                trigger.focus();
                 setTimeout(() => {
                     trigger.click();
                     const until = performance.now() + 500;
@@ -242,11 +245,37 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
             """);
 
         await page.Keyboard.PressAsync("Tab");
-        await Expect(page.Locator(".tb-date-range__panel [role=grid]").First).ToBeAttachedAsync();
+        await Expect(panel.Locator("[role=grid], [role=tree]").First).ToBeAttachedAsync();
 
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Open the range" })).ToBeFocusedAsync();
+        // The button after the field is next, except in the date and time picker, whose time box comes first.
+        await Expect(label == "Meeting" ? page.Tb().DateTimePicker(label).TimeInput
+            : trigger.Locator("xpath=following::button[starts-with(normalize-space(), 'Open the')][1]"))
+            .ToBeFocusedAsync();
     }
+
+    [Theory, MemberData(nameof(Popups))]
+    public async Task Popup_ShouldClose_WhenTabLeavesThePageBeforeItsContentIsDrawn(string browser, string label)
+    {
+        Assert.SkipWhen(browser == "firefox", "Headless Firefox keeps focus on the last control when Tab has nowhere "
+            + "to go, where a browser with a toolbar moves it to the toolbar.");
+        var (page, trigger, panel) = await OpenPopupAsync(browser, label);
+        await InertAfterAsync(trigger);
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(panel.Locator("[role=grid], [role=tree]").First).ToBeAttachedAsync();
+
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    // Turns off everything after the trigger's field, so the field is the page's last stop.
+    private static Task InertAfterAsync(ILocator trigger) => trigger.EvaluateAsync("""
+        trigger => {
+            for (let next = trigger.closest('.tb-field').nextElementSibling; next; next = next.nextElementSibling) {
+                next.inert = true;
+            }
+        }
+        """);
 
     // The click reaches the server before the browser has the render that says the calendar closed.
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -265,6 +294,54 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.Locator(".tb-date-range__panel [role=grid] :focus")).ToHaveCountAsync(1);
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    public static TheoryData<string, string, string, string, string, string> PopupsOpenedFromCode => new(
+        from browser in AllBrowsers.Names
+        from popup in new[]
+        {
+            ("/pickers-open", "Choose dates", "Open the range", "output[aria-label='Range open']", "True"),
+            ("/pickers-open", "Choose a date", "Open the date", "output[aria-label='Date open']", "True"),
+            ("/menu-open", "Tools", "Open the tools", "output[data-testid=open]", "open"),
+        }
+        select (browser, popup.Item1, popup.Item2, popup.Item3, popup.Item4, popup.Item5));
+
+    // The server asks the script to open the popup once the browser has the page's render, so a user who opens and
+    // closes it as that render comes does so before the script hears of it, and the server hears their close last.
+    [Theory, MemberData(nameof(PopupsOpenedFromCode))]
+    public async Task Popup_ShouldStayOpenOnThePageToo_WhenCodeOpensItAsTheUserOpensAndClosesIt(string browser,
+        string path, string name, string code, string output, string state)
+    {
+        var page = await OpenAsync(browser, $"{path}?mode=server");
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true }).First;
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.ClickAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("[data-open-commits='2']")).ToHaveCountAsync(1);
+
+        await trigger.EvaluateAsync("""
+            async (trigger, [code, output, state]) => {
+                const popup = document.getElementById(trigger.getAttribute('aria-controls'));
+                const press = () => new Promise(resolve => {
+                    popup.addEventListener('toggle', resolve, { once: true });
+                    trigger.click();
+                });
+                const shown = new Promise(resolve => {
+                    const text = document.querySelector(output);
+                    new MutationObserver(() => text.textContent === state && resolve())
+                        .observe(text, { characterData: true, childList: true, subtree: true });
+                });
+                [...document.querySelectorAll('button')].find(button => button.textContent.trim() === code).click();
+                await shown;
+                await press();
+                await press();
+            }
+            """, new[] { code, output, state });
+
+        await Expect(page.Locator("[data-open-commits='5']")).ToHaveCountAsync(1);
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.Locator(output)).ToHaveTextAsync(state);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

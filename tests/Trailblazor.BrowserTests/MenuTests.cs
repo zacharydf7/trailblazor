@@ -288,6 +288,30 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Route" })).ToBeFocusedAsync();
     }
 
+    // The busy page has the Tab waiting as the menu opens, so it comes before the menu's toggle event. The click leaves
+    // focus on the page, as a click on a button does in Safari.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Menu_ShouldCloseAndMoveOn_WhenTabComesAsItOpens(string browser)
+    {
+        var page = await OpenAsync(browser, "/menu-open");
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Tools", Exact = true });
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.EvaluateAsync("""
+            trigger => {
+                setTimeout(() => {
+                    trigger.click();
+                    const until = performance.now() + 500;
+                    while (performance.now() < until) { }
+                });
+            }
+            """);
+
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Report" })).ToBeFocusedAsync();
+        await Expect(page.GetByRole(AriaRole.Menu, new() { Name = "Tools" })).ToBeHiddenAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Menu_ShouldOpenBelowTheTrigger_WhenThereIsRoom(string browser)
     {

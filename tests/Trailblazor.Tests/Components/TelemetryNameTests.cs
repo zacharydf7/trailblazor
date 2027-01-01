@@ -209,6 +209,21 @@ public class TelemetryNameTests : BunitContext
         Assert.Equal([("row-actions", "TbMenu", null), ("export-csv", "TbMenuItem", null)], Uses());
     }
 
+    // The script reports an opening from code too when an earlier report was still on its way.
+    [Fact]
+    public async Task Menu_ShouldNotCountAnOpeningFromCode_WhenTheScriptReportsIt()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.TelemetryName, "row-actions").Add(menu => menu.Open, true)
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Export")));
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Empty(Uses());
+    }
+
     [Fact]
     public async Task ContextMenu_ShouldCountItsOpensAndItsItemsChosen_WhenTheyHaveTelemetryNames()
     {

@@ -412,19 +412,19 @@
         }
     }
 
-    // The script reports the menu opening or closing by pointer or key, and a close that undoes an opening from code.
-    // The menu is drawn again each time, so items that depend on state changed since the page last rendered, such as
-    // a file that finished loading, show it.
+    // The script reports the menu opening or closing by pointer or key, a close that undoes an opening from code, and a
+    // change from code that came while an earlier report was still on its way. The menu is drawn again each time, so
+    // items that depend on state changed since the page last rendered, such as a file that finished loading, show it.
     internal async Task OnToggleAsync(bool open)
     {
-        if (open)
+        var changed = open != _open;
+        if (open && changed)
         {
             Telemetry.Used(TelemetryName);
         }
 
         // Set before the render, which can run at once, outside any event. Each report is counted in finally, after
         // the app's callback, since that render shows the menu open before it runs.
-        var changed = open != _open;
         _open = open;
         StateHasChanged();
         try
