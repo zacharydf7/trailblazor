@@ -815,8 +815,10 @@
     cursor: pointer;
   }
 
-  .tb-pdf-result:hover {
-    background: var(--tb-color-hover, transparent);
+  @media (hover: hover) {
+    .tb-pdf-result:hover {
+      background: var(--tb-color-hover, transparent);
+    }
   }
 
   /* A border, since forced colors drop shadows. */

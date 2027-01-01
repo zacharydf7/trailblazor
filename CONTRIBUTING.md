@@ -507,7 +507,9 @@ the budget to 1,671,000. About a dozen features after it, such as pagination's p
 11's async data annotations in forms (#1113) and in the property and data grids (#1232) took it from 1,679,125 to
 1,711,381 bytes, since every check on the way to a save is async now, and the budget to 1,728,000. Checking static forms
 in the browser on .NET 11 (#1234), menus on the scheduler's empty slots (#1239), working on when a script can't load
-(#1240) and reading digits of any script (#1242) took it to 1,734,421 bytes, and the budget to 1,752,000.
+(#1240) and reading digits of any script (#1242) took it to 1,734,421 bytes, and the budget to 1,752,000. New texts in
+ten languages, most of them the PDF viewer's, the chat's limits on attached files and the lightbox's photos that fail to
+load took it to 1,754,389 bytes, and the budget to 1,772,000.
 
 ## Scrolling a large grid
 
