@@ -14,7 +14,7 @@
 </TbStack>
 
 @code {
-    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     private DateTime? _pickup;
     private DateOnly? _month;
@@ -22,5 +22,5 @@
     private void ShowMonth(DateOnly? month) => _month = month;
 
     private static bool FewSeats(DateOnly date) =>
-        date > _today && date.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday;
+        date > Today && date.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday;
 }

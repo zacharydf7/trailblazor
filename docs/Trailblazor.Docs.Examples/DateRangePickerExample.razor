@@ -5,9 +5,9 @@
 </TbStack>
 
 @code {
-    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
-    private DateRange<DateOnly> _trip = new(_today.AddDays(7), _today.AddDays(10));
+    private DateRange<DateOnly> _trip = new(Today.AddDays(7), Today.AddDays(10));
 
     private string Summary => _trip is { Start: { } start, End: { } end }
         ? $"{end.DayNumber - start.DayNumber + 1} days, from {start:D}."

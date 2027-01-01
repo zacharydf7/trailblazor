@@ -14,13 +14,13 @@
 </TbStack>
 
 @code {
-    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
-    private static readonly DateOnly[] _hikes = [.. new[] { 2, 2, 5, 9, 16, 23, 30, 37, 44 }.Select(_today.AddDays)];
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private readonly DateOnly[] _hikes = [.. new[] { 2, 2, 5, 9, 16, 23, 30, 37, 44 }.Select(Today.AddDays)];
 
     private DateOnly? _day;
     private DateOnly? _month;
 
-    private static int HikesOn(DateOnly date) => _hikes.Count(hike => hike == date);
+    private int HikesOn(DateOnly date) => _hikes.Count(hike => hike == date);
 
     private static string HikeCount(int count) => count == 1 ? "1 hike" : $"{count} hikes";
 }

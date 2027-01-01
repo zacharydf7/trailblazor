@@ -1,10 +1,10 @@
-<TbDateTimePicker TDateTime="DateTime" Label="Shuttle pickup" @bind-Value="_pickup" Min="_opens"
-                  Max="_opens.AddDays(30).AddHours(9)" IsDateDisabled="IsSunday" IsTimeDisabled="IsClosed"
+<TbDateTimePicker TDateTime="DateTime" Label="Shuttle pickup" @bind-Value="_pickup" Min="Opens"
+                  Max="Opens.AddDays(30).AddHours(9)" IsDateDisabled="IsSunday" IsTimeDisabled="IsClosed"
                   Step="TimeSpan.FromMinutes(15)" Clearable
                   HelperText="Every quarter hour from 8 AM to 5 PM, except Sundays, for a month starting tomorrow." />
 
 @code {
-    private static readonly DateTime _opens = DateTime.Today.AddDays(1).AddHours(8);
+    private static DateTime Opens => DateTime.Today.AddDays(1).AddHours(8);
 
     private DateTime? _pickup;
 

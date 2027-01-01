@@ -15,15 +15,15 @@
 </TbStack>
 
 @code {
-    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
-    private static readonly DateOnly[] _walks = [.. new[] { 3, 6, 10, 17, 24, 31, 38, 45 }.Select(_today.AddDays)];
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private readonly DateOnly[] _walks = [.. new[] { 3, 6, 10, 17, 24, 31, 38, 45 }.Select(Today.AddDays)];
 
     private DateOnly? _walk;
     private DateOnly? _month;
 
     private void ShowMonth(DateOnly? month) => _month = month;
 
-    private static int WalksOn(DateOnly date) => _walks.Count(walk => walk == date);
+    private int WalksOn(DateOnly date) => _walks.Count(walk => walk == date);
 
     private static string WalkCount(int count) => count == 1 ? "1 walk" : $"{count} walks";
 }
