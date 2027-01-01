@@ -228,6 +228,24 @@ public class OverlayTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Overlay_ShouldGiveTheFocusBack_WhenAPressOnItsScrimFocusesAnElementAroundIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/overlay");
+        var show = page.GetByRole(AriaRole.Button, new() { Name = "Show page overlay" });
+        // As in an app shell, whose main area can take focus.
+        await page.EvaluateAsync("() => document.querySelector('main').tabIndex = -1");
+        await show.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Overlay(page)).ToHaveAttributeAsync("data-ready", "");
+        await Expect(show).Not.ToBeFocusedAsync();
+
+        await page.Mouse.ClickAsync(5, 5);
+
+        await Expect(Overlay(page)).ToHaveCountAsync(0);
+        await Expect(show).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Overlay_ShouldMoveFocusOntoItsContent_WhenItBlocksAFocusedControl(string browser)
     {
         var page = await OpenAsync(browser, "/overlays");

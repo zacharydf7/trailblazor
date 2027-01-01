@@ -29,7 +29,14 @@ const leave = () => {
 const hasFocus = () => field.contains(field.ownerDocument.activeElement);
 
 document.addEventListener('focusin', event => {
-    const root = /** @type {Element} */ (event.target).closest?.(marked) ?? null;
+    const target = /** @type {Element} */ (event.target);
+    // A press that lands on no control, in the field or outside it, can focus something around the field. The press's
+    // end tells whether it left the field.
+    if (field && pressed() && target !== field && target.contains(field)) {
+        return;
+    }
+
+    const root = target.closest?.(marked) ?? null;
     const outer = outermost(root);
     if (field && field !== outer) {
         leave();

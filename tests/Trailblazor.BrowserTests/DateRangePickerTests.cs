@@ -418,7 +418,7 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Calendar(page).Locator("[data-preview]")).ToHaveCountAsync(1);
     }
 
-    // Safari on a Mac doesn't focus a clicked button, so the click is sent without moving focus.
+    // The click is sent without moving focus, as a script or an assistive tool may send it.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldMoveOnFromThePickedDay_WhenAClickLeavesFocusOnThePage(string browser)
     {
@@ -448,16 +448,15 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Calendar_ShouldTakeThePickedDayAndFocusIt_WhenThePressFocusesAnElementAroundThePicker(
-        string browser)
+    public async Task Calendar_ShouldStayOpen_WhenAPressOnAMonthButtonFocusesAnElementAroundThePicker(string browser)
     {
         var page = await OpenWithCalendarAsync(browser);
         await MakePressesFocusAroundButtonsAsync(page);
 
-        await Day(page, "Monday, June 22, 2026").ClickAsync();
+        await Calendar(page).GetByRole(AriaRole.Button, new() { Name = "Previous month" }).ClickAsync();
+        await Expect(Calendar(page).GetByRole(AriaRole.Grid).First).ToHaveAccessibleNameAsync("May 2026");
 
-        await Expect(Calendar(page)).ToHaveAttributeAsync("data-anchor", "2026-06-22");
-        await Expect(Day(page, "Monday, June 22, 2026, Start date")).ToBeFocusedAsync();
+        Assert.True(await Calendar(page).EvaluateAsync<bool>("calendar => calendar.matches(':popover-open')"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

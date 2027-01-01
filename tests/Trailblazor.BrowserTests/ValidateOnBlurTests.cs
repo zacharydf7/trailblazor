@@ -80,6 +80,23 @@ public class ValidateOnBlurTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldShowTheMessageOnlyOnceTheUserGoesOn_WhenAPressInAFieldFocusesAnElementAroundIt(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/validate-on-blur");
+        await MakePressesFocusAroundButtonsAsync(page);
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Name" }).FocusAsync();
+        await page.GetByText("As on the permit").ClickAsync();
+        await Expect(page.Locator("main")).ToBeFocusedAsync();
+        await RoundTripAsync(page);
+        await Expect(Message(page, "Name")).ToHaveCountAsync(0);
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Start" }).FocusAsync();
+
+        await Expect(Message(page, "Name")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Form_ShouldShowTheMessageOnlyOnceTheFieldIsLeft_WhenFocusLeavesAFieldInsideIt(string browser)
     {
         var page = await OpenAsync(browser, "/validate-on-blur");

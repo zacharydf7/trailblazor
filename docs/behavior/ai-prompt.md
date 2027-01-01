@@ -10,8 +10,9 @@ Familiar apps: the "Ask AI" box in Notion and Google Docs, GitHub Copilot's chat
 - [x] Escape stops the response that's generating. `AiPromptTests.Escape_ShouldStopTheResponse_WhenItStreams`
 - [x] The Enter that ends an input method's composition doesn't generate. `AiPromptTests.Prompt_ShouldNotGenerate_WhenEnterEndsAComposition`
 - [x] Tab moves through the box, the generate button, the suggestions and each response's buttons, in that order. `TbAiPrompt.razor`
-- [x] Inline: the button opens the prompt with the focus in its box; Escape closes it and puts the focus back on the button. `AiPromptInlineTests.Open_ShouldShowThePromptUnderTheFieldWithTheFocusInIt_WhenItsButtonIsPressed`
+- [x] Inline: the button opens the prompt with the focus in its box; Escape or another press on the button closes it and puts the focus back on the button. `AiPromptInlineTests.Open_ShouldShowThePromptUnderTheFieldWithTheFocusInIt_WhenItsButtonIsPressed`, `AiPromptInlineTests.Prompt_ShouldClose_WhenAPressOnItsButtonFocusesAnElementAroundIt`
 - [x] Inline: Shift+Tab from the box goes to the button, and a second one moves to the field and closes the prompt; Escape on the button closes it and keeps the focus there. `AiPromptInlineTests.Prompt_ShouldClose_WhenShiftTabMovesTheFocusPastItsButton`, `AiPromptInlineTests.Escape_ShouldCloseThePromptAndKeepTheFocus_WhenPressedOnItsButton`
+- [x] Inline: a press in the prompt that lands on no control leaves it open with its keys working, also inside an app shell, whose main area would otherwise take the focus. `AiPromptInlineTests.Prompt_ShouldStayOpenAndKeepItsKeys_WhenAPressInItLandsOnNoControl`
 - [x] Inline: Escape stops a suggestion while it streams, keeping the prompt open, and closes it otherwise, leaving the text as it was. `AiPromptInlineTests.Escape_ShouldStopTheSuggestionAndThenClose_WhenPressedTwice`, `TbAiPromptInlineTests.Stop_ShouldEndTheSuggestionAndSaySo_WhenEscapeIsPressedWhileItStreams`
 
 ## Pointer

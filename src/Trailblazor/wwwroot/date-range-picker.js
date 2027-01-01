@@ -154,7 +154,7 @@ export function createDateRangePicker(panel, events) {
         const focused = page.activeElement;
         const shown = intended && day(intended);
         const onADay = panel.contains(focused) && focused.matches('[data-part="day"]');
-        // A press on a day in Safari leaves focus on the page or an element around the calendar.
+        // A render that removes the focused day drops the focus to the page.
         const lost = intended && focused !== panel && focused?.contains(panel) && panel.matches(':popover-open');
         if (shown && shown !== focused && (onADay || lost)) {
             focusDay(shown);
@@ -180,7 +180,7 @@ export function createDateRangePicker(panel, events) {
         intended = focused?.dataset.date ?? intended;
         preview.to(focused);
     };
-    // Safari doesn't focus a clicked button, so a click notes the picked day, or that focus left the days.
+    // A click notes the picked day, or that the user left the days: Safari doesn't focus a month button that's clicked.
     const onClick = event => {
         if (event.target.closest('button')) {
             intended = event.target.closest('[data-part="day"]')?.dataset.date ?? null;

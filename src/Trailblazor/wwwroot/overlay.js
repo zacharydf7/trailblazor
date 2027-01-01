@@ -1,5 +1,6 @@
 import { alwaysUsable, hold, release } from './inert.js';
 import { keepHandle } from './handles.js';
+import { focusIsAround } from './pointer-origin.js';
 
 // Besides Blazor's own parts and the popups the app names, the live regions, toasts and dialogs stay usable whatever
 // an overlay covers. An inert live region says nothing.
@@ -35,6 +36,8 @@ export function blockBehind(overlay, contained, outsidePopups) {
     // A contained overlay is never above a page overlay.
     const order = Number(overlay.dataset.openOrder);
     const page = overlay.ownerDocument;
+    // Still on the page when the overlay has gone from it.
+    const parent = overlay.parentElement;
     const later = [...page.querySelectorAll(contained ? '[data-open-order]' : '.tb-overlay--fixed[data-open-order]')]
         .filter(other => Number(other.dataset.openOrder) > order)
         .map(other => `[data-open-order="${other.dataset.openOrder}"]`);
@@ -59,8 +62,7 @@ export function blockBehind(overlay, contained, outsidePopups) {
     return keepHandle(overlay, {
         dispose() {
             release(elements);
-            const now = overlay.ownerDocument;
-            const lost = now.activeElement === now.body || overlay.contains(now.activeElement);
+            const lost = focusIsAround(parent) || overlay.contains(overlay.ownerDocument.activeElement);
             if (lost && focused?.isConnected && !focused.closest('[inert]')) {
                 focused.focus({ preventScroll: true });
             }

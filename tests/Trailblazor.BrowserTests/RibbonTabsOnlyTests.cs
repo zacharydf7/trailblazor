@@ -143,7 +143,7 @@ public class RibbonTabsOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task CollapsedRibbon_ShouldKeepItsCommandsShowing_WhenAPressOnAMenuInThemFocusesAnElementAroundIt(
+    public async Task CollapsedRibbon_ShouldKeepItsCommandsShowing_WhenAPressBesideThemFocusesAnElementAroundIt(
         string browser)
     {
         var page = await OpenCollapsedAsync(browser);
@@ -151,9 +151,9 @@ public class RibbonTabsOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Button(page, "Add").FocusAsync();
         await MakePressesFocusAroundButtonsAsync(page);
 
-        await Button(page, "Export").ClickAsync();
+        await page.Locator("[data-part=group-label]:visible").First.ClickAsync();
 
-        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "As a PDF" })).ToBeVisibleAsync();
+        await Expect(page.Locator("main")).ToBeFocusedAsync();
         await Expect(Button(page, "Add")).ToBeVisibleAsync();
     }
 

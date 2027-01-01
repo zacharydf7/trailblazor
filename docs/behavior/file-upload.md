@@ -55,7 +55,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 ## Focus
 
 - [x] Removing a file moves focus to the input, since its button goes with it. `FileUploadTests.Remove_ShouldDropTheFileAndFocusTheInput_WhenClicked`
-- [x] Removing a saved file keeps focus on its button until the app has answered, then moves it to the input, unless focus has moved elsewhere. If the app refuses, focus stays on the button. `FileUploadTests.RemoveSaved_ShouldMoveFocusOnlyWithTheFile_WhenTheAppTakesAWhile`
+- [x] Removing a saved file keeps focus on its button until the app has answered, then moves it to the input, unless focus has moved to another control. If the app refuses, focus stays on the button. `FileUploadTests.RemoveSaved_ShouldMoveFocusOnlyWithTheFile_WhenTheAppTakesAWhile`, `FileUploadTests.RemoveSaved_ShouldFocusTheInput_WhenThePressFocusesAnElementAroundTheField`
 - [x] The clear button moves focus to the input. `TbFileUpload.cs`
 - [x] With `AutoUpload="false"`, the Upload button keeps focus when pressing it leaves nothing to send, though it is then turned off. `FileUploadTests.UploadButton_ShouldKeepFocus_WhenPressingItLeavesNothingToSend`
 - [x] A disabled or read-only field turns off the picker and every button. `TbFileUploadTests.Render_ShouldTurnOffThePickerAndEveryButton_WhenReadOnly`, `TbFileUploadSendTests.Cancel_ShouldBeOff_WhenTheFieldIsReadOnly`

@@ -1,4 +1,5 @@
 import { frontModal } from './dialog.js';
+import { focusIsAround } from './pointer-origin.js';
 
 // A drag can target the text of the zone's prompt, which isn't an element.
 const elementOf = event => event.target.closest ? event.target : event.target.parentElement;
@@ -116,12 +117,7 @@ export function openPicker(input) {
 // A removed file's button takes focus with it, unless the user has moved on by the time the file is gone.
 export function focusIfLost(input) {
     // Blazor passes null for an element that was removed before this call arrived.
-    if (!input) {
-        return;
-    }
-
-    const page = input.ownerDocument;
-    if (!page.activeElement || page.activeElement === page.body) {
+    if (input && focusIsAround(input)) {
         input.focus();
     }
 }

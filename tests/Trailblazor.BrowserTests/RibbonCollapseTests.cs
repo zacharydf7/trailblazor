@@ -282,7 +282,7 @@ public class RibbonCollapseTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Group_ShouldStayOpen_WhenAPressOnAControlInItFocusesAnElementAroundTheRibbon(string browser)
+    public async Task Group_ShouldStayOpen_WhenAPressBesideItsControlsFocusesAnElementAroundTheRibbon(string browser)
     {
         var page = await OpenReadyAsync(browser);
         await SetWidthAsync(page, EveryGroupCollapsed);
@@ -290,10 +290,11 @@ public class RibbonCollapseTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Button(page, "New note")).ToBeFocusedAsync();
         await MakePressesFocusAroundButtonsAsync(page);
 
-        await Button(page, "Find").ClickAsync();
+        var open = page.Locator("[data-part=items]:popover-open");
+        await open.ClickAsync(new() { Position = new() { X = 3, Y = 3 } });
 
-        await Expect(page.GetByTestId("last")).ToHaveTextAsync("Find");
-        await Expect(GroupButton(page, "Write")).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.Locator("main")).ToBeFocusedAsync();
+        await Expect(open).ToHaveCountAsync(1);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

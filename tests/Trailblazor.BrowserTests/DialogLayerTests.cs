@@ -103,6 +103,39 @@ public class DialogLayerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dialog_ShouldGiveTheFocusBack_WhenAPressOnItsBackdropFocusesAnElementAroundIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/foreign-popups");
+        var note = page.GetByRole(AriaRole.Dialog, new() { Name = "Note" });
+        await MakePressesFocusAroundButtonsAsync(page);
+        await Button(page, "Note").ClickAsync();
+        await Expect(note).ToBeVisibleAsync();
+
+        // The dialog makes this inert, so the press lands on what is around both.
+        var beside = (await page.GetByTestId("page-clicks").BoundingBoxAsync())!;
+        await page.Mouse.ClickAsync(beside.X + beside.Width / 2, beside.Y + beside.Height / 2);
+
+        await Expect(note).ToHaveCountAsync(0);
+        await Expect(Button(page, "Note")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dialog_ShouldCloseOnEscape_WhenAnElementAroundItOnThePageLayerHasTheFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/foreign-popups");
+        var note = page.GetByRole(AriaRole.Dialog, new() { Name = "Note" });
+        await MakePressesFocusAroundButtonsAsync(page);
+        await Button(page, "Note").ClickAsync();
+        await Expect(note).ToBeVisibleAsync();
+        await note.EvaluateAsync("note => note.parentElement.closest('[tabindex]').focus()");
+
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(note).ToHaveCountAsync(0);
+        await Expect(Button(page, "Note")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dialog_ShouldLetThePageBeUsedUntilItIsRestored_WhenItIsMinimizedOnThePageLayer(string browser)
     {
         var page = await OpenAsync(browser, "/foreign-popups");

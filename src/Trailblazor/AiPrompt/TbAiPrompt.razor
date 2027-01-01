@@ -10,9 +10,11 @@
                   OnClick="args => ToggleAsync(ControlTelemetry.InputOf(args))" />
 }
 @* data-ready marks that the script handles Enter and Escape; data-generating, that a response is streaming. An inline
-   prompt is a popover the script shows while data-open is set. *@
+   prompt is a popover the script shows while data-open is set, and it takes focus itself when a press in it lands on
+   no control, so its keys go on working. *@
 <section @ref="_root" @attributes="AdditionalAttributes" id="@SectionId"
          popover="@(Inline ? "manual" : null)" role="@(Inline ? "dialog" : null)"
+         tabindex="@(Inline ? "-1" : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
          aria-labelledby="@($"{Id}-label")" style="@Style"
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
          data-generating="@(Generating ? "" : null)" data-open="@(_open ? "" : null)"

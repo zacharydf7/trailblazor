@@ -113,6 +113,27 @@ public class FocusScopeChangeTests(BrowserFixture fixture) : BrowserTest(fixture
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scope_ShouldGiveTheFocusBack_WhenAPressDuringAHoldFocusedAnElementAroundIt(string browser)
+    {
+        var page = await OpenScopeAsync(browser);
+        var (block, outside) = (Button(page, "Block"), Button(page, "Outside"));
+        await MakePressesFocusAroundButtonsAsync(page);
+        // A click from script leaves the focus where it is, so the hold starts from outside the scope.
+        await outside.FocusAsync();
+        await block.DispatchEventAsync("click");
+        await Expect(page.Locator("[data-tb-blocked]").First).ToBeAttachedAsync();
+
+        // The hold makes this inert, so the press lands on what is around both.
+        var held = (await page.GetByTestId("outside").BoundingBoxAsync())!;
+        await page.Mouse.ClickAsync(held.X + held.Width / 2, held.Y + held.Height / 2);
+        await Expect(page.Locator("main")).ToBeFocusedAsync();
+        await block.DispatchEventAsync("click");
+
+        await Expect(page.Locator("[data-tb-blocked]")).ToHaveCountAsync(0);
+        await Expect(outside).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Scope_ShouldHoldWhatIsOutsideAndGiveItBack_WhenBlockingChangesAfterItStarted(string browser)
     {
         var page = await OpenScopeAsync(browser);

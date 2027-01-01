@@ -25,6 +25,13 @@ export function focusForLastInput(element) {
     element.focus(element.matches(typedInSelector) ? undefined : { focusVisible: !pointerLast });
 }
 
+// Whether focus is on the page, on the element or on something around it, such as an app shell's main area. A press
+// that lands on no control puts it on one of those, and so does a press on most buttons in Safari.
+export function focusIsAround(element) {
+    const { activeElement, body } = element.ownerDocument;
+    return !activeElement || activeElement === body || activeElement.contains(element);
+}
+
 // The control the pointer last pressed when focus fell to something around it (the page, or a dialog that took
 // the focus instead); otherwise the focused element. The page is the document of whatever is asking.
 export function focusOrigin(page = document) {

@@ -218,6 +218,41 @@ public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldStayOpenAndKeepItsKeys_WhenAPressInItLandsOnNoControl(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await MakePressesFocusAroundButtonsAsync(page);
+        var prompt = page.Tb().AiPrompt("Rewrite the title");
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Shout");
+
+        await Panel(page, "Rewrite the title").Locator("[data-part=original]").ClickAsync();
+        await prompt.PromptAsync("Shout again");
+        await Panel(page, "Rewrite the title").Locator("[data-part=original]").ClickAsync();
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldClose_WhenAPressOnItsButtonFocusesAnElementAroundIt(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await MakePressesFocusAroundButtonsAsync(page);
+        await page.Tb().AiPrompt("Rewrite the title").OpenAsync();
+        var trigger = Trigger(page, "Rewrite the title");
+
+        await trigger.ClickAsync();
+
+        // The button counts the click once it has been answered.
+        await Expect(trigger).ToHaveAttributeAsync("data-clicks", "2");
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        await Expect(trigger).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldOpenPromptAcceptAndReject_WhenUsedOnATextField(string browser)
     {
         var page = await OpenPageAsync(browser);

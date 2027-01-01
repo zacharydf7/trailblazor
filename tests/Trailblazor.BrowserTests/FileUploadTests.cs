@@ -351,6 +351,19 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RemoveSaved_ShouldFocusTheInput_WhenThePressFocusesAnElementAroundTheField(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload-saved");
+        var input = page.GetByLabel("Attachments", new() { Exact = true });
+        await Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove quick.pdf" }).ClickAsync();
+
+        await Expect(input).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Remove_ShouldEmptyTheInputAndKeepTheOtherFilesReadable_WhenOneOfSeveralIsRemoved(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

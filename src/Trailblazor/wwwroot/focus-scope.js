@@ -1,4 +1,4 @@
-import { focusForLastInput, focusOrigin } from './pointer-origin.js';
+import { focusForLastInput, focusIsAround, focusOrigin } from './pointer-origin.js';
 import { keepHandle } from './handles.js';
 import { viewOf } from './pages.js';
 
@@ -92,15 +92,14 @@ export function createFocusScope(container, options) {
         const page = container.ownerDocument;
         if (!heldInside && heldFrom !== page.body && heldFrom?.isConnected) {
             giveFocusBack(heldFrom);
-        } else if (focusedNow() === page.body) {
+        } else if (focusedNow() !== container && focusIsAround(container)) {
             giveFocusBack(heldInside && heldFrom.isConnected ? heldFrom : getTabbables(container)[0] ?? container);
         }
     }
 
     // Don't take focus back if the user has already moved it somewhere else on purpose.
     function giveFocusBack(target) {
-        const focused = focusedNow();
-        const focusIsInsideOrLost = holds(container, focused) || focused === container.ownerDocument.body;
+        const focusIsInsideOrLost = holds(container, focusedNow()) || focusIsAround(container);
         if (options.restoreFocus && focusIsInsideOrLost && target?.isConnected) {
             target.focus();
         }

@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { callDotNet } from './dotnet-call.js';
 import { keepHandle } from './handles.js';
+import { focusIsAround } from './pointer-origin.js';
 
 // An AI prompt's keys: Enter in the box generates, Shift+Enter starts a new line, and Escape stops a response while it
 // streams. A suggestion puts focus back in the box, ready to change it. An inline prompt is a popover over its field,
@@ -61,9 +62,10 @@ export function createAiPrompt(root, events) {
         }
     };
     // Focus moving anywhere but the prompt and its button closes it, as tabbing out either way does, so it doesn't
-    // cover what the focus moves to (WCAG 2.4.11) or work on text changed meanwhile.
+    // cover what the focus moves to (WCAG 2.4.11) or work on text changed meanwhile. In Safari a press on its button
+    // can focus something around both, and the button's click then closes it.
     const onFocusIn = event => {
-        if (isOpen() && !root.contains(event.target) && event.target !== trigger()) {
+        if (isOpen() && !root.contains(event.target) && event.target !== trigger() && !focusIsAround(root)) {
             close();
         }
     };
@@ -104,8 +106,8 @@ export function createAiPrompt(root, events) {
             position?.dispose();
             position = null;
             // Focus in the panel goes back to the button that opened it; the browser would leave it nowhere. So does
-            // focus that a press in the panel dropped on the page body, which WebKit does when a button is pressed.
-            if (root.contains(page.activeElement) || page.activeElement === page.body) {
+            // focus no control has: the focused button was removed, or a press landed beside every control.
+            if (root.contains(page.activeElement) || focusIsAround(root)) {
                 trigger()?.focus();
             }
 

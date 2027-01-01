@@ -1,5 +1,5 @@
 import { autofocusTarget, firstTabbable, giveFocusBack, pathOf } from './focus-scope.js';
-import { focusForLastInput, focusOrigin } from './pointer-origin.js';
+import { focusForLastInput, focusIsAround, focusOrigin } from './pointer-origin.js';
 import { alwaysUsable, hold, release } from './inert.js';
 import { ignoreHeldKey } from './held-key.js';
 import { isComposing } from './composing.js';
@@ -389,7 +389,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         }
 
         // A page-layer modal leaves keys pressed in a popup added to the page above it to that popup.
-        if (!entry.topLayer && outside && page.activeElement !== page.body) {
+        if (!entry.topLayer && outside && !focusIsAround(dialog)) {
             return;
         }
 
@@ -796,7 +796,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         },
         // Closes the dialog and gives focus back to whatever opened it, unless focus has already moved on.
         async close() {
-            const giveBack = dialog.contains(page.activeElement) || page.activeElement === page.body;
+            const giveBack = dialog.contains(page.activeElement) || focusIsAround(dialog);
             const { translate: from } = getComputedStyle(dialog);
             finish();
             // A modal keeps the page inert, so it fades out as a popover and the page takes input at once. Its content

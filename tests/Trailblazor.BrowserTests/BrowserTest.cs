@@ -366,13 +366,14 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         })
         """);
 
-    // A press on a button in Safari focuses the nearest element around it that can take focus, such as an app shell's
-    // main area, and not the button. In a dock panel's own window, which has no main element, that's the panel.
+    // A press that lands on no control focuses the nearest element around it that can take focus, such as an app
+    // shell's main area, and in Safari so does one on a button with no tabindex. In a dock panel's own window, which
+    // has no main element, that's the panel.
     protected static Task MakePressesFocusAroundButtonsAsync(IPage page) => page.EvaluateAsync("""
         () => {
             document.querySelector('main')?.setAttribute('tabindex', '-1');
             document.addEventListener('mousedown', event => {
-                const button = event.target.closest('button');
+                const button = event.target.closest('button:not([tabindex])');
                 if (button && !event.defaultPrevented) {
                     event.preventDefault();
                     button.parentElement.closest('[tabindex]').focus();
