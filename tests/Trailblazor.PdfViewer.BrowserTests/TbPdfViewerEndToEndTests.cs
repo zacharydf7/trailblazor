@@ -550,7 +550,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await Expect(ink).ToHaveAttributeAsync("aria-checked", "true");
         await ExpectInkAsync("255 0 0");
 
-        await ink.Locator("[data-part=check]").ClickAsync();
+        await _page.Tb().Tree("Layers").UncheckAsync("Ink");
         await Expect(ink).ToHaveAttributeAsync("aria-checked", "false");
         await ExpectInkAsync("255 255 255");
         await _page.Tb().Button("Reset layers").ClickAsync();
@@ -582,7 +582,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await layers.CheckAsync("Names", "Spanish");
         await ExpectNamesAsync(heading: true, english: false, spanish: true);
 
-        await (await layers.RowAsync("Names")).Locator("[data-part=check]").ClickAsync();
+        await layers.UncheckAsync("Names");
         await ExpectNamesAsync(heading: false, english: false, spanish: false);
         await layers.CheckAsync("Names");
 

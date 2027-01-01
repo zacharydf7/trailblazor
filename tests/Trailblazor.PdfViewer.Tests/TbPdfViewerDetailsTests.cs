@@ -47,7 +47,7 @@ public sealed class TbPdfViewerDetailsTests : BunitContext
     [Fact]
     public async Task Properties_ShouldShowEverythingTheDocumentSays_WhenTheButtonIsPressed()
     {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-GB");
+        var british = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-GB");
         var created = new DateTimeOffset(2027, 1, 5, 9, 30, 0, TimeSpan.FromHours(2));
         Viewer.Properties = new()
         {
@@ -61,8 +61,9 @@ public sealed class TbPdfViewerDetailsTests : BunitContext
 
         Assert.Equal("Document properties", viewer.Tb().Dialog("Document properties").Element.QuerySelector("h2")!.TextContent);
         Assert.Equal([("Title", "Trail guide"), ("Author", "Ranger Ana"), ("Subject", "Day hikes"),
-            ("Keywords", "trails, maps"), ("Created", "Tuesday, 5 January 2027 09:30"),
-            ("Modified", "Wednesday, 6 January 2027 09:30"), ("Application", "Trail Writer 2"),
+            // Versions of .NET differ in the comma after the weekday.
+            ("Keywords", "trails, maps"), ("Created", created.ToString("f", british)),
+            ("Modified", created.AddDays(1).ToString("f", british)), ("Application", "Trail Writer 2"),
             ("PDF producer", "Trail PDF 1.4"), ("PDF version", "1.7"),
             ("Number of pages", "1,200"), ("File size", "2.3 MB")], Rows(viewer));
     }

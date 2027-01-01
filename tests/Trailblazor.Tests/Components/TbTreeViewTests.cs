@@ -707,6 +707,49 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Theory]
+    [InlineData("Click"), InlineData("Enter")]
+    public async Task Row_ShouldCheckAndUncheckItself_WhenRowsOnlyCheckAndItHasNoChildren(string gesture)
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode, SelectionMode.None)
+            .Add(tree => tree.Checkable, true).Add(tree => tree.InitialExpandDepth, 1), activates: false);
+
+        await PressAsync(cut, "5", gesture);
+        await PressAsync(cut, "5", gesture);
+
+        Assert.Equal([[4, 5], []], _checkedChanges.Select(keys => keys.Order().ToArray()));
+    }
+
+    // A parent row closes instead, a disabled row stays as it is, and with an OnActivate only the box and Space check.
+    [Theory]
+    [InlineData("Click", "parent"), InlineData("Click", "disabled"), InlineData("Click", "activates")]
+    [InlineData("Enter", "parent"), InlineData("Enter", "disabled"), InlineData("Enter", "activates")]
+    public async Task Row_ShouldStayUnchecked_WhenAClickOrEnterDoesSomethingElseOrNothingThere(string gesture,
+        string row)
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode, SelectionMode.None)
+            .Add(tree => tree.Checkable, true).Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.ItemDisabled, place => row == "disabled" && place.Id == 5),
+            activates: row == "activates");
+
+        await PressAsync(cut, row == "parent" ? "1" : "5", gesture);
+
+        Assert.Empty(_checkedChanges);
+        Assert.Equal(row == "parent" ? "false" : "true", Row(cut, "1").GetAttribute("aria-expanded"));
+    }
+
+    private async Task PressAsync(IRenderedComponent<TbTreeView<Place, int>> cut, string key, string gesture)
+    {
+        if (gesture == "Enter")
+        {
+            await cut.InvokeAsync(() => Events().OnKey(key, "Enter", false, false));
+        }
+        else
+        {
+            await Row(cut, key).ClickAsync(new() { Detail = 1 });
+        }
+    }
+
+    [Theory]
     [InlineData("Enter", true), InlineData("Enter", false)]
     [InlineData("DoubleClick", true), InlineData("DoubleClick", false)]
     [InlineData("Click", true)]

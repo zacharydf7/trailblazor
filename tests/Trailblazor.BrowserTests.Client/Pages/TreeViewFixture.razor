@@ -17,6 +17,14 @@
                 @bind-SelectedKeys="_gear" Checkable @bind-CheckedKeys="_checked" />
     <output data-testid="gear">@string.Join(", ", _gear.Order())</output>
     <output data-testid="checked">@string.Join(", ", _checked.Order())</output>
+    <TbTreeView TItem="string" TKey="string" AriaLabel="Locked" Checkable @bind-CheckedKeys="_unlocked">
+        <TbTreeItem Value="@("north")" Text="North">
+            <TbTreeItem Value="@("pass")" Text="Pass" Disabled />
+            <TbTreeItem Value="@("fern")" Text="Fern" />
+            <TbTreeItem Value="@("creek")" Text="Creek" />
+        </TbTreeItem>
+    </TbTreeView>
+    <output data-testid="unlocked">@string.Join(", ", _unlocked.Order())</output>
     <TbTreeView TItem="Place" TKey="int" AriaLabel="Remote" Items="Remote" KeySelector="place => place.Id"
                 LoadChildren="LoadAsync" />
     <TbTreeView TItem="Place" TKey="int" AriaLabel="Flaky" Items="Flaky" KeySelector="place => place.Id"
@@ -51,6 +59,7 @@
     private IReadOnlyCollection<int> _gear = [];
     private IReadOnlyCollection<int> _outline = [];
     private IReadOnlyCollection<int> _checked = [];
+    private IReadOnlyCollection<string> _unlocked = [];
     private string? _activated;
     private string? _info;
     private int _flakyLoads;

@@ -1050,6 +1050,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
             (() => tb.NumberField("Slow count").EnterAsync("3"), ["dirty True"]),
             (() => tb.TextField("Slow name").EnterAsync("Ann"), ["valid True"]),
             (() => tb.Button("Reset").ClickAsync(), ["valid False", "dirty False", "reset"]),
+            (() => tb.TreeSelect("Slow visits").CheckAsync("Ridge loop"), ["visits dirty True"]),
             (() => tb.TextField("Slow code").EnterAsync("1234"), ["code 1234"]),
             (() => tb.Ribbon("Slow ribbon").CollapseAsync(), ["ribbon True"]),
             (() => tb.NavMenu().FollowAsync("Slow link"), ["link"]),

@@ -283,7 +283,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
 
-    /// <summary>Shows a checkbox on each row, apart from selection.</summary>
+    /// <summary>Shows a checkbox on each row, apart from selection. When <see cref="SelectionMode"/> is
+    /// <see cref="SelectionMode.None"/> and there's no <see cref="OnActivate"/>, a click on a row without children, or
+    /// Enter on it, checks or unchecks it too.</summary>
     [Parameter]
     public bool Checkable { get; set; }
 
@@ -1433,7 +1435,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                     .Select(sibling => sibling.Key)));
                 await Task.WhenAll(Siblings(node).Select(LoadIfNeededAsync));
                 break;
-            case "Enter" when Checkable && Choice is not null:
+            case "Enter" when ChecksOnClick(node):
                 await ToggleCheckAsync(node, "keyboard");
                 break;
             case "Enter":
@@ -1826,6 +1828,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // second click and its dblclick leave it alone, so the row toggles once.
     private bool TogglesOnClick(TreeNode<TItem> node) => node.HasChildren && !CanSelect(node) && !IsItemDisabled(node);
 
+    // A row checks like a checkbox's label where a click and Enter have nothing else to do: in a tree select, and on a
+    // row without children in a tree that selects and activates nothing.
+    private bool ChecksOnClick(TreeNode<TItem> node) => Checkable && (Choice is not null
+        || (SelectionMode == SelectionMode.None && !node.HasChildren && !OnActivate.HasDelegate));
+
     // Counts in finally, after the app's callbacks in the handler, since the row shows the change before they run.
     private async Task CountedAsync(Func<Task> handler)
     {
@@ -1871,7 +1878,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 await ToggleAsync(node, ControlTelemetry.InputOf(args));
             }
         }
-        else if (Checkable && Choice is not null)
+        else if (ChecksOnClick(node))
         {
             await ToggleCheckAsync(node, ControlTelemetry.InputOf(args));
         }

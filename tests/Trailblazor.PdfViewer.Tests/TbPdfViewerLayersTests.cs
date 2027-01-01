@@ -91,7 +91,7 @@ public sealed class TbPdfViewerLayersTests : BunitContext
         var tree = viewer.Tb().Tree("Layers");
 
         await tree.CheckAsync("Names", "Spanish");
-        await tree.CheckAsync("Contours");
+        await tree.UncheckAsync("Contours");
 
         Assert.Equal(["Contours: false", "Names: true", "English: true", "Spanish: true", "Other layers: false",
             "Draft: false"], Rows(viewer));
@@ -106,7 +106,7 @@ public sealed class TbPdfViewerLayersTests : BunitContext
         var viewer = await OpenLayersAsync();
         var tree = viewer.Tb().Tree("Layers");
 
-        await tree.CheckAsync("Names");
+        await tree.UncheckAsync("Names");
         await tree.CheckAsync("Names");
 
         var commands = Commands(nameof(PdfViewerController.SetLayersVisibleAsync)).ToList();
@@ -135,7 +135,7 @@ public sealed class TbPdfViewerLayersTests : BunitContext
     {
         var viewer = await OpenLayersAsync();
         var atFirst = Rows(viewer).ToList();
-        await viewer.Tb().Tree("Layers").CheckAsync("Names");
+        await viewer.Tb().Tree("Layers").UncheckAsync("Names");
         var changed = Rows(viewer).ToList();
 
         await ResetAsync(viewer);
@@ -193,7 +193,7 @@ public sealed class TbPdfViewerLayersTests : BunitContext
     public async Task Layers_ShouldBeTheNextDocumentsOwn_WhenAnotherOneOpens()
     {
         var viewer = await OpenLayersAsync();
-        await viewer.Tb().Tree("Layers").CheckAsync("Contours");
+        await viewer.Tb().Tree("Layers").UncheckAsync("Contours");
 
         viewer.Render(parameters => parameters.Add(component => component.Source, "/other-map.pdf"));
         await Viewer.LoadDocumentAsync(pageCount: 2);

@@ -4375,7 +4375,8 @@ public static class ExampleCatalog
                     + "focused match, or downloads the focused attached file; the tabs and the outline and layers "
                     + "trees take their usual keys.")
                     { When = "In the side panel" },
-                new(["Space"], "Shows or hides the focused layer, or every layer under the focused heading.")
+                new(["Enter", "Space"], "Shows or hides the focused layer. On a heading, Space shows or hides every "
+                    + "layer under it, and Enter opens or closes it.")
                     { When = "In the side panel's Layers tab" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
@@ -4762,9 +4763,8 @@ public static class ExampleCatalog
                 "In bUnit, set `FakePdfViewer.Layers` to the document's layers, such as "
                     + "`[new PdfLayer(\"1\", \"Contours\", true, [])]`, and read it to see which show now. The fake "
                     + "shows any of them together, even those a real document shows one at a time.",
-                "`Tb().Tree(\"Layers\")` reaches the open Layers tab's tree in both kits. Its `CheckAsync` presses a "
-                    + "layer's box, which shows a hidden layer. To hide one in Playwright, click `[data-part=check]` "
-                    + "in its row.",
+                "`Tb().Tree(\"Layers\")` reaches the open Layers tab's tree in both kits. Its `CheckAsync` shows a "
+                    + "layer, and its `UncheckAsync` hides one.",
                 "`Tb().Dialog(\"Document properties\")` reaches the properties dialog in both kits. Read one with "
                     + "`Tb().DescriptionList().ValueOf(\"Author\")` in bUnit, or with "
                     + "`Tb().Dialog(\"Document properties\").Element.Tb().DescriptionList().ValueOfAsync(\"Author\")` in "
@@ -4815,7 +4815,8 @@ public static class ExampleCatalog
                     + "- `enter_full_screen`: each time the viewer fills the screen from the toolbar or a shortcut.\n"
                     + "- `properties`: each time the document's properties open.\n"
                     + "- `download_attachment`: each attached file downloaded from the side panel.\n"
-                    + "- `toggle_layer`: each box pressed in the side panel's Layers tab.\n"
+                    + "- `toggle_layer`: each layer, or heading's layers, the user shows or hides in the side panel's "
+                    + "Layers tab.\n"
                     + "- `reset_layers`: each press of the tab's Reset layers button.\n"
                     + "- `draw`, `move`, `resize` and `delete`: each region the user draws, moves, resizes or deletes.",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
@@ -22554,8 +22555,13 @@ public static class ExampleCatalog
                     typeof(TreeViewMultipleExample)),
                 new("checkboxes", "Checkboxes", "Rows written as markup suit a tree that is part of the page. With "
                     + "`Checkable`, checking a parent checks its children, and a parent with only some of them "
-                    + "checked shows as mixed. A `TbTreeItem` with no `Value`, such as Trips, opens, closes and is "
-                    + "found by typing, but can't be selected or activated, and it is never in the bound keys. A "
+                    + "checked shows as mixed.\n\n"
+                    + "With `SelectionMode=\"SelectionMode.None\"`, as here, and no `OnActivate`, a click on a row "
+                    + "without children, or Enter on it, checks or unchecks it, as a checkbox's label does. On a row "
+                    + "with children, a click or Enter opens or closes it instead, and its box or Space checks or "
+                    + "unchecks it.\n\n"
+                    + "A `TbTreeItem` with no `Value`, such as Trips, opens, closes and is found by typing, but is "
+                    + "never in the bound keys, and can't be selected or activated in a tree where other rows can. A "
                     + "`TbTreeItem`'s `Disabled` keeps its row as it is, here Trail closures, which stays checked.",
                     typeof(TreeViewCheckboxExample)),
                 new("independent-checks", "Independent checks", "`CascadeChecks=\"false\"` checks only the row itself, "
@@ -22795,8 +22801,10 @@ public static class ExampleCatalog
                 new(["A letter"], "Finds a row by its text. Pressed again quickly, it moves to the next row that "
                     + "starts with that letter.") { When = "Moving around" },
                 new(["Enter"], "Selects the row and, like a double-click, activates it. It also opens or closes a "
-                    + "row with children when the tree has no `OnActivate` or the row can't be selected. A disabled "
-                    + "row stays as it is. On a failed row, tries again.") { When = "Selecting" },
+                    + "row with children when the tree has no `OnActivate` or the row can't be selected. In a "
+                    + "`Checkable` tree with `SelectionMode.None` and no `OnActivate`, checks or unchecks a row "
+                    + "without children. A disabled row stays as it is. On a failed row, tries again.")
+                    { When = "Selecting" },
                 new(["Space"], "Selects the row, or checks it in a `Checkable` tree. In a `Multiple` tree, selects or "
                     + "unselects it.") { When = "Selecting" },
                 new(["Shift+Up", "Shift+Down", "Shift+Home", "Shift+End", "Shift+Space"], "Extends a `Multiple` "
@@ -23031,8 +23039,8 @@ public static class ExampleCatalog
                 new("Saving the text a row already has closes its rename box without raising `OnRename`."),
                 new("Put a row's buttons and menus in `ItemEndTemplate`, a `TbTreeItem`'s `End` or a "
                     + "`TbTreeItemEnd`, not directly in `ItemTemplate`. `ItemTemplate` renders in the row's content "
-                    + "(`data-part=\"content\"`), where a click selects the row, or opens it when it can't be selected "
-                    + "and isn't disabled. The end (`data-part=\"end\"`) keeps clicks and keys to itself."),
+                    + "(`data-part=\"content\"`), where a click selects the row, or can open or check it when it can't "
+                    + "be selected. The end (`data-part=\"end\"`) keeps clicks and keys to itself."),
                 new("A row's `data-key` is its key's text for a string, number, date, `Guid` or other formattable "
                     + "key, such as an enum. Any other key gets a made-up id such as `key-3`, and so does a key whose "
                     + "text is empty or that another key already has."),
@@ -23101,6 +23109,9 @@ public static class ExampleCatalog
                     + "`SelectedKeysChanged` or `OnActivate`.",
                 "A row shows the change before the callback runs, so the Playwright helpers' wait follows the tree's "
                     + "count of finished handlers in `data-commits`.",
+                "`CheckAsync(...)` leaves a checked row alone, and `UncheckAsync(...)` an unchecked one, in bUnit and "
+                    + "Playwright. Unchecking a partly checked row checks everything inside it first, as a user's "
+                    + "first click does, so the app hears of both changes.",
                 "`ItemsAsync(...)` returns every row at a path, for rows that share their text.",
                 "`ExpandAllAsync()` opens every row, waiting for rows that load or that a `TbTreeItem` renders once "
                     + "open. A row that loads no children becomes a leaf, and `ExpandAsync` and `ExpandAllAsync` move "
@@ -23148,7 +23159,7 @@ public static class ExampleCatalog
                     + "screenshots.",
                 "In bUnit, `cut.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing` has the same "
                     + "`ExpandAsync`, `CollapseAsync`, `ExpandAllAsync`, `SelectAsync`, `CheckAsync`, "
-                    + "`ActivateAsync`, `Branch`, the drag, move and rename helpers, and `IsMovable`.",
+                    + "`UncheckAsync`, `ActivateAsync`, `Branch`, the drag, move and rename helpers, and `IsMovable`.",
                 "In bUnit, `Texts` reads the rows that show, and `Row`, `Item` and `Items` find rows.",
                 "A bUnit drag step moves what a drag in the browser would, selected rows included, and goes through "
                     + "`CanMove` and `OnMove`.",

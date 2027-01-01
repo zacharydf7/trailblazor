@@ -138,28 +138,15 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
             ? null : (await value.InnerTextAsync()).Trim();
     }
 
-    // A partly checked row checks everything under it first, so unchecking it takes a second click.
     private async Task SetCheckedAsync(string[] path, string wanted)
     {
         var tree = await OpenTreeAsync();
-        await tree.ExpandAsync(path[..^1]);
-        var row = await tree.ItemAsync(path);
-        for (var clicks = 0; await row.GetAttributeAsync("aria-checked") is var state && state != wanted; clicks++)
+        // The tree is done before a form's callbacks are, so the wait follows the field's count of commits.
+        await tree.SetCheckedAsync(path, wanted, click => Commit.WaitAsync(Trigger, async () =>
         {
-            if (clicks == 2)
-            {
-                throw new InvalidOperationException($"The row at {string.Join(" > ", path)} can't be checked or "
-                    + "unchecked.");
-            }
-
-            await Commit.WaitAsync(Trigger, async () =>
-            {
-                await row.Locator("[data-part=check]").ClickAsync();
-                return true;
-            });
-            await Assertions.Expect(row).Not.ToHaveAttributeAsync("aria-checked", state ?? "");
-        }
-
+            await click();
+            return true;
+        }));
         await CloseAsync();
     }
 

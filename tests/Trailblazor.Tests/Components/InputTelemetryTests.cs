@@ -61,6 +61,22 @@ public class InputTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task TreeView_ShouldTellItsKeysFromItsClicks_WhenARowsTextChecksIt()
+    {
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Gear")
+            .Add(tree => tree.TelemetryName, "gear").Add(tree => tree.SelectionMode, SelectionMode.None)
+            .Add(tree => tree.Checkable, true).Add(tree => tree.Items, ["Stove"]));
+        var events = ((DotNetObjectReference<TreeViewEvents>)JSInterop.Invocations["createTreeView"].Single()
+            .Arguments[1]!).Value;
+
+        await cut.InvokeAsync(() => events.OnKey("Stove", "Enter", false, false));
+        await cut.Tb().Tree().Item("Stove").ClickAsync(new() { Detail = 1 });
+
+        Assert.Equal([("check", "keyboard"), ("check", "pointer")],
+            _telemetry.Used("gear").Select(use => (use.Action, use.Input)));
+    }
+
+    [Fact]
     public async Task DockManager_ShouldTellItsKeysFromItsDrags_WhenItsScriptReportsThem()
     {
         var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.AriaLabel, "Hike")

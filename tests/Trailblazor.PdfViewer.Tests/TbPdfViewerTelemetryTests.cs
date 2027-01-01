@@ -204,7 +204,7 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         await Viewer.LoadDocumentAsync(pageCount: 3);
 
         await viewer.Tb().Tabs("Pages and outline").SelectAsync("Layers");
-        await viewer.Tb().Tree("Layers").CheckAsync("Roads");
+        await viewer.Tb().Tree("Layers").UncheckAsync("Roads");
         await viewer.FindAll("button").Single(button => button.TextContent.Trim() == "Reset layers")
             .ClickAsync(new MouseEventArgs());
 

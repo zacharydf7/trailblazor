@@ -4621,6 +4621,61 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Tree_ShouldCheckAndUncheckARowOnlyWhenNeeded_WhenAskedByPath()
+    {
+        var checks = new List<IReadOnlyCollection<string>>();
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.Checkable, true)
+            .Add(tree => tree.CheckedKeysChanged, (IReadOnlyCollection<string> keys) => checks.Add(keys))
+            .Add(tree => tree.ChildContent, Section("north", "North", Items(("pass", "Pass"), ("fern", "Fern")))));
+        var tree = cut.Tb().Tree();
+
+        await tree.CheckAsync("North", "Pass");
+        await tree.CheckAsync("North", "Pass");
+        // North is partly checked now, so it takes a press that checks all of it before one that clears it.
+        await tree.UncheckAsync("North");
+        await tree.UncheckAsync("North");
+
+        Assert.Equal([["pass"], ["fern", "north", "pass"], []], checks.Select(keys => keys.Order().ToArray()));
+    }
+
+    [Fact]
+    public async Task Tree_ShouldNeverUndoItsOwnPress_WhenADisabledRowKeepsTheParentPartlyChecked()
+    {
+        var checks = new List<IReadOnlyCollection<string>>();
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.Checkable, true)
+            .Add(tree => tree.ItemDisabled, value => value == "pass")
+            .Add(tree => tree.CheckedKeysChanged, (IReadOnlyCollection<string> keys) => checks.Add(keys))
+            .Add(tree => tree.ChildContent, Section("north", "North",
+                Items(("pass", "Pass"), ("fern", "Fern"), ("creek", "Creek")))));
+        var tree = cut.Tb().Tree();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => tree.CheckAsync("North"));
+        // Everything that can be checked is, so one press clears it. With only Fern checked, it takes two.
+        await tree.UncheckAsync("North");
+        await tree.CheckAsync("North", "Fern");
+        await tree.UncheckAsync("North");
+
+        Assert.Equal([["creek", "fern"], [], ["fern"], ["creek", "fern"], []],
+            checks.Select(keys => keys.Order().ToArray()));
+    }
+
+    [Fact]
+    public async Task Tree_ShouldSayTheRowCantBeChecked_WhenItIsDisabledOrHasNoBox()
+    {
+        var disabled = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.Checkable, true)
+            .Add(tree => tree.ItemDisabled, text => text == "Pass")
+            .Add(tree => tree.ChildContent, Items(("Pass", "Pass"))));
+        var plain = Render<TbTreeView<string, string>>(parameters => parameters
+            .Add(tree => tree.ChildContent, Items(("pass", "Pass"))));
+
+        var locked = await Assert.ThrowsAsync<InvalidOperationException>(() => disabled.Tb().Tree().CheckAsync("Pass"));
+        var boxless = await Assert.ThrowsAsync<InvalidOperationException>(() => plain.Tb().Tree().UncheckAsync("Pass"));
+
+        Assert.Equal("The row at Pass can't be checked or unchecked.", locked.Message);
+        Assert.Equal("The row at Pass has no box to check.", boxless.Message);
+    }
+
+    [Fact]
     public async Task Tree_ShouldCollapseAndActivateRows_WhenAskedByPath()
     {
         string? activated = null;

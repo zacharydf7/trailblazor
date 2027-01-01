@@ -2014,15 +2014,15 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         await Assertions.Expect(row).ToHaveAttributeAsync("aria-selected", "true");
     }
 
-    /// <summary>Opens the rows above the one at this path, checks it, and waits until the app has run its callbacks.
-    /// </summary>
-    public async Task CheckAsync(params string[] path)
-    {
-        await ExpandAsync(path[..^1]);
-        var row = await RowAsync(path);
-        await HandledAsync(() => row.Locator("[data-part=check]").ClickAsync());
-        await Assertions.Expect(row).ToHaveAttributeAsync("aria-checked", "true");
-    }
+    /// <summary>Opens the rows above the one at this path and checks it, as clicking its box does, unless it is checked
+    /// already. Waits until the app has run its callbacks, and throws when the row doesn't end up checked, such as when
+    /// it, or a row under it, is disabled.</summary>
+    public Task CheckAsync(params string[] path) => SetCheckedAsync(path, "true", click => HandledAsync(click));
+
+    /// <summary>Opens the rows above the one at this path and unchecks it, as clicking its box does, unless it is
+    /// unchecked already. Waits until the app has run its callbacks, and throws when the row doesn't end up unchecked,
+    /// such as when it, or a checked row under it, is disabled.</summary>
+    public Task UncheckAsync(params string[] path) => SetCheckedAsync(path, "false", click => HandledAsync(click));
 
     /// <summary>Drags the row at <paramref name="row"/> onto the top edge of the row at <paramref name="target"/>,
     /// to move it just before that row, or where the tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send that
@@ -2210,6 +2210,21 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         public float Inset { get; set; }
 
         public bool RightToLeft { get; set; }
+    }
+
+    // The caller runs each click and waits for what follows it, since a tree select waits for its field instead.
+    internal async Task SetCheckedAsync(string[] path, string wanted, Func<Func<Task>, Task> handledAsync)
+    {
+        await ExpandAsync(path[..^1]);
+        var row = await RowAsync(path);
+        // A partly checked row checks everything it can under it first, so unchecking it can take a second click.
+        var clicks = wanted == "false" && await row.GetAttributeAsync("aria-checked") == "mixed" ? 2 : 1;
+        for (; clicks > 0 && await row.GetAttributeAsync("aria-checked") != wanted; clicks--)
+        {
+            await handledAsync(() => row.Locator("[data-part=check]").ClickAsync());
+        }
+
+        await Assertions.Expect(row).ToHaveAttributeAsync("aria-checked", wanted);
     }
 
     // A row shows the change before the app's callback runs, so the helpers wait for the tree's count of finished

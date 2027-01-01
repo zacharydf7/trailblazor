@@ -35,6 +35,10 @@
         <TbTextField Label="Slow name" @bind-Value="_name" Required />
         <TbButton Type="ButtonType.Reset">Reset</TbButton>
     </TbForm>
+    <TbForm aria-label="Slow visits form" IsDirtyChanged="@(dirty => SlowlyAsync($"visits dirty {dirty}"))">
+        <TbMultiTreeSelect TItem="string" TKey="string" Label="Slow visits" Items="Trails" ItemText="town => town"
+                           @bind-Value="_visits" />
+    </TbForm>
     <TbCodeField Label="Slow code" Length="4" @bind-Value="_code" OnComplete="@(code => SlowlyAsync($"code {code}"))" />
     <TbRibbon AriaLabel="Slow ribbon" Collapsible CollapsedChanged="@(collapsed => SlowlyAsync($"ribbon {collapsed}"))">
         <TbRibbonTab Title="Home" />
@@ -70,6 +74,7 @@
     private int? _count;
     private string? _name;
     private string? _code;
+    private IReadOnlyList<string> _visits = [];
 
     private Task PickAsync(string? pick)
     {

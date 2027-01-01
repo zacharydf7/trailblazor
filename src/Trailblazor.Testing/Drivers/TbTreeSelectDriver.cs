@@ -108,20 +108,7 @@ public sealed class TbTreeSelectDriver : TbFieldDriver
     private async Task SetCheckedAsync(string[] path, bool check)
     {
         await OpenAsync();
-        var tree = Tree();
-        await tree.ExpandAsync(path[..^1]);
-        // A partly checked row checks everything under it first, so unchecking it takes a second click.
-        for (var clicks = 0; tree.Item(path).GetAttribute("aria-checked") != (check ? "true" : "false"); clicks++)
-        {
-            if (clicks == 2)
-            {
-                throw new InvalidOperationException($"The row at {string.Join(" > ", path)} can't be checked or "
-                    + "unchecked.");
-            }
-
-            await tree.CheckAsync(path);
-        }
-
+        await (check ? Tree().CheckAsync(path) : Tree().UncheckAsync(path));
         await CloseAsync();
     }
 

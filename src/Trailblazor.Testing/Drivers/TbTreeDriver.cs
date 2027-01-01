@@ -56,6 +56,25 @@ public sealed class TbTreeDriver
     /// <summary>Whether the user can drag the row at this path.</summary>
     public bool IsMovable(params string[] path) => Item(path).HasAttribute("data-draggable");
 
+    private async Task SetCheckedAsync(string[] path, string wanted)
+    {
+        await ExpandAsync(path[..^1]);
+        // A partly checked row checks everything it can under it first, so unchecking it can take a second click.
+        var clicks = wanted == "false" && Item(path).GetAttribute("aria-checked") == "mixed" ? 2 : 1;
+        for (; clicks > 0 && Item(path).GetAttribute("aria-checked") != wanted; clicks--)
+        {
+            await (Item(path).QuerySelector("[data-part=check]")
+                ?? throw new InvalidOperationException($"The row at {string.Join(" > ", path)} has no box to check."))
+                .ClickAsync(new MouseEventArgs { Detail = 1 });
+        }
+
+        if (Item(path).GetAttribute("aria-checked") != wanted)
+        {
+            throw new InvalidOperationException($"The row at {string.Join(" > ", path)} can't be checked or "
+                + "unchecked.");
+        }
+    }
+
     private IElement At(string[] path) => Find(path).FirstOrDefault()
         ?? throw new InvalidOperationException($"No row shows at {string.Join(" > ", path)}.");
 
@@ -154,14 +173,14 @@ public sealed class TbTreeDriver
         await Item(path).ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    /// <summary>Opens the rows above the one at this path and checks it, as clicking its box does.</summary>
-    public async Task CheckAsync(params string[] path)
-    {
-        await ExpandAsync(path[..^1]);
-        await (Item(path).QuerySelector("[data-part=check]")
-            ?? throw new InvalidOperationException($"The row at {string.Join(" > ", path)} has no box to check."))
-            .ClickAsync(new MouseEventArgs { Detail = 1 });
-    }
+    /// <summary>Opens the rows above the one at this path and checks it, as clicking its box does, unless it is checked
+    /// already. Throws when the row doesn't end up checked, such as when it, or a row under it, is disabled.</summary>
+    public async Task CheckAsync(params string[] path) => await SetCheckedAsync(path, "true");
+
+    /// <summary>Opens the rows above the one at this path and unchecks it, as clicking its box does, unless it is
+    /// unchecked already. Throws when the row doesn't end up unchecked, such as when it, or a checked row under it, is
+    /// disabled.</summary>
+    public async Task UncheckAsync(params string[] path) => await SetCheckedAsync(path, "false");
 
     /// <summary>Drops the row at <paramref name="row"/> where dragging it onto the top edge of the row at
     /// <paramref name="target"/> does: just before it, or where the tree's <c>MovePositions</c> and

@@ -6,3 +6,4 @@ Trailblazor.Testing.TbFileUploadDriver.Rejected.get -> System.Collections.Generi
 Trailblazor.Testing.TbLightboxDriver.Error.get -> string?
 Trailblazor.Testing.TbRadioGroupDriver.DisabledReason(string! option) -> string?
 Trailblazor.Testing.TbToggleGroupDriver.DisabledReason(string! item) -> string?
+Trailblazor.Testing.TbTreeDriver.UncheckAsync(params string![]! path) -> System.Threading.Tasks.Task!

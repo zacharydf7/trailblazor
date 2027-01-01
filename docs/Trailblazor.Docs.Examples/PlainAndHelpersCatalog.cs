@@ -57,8 +57,8 @@ public static class PlainAndHelpersCatalog
         new("select-a-tree-row", "Expand and select tree rows", "SelectATreeRow", true, true,
             "Paths by text, opening each row along the way",
             "The tree's helpers follow rows by the texts along their path and open each row on the way. "
-                + "`CheckAsync`, `ActivateAsync` and the drag steps take paths the same way, and `ExpandAllAsync()` "
-                + "opens every row."),
+                + "`CheckAsync`, `UncheckAsync`, `ActivateAsync` and the drag steps take paths the same way, and "
+                + "`ExpandAllAsync()` opens every row."),
         new("select-a-grid-row", "Read and select grid rows", "SelectAGridRow", true, true,
             "Rows as their cells' texts; selection by a row's text; a wait for a grid that loads",
             "`WaitForRowsAsync()` waits until a grid that loads its rows has them, `Rows` reads each row as its "

@@ -123,17 +123,34 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Helper_ShouldExpandSelectAndCheckByPath_WhenGivenTheRowsTexts(string browser)
+    public async Task Helper_ShouldExpandSelectCheckAndUncheckByPath_WhenGivenTheRowsTexts(string browser)
     {
         var page = await OpenAsync(browser, "/tree-view");
 
         await page.Tb().Tree("Places").SelectAsync("North", "Ridge", "Summit");
         await page.Tb().Tree("Gear").CheckAsync("South", "Lake");
+        await page.Tb().Tree("Gear").CheckAsync("South", "Lake");
+        await Expect(page.GetByTestId("checked")).ToHaveTextAsync("4, 5");
+        await page.Tb().Tree("Gear").UncheckAsync("South");
         await page.Tb().Tree("Remote").ExpandAsync("Archive");
 
         await Expect(page.GetByTestId("selected")).ToHaveTextAsync("3");
-        await Expect(page.GetByTestId("checked")).ToHaveTextAsync("4, 5");
+        await Expect(page.GetByTestId("checked")).ToHaveTextAsync("");
         await Expect(await page.Tb().Tree("Remote").ItemAsync("Archive", "2025")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldNeverUndoItsOwnPress_WhenADisabledRowKeepsTheParentPartlyChecked(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-view");
+        var locked = page.Tb().Tree("Locked");
+
+        await locked.CheckAsync("North", "Fern");
+        await locked.UncheckAsync("North");
+        await Expect(page.GetByTestId("unlocked")).ToHaveTextAsync("");
+        await Assert.ThrowsAnyAsync<PlaywrightException>(() => locked.CheckAsync("North"));
+
+        await Expect(page.GetByTestId("unlocked")).ToHaveTextAsync("creek, fern");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
