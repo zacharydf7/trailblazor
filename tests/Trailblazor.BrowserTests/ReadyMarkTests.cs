@@ -58,6 +58,25 @@ public class ReadyMarkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(trail).ToHaveAttributeAsync("data-ready", "");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Ready_ShouldNameTheElementsInsideAndAroundWithTheMark_WhenGivenOneWithoutIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/accordion");
+        var menu = page.GetByRole(AriaRole.Button, new() { Name = "Care options" });
+        await page.Tb().ReadyAsync(menu);
+        await page.Tb().ReadyAsync(page.Locator(".tb-accordion").First);
+        page.SetDefaultTimeout(500);
+        async Task<string> ErrorAsync(ILocator given) =>
+            (await Assert.ThrowsAsync<TimeoutException>(() => page.Tb().ReadyAsync(given))).Message;
+
+        Assert.EndsWith("The element given never gets data-ready, but button.tb-button inside it does, and "
+            + "div.tb-accordion around it does. Give the element of the component to wait for.",
+            await ErrorAsync(menu.Locator("xpath=..")));
+        Assert.EndsWith("but div.tb-accordion around it does. Give the element of the component to wait for.",
+            await ErrorAsync(page.GetByText("Washing content")));
+        Assert.DoesNotContain("never gets", await ErrorAsync(page.GetByText("No such text")));
+    }
+
     public static TheoryData<string> MarkedOpeners => new(ExampleCatalog.All
         .Where(example => example.Target is { OpenerGetsReady: true }).Select(example => example.Name));
 

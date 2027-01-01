@@ -6,6 +6,21 @@ namespace Trailblazor.Testing.Playwright;
 // Waits for the marks that say a component takes clicks and keys.
 internal static class Ready
 {
+    private const string MarkedNearby = """
+        ([element]) => {
+            const marks = '[data-ready], [data-attach-on-use]';
+            if (!element || element.matches(marks)) {
+                return [];
+            }
+
+            const describe = (marked, place) => {
+                const name = [...marked?.classList ?? []].find(name => name.startsWith('tb-'));
+                return marked ? [`${marked.localName}${name ? `.${name}` : ''} ${place} it does`] : [];
+            };
+            return [...describe(element.querySelector(marks), 'inside'), ...describe(element.closest(marks), 'around')];
+        }
+        """;
+
     // A component a helper finds without listing the names of its kind. A hotkey's marker is never visible,
     // and neither is a closed palette's.
     public static Task FoundAsync(ILocator element, WaitForSelectorState state = WaitForSelectorState.Visible) =>
@@ -41,4 +56,34 @@ internal static class Ready
         // Any value counts, as a hotkey's keys do.
         await Assertions.Expect(element.Locator("xpath=self::*[@data-ready]")).ToBeAttachedAsync();
     });
+
+    // Waits for the element a test gives, which may not be the one in its component that gets the mark.
+    public static async Task GivenAsync(ILocator element)
+    {
+        try
+        {
+            await StartedAsync(element);
+        }
+        catch (TimeoutException error)
+        {
+            string[] marked;
+            try
+            {
+                // A page that is stuck or loading has nothing to read, and the failure shouldn't wait for it.
+                marked = await element.EvaluateAllAsync<string[]>(MarkedNearby).WaitAsync(TimeSpan.FromSeconds(2));
+            }
+            catch (Exception failure) when (failure is TimeoutException or PlaywrightException)
+            {
+                marked = [];
+            }
+
+            if (marked.Length == 0)
+            {
+                throw;
+            }
+
+            throw new TimeoutException($"{error.Message} The element given never gets data-ready, but "
+                + $"{string.Join(", and ", marked)}. Give the element of the component to wait for.", error);
+        }
+    }
 }

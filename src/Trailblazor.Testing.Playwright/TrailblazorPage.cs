@@ -521,8 +521,9 @@ public sealed class TrailblazorPage(ILocator scope)
     /// themselves. Give it the element that gets <c>data-ready</c>, which the Testing section of the component's page
     /// names; for a component without one, such as a button, wait with <see cref="InteractiveAsync"/>. A trigger with
     /// <c>AttachOnFirstUse</c> gets focus, which starts its script. With an element that never gets the mark, as on a
-    /// static page, the wait times out.</summary>
-    public Task ReadyAsync(ILocator component) => Ready.StartedAsync(component);
+    /// static page, the wait times out. If an element inside or around it has the mark, the error names it: a data
+    /// grid's is on its outer element, <c>page.Tb().Grid("Trails").Element</c>, not on the table.</summary>
+    public Task ReadyAsync(ILocator component) => Ready.GivenAsync(component);
 
     /// <summary>Waits until the page looks as it will stay, for a screenshot. It moves the pointer off the page (by way of
     /// its top left corner when something still shows as hovered half a second later, as can happen in Firefox), then

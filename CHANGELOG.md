@@ -196,6 +196,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2027-01-04
 
+- In Playwright, when `page.Tb().ReadyAsync(locator)` times out on an element that never gets `data-ready`, such as a data grid's table, the error now names the elements inside and around it that have it.
 - Move keys pressed on a `TbSortable` or `TbKanban` item while it goes to another list, as on a slow connection or while the app saves, are no longer lost. They wait for the app's answer and then move the item on from there. Its handle there gets focus a round trip sooner, and no longer takes it from an item the user has gone on to.
 - When a `TbTableOfContents` is in an element that scrolls, such as a tall list beside a page, that element now scrolls to keep the marked link in view, except while the mouse is over it or focus is in it. Contents that were hidden, such as in a closed `<details>`, open at that link.
 - `ToastOptions.SecondaryAction` adds a second button to a toast, such as "View" after "Undo". In the testing kits, `Toasts.ChooseAsync` clicks either one by its name.

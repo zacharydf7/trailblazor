@@ -4483,8 +4483,10 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Wait for a component to be ready</TbText>
         <TbText>
             <code>ReadyAsync(locator)</code> waits for <code>data-ready</code> on the element the table below names,
-            such as a tree, a data grid, a select's combobox, a tab list, a menu's trigger or a number field's input.
-            The helpers wait for it too, and the mark stays the same between versions.
+            such as a tree, a select's combobox, a tab list, a menu's trigger or a number field's input. For a data grid
+            that's its outer element, <code>page.Tb().Grid("Trails").Element</code>, not the table. Given another
+            element, the wait times out, and the error names an element inside or around it that has the mark, if there
+            is one. The helpers wait for it too, and the mark stays the same between versions.
         </TbText>
         <TbText>
             A component with <code>AttachOnFirstUse</code>, such as every move handle in a sortable list or a data grid,
