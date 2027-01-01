@@ -50,7 +50,7 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
         await save.Element.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("2");
+        await Expect(save.Element).ToHaveAttributeAsync("data-clicks", "2");
         await FlushAsync(page);
 
         var times = page.GetByLabel("Click times").GetByRole(AriaRole.Listitem);
@@ -66,11 +66,13 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await using var context = await Fixture.NewContextAsync(browser);
         var page = await OpenTimedAsync(context);
 
-        await page.Tb().Button("Save").Element.HoverAsync();
+        var save = page.Tb().Button("Save").Element;
+
+        await save.HoverAsync();
         await page.Mouse.DownAsync();
         await page.EvaluateAsync("() => { document.body.style.paddingTop = '200px'; }");
         await page.Mouse.UpAsync();
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(save).ToHaveAttributeAsync("data-clicks", "1");
         await FlushAsync(page);
 
         await Expect(page.GetByLabel("Click times").GetByRole(AriaRole.Listitem))
@@ -288,7 +290,7 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
 
         await list.FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(page.Locator(".tb-field", new() { Has = list })).ToHaveAttributeAsync("data-commits", "1");
         await FlushAsync(page);
 
         var time = page.GetByLabel("Click times").GetByRole(AriaRole.Listitem);
@@ -305,7 +307,8 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await page.GetByRole(AriaRole.Option, new() { Name = "South" }).ClickAsync();
         await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
         await page.GetByRole(AriaRole.Option, new() { Name = "Creek path" }).ClickAsync();
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("2");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Trail" });
+        await Expect(page.Locator(".tb-field", new() { Has = list })).ToHaveAttributeAsync("data-commits", "1");
         await FlushAsync(page);
 
         await Expect(page.GetByLabel("Click times").GetByRole(AriaRole.Listitem))
@@ -387,7 +390,7 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await Expect(draft).ToHaveAttributeAsync("data-dragging", "");
         await page.Mouse.UpAsync();
         Assert.Equal("0", await page.GetByLabel("Saves").TextContentAsync());
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(draft).ToHaveAttributeAsync("data-clicks", "1");
         await page.Tb().Tabs("Stages").SelectAsync("Draft");
         await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("2");
         await FlushAsync(page);
@@ -409,7 +412,8 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await page.GetByRole(AriaRole.Button, new() { Name = "Links" }).ClickAsync();
         await Expect(item).ToBeFocusedAsync();
         await page.Keyboard.PressAsync(" ");
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(page.GetByRole(AriaRole.Menu, new() { Name = "Links", IncludeHidden = true }))
+            .ToHaveAttributeAsync("data-commits", "1");
         await FlushAsync(page);
 
         var time = page.GetByLabel("Click times").GetByRole(AriaRole.Listitem);
@@ -432,7 +436,8 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         await page.Keyboard.PressAsync("h");
         await Expect(page.Locator("[data-key-tip-shown][data-key-tip=N]")).ToBeVisibleAsync();
         await page.Keyboard.PressAsync("n");
-        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "New entry" }))
+            .ToHaveAttributeAsync("data-clicks", "1");
         await FlushAsync(page);
 
         var time = page.GetByLabel("Click times").GetByRole(AriaRole.Listitem);
@@ -449,7 +454,8 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
     }
 
     // The script sends what it has when the page is hidden, as when the user switches tabs; a frame and a task first
-    // let it time the last click.
+    // let it time the last click. Wait for that click's counter first, as the kit's helpers do: "Saves" can change
+    // a render earlier, and a click whose counter changes after the hide isn't timed.
     private static Task FlushAsync(IPage page) => page.EvaluateAsync("""
         () => new Promise(resolve => requestAnimationFrame(() => setTimeout(() => {
             Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
