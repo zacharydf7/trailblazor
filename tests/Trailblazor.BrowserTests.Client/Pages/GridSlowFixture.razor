@@ -47,7 +47,7 @@
 
     private async Task SlowlyAsync(string what, Action? apply = null)
     {
-        await Task.Delay(1500);
+        await Task.Delay(500);
         apply?.Invoke();
         _slow = what;
     }

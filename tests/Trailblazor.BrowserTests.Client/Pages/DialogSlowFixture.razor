@@ -18,13 +18,13 @@
     private async Task CloseAsync(bool open)
     {
         _open = open;
-        await Task.Delay(1500);
+        await Task.Delay(500);
         _slow = $"closed {++_closes}";
     }
 
     private async Task ResizeAsync(DialogWindowState state)
     {
-        await Task.Delay(1500);
+        await Task.Delay(500);
         _slow = state.ToString();
     }
 }

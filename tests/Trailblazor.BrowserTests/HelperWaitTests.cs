@@ -8,7 +8,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     protected override bool HoldsTheMouse => true;
 
-    protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(400));
+    protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(200));
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task StepperGoTo_ShouldReturnOnceCanChangeAsksWithADialog_WhenTheStepWaitsOnTheAnswer(string browser)

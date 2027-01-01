@@ -178,7 +178,7 @@
     // Ends after PaceAsync whichever event the browser sends first, so the text shows the helper waited for both.
     private async Task PacedAsync(int pace)
     {
-        await Task.Delay(1000);
+        await Task.Delay(250);
         await SlowlyAsync($"paced {pace}");
     }
 
@@ -215,7 +215,7 @@
     // Its own output, since the group already opens on page load: its link points to this page.
     private async Task SettingsAsync(bool expanded)
     {
-        await Task.Delay(1500);
+        await Task.Delay(500);
         _settings = $"settings {expanded}";
     }
 
@@ -233,7 +233,7 @@
 
     private async Task SlowlyAsync(string what, Action? apply = null)
     {
-        await Task.Delay(1500);
+        await Task.Delay(500);
         _slow = what;
         apply?.Invoke();
     }
