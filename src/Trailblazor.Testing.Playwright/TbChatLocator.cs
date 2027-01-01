@@ -182,18 +182,31 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         });
     }
 
+    /// <summary>The names of the files chosen to go with the next message, in order.</summary>
+    public Task<IReadOnlyList<string>> AttachmentsAsync() => TextsAsync("[data-part=chosen] [data-part=label]");
+
+    /// <summary>Why files of the last choice were left out, such as "photo.png is larger than 512 KB.", in the order
+    /// shown.</summary>
+    public Task<IReadOnlyList<string>> RejectedAsync() => TextsAsync("[data-part=rejected] > *");
+
+    private async Task<IReadOnlyList<string>> TextsAsync(string parts)
+    {
+        await Ready.FoundAsync(Element);
+        return await Element.Locator($":scope > [data-part=composer] > {parts}")
+            .EvaluateAllAsync<string[]>("parts => parts.map(part => part.textContent.trim())");
+    }
+
     /// <summary>Chooses the files at these paths with the attach button, to go with the next message, and waits until
-    /// the chat lists them. A chat without its composer or <c>AllowAttachments</c>, with <c>Disabled</c> set, or still
-    /// waiting on <c>OnSend</c>, throws.</summary>
-    public Task AttachAsync(params string[] paths) =>
-        AttachAsync(input => input.SetInputFilesAsync(paths), paths.Select(Path.GetFileName));
+    /// the chat has taken the choice. A file past one of the chat's limits is left out, and
+    /// <see cref="RejectedAsync"/> says why. A chat without its composer or <c>AllowAttachments</c>, with
+    /// <c>Disabled</c> set, or still waiting on <c>OnSend</c>, throws.</summary>
+    public Task AttachAsync(params string[] paths) => AttachAsync(input => input.SetInputFilesAsync(paths));
 
     /// <summary>Chooses files made in the test, each with a <c>Name</c>, <c>MimeType</c> and <c>Buffer</c>, to go with
-    /// the next message, and waits until the chat lists them. Throws as the paths overload does.</summary>
-    public Task AttachAsync(params FilePayload[] files) =>
-        AttachAsync(input => input.SetInputFilesAsync(files), files.Select(file => file.Name));
+    /// the next message, and waits until the chat has taken the choice. Throws as the paths overload does.</summary>
+    public Task AttachAsync(params FilePayload[] files) => AttachAsync(input => input.SetInputFilesAsync(files));
 
-    private async Task AttachAsync(Func<ILocator, Task> choose, IEnumerable<string?> names)
+    private async Task AttachAsync(Func<ILocator, Task> choose)
     {
         await ComposerAsync();
         var input = Element.Locator(":scope > [data-part=composer] [data-part=attach] input[type=file]");
@@ -207,12 +220,11 @@ public sealed class TbChatLocator(ILocator scope, string? name)
             throw new InvalidOperationException("This chat is still sending; attach once OnSend has run.");
         }
 
-        await choose(input);
-        foreach (var file in names)
+        await Commit.CountedAsync(input, "data-file-commits", async () =>
         {
-            await Assertions.Expect(Element.Locator(":scope > [data-part=composer] [data-part=chosen]")
-                .GetByText(file!, new() { Exact = true })).ToBeVisibleAsync();
-        }
+            await choose(input);
+            return true;
+        });
     }
 
     private async Task<ILocator> BoxAsync()

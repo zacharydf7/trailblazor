@@ -555,62 +555,23 @@ public partial class TbFileUpload
     private async Task OnChangeAsync(InputFileChangeEventArgs args)
     {
         _dragging = false;
+        var kept = Appends ? Files : null;
+        var choice = Limits.Check(args, kept, TakesSeveral ? SavedFiles?.Count ?? 0 : 0);
         _rejected.Clear();
-        var kept = Appends ? Files.ToList() : [];
-        var listed = kept.Count + (TakesSeveral ? SavedFiles?.Count ?? 0 : 0);
-        var chosen = new List<IBrowserFile>();
-        var leftOut = 0;
-        foreach (var file in args.GetMultipleFiles(args.FileCount))
-        {
-            if (Appends && kept.Concat(chosen).Any(other => SameFile(other, file)))
-            {
-                _rejected.Add(string.Format(CultureInfo.CurrentCulture, AlreadyListedLabel, file.Name));
-            }
-            else if (RejectOtherTypes && !Accepts(file))
-            {
-                _rejected.Add(string.Format(CultureInfo.CurrentCulture, WrongTypeLabel, file.Name, AcceptList));
-            }
-            else if (file.Size > MaxFileSize)
-            {
-                _rejected.Add(
-                    string.Format(CultureInfo.CurrentCulture, TooLargeLabel, file.Name, FormatSize(MaxFileSize)));
-            }
-            else if (listed + chosen.Count >= (TakesSeveral ? MaxFiles ?? int.MaxValue : 1))
-            {
-                leftOut++;
-            }
-            else
-            {
-                chosen.Add(file);
-            }
-        }
-
-        if (leftOut > 0)
-        {
-            var total = listed + chosen.Count + leftOut;
-            if (RejectAllWhenTooMany)
-            {
-                chosen.Clear();
-            }
-
-            var most = TakesSeveral ? MaxFiles ?? 1 : 1;
-            _rejected.Add(string.Format(CultureInfo.CurrentCulture, (most == 1 ? Labels.TooManyOne : Labels.TooMany)
-                ?? Localizer.Plural(TbStrings.FileUploadTooMany, most), most, total));
-        }
-
-        Announcer.Polite(string.Join(" ", [Count(chosen.Count), .. _rejected]));
-        List<IBrowserFile> files = [.. kept, .. chosen];
+        _rejected.AddRange(choice.Rejected);
+        Announcer.Polite(choice.Announcement);
+        List<IBrowserFile> files = [.. kept ?? [], .. choice.Files];
         Forget(files);
-        _holdsChoice = chosen.Count > 0;
+        _holdsChoice = choice.Files.Count > 0;
         // Files that were all refused leave an appending field's list as it was, which isn't a change.
         await SetValueAsync(files.Count == 0 ? NoFiles : files,
-            edit: chosen.Count == 0 && Appends ? ValueEdit.Uncounted : ValueEdit.Committed);
+            edit: !_holdsChoice && Appends ? ValueEdit.Uncounted : ValueEdit.Committed);
         if (AutoUpload)
         {
             StartWaiting();
         }
 
-        if (chosen.Count == 0)
+        if (!_holdsChoice)
         {
             // A file that was too large can be chosen again once it's smaller.
             await ClearPickerAsync();
@@ -671,36 +632,11 @@ public partial class TbFileUpload
         await FocusAsync();
     }
 
-    private static bool SameFile(IBrowserFile one, IBrowserFile other) => one.Name == other.Name
-        && one.Size == other.Size && one.LastModified == other.LastModified;
-
     // Accept, or else an accept given in InputAttributes, which is honored just as a name given there is.
     private string? AcceptList => Accept ?? InputAttributes?.GetValueOrDefault("accept") as string;
 
-    // An accept list names extensions such as .pdf, types such as application/pdf, or families such as image/*.
-    private bool Accepts(IBrowserFile file) => string.IsNullOrWhiteSpace(AcceptList) || AcceptList
-        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Any(type => type.StartsWith('.') ? file.Name.EndsWith(type, StringComparison.OrdinalIgnoreCase)
-            : type.EndsWith("/*", StringComparison.Ordinal)
-                ? file.ContentType.StartsWith(type[..^1], StringComparison.OrdinalIgnoreCase)
-                : string.Equals(file.ContentType, type, StringComparison.OrdinalIgnoreCase));
-
-    private string Count(int files) =>
-        Counted(files == 1 ? Labels.ChosenOne : Labels.Chosen, TbStrings.FileUploadChosen, files);
-
-    private string Counted(string? label, string key, int count) =>
-        string.Format(CultureInfo.CurrentCulture, label ?? Localizer.Plural(key, count), count);
-
-    private string FormatSize(long bytes) => bytes switch
-    {
-        < 1_000 => SizeText(Labels.Bytes ?? Localizer[TbStrings.FileUploadBytes], bytes),
-        < 1_000_000 => SizeText(Labels.Kilobytes ?? Localizer[TbStrings.FileUploadKilobytes], bytes / 1_000d),
-        < 1_000_000_000 => SizeText(Labels.Megabytes ?? Localizer[TbStrings.FileUploadMegabytes], bytes / 1_000_000d),
-        _ => SizeText(Labels.Gigabytes ?? Localizer[TbStrings.FileUploadGigabytes], bytes / 1_000_000_000d),
-    };
-
-    private static string SizeText(string template, double amount) => string.Format(CultureInfo.CurrentCulture,
-        template, amount.ToString("0.#", CultureInfo.CurrentCulture));
+    private FileLimits Limits => new(RejectOtherTypes ? AcceptList : null, MaxFileSize,
+        TakesSeveral ? MaxFiles ?? int.MaxValue : 1, Labels, Localizer) { RejectAllWhenTooMany = RejectAllWhenTooMany };
 
     private string ZoneLabel =>
         Labels.Zone ?? Localizer[Folder ? TbStrings.FileUploadZoneFolder : TbStrings.FileUploadZone];
@@ -709,7 +645,4 @@ public partial class TbFileUpload
         Labels.Choose ?? Localizer[Folder ? TbStrings.FileUploadChooseFolder : TbStrings.FileUploadChoose];
     private string RemoveLabel => Labels.Remove ?? Localizer[TbStrings.FileUploadRemove];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.FileUploadClear];
-    private string WrongTypeLabel => Labels.WrongType ?? Localizer[TbStrings.FileUploadWrongType];
-    private string TooLargeLabel => Labels.TooLarge ?? Localizer[TbStrings.FileUploadTooLarge];
-    private string AlreadyListedLabel => Labels.AlreadyListed ?? Localizer[TbStrings.FileUploadAlreadyListed];
 }

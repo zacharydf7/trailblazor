@@ -1,6 +1,6 @@
 <TbStack Gap="3" Style="max-inline-size: 32rem">
     <TbChat AriaLabel="Gear swap" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send" AllowAttachments
-            Placeholder="Write to the group" />
+            Accept="image/*,.pdf,.gpx" MaxFileSize="5_000_000" MaxFiles="3" Placeholder="Write to the group" />
     <output aria-label="Files sent">@_sent</output>
 </TbStack>
 
@@ -13,7 +13,8 @@
         new("1", Sam, "Send me your gear list and I'll say what I can lend.", DateTimeOffset.Now.AddMinutes(-20)),
     ];
 
-    // An app would upload the files and link each one from the message's Attachments; this demo only names them.
+    // An app would upload the files, passing its MaxFileSize to OpenReadStream, and link each one from the message's
+    // Attachments; this demo only names them.
     private void Send(ChatSend send)
     {
         _messages = [.. _messages, new($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)];

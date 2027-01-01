@@ -3326,10 +3326,19 @@ public static class ExampleCatalog
                     + "of sending it, for a reply that does something else, such as sharing a location here. "
                     + "`Disabled` turns the box and its buttons off, such as while the app is offline; turn on Offline "
                     + "to see it.", typeof(ChatComposerExample)),
-                new("attachments", "Attachments", "`AllowAttachments` adds a button that chooses files to send. They "
-                    + "show as chips above the box, each with a remove button, and each choice replaces the files "
-                    + "chosen before it. `OnSend` gets them in `Files`; upload them and give the message its "
-                    + "`Attachments`, which show as links. This demo only names the files it was sent.",
+                new("attachments", "Attachments", "`AllowAttachments` adds a button that chooses files to send, and "
+                    + "takes files pasted into the box or dropped on the chat. This chat takes up to three pictures, PDFs or "
+                    + "GPX routes a message, each up to 5 MB, and only names them. Drop a text file on it to see why "
+                    + "it's left out.\n\n"
+                    + "- The files show as chips above the box, each with a remove button. Each choice, paste or drop "
+                    + "adds to them.\n"
+                    + "- `Accept`, `MaxFileSize` (512 KB unless set) and `MaxFiles` set limits. A file they don't "
+                    + "allow, or one already there, is left out with a message that says why.\n"
+                    + "- `OnSend` gets the files in `Files`. Upload them before it returns, since the browser lets go "
+                    + "of them once the user chooses files for the next message. Then give the message its "
+                    + "`Attachments`, which show as links.\n"
+                    + "- While a file is over the chat, the chat shows an outline and has `data-tb-drop-area`, for a "
+                    + "highlight of your own.",
                     typeof(ChatAttachmentsExample)),
                 new("message-template", "Message template", "`MessageTemplate` draws a message's body in place of its "
                     + "`Text`, here with each @name in bold.", typeof(ChatMessageTemplateExample)),
@@ -3365,7 +3374,7 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(TbChat), typeof(ChatMessage), typeof(ChatMessageStatus), typeof(ChatAuthor),
-                typeof(ChatAttachment), typeof(ChatSend), typeof(ChatLabels),
+                typeof(ChatAttachment), typeof(ChatSend), typeof(ChatLabels), typeof(FileUploadLabels),
             ],
             Keyboard =
             [
@@ -3395,6 +3404,7 @@ public static class ExampleCatalog
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
                     + "reply streams, \"Stop\", the chosen files' list \"Attachments\", and the suggestions' group "
                     + "\"Suggestions\", all changeable with `Labels`. Each suggestion is named by its text.",
+                "While the chat says why it left a file out, the \"Attach files\" button is described by the reasons.",
                 "In a Markdown message, a table or a block of code that scrolls is a group named \"Table\" or \"Code\", "
                     + "both changeable with `Labels`.",
                 "A message's status reads \"Sending…\", \"Sent\" or \"Not sent\", and its Retry button is named "
@@ -3412,6 +3422,8 @@ public static class ExampleCatalog
                     + "message wasn't sent.\" (`Labels.SendFailed`). A failed message in history isn't read out, and "
                     + "neither are `Sending` and `Sent`.",
                 "Older messages loaded through `OnLoadOlder` aren't read out. The feed is `aria-busy` while they load.",
+                "When files are chosen, pasted or dropped, screen readers hear how many were added and why any were "
+                    + "left out, such as \"1 file chosen. ridge.jpg is larger than 5 MB.\" (`Labels.Files`).",
             ],
             Accessibility =
             [
@@ -3430,6 +3442,8 @@ public static class ExampleCatalog
                     + "message.",
                 "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
                     + "only one left moves it to the message box.",
+                "Pasting and dropping files are shortcuts. The \"Attach files\" button does the same from the keyboard "
+                    + "and on a touch screen.",
                 "The Enter that ends an input method's composition doesn't send.",
                 "With `OnStop`, Send and Stop are one button, and nothing but `Disabled` turns it off, so focus on "
                     + "it stays put as a reply starts and ends; pressing it with an empty box does nothing.",
@@ -3444,13 +3458,19 @@ public static class ExampleCatalog
                 new("`@ref` the chat and call `FocusAsync()` to move focus to its box, such as when a support chat "
                     + "opens from a button. A disabled box doesn't take focus, and it throws while `ShowComposer` "
                     + "is off."),
+                new("`OpenReadStream` throws for a file over its own limit, which is 512 KB unless you pass a larger "
+                    + "`maxAllowedSize`. When you raise `MaxFileSize`, pass the same size to `OpenReadStream`.")
+                    { Pitfall = true },
+                new("Check each attachment's type and size again on your server. They come from the browser, so the "
+                    + "limits help the user but don't protect the server.") { Pitfall = true },
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The messages, their days, avatars and status show; sending, the suggestions, Retry and loading older "
-                    + "messages work once the page is interactive. A wide table or code scrolls by pointer or touch at "
-                    + "once, and gets its Tab stop and name once the page is interactive.",
+                "The messages, their days, avatars and status show; sending, attaching files, the suggestions, Retry "
+                    + "and loading older messages work once the page is interactive. A file chosen or dropped before "
+                    + "then isn't added. A wide table or code scrolls by pointer or touch at once, and gets its Tab "
+                    + "stop and name once the page is interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
@@ -3483,6 +3503,7 @@ public static class ExampleCatalog
                 new("composer", "The box and its buttons."),
                 new("input", "The box the user writes in."),
                 new("chosen", "The files chosen to go with the next message."),
+                new("rejected", "Why files were left out, one reason in each child."),
                 new("composer-end", "What `ComposerEnd` puts beside the box."),
                 new("attach", "The button that chooses files."),
                 new("send", "The send button, with `data-stop` while it's Stop."),
@@ -3501,7 +3522,10 @@ public static class ExampleCatalog
                     + "has run. `DraftAsync()` or `Draft` reads what the box holds.",
                 "`MessageAsync(text)` or `Message(text)` finds the newest message with that text, such as to press a "
                     + "button `MessageEndTemplate` adds to it.",
-                "`AttachAsync(paths)` chooses files for the next message.",
+                "`AttachAsync(paths)` chooses files for the next message, and in Playwright waits until the chat has "
+                    + "taken them. It also stands in for a paste or a drop, since the files arrive the same way.",
+                "`AttachmentsAsync()` or `Attachments` reads the names of the chosen files, and `RejectedAsync()` or "
+                    + "`Rejected` says why any were left out.",
                 "`ChooseSuggestionAsync(text)` picks a suggestion, and in Playwright waits until `OnSuggestion`, or "
                     + "`OnSend` when it sends, has run; it throws when no suggestion has that text or the chat is "
                     + "disabled.",
@@ -16338,8 +16362,9 @@ public static class ExampleCatalog
                     + "arrive as if they were dropped on the zone, with the same checks and messages. It works with "
                     + "the button too, but not with `Folder`.\n\nWhile a file is over the area, the area shows an "
                     + "outline and has `data-tb-drop-area`, for a highlight of your own.\n\n"
-                    + "A page with a drop zone, or with a `Hidden` field, refuses a file dropped anywhere else, since "
-                    + "the browser would open the file and leave the page. A drop target of your own keeps working as "
+                    + "A page with a drop zone, a `Hidden` field, a `DropTarget` or a chat that takes attachments "
+                    + "refuses a file dropped anywhere else, since the browser would open the file and leave the page. "
+                    + "A drop target of your own keeps working as "
                     + "long as it has `@ondragover:preventDefault` and `@ondrop:preventDefault`. An editor that only "
                     + "handles the drop keeps working too.",
                     typeof(FileUploadDropTargetExample)),
@@ -16575,6 +16600,7 @@ public static class ExampleCatalog
                     + "name each `InputFileContent` with its path, such as \"survey/day-1/track.gpx\".",
                 "`FilesAsync()`, or `Files` in bUnit, reads the names of the files the field lists, saved ones first. "
                     + "A saved file's status is `Uploaded`.",
+                "`RejectedAsync()`, or `Rejected` in bUnit, says why files of the last choice were left out.",
                 "With `Upload`, `WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, which "
                     + "`data-uploading` on the field's root marks, and `StatusAsync(name)`, or `Status(name)` in bUnit, "
                     + "reads where a file stands.",

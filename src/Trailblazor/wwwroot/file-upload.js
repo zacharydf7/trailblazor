@@ -55,9 +55,10 @@ const mark = area => {
     }
 };
 
-// A file dropped beside a zone goes to the field its area belongs to. Elsewhere on a page with a zone it's refused,
-// since the browser would open it and leave the page. These listeners are on the window so they run last: anything else
-// that takes the file has already prevented the default, even a Blazor handler, since Blazor listens on the document.
+// A file dropped beside a zone goes to the field its area belongs to. Elsewhere on a page with a zone or an area it's
+// refused, since the browser would open it and leave the page. These listeners are on the window so they run last:
+// anything else that takes the file has already prevented the default, even a Blazor handler, since Blazor listens on
+// the document.
 // An image dragged off a page counts as a file too, but also carries HTML.
 const takeDrop = event => {
     const element = elementOf(event);
@@ -69,7 +70,7 @@ const takeDrop = event => {
     }
 
     const found = areaAt(element);
-    if (!found && !element.ownerDocument.querySelector('.tb-file-upload__zone')) {
+    if (!found && !element.ownerDocument.querySelector('.tb-file-upload__zone, input[data-drop-target]')) {
         return;
     }
 

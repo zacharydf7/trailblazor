@@ -203,6 +203,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - The `Trailblazor` package's stylesheets and scripts are minified, so they download at about half the size: gzipped, `trailblazor.css` goes from about 83 KB to 46 KB, and all the scripts together from about 389 KB to 189 KB. A test or tool that reads a file's text finds it without comments, most line breaks or the quotes in selectors such as `[data-tb-palette="cobalt"]`, and with shorter names inside the scripts.
 - `TbRadio`, `TbCheckboxItem` and `TbToggleItem` have a `DisabledReason`, shown while the option is `Disabled`: on a line under a radio's or checkbox's label, and in a tooltip on a toggle item, which then takes focus. The testing kits read it with `DisabledReason(option)` (`DisabledReasonAsync` in Playwright).
 - In a `TbDataGrid` that edits by row or in a form, Enter or Save now moves focus to the first field whose value fails its check; it used to stay where it was. When focus leaves a row with such a value, it still stays where the user moved it.
+- Files chosen in a `TbChat` add to the ones already chosen; each choice used to replace the last. With `AllowAttachments`, the chat also takes files pasted into the box or dropped on it.
+- A `TbChat` leaves out an attachment over 512 KB, with a message that says why; it used to take any size. For larger files, raise `MaxFileSize` and the `maxAllowedSize` you pass to `OpenReadStream`. `Accept` and `MaxFiles` limit attachments by type and number.
+- On a page with a `TbFileUpload` that has a `DropTarget`, or a `TbChat` that takes attachments, a file dropped where nothing takes it is refused, as on a page with a drop zone; the browser used to open it and leave the page.
+- In both testing kits, the chat's `Attachments` (`AttachmentsAsync` in Playwright) reads the names of the chosen files, and `Rejected` (`RejectedAsync`) says why any were left out. The file upload's helpers have `Rejected` too.
 
 #### 2027-01-04
 

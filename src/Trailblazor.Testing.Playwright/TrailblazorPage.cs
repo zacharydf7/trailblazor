@@ -1656,6 +1656,12 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
     public async Task<IReadOnlyList<string>> FilesAsync() => await OnceFoundAsync(() => Root.Locator("[data-part=file]")
         .EvaluateAllAsync<string[]>("files => files.map(file => file.dataset.name)"));
 
+    /// <summary>Why files of the last choice were left out, such as "photo.png is larger than 512 KB.", in the order
+    /// shown, or why a saved file wasn't removed.</summary>
+    public async Task<IReadOnlyList<string>> RejectedAsync() => await OnceFoundAsync(() =>
+        Root.Locator("[data-part=rejected] > *").EvaluateAllAsync<string[]>(
+            "reasons => reasons.map(reason => reason.textContent.trim())"));
+
     /// <summary>Where the listed file with this name stands: <c>Uploaded</c> for one of the field's <c>SavedFiles</c>,
     /// and <c>Chosen</c> for any other in a field without <c>Upload</c>. It reads the field as it is; to wait for
     /// uploads to end, call <see cref="WaitForUploadsAsync"/> first.</summary>

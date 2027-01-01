@@ -43,6 +43,11 @@ public sealed record ChatLabels
     /// <see cref="TbStrings.ChatAttachments"/>.</summary>
     public string? Attachments { get; init; }
 
+    /// <summary>What the chat says as files are chosen, pasted or dropped: how many were added, and why any were left
+    /// out. These are a <see cref="TbFileUpload"/>'s labels; those for its other parts, such as <c>Zone</c> and
+    /// <c>Remove</c>, do nothing here. Leave one null for the app's text.</summary>
+    public FileUploadLabels Files { get; init; } = new();
+
     /// <summary>Names the group of <c>Suggestions</c>. Leave it null for the app's text for
     /// <see cref="TbStrings.ChatSuggestions"/>.</summary>
     public string? Suggestions { get; init; }

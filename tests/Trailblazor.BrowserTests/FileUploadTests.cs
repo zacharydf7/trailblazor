@@ -25,8 +25,7 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         await photos.ChooseAsync(File("camp.png", type: "image/png"), File("trail.png", type: "image/png"));
 
         Assert.Equal(["ridge.png", "lake.png"], await photos.FilesAsync());
-        await Expect(Field(page, "Album photos").Locator("[data-part=rejected]"))
-            .ToHaveTextAsync("Choose at most 3 files.");
+        Assert.Equal(["Choose at most 3 files."], await photos.RejectedAsync());
     }
 
     // Reached with Tab from the top of the page, so the input has to be in the tab order, not only focusable.

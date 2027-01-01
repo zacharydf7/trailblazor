@@ -3,7 +3,7 @@
 <TbButton>Before</TbButton>
 @* Enough messages to scroll in a short chat; the button below adds a reply from Robin. *@
 <TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" OnSend="Send" OnRetry="Retry"
-        AllowAttachments Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
+        AllowAttachments Accept=".txt" Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
 <TbButton OnClick="Reply">Robin replies</TbButton>
 <TbButton OnClick="SendPlan">Robin sends a plan</TbButton>
 <TbButton OnClick="FailToSend">My message fails</TbButton>

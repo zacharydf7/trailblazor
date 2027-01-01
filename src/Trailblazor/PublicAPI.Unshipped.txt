@@ -1,4 +1,12 @@
 #nullable enable
+Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
+Trailblazor.ChatLabels.Files.init -> void
+Trailblazor.TbChat.Accept.get -> string?
+Trailblazor.TbChat.Accept.set -> void
+Trailblazor.TbChat.MaxFiles.get -> int?
+Trailblazor.TbChat.MaxFiles.set -> void
+Trailblazor.TbChat.MaxFileSize.get -> long
+Trailblazor.TbChat.MaxFileSize.set -> void
 Trailblazor.TbCheckboxItem<TValue>.DisabledReason.get -> string?
 Trailblazor.TbCheckboxItem<TValue>.DisabledReason.set -> void
 Trailblazor.TbRadio<TValue>.DisabledReason.get -> string?

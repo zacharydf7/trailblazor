@@ -985,7 +985,11 @@
                                     <code>TypeAsync(text)</code> writes in the box without sending, and
                                     <code>Draft</code> reads what it holds
                                 </li>
-                                <li><code>AttachAsync(files)</code> chooses files for the next message</li>
+                                <li>
+                                    <code>AttachAsync(files)</code> chooses files for the next message,
+                                    <code>Attachments</code> reads their names, and <code>Rejected</code> says why
+                                    any were left out
+                                </li>
                                 <li>
                                     <code>Messages</code> reads each message as "Author: text", and
                                     <code>Message(text)</code> finds the newest message with that text
@@ -1484,6 +1488,9 @@
                                 <li>
                                     <code>Files</code> reads the names of the files the field lists, also with a
                                     <code>FileTemplate</code>
+                                </li>
+                                <li>
+                                    <code>Rejected</code> says why files of the last choice were left out
                                 </li>
                                 <li>
                                     With <code>Upload</code>, <code>UploadAsync()</code>, <code>CancelAsync(name)</code>
@@ -5117,6 +5124,7 @@
             "`FileUpload(label).ChooseAsync(paths)` chooses files by path, or `FilePayload`s made in the test, and "
                 + "waits until the app's `ValueChanged` has run.",
             "`FilesAsync()` reads the names of the files the field lists, also with a `FileTemplate`",
+            "`RejectedAsync()` says why files of the last choice were left out",
             "With `Upload`, `UploadAsync()`, `CancelAsync(name)` and `RetryAsync(name)` press the Upload, cancel and "
                 + "retry buttons",
             "With `Upload`, `WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, and "
@@ -5485,7 +5493,8 @@
             "`Chat(name).SendAsync(text)` writes and sends a message and waits until `OnSend` has run.",
             "`TypeAsync(text)` writes in the box without sending and waits until `DraftChanged` has run, and "
                 + "`DraftAsync()` reads what it holds",
-            "`AttachAsync(paths)` chooses files for the next message",
+            "`AttachAsync(paths)` chooses files for the next message and waits until the chat has taken them, "
+                + "`AttachmentsAsync()` reads their names, and `RejectedAsync()` says why any were left out",
             "`MessagesAsync()` reads each message as \"Author: text\", and `MessageAsync(text)` finds the newest "
                 + "message with that text",
             "`TypingAsync()` reads who is typing",

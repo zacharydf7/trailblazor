@@ -396,6 +396,73 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public async Task Attach_ShouldAddToTheFilesAlreadyChosen_WhenFilesAreChosenAgain()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true));
+        var chat = cut.Tb().Chat();
+        var route = InputFileContent.CreateFromText("Day one", "route.txt");
+
+        await chat.AttachAsync(route);
+        await chat.AttachAsync(route, InputFileContent.CreateFromText("Day two", "camps.txt"));
+
+        Assert.Equal(["route.txt", "camps.txt"], chat.Attachments);
+        Assert.Equal(["route.txt is already in the list."], chat.Rejected);
+    }
+
+    [Fact]
+    public async Task Attach_ShouldLeaveOutEachFilePastALimitAndSayWhy_WhenTheChatHasLimits()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true)
+            .Add(chat => chat.Accept, ".txt").Add(chat => chat.MaxFileSize, 1_000).Add(chat => chat.MaxFiles, 1)
+            .Add(chat => chat.Labels, new ChatLabels { Files = new() { TooManyOne = "One file a message." } }));
+        var chat = cut.Tb().Chat();
+
+        await chat.AttachAsync(InputFileContent.CreateFromText("Day one", "route.gpx"),
+            InputFileContent.CreateFromText(new string('a', 1_001), "diary.txt"),
+            InputFileContent.CreateFromText("Day one", "route.txt"),
+            InputFileContent.CreateFromText("Day two", "camps.txt"));
+
+        string[] reasons = ["route.gpx isn't one of .txt.", "diary.txt is larger than 1 KB.", "One file a message."];
+        Assert.Equal(["route.txt"], chat.Attachments);
+        Assert.Equal(reasons, chat.Rejected);
+        var input = cut.Find("[data-part=attach] input");
+        Assert.Equal(".txt", input.GetAttribute("accept"));
+        Assert.Equal(cut.Find("[data-part=rejected]").Id, input.GetAttribute("aria-describedby"));
+        Assert.Equal([$"1 file chosen. {string.Join(" ", reasons)}"], Announcer.Polite);
+    }
+
+    // .NET 11 reports a canceled picker this way.
+    [Fact]
+    public async Task Attach_ShouldChangeAndSayNothing_WhenTheChoiceIsEmpty()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true)
+            .Add(chat => chat.Accept, ".txt"));
+        var chat = cut.Tb().Chat();
+        await chat.AttachAsync(InputFileContent.CreateFromText("Day one", "route.txt"),
+            InputFileContent.CreateFromText("Day one", "route.gpx"));
+
+        await cut.InvokeAsync(() => cut.FindComponent<InputFile>().Instance.OnChange.InvokeAsync(new([])));
+
+        Assert.Equal(["route.txt"], chat.Attachments);
+        Assert.Equal(["route.gpx isn't one of .txt."], chat.Rejected);
+        Assert.Equal(["1 file chosen. route.gpx isn't one of .txt."], Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task Send_ShouldTakeTheReasonsAway_WhenAFileWasLeftOut()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true)
+            .Add(chat => chat.Accept, ".txt"));
+        var chat = cut.Tb().Chat();
+        await chat.AttachAsync(InputFileContent.CreateFromText("Day one", "route.gpx"));
+
+        await chat.SendAsync("No route yet");
+
+        Assert.Empty(chat.Rejected);
+        Assert.Null(cut.Find("[data-part=attach] input").GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
     public async Task Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen()
     {
         var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true));

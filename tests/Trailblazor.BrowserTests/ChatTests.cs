@@ -209,7 +209,7 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Attach_ShouldSendOnlyTheLastChoiceReadably_WhenFilesAreChosenTwice(string browser)
+    public async Task Attach_ShouldSendEveryFileReadably_WhenFilesAreChosenTwice(string browser)
     {
         var page = await OpenChatAsync(browser);
         var chat = page.Tb().Chat("Trip planning");
@@ -218,8 +218,87 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         await chat.AttachAsync(new FilePayload { Name = "camps.txt", MimeType = "text/plain", Buffer = "Day two"u8.ToArray() });
         await chat.SendAsync("Plans");
 
-        await Expect(page.GetByTestId("sent")).ToHaveTextAsync("Plans, camps.txt (Day two)");
+        await Expect(page.GetByTestId("sent")).ToHaveTextAsync("Plans, route.txt (Day one), camps.txt (Day two)");
+
+        // The next message's first choice lets go of the files sent, which would otherwise stay in memory.
+        await chat.AttachAsync(
+            new FilePayload { Name = "huts.txt", MimeType = "text/plain", Buffer = "Day three"u8.ToArray() });
+        Assert.Equal(["huts.txt"], await page.Locator("[data-part=attach] input").EvaluateAsync<string[]>(
+            "input => Object.values(input._blazorFilesById).map(file => file.name)"));
+        await chat.SendAsync("More");
+        await Expect(page.GetByTestId("sent")).ToHaveTextAsync("More, huts.txt (Day three)");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Attach_ShouldTakeAPastedOrDroppedFile_WhenItIsWithinTheLimits(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var chat = page.Tb().Chat("Trip planning");
+        var box = page.GetByRole(AriaRole.Textbox, new() { Name = "Message" });
+
+        Assert.Equal("handled", await GiveFileAsync(box, "paste", "route.txt"));
+        await Expect(page.Locator("[data-part=chosen]")).ToContainTextAsync("route.txt");
+        var feed = page.GetByRole(AriaRole.Feed);
+        Assert.Equal("handled", await GiveFileAsync(feed, "dragover", "camps.txt"));
+        await Expect(page.Locator(".tb-chat")).ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("handled", await GiveFileAsync(feed, "drop", "camps.txt"));
+        await Expect(page.Locator("[data-part=chosen]")).ToContainTextAsync("camps.txt");
+        Assert.Equal("handled", await GiveFileAsync(box, "paste", "scan.exe"));
+        await Expect(page.Locator("[data-part=rejected]")).ToHaveTextAsync("scan.exe isn't one of .txt.");
+
+        Assert.Equal(["route.txt", "camps.txt"], await chat.AttachmentsAsync());
+        Assert.Equal(["scan.exe isn't one of .txt."], await chat.RejectedAsync());
+        await chat.SendAsync("Plans");
+        await Expect(page.GetByTestId("sent")).ToHaveTextAsync("Plans, route.txt (trail), camps.txt (trail)");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drop_ShouldBeRefusedAndUnmarkTheChat_WhenTheFileIsDraggedOffIt(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var beside = page.GetByRole(AriaRole.Button, new() { Name = "Before" });
+        var chat = page.Locator(".tb-chat");
+
+        await GiveFileAsync(page.GetByRole(AriaRole.Feed), "dragover", "route.txt");
+        await Expect(chat).ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("handled", await GiveFileAsync(beside, "dragover", "route.txt"));
+
+        await Expect(chat).Not.ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("handled", await GiveFileAsync(beside, "drop", "route.txt"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Paste_ShouldLeaveTheTextToTheBox_WhenAPictureComesWithCopiedCells(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var box = page.GetByRole(AriaRole.Textbox, new() { Name = "Message" });
+
+        Assert.Equal("left alone", await GiveFileAsync(box, "paste", "cells.png", withText: true));
+
+        await Expect(page.Locator("[data-part=rejected]")).ToHaveCountAsync(0);
+    }
+
+    private static Task<string> GiveFileAsync(ILocator target, string type, string name, bool withText = false) =>
+        target.EvaluateAsync<string>("""
+            (target, [type, name, withText]) => {
+                const data = new DataTransfer();
+                data.items.add(new File(['trail'], name));
+                if (withText) {
+                    data.setData('text/plain', 'Pine Hollow');
+                    data.setData('text/html', '<td>Pine Hollow</td>');
+                }
+
+                const options = { bubbles: true, cancelable: true };
+                const event = type === 'paste' ? new ClipboardEvent('paste', options)
+                    : new DragEvent(type, { ...options, dataTransfer: data });
+                // Firefox gives a synthetic paste a clipboard of its own, which holds no files.
+                if (type === 'paste') {
+                    Object.defineProperty(event, 'clipboardData', { value: data });
+                }
+
+                return target.dispatchEvent(event) ? 'left alone' : 'handled';
+            }
+            """, new object[] { type, name, withText });
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved(string browser)

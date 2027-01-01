@@ -243,7 +243,7 @@ public class TbFileUploadTests : BunitContext
         cut.FindComponent<InputFile>().UploadFiles(Pdf("atlas.pdf", 512_001));
 
         Assert.Null(_files);
-        Assert.Equal("atlas.pdf is larger than 512 KB.", cut.Find("[data-part=rejected]").TextContent.Trim());
+        Assert.Equal(["atlas.pdf is larger than 512 KB."], cut.Tb().FileUpload("Documents").Rejected);
     }
 
     [Fact]

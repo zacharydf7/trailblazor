@@ -56,7 +56,7 @@
                     </span>
                     @if (saved.Size is { } size)
                     {
-                        <span data-part="file-size" class="tb-file-upload__size">@FormatSize(size)</span>
+                        <span data-part="file-size" class="tb-file-upload__size">@Limits.SizeText(size)</span>
                     }
                     @UploadedStatus
                     @if (OnSavedFileRemove.HasDelegate)
@@ -81,7 +81,7 @@
                     else
                     {
                         <span data-part="file-name" class="tb-file-upload__name">@file.Name</span>
-                        <span data-part="file-size" class="tb-file-upload__size">@FormatSize(file.Size)</span>
+                        <span data-part="file-size" class="tb-file-upload__size">@Limits.SizeText(file.Size)</span>
                     }
                     @if (Upload is not null)
                     {

@@ -136,9 +136,20 @@ public sealed class TbChatDriver
         await stop.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    /// <summary>Chooses the files at these paths with the attach button, to go with the next message. A chat without
-    /// its composer or <c>AllowAttachments</c>, with <c>Disabled</c> set, or still waiting on <c>OnSend</c>, throws.
-    /// </summary>
+    /// <summary>The names of the files chosen to go with the next message, in order.</summary>
+    public IReadOnlyList<string> Attachments =>
+        [.. _find().QuerySelectorAll(":scope > [data-part=composer] > [data-part=chosen] [data-part=label]")
+            .Select(name => name.TextContent.Trim())];
+
+    /// <summary>Why files of the last choice were left out, such as "photo.png is larger than 512 KB.", in the order
+    /// shown.</summary>
+    public IReadOnlyList<string> Rejected =>
+        [.. _find().QuerySelectorAll(":scope > [data-part=composer] > [data-part=rejected] > *")
+            .Select(reason => reason.TextContent.Trim())];
+
+    /// <summary>Chooses the files at these paths with the attach button, to go with the next message. A file past one
+    /// of the chat's limits is left out, and <see cref="Rejected"/> says why. A chat without its composer or
+    /// <c>AllowAttachments</c>, with <c>Disabled</c> set, or still waiting on <c>OnSend</c>, throws.</summary>
     public async Task AttachAsync(params string[] paths)
     {
         ArgumentOutOfRangeException.ThrowIfZero(paths.Length, nameof(paths));

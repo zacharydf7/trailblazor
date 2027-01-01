@@ -15,6 +15,8 @@ public partial class TbChat
 {
     private string Id => field ??= $"tb-chat-{ElementIds.For(Services).Next()}";
     private readonly List<IBrowserFile> _files = [];
+    // Why the last choice's other files were left out.
+    private IReadOnlyList<string> _rejected = [];
     // Streamed replies still arriving, read out once they end.
     private readonly HashSet<string> _streaming = [];
     private readonly Dictionary<string, (string Text, string Html, string Plain)> _markdown = [];
@@ -43,6 +45,8 @@ public partial class TbChat
     private int _commits;
     // The changes of the box's text whose DraftChanged has finished, shown as data-text-commits.
     private int _textCommits;
+    // The choices of files taken in, shown as data-file-commits.
+    private int _fileCommits;
     private bool _disposed;
 
     /// <summary>Names the conversation for screen readers, such as "Trip planning". Required.</summary>
@@ -151,10 +155,27 @@ public partial class TbChat
     [Parameter]
     public bool ShowAvatars { get; set; }
 
-    /// <summary>Shows a button that chooses files to send with a message. Each choice replaces the files chosen before
-    /// it. Off by default.</summary>
+    /// <summary>Shows a button that chooses files to send with a message, and takes files pasted into the box or
+    /// dropped on the chat. Each choice adds to the files already chosen. A file already chosen, or one that
+    /// <see cref="Accept"/>, <see cref="MaxFileSize"/> or <see cref="MaxFiles"/> doesn't allow, is left out with a
+    /// message that says why. Off by default.</summary>
     [Parameter]
     public bool AllowAttachments { get; set; }
+
+    /// <summary>The file types to take as attachments, as an input's <c>accept</c> attribute lists them, such as
+    /// <c>.pdf,image/*</c>. Without it, the chat takes any type.</summary>
+    [Parameter]
+    public string? Accept { get; set; }
+
+    /// <summary>The largest attachment, in bytes, the chat takes. Defaults to 512,000 (512 KB), the size
+    /// <c>OpenReadStream</c> reads by default, so for larger files raise both this and the <c>maxAllowedSize</c> you
+    /// pass to <c>OpenReadStream</c>.</summary>
+    [Parameter]
+    public long MaxFileSize { get; set; } = 512_000;
+
+    /// <summary>The most files a message takes. Without it, there is no limit.</summary>
+    [Parameter]
+    public int? MaxFiles { get; set; }
 
     /// <summary>Text shown in the empty box, such as "Write to the group".</summary>
     [Parameter]
@@ -411,9 +432,14 @@ public partial class TbChat
             EventCallback.Factory.Create<InputFileChangeEventArgs>(this, Choose));
         builder.AddAttribute(2, "id", $"{Id}-files");
         builder.AddAttribute(3, "multiple", true);
-        // A new choice makes the browser forget the files of a send still being handled.
+        // A choice made after a send makes the browser forget the files sent, which OnSend may still be reading.
         builder.AddAttribute(4, "disabled", Disabled || _sending);
         builder.AddAttribute(5, "class", "tb-visually-hidden");
+        builder.AddAttribute(6, "accept", Accept);
+        builder.AddAttribute(7, "aria-describedby", _rejected.Count > 0 ? RejectedId : null);
+        // file-upload.js hands this input the files dropped on the chat around it.
+        builder.AddAttribute(8, "data-drop-target", $".tb-chat:has(> #{FeedId})");
+        builder.AddAttribute(9, "data-file-commits", RendererInfo.IsInteractive ? _fileCommits : null);
         builder.CloseComponent();
     };
 
@@ -430,12 +456,23 @@ public partial class TbChat
         }
     }
 
-    // A new choice replaces the last, since the browser forgets a choice's files once another is made.
     private void Choose(InputFileChangeEventArgs args)
     {
-        _files.Clear();
-        _files.AddRange(args.GetMultipleFiles(int.MaxValue));
+        _fileCommits++;
+        // .NET 11 reports a canceled picker as a choice of no files.
+        if (args.FileCount == 0)
+        {
+            return;
+        }
+
+        var choice = new FileLimits(Accept, MaxFileSize, MaxFiles ?? int.MaxValue, Labels.Files, Localizer)
+            .Check(args, kept: _files);
+        _files.AddRange(choice.Files);
+        _rejected = choice.Rejected;
+        Announcer.Polite(choice.Announcement);
     }
+
+    private string RejectedId => $"{Id}-rejected";
 
     private string FeedId => $"{Id}-messages";
 
@@ -568,6 +605,7 @@ public partial class TbChat
             {
                 _draft = "";
                 _files.Clear();
+                _rejected = [];
                 if (DraftChanged.HasDelegate)
                 {
                     // An OnSend that puts the text back, such as while offline, gives the same Draft as before.

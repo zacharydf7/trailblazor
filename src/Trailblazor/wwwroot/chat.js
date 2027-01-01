@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { trackFiles } from './file-upload.js';
 import { focusBeyond, followFocus } from './focus-scope.js';
 import { keepScrollStops } from './scroll-stops.js';
 import { keepHandle } from './handles.js';
@@ -120,6 +121,47 @@ export function createChat(root, events) {
         first = shown;
     });
 
+    const box = () => root.querySelector(':scope > [data-part=composer] > [data-part=input]');
+    const filesInput = () => root.querySelector(':scope > [data-part=composer] > [data-part=attach] > input');
+
+    // Files pasted into the box go through the attach button's input, as dropped ones do. Cells copied from a
+    // spreadsheet bring a picture of themselves along with their text and HTML, and there the text is what's pasted.
+    const onPaste = event => {
+        const input = filesInput();
+        const { files, types } = event.clipboardData ?? {};
+        if (event.defaultPrevented || event.target !== box() || !input || input.disabled || !files?.length
+            || (types.includes('text/plain') && types.includes('text/html'))) {
+            return;
+        }
+
+        event.preventDefault();
+        input.files = files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    // Each choice adds to the last until the files are sent, so the input keeps what it held before. onChoose listens
+    // in the capture phase, to run before Blazor reads the choice. After a send, the first choice made while no file is
+    // listed makes the input forget the files that were sent.
+    let sent = false;
+    const onChoose = event => {
+        const input = filesInput();
+        if (event.target !== input) {
+            return;
+        }
+
+        if (!input.tbForgetEarlierFiles) {
+            trackFiles(input, true);
+        }
+
+        if (sent && !root.querySelector(':scope > [data-part=composer] > [data-part=chosen]')) {
+            input.tbForgetEarlierFiles();
+            sent = false;
+        }
+    };
+    const onSubmit = () => {
+        sent = true;
+    };
+
     const onKeyDown = event => {
         if (event.defaultPrevented) {
             return;
@@ -127,7 +169,7 @@ export function createChat(root, events) {
 
         // Enter sends and Shift+Enter starts a new line; the Enter that ends an input method's composition does
         // neither.
-        if (event.target === root.querySelector(':scope > [data-part=composer] > [data-part=input]')) {
+        if (event.target === box()) {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
                 event.preventDefault();
                 event.target.form?.requestSubmit();
@@ -190,6 +232,9 @@ export function createChat(root, events) {
     };
 
     root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('paste', onPaste);
+    root.addEventListener('change', onChoose, true);
+    root.addEventListener('submit', onSubmit);
     root.addEventListener('focusin', onRootFocusIn);
     feed.addEventListener('focusin', onFocusIn);
     feed.addEventListener('scroll', onScroll, { passive: true });
@@ -218,6 +263,9 @@ export function createChat(root, events) {
             focus.dispose();
             dropScrollStops();
             root.removeEventListener('keydown', onKeyDown);
+            root.removeEventListener('paste', onPaste);
+            root.removeEventListener('change', onChoose, true);
+            root.removeEventListener('submit', onSubmit);
             root.removeEventListener('focusin', onRootFocusIn);
             feed.removeEventListener('focusin', onFocusIn);
             feed.removeEventListener('scroll', onScroll);

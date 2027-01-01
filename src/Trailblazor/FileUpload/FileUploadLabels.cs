@@ -1,6 +1,7 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbFileUpload"/> shows and says to screen readers.</summary>
+/// <summary>The words a <see cref="TbFileUpload"/> shows and says to screen readers, and, as
+/// <see cref="ChatLabels.Files"/>, what a <see cref="TbChat"/> says about the files it's given.</summary>
 public sealed record FileUploadLabels
 {
     /// <summary>The drop zone's text. Leave it null for the app's text for <see cref="TbStrings.FileUploadZone"/>, or
@@ -38,14 +39,15 @@ public sealed record FileUploadLabels
     /// Leave it null for the app's text for <see cref="TbStrings.FileUploadTooLarge"/>.</summary>
     public string? TooLarge { get; init; }
 
-    /// <summary>The message for a file an <see cref="TbFileUpload.Append"/> field already lists, with <c>{0}</c> for
-    /// its name. Leave it null for the app's text for <see cref="TbStrings.FileUploadAlreadyListed"/>.</summary>
+    /// <summary>The message for a file an <see cref="TbFileUpload.Append"/> field or a chat already lists, with
+    /// <c>{0}</c> for its name. Leave it null for the app's text for
+    /// <see cref="TbStrings.FileUploadAlreadyListed"/>.</summary>
     public string? AlreadyListed { get; init; }
 
     /// <summary>The message when more files are chosen than allowed, with <c>{0}</c> for the most allowed and
     /// <c>{1}</c> for how many there would be, counting the field's <see cref="TbFileUpload.SavedFiles"/> and the files
-    /// an <see cref="TbFileUpload.Append"/> field already holds, but not those left out for another reason, such as
-    /// their type. Leave it null for the app's text for <see cref="TbStrings.FileUploadTooMany"/>.</summary>
+    /// an <see cref="TbFileUpload.Append"/> field or a chat already holds, but not those left out for another reason,
+    /// such as their type. Leave it null for the app's text for <see cref="TbStrings.FileUploadTooMany"/>.</summary>
     public string? TooMany { get; init; }
 
     /// <summary>The message when more than one file is chosen where one is allowed, with <c>{0}</c>, if used, for the

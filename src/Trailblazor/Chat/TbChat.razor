@@ -147,6 +147,15 @@
                     }
                 </TbChipGroup>
             }
+            @if (_rejected.Count > 0)
+            {
+                <div data-part="rejected" id="@RejectedId" class="tb-field__error tb-chat__rejected">
+                    @foreach (var reason in _rejected)
+                    {
+                        <div>@reason</div>
+                    }
+                </div>
+            }
             @Box
             @if (ComposerEnd is not null)
             {

@@ -55,6 +55,11 @@ public sealed class TbFileUploadDriver : TbFieldDriver
     public IReadOnlyList<string> Files =>
         [.. FieldRoot().QuerySelectorAll("[data-part=file]").Select(file => file.GetAttribute("data-name")!)];
 
+    /// <summary>Why files of the last choice were left out, such as "photo.png is larger than 512 KB.", in the order
+    /// shown, or why a saved file wasn't removed.</summary>
+    public IReadOnlyList<string> Rejected =>
+        [.. FieldRoot().QuerySelectorAll("[data-part=rejected] > *").Select(reason => reason.TextContent.Trim())];
+
     /// <summary>Where the listed file with this name stands: <c>Uploaded</c> for one of the field's <c>SavedFiles</c>,
     /// and <c>Chosen</c> for any other in a field without <c>Upload</c>. Throws for a name the field doesn't list.</summary>
     public FileUploadStatus Status(string file) => Listed(file).GetAttribute("data-status") is { } status

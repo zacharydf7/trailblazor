@@ -4222,7 +4222,8 @@
         gap: var(--tb-space-2);
     }
 
-    .tb-chat__chosen {
+    .tb-chat__chosen,
+    .tb-chat__rejected {
         flex: 1 0 100%;
     }
 
