@@ -304,6 +304,50 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldLeaveEnterAndSpaceToAControlTheyPress_WhenItHasTheFocus(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/hotkeys-enter");
+        var cancel = page.GetByRole(AriaRole.Button, new() { Name = "Cancel" });
+
+        await cancel.PressAsync("Enter");
+        await cancel.PressAsync("Space");
+        await cancel.PressAsync("Shift+Enter");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Pin" }).PressAsync("Enter");
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Wet" }).PressAsync("Space");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Trail guide" }).PressAsync("Enter");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync(
+            "canceled, canceled, canceled, pinned, wet True, followed");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldFireOnEnterAndSpace_WhenTheFocusedControlDoesNothingWithThem(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/hotkeys-enter");
+        var map = page.GetByRole(AriaRole.Group, new() { Name = "Map" });
+
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Wet" }).PressAsync("Enter");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Trail guide" }).PressAsync("Space");
+        await page.GetByRole(AriaRole.Slider, new() { Name = "Distance" }).PressAsync("Space");
+        await map.PressAsync("Enter");
+        await map.PressAsync("Space");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("enter, space, space, enter, space");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldTakeSpaceFromAButton_WhenItAllowsAnEditingKey(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/hotkeys-enter");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).PressAsync("Shift+Space");
+        // A click on Cancel as the key came up would be counted before this.
+        await page.GetByRole(AriaRole.Group, new() { Name = "Map" }).PressAsync("Enter");
+
+        await Expect(page.GetByTestId("done")).ToHaveTextAsync("shift space, enter");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ParentHotkey_ShouldYieldToTheDialog_WhenFocusIsInANonModalDialogInsideItsElement(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -507,9 +551,9 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         })
         """);
 
-    private async Task<IPage> OpenReadyAsync(string browser)
+    private async Task<IPage> OpenReadyAsync(string browser, string path = "/hotkeys")
     {
-        var page = await OpenAsync(browser, "/hotkeys");
+        var page = await OpenAsync(browser, path);
         await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
         return page;
     }

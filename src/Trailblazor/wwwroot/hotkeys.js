@@ -20,6 +20,11 @@ const typing = `${typedInSelector}, select`;
 const editing = `${typing}, input[type=range], input[type=radio]`;
 const caretKeys = ['backspace', 'delete', 'insert', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'home', 'end'];
 const editingKeys = [...caretKeys, 'enter', 'pageup', 'pagedown'];
+// The controls that Enter and Space press. The browser presses most itself, so defaultPrevented doesn't show it.
+const pressedBy = {
+    enter: 'a[href], button, summary, [role=button], [role=link], input:not([type=checkbox])',
+    ' ': 'button, summary, [role=button], input:not([type=range])',
+};
 
 // Undo, copy and the like, and the caret keys with Mod, or also Option on Apple devices, to act on a word or a line.
 const isTextCommand = ({ key: pressed, ctrlKey, metaKey, altKey, shiftKey }) => {
@@ -46,8 +51,9 @@ const isHeld = marker => isWindowHeld(marker.ownerDocument)
     || marker.closest('dialog, [data-tb-blocked]')?.hasAttribute('data-tb-blocked');
 
 // A hotkey also matches by where its key sits, so the key typed is checked too: on a German Mac, Cmd+Z matches Mod+Y.
-const keptByTheField = (hotkey, shortcut, focus, event) => !hotkey.marker.hasAttribute('data-allow-editing-key')
+const keptByTheControl = (hotkey, shortcut, focus, event) => !hotkey.marker.hasAttribute('data-allow-editing-key')
     && ((shortcut.editingKey && focus?.closest(editing))
+        || (shortcut.plain && shortcut.key in pressedBy && focus?.matches(pressedBy[shortcut.key]))
         || ((isTextCommand(shortcut) || isTextCommand(event)) && focus?.closest(typedInSelector)));
 
 // While a modal dialog is open, only hotkeys inside it fire, and while focus is in a non-modal one or in a region that
@@ -60,7 +66,7 @@ const applies = (hotkey, shortcut, focus, modal, event) => hotkey.marker.isConne
     && !(hotkey.marker.hasAttribute('data-ignore-in-text-fields') && focus?.closest(typedInSelector))
     && (!modal || modal.contains(hotkey.marker))
     && (focus?.closest('dialog, [data-tb-own-hotkeys]')?.contains(hotkey.marker) ?? true)
-    && (hotkey.scope === 'Page' ? !keptByTheField(hotkey, shortcut, focus, event)
+    && (hotkey.scope === 'Page' ? !keptByTheControl(hotkey, shortcut, focus, event)
         : !!focus && hotkey.marker.parentElement.contains(focus));
 
 const onKeyDown = event => {
@@ -121,7 +127,7 @@ export function attachHotkey(marker, keys, scope) {
     // Alternates come one space apart, and each fires the hotkey.
     const shortcuts = keys.split(' ').map(parseShortcut).map(shortcut => {
         const plain = !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey;
-        return { ...shortcut, characterKey: plain && shortcut.key.length === 1,
+        return { ...shortcut, plain, characterKey: plain && shortcut.key.length === 1,
             editingKey: plain && editingKeys.includes(shortcut.key) };
     });
     const hotkey = { marker, shortcuts, scope };

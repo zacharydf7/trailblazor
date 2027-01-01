@@ -1,0 +1,30 @@
+@page "/hotkeys-enter"
+
+@* Page hotkeys on Enter and Space, beside controls those keys press and some they don't. *@
+<div style="display: grid; gap: 1rem; padding: 2rem; justify-items: start">
+    <TbHotkey Keys="Enter" OnPress="@(() => _done.Add("enter"))" />
+    <TbHotkey Keys="Space" AllowCharacterKey OnPress="@(() => _done.Add("space"))" />
+    <TbHotkey Keys="Shift+Enter" OnPress="@(() => _done.Add("shift enter"))" />
+    <TbHotkey Keys="Shift+Space" AllowCharacterKey AllowEditingKey OnPress="@(() => _done.Add("shift space"))" />
+    <TbButton OnClick="@(() => _done.Add("canceled"))">Cancel</TbButton>
+    <TbCheckbox Label="Wet" @bind-Value="_wet" @bind-Value:after="@(() => _done.Add($"wet {_wet}"))" />
+    <a href="hotkeys-enter" @onclick="@(() => _done.Add("followed"))" @onclick:preventDefault>Trail guide</a>
+    @* A button an app made itself, whose key handler leaves the key's default alone. *@
+    <div role="button" tabindex="0" @onkeydown="Pin">Pin</div>
+    <input type="range" aria-label="Distance" />
+    <div role="group" aria-label="Map" tabindex="0">Map</div>
+    <output data-testid="done">@string.Join(", ", _done)</output>
+</div>
+
+@code {
+    private readonly List<string> _done = [];
+    private bool _wet;
+
+    private void Pin(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            _done.Add("pinned");
+        }
+    }
+}

@@ -20001,8 +20001,10 @@ public static class ExampleCatalog
                     + "- Enter, Page Up and Page Down, alone or with Shift.\n\n"
                     + "Mod+S, Mod+K, Mod+Enter, Escape and function keys such as F2 still fire there, and so does a "
                     + "`Parent` hotkey around the field, such as an editor's Shift+Enter. Sliders and radio buttons "
-                    + "keep only the last two groups, without Mod or Option. `AllowEditingKey` lets a page hotkey take "
-                    + "any of these keys.",
+                    + "keep only the last two groups, without Mod or Option.\n\n"
+                    + "A page hotkey also leaves Enter and Space, alone or with Shift, to a focused button or other "
+                    + "control that the key presses, such as Enter on a link or Space on a checkbox.\n\n"
+                    + "`AllowEditingKey` lets a page hotkey take any of these keys.",
                     typeof(HotkeysExample)),
                 new("scope", "Keys for one part of the page", "`Scope=\"HotkeyScope.Parent\"` makes a hotkey fire only "
                     + "while focus is inside the element it sits in, such as an editor. There it wins over a page "

@@ -57,9 +57,9 @@
     [Parameter]
     public bool AllowCharacterKey { get; set; }
 
-    /// <summary>Lets a <see cref="HotkeyScope.Page"/> hotkey take a key that a field, slider or radio button would
-    /// otherwise keep, such as <c>"Mod+Z"</c>, <c>"Delete"</c> or <c>"ArrowDown"</c>. The control's own action for the
-    /// key, such as undo, then doesn't happen.</summary>
+    /// <summary>Lets a <see cref="HotkeyScope.Page"/> hotkey take a key that the focused control would otherwise keep,
+    /// such as <c>"Mod+Z"</c> or <c>"Delete"</c> in a field, <c>"ArrowDown"</c> on a slider or <c>"Enter"</c> on a
+    /// button. The control's own action for the key, such as undo, then doesn't happen.</summary>
     [Parameter]
     public bool AllowEditingKey { get; set; }
 

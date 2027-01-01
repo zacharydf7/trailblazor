@@ -293,9 +293,9 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
         var board = page.Tb().Kanban("Trail tasks");
         var body = Body(page, "Count the trail users");
         var box = Checkbox(page, "Count the trail users");
-        // Space scrolls the page unless the key's default is prevented.
+        // Space scrolls the page and Enter runs a hotkey unless the key's default is prevented.
         await page.EvaluateAsync("() => document.addEventListener('keydown', event => "
-            + "document.body.dataset.spaceScrolls = event.key === ' ' && !event.defaultPrevented)");
+            + "document.body.dataset.pressed = `${event.code} ${event.defaultPrevented ? 'kept' : 'left'}`)");
         await Handle(page, "Count the trail users").FocusAsync();
 
         // The checkbox and then the body come after the handle in the tab order. Space on either selects the card or
@@ -308,12 +308,13 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(body).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Space");
         await Expect(box).Not.ToBeCheckedAsync();
-        await Expect(page.Locator("body")).ToHaveAttributeAsync("data-space-scrolls", "false");
+        await Expect(page.Locator("body")).ToHaveAttributeAsync("data-pressed", "Space kept");
         await page.Keyboard.PressAsync("Space");
         await Expect(box).ToBeCheckedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.Locator("output")).ToHaveTextAsync("Open: Count the trail users, on Ridge loop");
+        await Expect(page.Locator("body")).ToHaveAttributeAsync("data-pressed", "Enter kept");
         Assert.Equal(["Count the trail users", "Refill the map box"], await board.CardsAsync("To do"));
 
         // The handle's keys still move the card and open its menu, and neither selects nor opens it.
