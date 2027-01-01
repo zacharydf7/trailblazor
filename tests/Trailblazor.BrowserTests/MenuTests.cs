@@ -325,21 +325,6 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Menu, new() { Name = "Tools" })).ToBeHiddenAsync();
     }
 
-    // The busy page has the Tab waiting as the menu opens, so it comes before the menu's toggle event.
-    private static async Task TabAsItOpensAsync(IPage page, ILocator trigger)
-    {
-        await trigger.EvaluateAsync("""
-            trigger => {
-                setTimeout(() => {
-                    trigger.click();
-                    const until = performance.now() + 500;
-                    while (performance.now() < until) { }
-                });
-            }
-            """);
-        await page.Keyboard.PressAsync("Tab");
-    }
-
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Menu_ShouldOpenBelowTheTrigger_WhenThereIsRoom(string browser)
     {

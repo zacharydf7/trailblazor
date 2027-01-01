@@ -15,8 +15,11 @@ An issue is done when all of these hold:
   `TRAILBLAZOR_BROWSERS=chromium` narrows a local run the same way. `TRAILBLAZOR_EXAMPLES=data-grid,kanban` skips every
   page of the other examples, in the test host and on the docs site, so the classes that check each example
   (`AxeTests`, `ExampleLayoutTests`, `ZoomTests` and the rest) can run for just the examples a change touched; CI runs
-  them all. If five minutes pass with no test finishing, the run
-  stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running. In CI, when a
+  them all. Four browser test classes run at once; end the `dotnet test` command with `-- --max-threads 2` to change
+  that for one run. On a 16-thread computer, running two at once took over a third longer and failed no less often.
+  Don't build in another worktree while many browser tests run, or tests that pass alone can time out. If five minutes
+  pass with no test finishing, the run stops and writes a hang dump and a `TestResults/*_hang.log` that lists the
+  tests still running. In CI, when a
   test step's only failures are browser tests in at most 10 test methods (30 in the jobs that run only weekly or by
   hand, for the other browsers and render modes), `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods
   once more, and the step passes if they all pass.

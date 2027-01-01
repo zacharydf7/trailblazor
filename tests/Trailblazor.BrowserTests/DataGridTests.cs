@@ -600,26 +600,29 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
             ("Large short trails", 3), ("Filtered short trails", 3), ("Five short trails", 5),
             ("Short trails above actions", 3) })
         {
+            await WaitForTheScrollStopAsync(page, grid);
             var layout = await ScrollBox(page, grid).EvaluateAsync<string>("""
                 async (box, rows) => {
                     const grid = box.closest('[data-part=grid]'), holder = grid.parentElement;
                     const head = grid.querySelector('thead').getBoundingClientRect().height;
                     const row = grid.querySelector('tbody tr').getBoundingClientRect().height;
-                    // The grid measures its header after it draws.
-                    for (let frame = 0; frame < 30 && Math.abs(box.getBoundingClientRect().height - head - rows * row)
-                        >= 1; frame++) {
+                    const measure = () => {
+                        holder.scrollTop = holder.scrollHeight;
+                        const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
+                        const { paddingBottom, borderBottomWidth } = getComputedStyle(grid);
+                        const edge = parseFloat(paddingBottom) + parseFloat(borderBottomWidth);
+                        return [Math.abs(box.getBoundingClientRect().height - head - rows * row) < 1,
+                            pager.bottom <= grid.getBoundingClientRect().bottom - edge + 1,
+                            pager.top >= box.getBoundingClientRect().bottom - 1,
+                            holder.scrollHeight > holder.clientHeight,
+                            pager.bottom <= holder.getBoundingClientRect().bottom + 1];
+                    };
+                    // The grid measures its header and its other parts a frame after it's ready.
+                    for (let frame = 0; frame < 30 && measure().includes(false); frame++) {
                         await new Promise(requestAnimationFrame);
                     }
 
-                    holder.scrollTop = holder.scrollHeight;
-                    const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
-                    const { paddingBottom, borderBottomWidth } = getComputedStyle(grid);
-                    const edge = parseFloat(paddingBottom) + parseFloat(borderBottomWidth);
-                    return [Math.abs(box.getBoundingClientRect().height - head - rows * row) < 1,
-                        pager.bottom <= grid.getBoundingClientRect().bottom - edge + 1,
-                        pager.top >= box.getBoundingClientRect().bottom - 1,
-                        holder.scrollHeight > holder.clientHeight,
-                        pager.bottom <= holder.getBoundingClientRect().bottom + 1].join(' ')
+                    return measure().join(' ')
                         + ` (box ${box.getBoundingClientRect().height}, head ${head}, row ${row})`;
                 }
                 """, rows);

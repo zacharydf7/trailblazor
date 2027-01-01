@@ -65,7 +65,7 @@
     // Slow enough for a test to see the loading row. Only the archive holds anything.
     private static async Task<IEnumerable<Place>> LoadAsync(Place place, CancellationToken token)
     {
-        await Task.Delay(300, token);
+        await Task.Delay(1000, token);
         return place.Id == 10 ? [new(11, "2025", null), new(12, "2026", null)] : [];
     }
 

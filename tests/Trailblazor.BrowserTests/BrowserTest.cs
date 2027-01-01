@@ -128,6 +128,23 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         return (page, held);
     }
 
+    // Clicks the trigger and keeps the page busy, so the Tab sent meanwhile waits and can come before the popup's
+    // toggle event. The message, which arrives while the page is busy, keeps the Tab from coming before the click.
+    protected static async Task TabAsItOpensAsync(IPage page, ILocator trigger)
+    {
+        await page.RunAndWaitForConsoleMessageAsync(() => trigger.EvaluateAsync("""
+            trigger => {
+                setTimeout(() => {
+                    trigger.click();
+                    console.log('clicked');
+                    const until = performance.now() + 500;
+                    while (performance.now() < until) { }
+                });
+            }
+            """), new() { Predicate = message => message.Text == "clicked" });
+        await page.Keyboard.PressAsync("Tab");
+    }
+
     // Opens a page with its interactive session held back until the returned source is set, so a test can act before
     // the session's components first render.
     protected Task<(IPage Page, TaskCompletionSource Session)> OpenWithTheSessionHeldAsync(string browser,

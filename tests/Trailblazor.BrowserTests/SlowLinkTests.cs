@@ -228,23 +228,13 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(panel.Locator(":focus")).ToHaveCountAsync(0);
     }
 
-    // The busy page has the Tab waiting as the popup opens, so it can come before the popup's toggle event. The click
-    // leaves focus on the page, as a click on a button does in Safari.
+    // The click leaves focus on the page, as a click on a button does in Safari.
     [Theory, MemberData(nameof(Popups))]
     public async Task Popup_ShouldCloseAndLeaveFocusAlone_WhenTheTabComesAsItOpens(string browser, string label)
     {
         var (page, trigger, panel) = await FindPopupAsync(browser, label);
-        await trigger.EvaluateAsync("""
-            trigger => {
-                setTimeout(() => {
-                    trigger.click();
-                    const until = performance.now() + 500;
-                    while (performance.now() < until) { }
-                });
-            }
-            """);
 
-        await page.Keyboard.PressAsync("Tab");
+        await TabAsItOpensAsync(page, trigger);
         await Expect(panel.Locator("[role=grid], [role=tree]").First).ToBeAttachedAsync();
 
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
