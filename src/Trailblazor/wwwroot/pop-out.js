@@ -300,7 +300,11 @@ const repeatAnnouncements = page => {
         follow.observe(region, { childList: true });
     }
 
-    return () => follow.disconnect();
+    return () => {
+        follow.disconnect();
+        // It can have gone back to the page inside what the window showed.
+        host.remove();
+    };
 };
 
 // What a window says of itself, that its size changed or that it lost the focus, is sent on to the page's window.

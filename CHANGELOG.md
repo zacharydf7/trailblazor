@@ -213,6 +213,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - The PDF viewer's side panel has an "Attachments" tab for a document with attached files, which downloads each one. `ShowAttachments="false"` takes it away. `PdfViewerController` has `GetAttachmentsAsync`, `DownloadAttachmentAsync` and `CopyAttachmentToAsync`. The viewer element has `getProperties()`, `getAttachments()`, `getAttachmentData(id)` and `downloadAttachment(id)`. With a `TelemetryName`, a download from the tab counts as `download_attachment`.
 - In bUnit, `FakePdfViewer` takes the document's `Properties`, `Attachments` and `AttachmentBytes`. `IsFullScreen` says whether the viewer fills the screen, `SimulateLeaveFullScreenAsync` leaves as Escape does, and `FullScreenAvailable` set to false stands in for a browser that can't.
 - On Blazor Server, a PDF with a long outline, from a few hundred entries up, no longer closes the circuit when the side panel opens or `GetOutlineAsync` reads it. The outline used to arrive as one message, over the hub's 32 KB limit.
+- Toasts work and announcements are heard while an element is shown full screen with `requestFullscreen`: `[data-part=toaster]` and `[data-part=announcer]` move inside that element, and back to their place when it leaves full screen. Before, a toast shown then couldn't be clicked and screen readers might not hear it, since browsers make the rest of the page inert. An image, a video or an `iframe` can't hold them, so show an element around it full screen instead.
 
 #### 2027-01-04
 

@@ -42,6 +42,7 @@ import './composing.js';
 import './digits.js';
 import './dotnet-call.js';
 import './focus-scope.js';
+import './full-screen.js';
 import { letGoOfOldHandles } from './handles.js';
 import './grip-drag.js';
 import './held-key.js';

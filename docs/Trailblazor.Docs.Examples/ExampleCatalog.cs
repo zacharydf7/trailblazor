@@ -26559,6 +26559,10 @@ public static class ExampleCatalog
                     + "keeps the time it has left as it moves, and F8 and Escape work in that window.\n\nThe timers "
                     + "pause while the window the toasts show in is hidden, not while the page is. While a modal "
                     + "dialog is open, toasts show in that dialog and go with it from window to window."),
+                new("While an element is shown full screen with the browser's `requestFullscreen`, the toasts show "
+                    + "inside it and work there, since browsers make the rest of the page inert. An image, a video or "
+                    + "an `iframe` can't hold them, so while one of those is full screen, toasts may be hidden behind "
+                    + "it or not take clicks. Call `requestFullscreen` on an element around it instead."),
                 new("Only a finger swipes a toast, to the left or the right; a mouse or pen drag doesn't move it. A "
                     + "slide up or down scrolls the page, and a finger on an input, a text area or something it "
                     + "drags in `Content`, such as a slider, works that instead of moving the toast. A drag surface "

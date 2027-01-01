@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using Trailblazor.Testing.Playwright;
@@ -356,6 +357,126 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         await toast.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
         await Expect(toast).ToHaveCountAsync(0);
         await Expect(dialog).ToBeVisibleAsync();
+    }
+
+    // A click that can't reach its button fails, as one on a toast outside what fills the screen would.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toasts_ShouldBeUsableAndAnnounced_WhenAnElementFillsTheScreen(string browser)
+    {
+        var page = await OpenForFullScreenAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Upload" }).ClickAsync();
+        await Expect(Toast(page, "Uploading")).ToBeVisibleAsync();
+
+        await FillTheScreenAsync(page, ".tb-stack");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+
+        await Expect(page.Locator(":fullscreen [data-part=announcer] [role=status]")).ToContainTextAsync("Saved");
+        await DismissAsync(page, "Saved");
+        await page.EvaluateAsync("() => document.exitFullscreen()");
+        await Expect(page.Locator(".tb-stack").Locator("[data-part=toaster], [data-part=announcer]"))
+            .ToHaveCountAsync(0);
+        await DismissAsync(page, "Uploading");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toaster_ShouldKeepTheFocus_WhenFullScreenEnds(string browser)
+    {
+        var page = await OpenForFullScreenAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Upload" }).ClickAsync();
+        await FillTheScreenAsync(page, ".tb-stack");
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
+        await save.FocusAsync();
+        await page.Keyboard.PressAsync("F8");
+        var dismiss = Toast(page, "Uploading").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        await Expect(dismiss).ToBeFocusedAsync();
+
+        await page.EvaluateAsync("() => document.exitFullscreen()");
+
+        await Expect(page.Locator(".tb-stack [data-part=toaster]")).ToHaveCountAsync(0);
+        await Expect(dismiss).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(save).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toasts_ShouldComeBackToThePage_WhenTheElementThatFillsTheScreenIsRemoved(string browser)
+    {
+        var page = await OpenForFullScreenAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Upload" }).ClickAsync();
+        await page.Locator(".tb-stack").EvaluateAsync("stack => stack.after(document.createElement('article'))");
+        await FillTheScreenAsync(page, "article");
+        await Expect(page.Locator(":fullscreen [data-part=toaster]")).ToHaveCountAsync(1);
+        var errors = new ConcurrentQueue<string>();
+        page.Console += (_, message) =>
+        {
+            if (message.Type == "error")
+            {
+                errors.Enqueue(message.Text);
+            }
+        };
+
+        // The toaster is off the page, with the element, when it's told of the toast that just came.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true, IncludeHidden = true })
+            .EvaluateAsync("""
+                button => {
+                    const screen = document.fullscreenElement;
+                    new MutationObserver(() => screen.remove()).observe(screen, { childList: true, subtree: true });
+                    button.click();
+                }
+                """);
+
+        await DismissAsync(page, "Saved");
+        await DismissAsync(page, "Uploading");
+        Assert.Empty(errors);
+        await Expect(page.Locator("[data-part=announcer]")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public Task Toast_ShouldBeUsable_WhenAnElementInAModalDialogFillsTheScreen(string browser) =>
+        ExpectUsableToastAsync(browser, "Dialog");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public Task Toast_ShouldBeUsable_WhenAnElementInANonModalDialogFillsTheScreen(string browser) =>
+        ExpectUsableToastAsync(browser, "Panel");
+
+    private async Task ExpectUsableToastAsync(string browser, string dialogButton)
+    {
+        var page = await OpenForFullScreenAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = dialogButton }).ClickAsync();
+        await FillTheScreenAsync(page, "dialog [data-part=body]");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Copy" }).ClickAsync();
+
+        await Expect(page.Locator(":fullscreen [data-part=announcer] [role=status]")).ToHaveTextAsync("Copied");
+        await DismissAsync(page, "Copied");
+    }
+
+    private Task<IPage> OpenForFullScreenAsync(string browser)
+    {
+        Assert.SkipWhen(Popped && browser != "firefox",
+            "Headless Chromium and WebKit refuse full screen in a window that a page opened.");
+        return OpenAsync(browser, "/toasts");
+    }
+
+    private static async Task DismissAsync(IPage page, string toast)
+    {
+        await Toast(page, toast).GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await Expect(Toast(page, toast)).ToHaveCountAsync(0);
+    }
+
+    // From a click, since a browser fills the screen only just after the user acts.
+    private static async Task FillTheScreenAsync(IPage page, string selector)
+    {
+        await page.Locator(selector).EvaluateAsync("""
+            element => {
+                const fill = document.createElement('button');
+                fill.textContent = 'Fill the screen';
+                fill.onclick = () => element.requestFullscreen();
+                element.append(fill);
+            }
+            """);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fill the screen" }).ClickAsync();
+        await page.WaitForFunctionAsync("() => document.fullscreenElement");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

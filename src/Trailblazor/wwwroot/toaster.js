@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { putIn, screenHolder } from './full-screen.js';
 import { currentPage, onPagesChange } from './pages.js';
 import { keepHandle } from './handles.js';
 import { pressForSwipe, watchDragOut } from './swipe.js';
@@ -124,43 +125,48 @@ export function attachToaster(toaster, events) {
     updatePause();
 
     const show = () => {
-        if (toaster.querySelector('[data-part="toast"]') && !toaster.matches(':popover-open')) {
+        // It's off the page between the removal of an element that filled the screen and the event that says so.
+        if (toaster.isConnected && toaster.querySelector('[data-part="toast"]') && !toaster.matches(':popover-open')) {
             toaster.showPopover();
         }
     };
-    // The app's toaster follows the user into a dock panel's window and back; a modal dialog's toaster stays put.
+    // The app's toaster follows the user into a dock panel's window and back, while a modal dialog's stays in its
+    // dialog. Both go inside an element that fills the screen.
     const home = document.createComment('');
+    const inDialog = toaster.closest('dialog') !== null;
     const follow = () => {
-        const page = currentPage();
-        if (page === toaster.ownerDocument || toaster.closest('dialog')) {
+        const page = inDialog ? toaster.ownerDocument : currentPage();
+        // What a toast holds can fill the screen itself.
+        if (toaster.contains(page.fullscreenElement)) {
             return;
         }
 
-        // A move to another window may fire no focusout or pointerleave, so forget the focus and pointer noted here.
-        const active = toaster.ownerDocument.activeElement;
-        if (toaster.contains(active)) {
-            active.blur();
+        const rest = inDialog || page === document ? null : page.body;
+        const holder = screenHolder(page, rest ?? (home.isConnected ? home : toaster)) ?? rest;
+        if (holder ? toaster.parentNode === holder : !home.isConnected) {
+            return;
         }
 
+        // A move may fire no focusout or pointerleave, so forget the focus and pointer noted here.
+        const active = toaster.ownerDocument.activeElement;
+        const held = toaster.contains(active) ? active : null;
+        const sameWindow = page === toaster.ownerDocument;
+        held?.blur();
         pointerOn = false;
         focusOn = false;
-        returnFocus = null;
+        returnFocus = sameWindow ? returnFocus : null;
         focused = null;
-        if (page === document) {
-            home.replaceWith(toaster);
-        } else {
-            if (!home.isConnected) {
-                toaster.before(home);
-            }
-
-            page.body.append(toaster);
+        putIn(holder, toaster, home);
+        // A popover closes as it leaves its place, and whether its page is hidden can differ too.
+        show();
+        if (sameWindow) {
+            held?.focus();
         }
 
-        // A popover closes as it leaves its document, and whether its page is hidden can differ too.
-        show();
         updatePause();
     };
     const unfollow = onPagesChange(follow);
+    document.addEventListener('fullscreenchange', follow);
     // Marks that F8 and the pause on hover or focus work, which tests wait for.
     toaster.dataset.ready = '';
 
@@ -202,6 +208,7 @@ export function attachToaster(toaster, events) {
             toaster.removeEventListener('pointerenter', onPointerEnter);
             toaster.removeEventListener('pointerleave', onPointerLeave);
             document.removeEventListener('visibilitychange', updatePause);
+            document.removeEventListener('fullscreenchange', follow);
             unfollow();
             home.remove();
             if (toaster.matches(':popover-open')) {

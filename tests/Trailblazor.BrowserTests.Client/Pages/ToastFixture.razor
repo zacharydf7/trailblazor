@@ -13,6 +13,9 @@
     </TbButton>
     <TbButton OnClick="ShowTwoQuick">Show a pair</TbButton>
     <TbButton OnClick='() => Dialogs.ShowAsync<ToastingDialog, bool>("Toasting")'>Dialog</TbButton>
+    <TbButton OnClick='() => Dialogs.ShowAsync<ToastingDialog, bool>("Toasting", options: new() { Modal = false })'>
+        Panel
+    </TbButton>
     <TbButton OnClick="Restore">Restore</TbButton>
     <TbButton OnClick="Upload">Upload</TbButton>
     <TbButton OnClick="SaveTwice">Save twice</TbButton>

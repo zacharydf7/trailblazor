@@ -54,6 +54,13 @@
             follows the window that has the focus. A modal still takes the messages then, and they are said in it only;
             since a modal is always in the window the user is working in, a screen reader hears them there.
         </TbText>
+        <TbText>
+            While an element is shown full screen with the browser's <code>requestFullscreen</code>, browsers hide the
+            rest of the page from screen readers, so the live regions move inside that element until it leaves full
+            screen. An image, a video or an <code>iframe</code> can't hold them, so screen readers may miss what is
+            announced while one of those is full screen. Call <code>requestFullscreen</code> on an element around it
+            instead.
+        </TbText>
         <CodeBlock Label="Announcing" Code="@Announce" />
 
         <DocsHeading Id="clearing" Text="Clear old announcements" Class="docs-section" />

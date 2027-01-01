@@ -1589,6 +1589,36 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Page_ShouldKeepOneAnnouncer_WhenAPanelThatFillsItsWindowsScreenReturns(string browser)
+    {
+        Assert.SkipWhen(browser != "firefox",
+            "Headless Chromium and WebKit refuse full screen in a window that a page opened.");
+        var (page, window) = await OpenToolsInAWindowAsync(browser);
+        await Expect(page.Locator("[data-part=announcer]")).ToHaveCountAsync(1);
+        await window.Locator("[data-part=panel][data-popped]").EvaluateAsync(
+            "panel => panel.addEventListener('click', () => panel.requestFullscreen(), { once: true })");
+        await window.GetByRole(AriaRole.Button, new() { Name = "Show a toast" }).ClickAsync();
+        // The window's copy of the announcer goes inside the panel, which then leaves the window.
+        await Expect(window.Locator(":fullscreen > [data-part=announcer]")).ToHaveCountAsync(1);
+        // The end of full screen can take the copy away too, unless the window is gone before it's told.
+        await page.EvaluateAsync("""
+            () => {
+                window.mostAnnouncers = 0;
+                new MutationObserver(() => {
+                    const count = document.querySelectorAll('[data-part=announcer]').length;
+                    window.mostAnnouncers = Math.max(window.mostAnnouncers, count);
+                }).observe(document.body, { childList: true, subtree: true });
+            }
+            """);
+
+        await window.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await page.Tb().Dock("Bench").ReturnAsync("Tools");
+
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Show a toast" })).ToBeVisibleAsync();
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.mostAnnouncers"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toast_ShouldGoWhereTheUserWorks_WhenAPressAKeyOrTheFocusIsInAnotherWindow(string browser)
     {
         var (page, window) = await OpenToolsInAWindowAsync(browser);
