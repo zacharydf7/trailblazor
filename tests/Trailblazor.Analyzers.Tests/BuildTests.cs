@@ -61,6 +61,8 @@ public partial class BuildTests
             Assert.Contains("analyzers/dotnet/cs/Trailblazor.Analyzers.dll", entries);
             Assert.Contains("buildTransitive/Trailblazor.targets", entries);
             Assert.Contains("staticwebassets/tokens/tokens.json", entries);
+            // Loose copies of the assets, which an app would serve as its own files.
+            Assert.DoesNotContain(entries, entry => entry.StartsWith("content", StringComparison.Ordinal));
         }
         finally
         {

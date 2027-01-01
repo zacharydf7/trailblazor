@@ -6,9 +6,9 @@ set -euo pipefail
 
 # Budgets in bytes.
 trailblazor_wasm_budget=1752000
-css_gzip_budget=86500
-component_css_gzip_budget=32000
-js_gzip_budget=389000
+css_gzip_budget=48300
+component_css_gzip_budget=17900
+js_gzip_budget=199000
 
 # The components that link a stylesheet of their own, which only the pages that show one of them load.
 components=(chart data-grid dock-manager rich-text-editor scheduler tabs)
@@ -16,7 +16,9 @@ components=(chart data-grid dock-manager rich-text-editor scheduler tabs)
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/trailblazor-sizes"
 rm -rf "$out"
-dotnet publish "$root/tests/Trailblazor.TrimmedApp" --configuration Release --output "$out" --nologo --verbosity quiet
+# Minified, as the packages are.
+dotnet publish "$root/tests/Trailblazor.TrimmedApp" --configuration Release --output "$out" --nologo --verbosity quiet \
+    -p:MinifyStaticAssets=true
 www="$out/wwwroot"
 
 # Published files carry a fingerprint, as in Trailblazor.abc123defg.wasm.

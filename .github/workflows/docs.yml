@@ -12,6 +12,10 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# The site serves the library's stylesheets and scripts minified, as the packages ship them.
+env:
+  MinifyStaticAssets: true
+
 jobs:
   # CI can finish out of order and a queued run can replace another, so any run publishes the tip once its CI passed.
   check:

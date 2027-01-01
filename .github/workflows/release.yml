@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+# The packages ship the library's stylesheets and scripts minified.
+env:
+  MinifyStaticAssets: true
+
 jobs:
   pack:
     runs-on: ubuntu-24.04
@@ -49,6 +53,13 @@ jobs:
           for project in src/*/*.csproj tools/Trailblazor.Icons.Generator/*.csproj; do
           dotnet pack "$project" --configuration Release --no-build --output packages;
           done
+      - name: Check that the library's scripts are minified
+        run: |
+          script=$(unzip -p packages/Trailblazor.[0-9]*.nupkg staticwebassets/menu.js)
+          if grep -q '^// ' <<< "$script"; then
+            echo "::error::The scripts in the Trailblazor package aren't minified."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: packages

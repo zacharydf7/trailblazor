@@ -998,7 +998,8 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         var css = await client.GetStringAsync("_content/Trailblazor/trailblazor.css",
             TestContext.Current.CancellationToken);
 
-        var declared = Regex.Matches(css, "data-tb-palette=\"([a-z]+)\"").Select(match => match.Groups[1].Value);
+        // Minifying drops the quotes.
+        var declared = Regex.Matches(css, "data-tb-palette=\"?([a-z]+)").Select(match => match.Groups[1].Value);
         Assert.Equal(declared.Distinct().Order(), Palettes.Order());
     }
 

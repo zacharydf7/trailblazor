@@ -18,6 +18,10 @@ concurrency:
 permissions:
   contents: read
 
+# The library's stylesheets and scripts are tested minified, as the packages ship them.
+env:
+  MinifyStaticAssets: true
+
 jobs:
   build:
     # Pinned, since the browsers' fonts and WebKit's build come from the release, and CONTRIBUTING says which to use

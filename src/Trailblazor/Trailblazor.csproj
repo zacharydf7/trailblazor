@@ -56,6 +56,45 @@
     </ItemGroup>
   </Target>
 
+  <PropertyGroup>
+    <_MinifyTool>$(MSBuildThisFileDirectory)../../tools/minify</_MinifyTool>
+  </PropertyGroup>
+
+  <Target Name="InstallMinifier" Inputs="$(_MinifyTool)/package-lock.json"
+          Outputs="$(_MinifyTool)/node_modules/.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(_MinifyTool)" />
+  </Target>
+
+  <!-- With MinifyStaticAssets, which CI, the docs site and the release set, minified copies of wwwroot's stylesheets and
+       scripts are served and packed in their place. Any other build uses the sources as written, so it needs no
+       Node. -->
+  <Target Name="MinifyStaticAssets" BeforeTargets="ResolveProjectStaticWebAssets"
+          DependsOnTargets="BundleStylesheets;InstallMinifier"
+          Condition="'$(MinifyStaticAssets)' == 'true' and '$(NoBuild)' != 'true'">
+    <PropertyGroup>
+      <!-- Forward slashes, since Linux reads a backslash as part of the folder's name. -->
+      <_MinifiedFolder>$(IntermediateOutputPath.Replace('\', '/'))minified</_MinifiedFolder>
+    </PropertyGroup>
+    <Exec Command="node &quot;$(_MinifyTool)/minify.mjs&quot; wwwroot &quot;$(_MinifiedFolder)&quot;" />
+    <ItemGroup>
+      <_MinifiedAsset Include="$(_MinifiedFolder)/*" />
+      <Content Remove="@(_MinifiedAsset->'wwwroot\%(Filename)%(Extension)')" />
+      <!-- Without ContentRoot, the SDK lists the JS initializer twice and the build fails. -->
+      <Content Include="@(_MinifiedAsset)" Link="wwwroot\%(_MinifiedAsset.Filename)%(_MinifiedAsset.Extension)"
+               ContentRoot="$(MSBuildProjectDirectory)/$(_MinifiedFolder)/" />
+      <FileWrites Include="@(_MinifiedAsset)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- A pack without a build takes the assets from the last build's list, which names the minified copies. Left in
+       Content, the sources would be packed beside them as loose content files. -->
+  <Target Name="LeaveSourcesOutOfPack" AfterTargets="LoadStaticWebAssetsBuildManifest"
+          Condition="'$(NoBuild)' == 'true'">
+    <ItemGroup>
+      <Content Remove="wwwroot/**" />
+    </ItemGroup>
+  </Target>
+
   <!-- The tool that writes the design tokens as DTCG JSON is built first, and isn't a dependency of the package. -->
   <ItemGroup>
     <ProjectReference Include="..\..\tools\Trailblazor.Tokens\Trailblazor.Tokens.csproj" ReferenceOutputAssembly="false"

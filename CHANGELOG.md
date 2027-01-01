@@ -194,6 +194,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 
 ### Markup and behavior
 
+#### 2027-01-05
+
+- The `Trailblazor` package's stylesheets and scripts are minified, so they download at about half the size: gzipped, `trailblazor.css` goes from about 83 KB to 46 KB, and all the scripts together from about 389 KB to 189 KB. A test or tool that reads a file's text finds it without comments, most line breaks or the quotes in selectors such as `[data-tb-palette="cobalt"]`, and with shorter names inside the scripts.
+
 #### 2027-01-04
 
 - In Playwright, when `page.Tb().ReadyAsync(locator)` times out on an element that never gets `data-ready`, such as a data grid's table, the error now names the elements inside and around it that have it.

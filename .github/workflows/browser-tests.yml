@@ -40,6 +40,7 @@ jobs:
     runs-on: ${{ inputs.os }}
     timeout-minutes: 90
     env:
+      MinifyStaticAssets: true # As in CI.
       TRAILBLAZOR_BROWSERS: ${{ inputs.browser }}
       TRAILBLAZOR_RENDER_MODE: ${{ inputs.mode != 'server' && inputs.mode || '' }}
       TRAILBLAZOR_POPPED: ${{ inputs.popped && '1' || '' }}

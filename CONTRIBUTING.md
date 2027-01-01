@@ -444,12 +444,25 @@ installed beside the .NET 10 one, set `version` in `global.json` to `11.0.100` w
 .NET 11, so with `--project tests/Trailblazor.BrowserTests` it runs the browser tests there. Of those, CI runs only
 `StaticFormChecksTests`, for the checks Blazor's script makes on .NET 11 alone.
 
+## Minified stylesheets and scripts
+
+The `Trailblazor` package ships its stylesheets and scripts minified. The CI, Browser tests, Docs and Release workflows
+set `MinifyStaticAssets` to `true`, and the build then serves and packs the copies `tools/minify` writes with esbuild, so
+CI's tests run what ships. Any other build uses `src/Trailblazor/wwwroot` as written and needs no Node. To build the
+minified copies locally, for a failure that only CI shows, install Node and add the property:
+`dotnet build -p:MinifyStaticAssets=true`. The next build without it goes back to the sources.
+
+A test that reads a served file's text has to accept both forms: minifying drops comments, most line breaks and an
+attribute selector's quotes, and shortens the names inside a script. The copies come without source maps, since every
+app would publish the maps too, and a PWA would store them for offline use.
+
 ## Download size budgets
 
-CI's `sizes` job runs `tests/Trailblazor.TrimmedApp/check-sizes.sh`. It publishes the trimmed test app in Release and
-measures what Trailblazor adds to its download: `Trailblazor.wasm` after trimming, and the gzipped stylesheets and
-scripts. The sizes go in the run's summary, and any over its budget fails the run. Run `bash
-tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally.
+CI's `sizes` job runs `tests/Trailblazor.TrimmedApp/check-sizes.sh`. It publishes the trimmed test app in Release, with
+the stylesheets and scripts minified, and measures what Trailblazor adds to its download: `Trailblazor.wasm` after
+trimming, and the gzipped stylesheets and scripts. The sizes go in the run's summary, and any over its budget fails the
+run. Run `bash tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally, with Node
+installed.
 
 The stylesheet budget is for `trailblazor.css`, which every page loads. The data grid, charts, dock manager, rich text
 editor, scheduler and tabs keep their styles in stylesheets of their own, such as `data-grid.css`, which each links
@@ -457,17 +470,8 @@ through `StylesheetLink` as it renders, so only the pages that show one load it.
 budgets them together. `trailblazor.bundle.css`, which the build writes from `trailblazor.css` and those files for apps
 that set `BundleStyles`, repeats them and isn't counted.
 
-When the stylesheet was split (#799), `trailblazor.css` came to about 67,900 bytes gzipped and the five together to about
-22,800, where the one stylesheet had been about 85,600. The rich text editor's page view and print styles (#869) added
-about 440 bytes, taking the five from about 23,900 to about 24,300 and their budget from 24,000 to 25,500. Moving the
-scheduler's styles to `scheduler.css` (#1005) took `trailblazor.css` from about 76,800 to about 73,200 and its budget from
-80,300 to 76,900, and the components' own stylesheets together from about 24,400 to about 29,000 and their budget from
-25,500 to 30,500. Small additions to several of them, most lately the data grid's cut text (#1217), took them to about
-30,500 and their budget to 32,000. Small additions across many components, most lately the busy button and calendar
-layouts (#1204, #1205), took `trailblazor.css` to about 78,000 and its budget to 82,000. The wrapped rail labels and
-the space kept clear of floating buttons (#1243), more component tokens (#1244) and the styles for a device that asks for
-more contrast (#1249) took it to about 82,400 and its budget to 86,500. A Windows checkout with CRLF line endings
-measures about 400 bytes more for it than CI does.
+Minifying took `trailblazor.css` from 83,501 bytes gzipped to 46,036, the components' own stylesheets together from
+31,632 to 17,042, and the scripts from 388,852 to 189,092. Their budgets went to 48,300, 17,900 and 199,000.
 
 A component whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its
 own the same way:
@@ -494,22 +498,16 @@ budget of 1,527,300, and the budget went to 1,540,000. The form's `ShowErrorsAsy
 attributes (#1034) and the rest of the changes from the rc.2 port report (#1065) took it from 1,529,109 to 1,543,957,
 and the budget to 1,559,400. Checking a form's fields as the user leaves them (#1048), `TbButton.AvailableAt` (#1050),
 toolbar toggles (#1051), the dialog changes (#1052) and error tooltips (#1053) took it to 1,561,365, and the budget to
-1,577,000. The warning about misspelled tokens (#1063), whose list of token names is about 2,100 bytes gzipped, took the
-gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget went to 354,000. The changes since,
-most lately the failed-load states (#1150), the query builder's read-only and missing-field states (#1151) and the
-stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the budget to 1,603,000. The property
-grid's checks and its editors for more types (#1181), with smaller changes beside them, took it from 1,599,765 to
-1,654,037 bytes, since an app with a property grid now keeps `TbDurationField` too, and the budget to 1,671,000. About a
-dozen features after it, such as pagination's page sizes (#1182), a card's `OnClick` (#1183) and the date pickers'
-presets (#1194), took it to 1,671,445 bytes, and the budget to 1,688,000. Waiting for .NET 11's async data annotations in
-forms (#1113) and in the property and data grids (#1232) took it from 1,679,125 to 1,711,381 bytes, since every check on
-the way to a save is async now, and the budget to 1,728,000. Checking static forms in the browser on .NET 11 (#1234),
-menus on the scheduler's empty slots (#1239), working on when a script can't load (#1240) and reading digits of any
-script (#1242) took it to 1,734,421 bytes, and the budget to 1,752,000. Small additions to many scripts, most lately the
-mention search's wait and messages (#1177), took the gzipped scripts to about 354,200 bytes, and their budget to
-372,000. The changes since, most lately letting go of the old circuit's scripts when Blazor resumes a page (#1233), took
-them to about 370,000 bytes, and the budget to 389,000. A Windows checkout measures about 2,300 bytes more for the
-scripts than CI does.
+1,577,000. The changes since, most lately the failed-load states (#1150), the query builder's read-only and
+missing-field states (#1151) and the stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the
+budget to 1,603,000. The property grid's checks and its editors for more types (#1181), with smaller changes beside
+them, took it from 1,599,765 to 1,654,037 bytes, since an app with a property grid now keeps `TbDurationField` too, and
+the budget to 1,671,000. About a dozen features after it, such as pagination's page sizes (#1182), a card's `OnClick`
+(#1183) and the date pickers' presets (#1194), took it to 1,671,445 bytes, and the budget to 1,688,000. Waiting for .NET
+11's async data annotations in forms (#1113) and in the property and data grids (#1232) took it from 1,679,125 to
+1,711,381 bytes, since every check on the way to a save is async now, and the budget to 1,728,000. Checking static forms
+in the browser on .NET 11 (#1234), menus on the scheduler's empty slots (#1239), working on when a script can't load
+(#1240) and reading digits of any script (#1242) took it to 1,734,421 bytes, and the budget to 1,752,000.
 
 ## Scrolling a large grid
 
