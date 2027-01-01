@@ -701,7 +701,7 @@
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
-    inline-size: 11rem;
+    inline-size: 15rem;
     min-inline-size: 8rem;
     max-inline-size: 50%;
     overflow: hidden;
@@ -795,6 +795,53 @@
   .tb-pdf-attachment__description {
     color: var(--tb-color-text-muted, inherit);
     font-size: 0.875em;
+  }
+
+  .tb-pdf-result {
+    display: block;
+    inline-size: 100%;
+    padding: 8px;
+    border: 0;
+    border-block-end: 1px solid var(--tb-border-subtle, transparent);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875em;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .tb-pdf-result:hover {
+    background: var(--tb-color-hover, transparent);
+  }
+
+  /* A border, since forced colors drop shadows. */
+  .tb-pdf-result[aria-current] {
+    padding-inline-start: 5px;
+    border-inline-start: 3px solid var(--tb-color-primary, Highlight);
+  }
+
+  .tb-pdf-result:focus-visible {
+    outline: var(--tb-focus-ring-width, 2px) solid var(--tb-focus-ring-color, CanvasText);
+    outline-offset: -2px;
+  }
+
+  .tb-pdf-result__page {
+    display: block;
+    color: var(--tb-color-text-muted, inherit);
+  }
+
+  .tb-pdf-result__text {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .tb-pdf-result mark {
+    background: var(--tb-pdf-match-color, light-dark(rgb(255 204 0 / 0.45), rgb(255 204 0 / 0.3)));
+    color: inherit;
   }
 
   .tb-pdf-toolbar {

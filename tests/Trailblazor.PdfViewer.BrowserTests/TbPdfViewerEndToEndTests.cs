@@ -412,6 +412,34 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await ExpectToolbarPageAsync(3, 3);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelResults_ShouldListTheMatchesAndFollowTheCurrentOne_WhenASearchFindsMany(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/tagged-pages.pdf");
+        await _page.Tb().Button("Find in document").ClickAsync();
+        await _page.GetByRole(AriaRole.Searchbox, new() { Name = "Find in document" }).FillAsync("guide");
+        await Expect(_page.Locator("[data-part=search-count]")).ToHaveTextAsync("1 of 12");
+
+        await _page.Tb().Button("Results").ClickAsync();
+
+        var current = _page.Locator("[data-part=search-match][aria-current=true]");
+        await Expect(current).ToHaveTextAsync("Page 1 of 12 Section 1 Page 1 of the guide.");
+        await Expect(current.Locator("mark")).ToHaveTextAsync("guide");
+
+        // Stepping back from the first match goes to the last, and the list follows.
+        await _page.Tb().Button("Previous match").ClickAsync();
+        await Expect(current).ToContainTextAsync("Page 12 of the guide.");
+        await Expect(current).ToBeInViewportAsync();
+
+        // A match chosen in the list shows on its page.
+        var other = _page.Locator("[data-part=search-match]").Filter(new() { HasText = "Page 10 of the guide." });
+        await other.ClickAsync();
+        await Expect(_page.Locator("[data-part=search-count]")).ToHaveTextAsync("10 of 12");
+        await Expect(other).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(_viewer.Page(10).Locator("[data-match-index]")).ToBeInViewportAsync();
+    }
+
     /// <summary>The outline takes more than a Blazor Server hub's message size limit, which closes the circuit.
     /// </summary>
     [Theory, ClassData(typeof(AllBrowsers))]

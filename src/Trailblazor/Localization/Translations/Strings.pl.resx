@@ -1424,6 +1424,9 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Załączniki</value>
   </data>
+  <data name="PdfViewer.Results" xml:space="preserve">
+    <value>Wyniki</value>
+  </data>
   <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
     <value>Pobierz {0}</value>
   </data>

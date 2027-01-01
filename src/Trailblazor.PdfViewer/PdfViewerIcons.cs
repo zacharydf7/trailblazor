@@ -42,6 +42,10 @@ internal static class PdfViewerIcons
     public static Icon WholeWord { get; } = new($"<path {Lines} d=\"M10 8v6M10 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M14 "
         + "5v9M14 11.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0M3 17v2.5h18V17\" />");
 
+    // Three lines, each with a dot before it.
+    public static Icon Results { get; } = new($"<path {Lines} d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 "
+        + "18h.01\" />");
+
     public static Icon Close { get; } = new($"<path {Lines} d=\"M6 6l12 12M18 6 6 18\" />");
 
     // A box's four corners, which open outward, and inward to leave full screen.

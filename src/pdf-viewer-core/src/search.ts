@@ -51,6 +51,18 @@ export interface PageMatch {
   parts: readonly MatchPart[];
 }
 
+/** A match as a list of results shows it, with the page's text around it on one line. */
+export interface SearchMatchText {
+  /** The match's position among all of them, counting from 1. */
+  index: number;
+  page: number;
+  /** The text before the match. It starts with "…" where it leaves out more. */
+  before: string;
+  text: string;
+  /** The text after the match. It ends with "…" where it leaves out more. */
+  after: string;
+}
+
 /**
  * A page's text, ready to search: its runs joined, with a line break after each run that ends a line, and normalized
  * so that a ligature such as "ﬁ" matches "fi". Normalizing can change a run's length, so offsets are mapped back.
@@ -168,6 +180,40 @@ function partsOf(page: SearchableText, start: number, end: number): MatchPart[] 
   return parts;
 }
 
+/**
+ * The most characters a list of results shows before and after a match. Fewer come before it, so the match appears
+ * early in the text.
+ */
+const textBeforeMatch = 30;
+const textAfterMatch = 70;
+const cutCharacter = /^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g;
+
+/** A match's own text and the whole words around it, with line breaks as spaces. */
+export function textAround(page: SearchableText, parts: readonly MatchPart[])
+  : Pick<SearchMatchText, "before" | "text" | "after"> {
+  const first = parts[0]!;
+  const last = parts.at(-1)!;
+  const start = offsetInPage(page, first.run, first.start);
+  const end = offsetInPage(page, last.run, last.end);
+  const from = Math.max(0, start - textBeforeMatch);
+  const to = Math.min(page.text.length, end + textAfterMatch);
+  const oneLine = (text: string) => text.replace(cutCharacter, "").replace(/\s+/gu, " ");
+  const before = oneLine(page.text.slice(from, start));
+  const after = oneLine(page.text.slice(end, to));
+  return {
+    // A language written without spaces has no whole words to keep to.
+    before: from === 0 ? before.trimStart() : `…${before.replace(/^\S* (?=\S)/u, "")}`,
+    text: oneLine(page.text.slice(start, end)),
+    after: to === page.text.length ? after.trimEnd() : `${after.replace(/(?<=\S) \S*$/u, "")}…`,
+  };
+}
+
+/** Where an offset in a run's own text is in the page's. */
+function offsetInPage({ runStarts, offsetMaps }: SearchableText, run: number, offset: number): number {
+  const offsets = offsetMaps.get(run);
+  return runStarts[run]! + (offsets === undefined ? offset : offsets.findIndex((original) => original >= offset));
+}
+
 /** The end of a character in a run's own text, so a match that ends partway through a ligature covers all of it. */
 function originalEnd(offsets: Int32Array, end: number): number {
   const last = offsets[end - 1]!;
@@ -265,6 +311,13 @@ export class DocumentSearch {
     const total = this.matches.length;
     if (total > 0) {
       this.#current = (this.#current + by + total) % total;
+    }
+  }
+
+  /** Makes the match at position `index`, counting from 1, the current one, if there is such a match. */
+  goTo(index: number): void {
+    if (this.matches[index - 1] !== undefined) {
+      this.#current = index - 1;
     }
   }
 

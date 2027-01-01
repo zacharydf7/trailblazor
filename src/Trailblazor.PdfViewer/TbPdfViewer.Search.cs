@@ -1,5 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 
 namespace Trailblazor.PdfViewer;
 
@@ -16,6 +18,48 @@ public partial class TbPdfViewer
     // Null until the first parameters, so a bar that starts open doesn't take focus.
     private bool? _searchShown;
     private bool _focusSearch;
+
+    // The side panel's tabs, by key.
+    private const string PagesTab = "pages";
+    private const string OutlineTab = "outline";
+    private const string AttachmentsTab = "attachments";
+    private const string ResultsTab = "results";
+    private string _sideTab = PagesTab;
+    private TbVirtualList<PdfSearchMatch>? _matchList;
+    // What the list of results shows: another search, query or count makes it a new list.
+    private (int Search, string Query, int Total) _listedMatches;
+
+    // The tab the user has open stays while they type another search, which ends the one before.
+    private bool ResultsTabShows => ShowSearchResults
+        && (ActiveController.SearchResult is not null || (ShowSearch && SearchOpen && _sideTab == ResultsTab));
+
+    // A tab that's gone leaves the pages showing, until it's back.
+    private string SideTab => (_sideTab == ResultsTab && !ResultsTabShows)
+        || (_sideTab == AttachmentsTab && !AttachmentsTabShows) ? PagesTab : _sideTab;
+
+    private bool ResultsShow => SidePanelShows && SideTab == ResultsTab;
+
+    private async Task ToggleResultsAsync(MouseEventArgs click)
+    {
+        var open = !ResultsShow;
+        if (open)
+        {
+            Telemetry.Clicked(TelemetryName, click, "search_results");
+            _sideTab = ResultsTab;
+        }
+        if (SidePanelOpen != open)
+        {
+            SidePanelOpen = open;
+            await SidePanelOpenChanged.InvokeAsync(open);
+        }
+    }
+
+    private async ValueTask<ItemsProviderResult<PdfSearchMatch>> ReadMatchesAsync(ItemsProviderRequest request)
+    {
+        var matches = await ActiveController.GetSearchMatchesAsync(request.StartIndex + 1, request.Count,
+            request.CancellationToken);
+        return new(matches, ActiveController.SearchResult?.Total ?? 0);
+    }
 
     private bool CanSearch => ActiveController.IsDocumentOpen && !string.IsNullOrWhiteSpace(_searchText);
 

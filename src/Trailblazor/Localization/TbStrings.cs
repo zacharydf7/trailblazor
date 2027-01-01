@@ -1254,7 +1254,8 @@ public static class TbStrings
     /// match's position and {1} the number of matches.</summary>
     public const string PdfViewerSearchResult = "PdfViewer.SearchResult";
 
-    /// <summary>"No matches": announces a PDF viewer's search that found nothing, and shows it in the find bar.</summary>
+    /// <summary>"No matches": announces a PDF viewer's search that found nothing, and shows it in the find bar and the
+    /// side panel's Results tab.</summary>
     public const string PdfViewerNoMatches = "PdfViewer.NoMatches";
 
     /// <summary>"Find in document": names a PDF viewer's button that opens its find bar, the bar and its field.</summary>
@@ -1403,6 +1404,10 @@ public static class TbStrings
 
     /// <summary>"Attachments": names the PDF viewer's side panel tab with the files attached to the document.</summary>
     public const string PdfViewerAttachments = "PdfViewer.Attachments";
+
+    /// <summary>"Results": names the PDF viewer's side panel tab that lists a search's matches, and the button in its
+    /// find bar that opens it.</summary>
+    public const string PdfViewerResults = "PdfViewer.Results";
 
     /// <summary>"Download {0}": names the PDF viewer's button that downloads a file attached to the document. {0} is
     /// the file's name.</summary>
@@ -3830,6 +3835,7 @@ public static class TbStrings
         [PdfViewerDocumentPageCount] = "Number of pages",
         [PdfViewerDocumentFileSize] = "File size",
         [PdfViewerAttachments] = "Attachments",
+        [PdfViewerResults] = "Results",
         [PdfViewerDownloadAttachment] = "Download {0}",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",

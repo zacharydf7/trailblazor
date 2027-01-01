@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { TextRun } from "../../src/engine.js";
 import type { SearchableText, SearchMatch, SearchOptions } from "../../src/search.js";
-import { createMatcher, describeResult, DocumentSearch, findInPages, findMatches, noSearch, searchableText }
-  from "../../src/search.js";
+import {
+  createMatcher, describeResult, DocumentSearch, findInPages, findMatches, noSearch, searchableText, textAround,
+} from "../../src/search.js";
 
 /** Runs that each end a line. */
 function lines(...texts: string[]): TextRun[] {
@@ -193,6 +194,37 @@ describe("DocumentSearch", () => {
     expect(search.matchesOn(2).map(({ index, current }) => ({ index, current })))
       .toEqual([{ index: 2, current: false }, { index: 3, current: true }]);
     expect(search.matchesOn(4)).toEqual([]);
+  });
+});
+
+/** The text around the first match, as "before[text]after". */
+function around(text: TextRun[], query: string): string {
+  const page = searchableText(text);
+  const { before, text: found, after } = textAround(page, findMatches(page, createMatcher(query, {})!)[0]!);
+  return `${before}[${found}]${after}`;
+}
+
+describe("textAround", () => {
+  it("textAround_ShouldJoinTheLinesAround_WhenThePageIsShort", () => {
+    expect(around(lines("The grand", "to\ttal", "of it "), "to tal")).toBe("The grand [to tal] of it");
+  });
+
+  it("textAround_ShouldCutAtWholeWords_WhenThePageHasMoreText", () => {
+    const words = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
+
+    expect(around(lines(`${words} total ${words}`), "total"))
+      .toBe("…fourteen fifteen sixteen [total] one two three four five six seven eight nine ten eleven twelve…");
+  });
+
+  it("textAround_ShouldCutBetweenCharacters_WhenTheTextHasNoSpaces", () => {
+    const [before, after] = around(lines(`${"😀".repeat(40)}合計${"計".repeat(90)}`), "合計").split("[合計]");
+
+    expect(before).toBe(`…${"😀".repeat(15)}`);
+    expect(after).toBe(`${"計".repeat(70)}…`);
+  });
+
+  it("textAround_ShouldShowTheMatchAsThePageHasIt_WhenItStartsInsideALigature", () => {
+    expect(around(runs("an of", "ﬁce", " door"), "ice")).toBe("an of[fice] door");
   });
 });
 

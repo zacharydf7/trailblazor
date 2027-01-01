@@ -272,6 +272,9 @@ export class ViewerBridge {
     this.#host.search(query, options ?? {});
   nextMatch = (): Promise<SearchResult> => this.#host.nextMatch();
   previousMatch = (): Promise<SearchResult> => this.#host.previousMatch();
+  goToMatch = (index: number): Promise<SearchResult> => this.#host.goToMatch(index);
+  getSearchMatches = async (start: number, count: number): Promise<Uint8Array> =>
+    toJsonBytes(await this.#host.getSearchMatches(start, count));
   clearSearch = (): void => this.#host.clearSearch();
 
   /** Discards the drafts .NET was still deciding on, since nothing will answer for them now. */

@@ -1427,6 +1427,9 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>Anexos</value>
   </data>
+  <data name="PdfViewer.Results" xml:space="preserve">
+    <value>Resultados</value>
+  </data>
   <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
     <value>Baixar {0}</value>
   </data>

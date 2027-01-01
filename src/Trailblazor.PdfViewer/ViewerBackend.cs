@@ -95,6 +95,11 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken);
 
+    Task<PdfSearchResult> GoToMatchAsync(int index, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<PdfSearchMatch>> GetSearchMatchesAsync(int start, int count,
+        CancellationToken cancellationToken);
+
     Task ClearSearchAsync();
 }
 
@@ -281,6 +286,13 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken) =>
         Answered(bridge.InvokeAsync<PdfSearchResult?>("previousMatch", cancellationToken, []));
 
+    public Task<PdfSearchResult> GoToMatchAsync(int index, CancellationToken cancellationToken) =>
+        Answered(bridge.InvokeAsync<PdfSearchResult?>("goToMatch", cancellationToken, index));
+
+    public Task<IReadOnlyList<PdfSearchMatch>> GetSearchMatchesAsync(int start, int count,
+        CancellationToken cancellationToken) =>
+        ReadAsync<IReadOnlyList<PdfSearchMatch>>("getSearchMatches", cancellationToken, start, count);
+
     public Task ClearSearchAsync() => SendAsync("clearSearch");
 
     private async Task CopyAsync(string method, Stream destination, long maximumSize,
@@ -300,12 +312,13 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     /// Reads an answer the script gives as a stream of JSON. Use it for an answer whose size depends on the document,
     /// since an ordinary one over the hub's message size limit closes the circuit.
     /// </summary>
-    private async Task<T> ReadAsync<T>(string method, CancellationToken cancellationToken)
+    private async Task<T> ReadAsync<T>(string method, CancellationToken cancellationToken,
+        params object?[] arguments)
     {
         using var json = new MemoryStream();
         try
         {
-            await CopyAsync(method, json, MaximumAnswerSize, cancellationToken);
+            await CopyAsync(method, json, MaximumAnswerSize, cancellationToken, arguments);
             json.Position = 0;
             return (await JsonSerializer.DeserializeAsync<T>(json, JsonSerializerOptions.Web, cancellationToken))!;
         }

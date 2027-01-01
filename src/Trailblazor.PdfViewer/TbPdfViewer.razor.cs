@@ -238,11 +238,13 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// Whether the side panel is open. Bind it with <c>@bind-SidePanelOpen</c> to open or close it from code and to know
-    /// when the user does; the toolbar's button changes it too. It shows while a document is open and <see cref="ShowSidePanel"/> is on.
+    /// when the user does; the toolbar's button and the find bar's Results button change it too. It shows while a
+    /// document is open and <see cref="ShowSidePanel"/> is on.
     /// </summary>
     [Parameter] public bool SidePanelOpen { get; set; }
 
-    /// <summary>Raised when the toolbar's button opens or closes the side panel.</summary>
+    /// <summary>Raised when the user opens or closes the side panel, with the toolbar's button or the find bar's
+    /// Results button.</summary>
     [Parameter] public EventCallback<bool> SidePanelOpenChanged { get; set; }
 
     /// <summary>
@@ -262,6 +264,14 @@ public partial class TbPdfViewer
 
     /// <summary>Raised when the user opens or closes the find bar.</summary>
     [Parameter] public EventCallback<bool> SearchOpenChanged { get; set; }
+
+    /// <summary>
+    /// Whether the side panel has a tab that lists a search's matches, each with its page and the text around it, and
+    /// the find bar has a button that opens it. Choosing a match goes to it. The tab shows while there's a search,
+    /// including one your code started with <see cref="PdfViewerController.SearchAsync"/>. On by default, and it needs
+    /// <see cref="ShowSidePanel"/>. With it off, <see cref="PdfViewerController.GetSearchMatchesAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowSearchResults { get; set; } = true;
 
     /// <summary>
     /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
@@ -389,7 +399,7 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// Raised when a search from the find bar or <see cref="PdfViewerController.SearchAsync"/> has found its matches,
-    /// after each move to the next or previous match, even when there's one match or none, and when the search ends,
+    /// after each move to another match, even when there's one match or none, and when the search ends,
     /// which a new document also does. An ended search's result has an empty <see cref="PdfSearchResult.Query"/>.
     /// </summary>
     [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
@@ -1027,6 +1037,8 @@ public partial class TbPdfViewer
     // Whether the side panel shows and its outline has yet to be read, however the panel came to show.
     private bool OutlineWanted => SidePanelShows && _outline is null && !_outlineFailed && !_readingOutline;
 
+    private bool AttachmentsTabShows => ShowAttachments && _attachments is { Count: > 0 };
+
     private bool AttachmentsWanted => SidePanelShows && ShowAttachments && _attachments is null && !_readingAttachments;
 
     /// <summary>What a read of the document gives, or null for one that can't be read, as when it closed meanwhile.
@@ -1435,8 +1447,16 @@ public partial class TbPdfViewer
     internal async Task HandleSearchChangedAsync(PdfSearchResult result)
     {
         ActiveController.SetSearchResult(result);
+        var matches = (ActiveController.Searches, result.Query, result.Total);
+        var moved = matches == _listedMatches;
+        _listedMatches = matches;
         await OnSearchChanged.InvokeAsync(result);
         StateHasChanged();
+        // A new search's list opens at its current match by itself. The reference outlives a list that's gone.
+        if (moved && result.Index > 0 && ResultsShow && _matchList is not null)
+        {
+            await _matchList.ScrollToAsync(result.Index - 1);
+        }
     }
 
     internal async Task HandleErrorAsync(PdfError error)

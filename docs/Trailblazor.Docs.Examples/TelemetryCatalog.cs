@@ -269,6 +269,7 @@ public static class TelemetryCatalog
         new("save_changes", "Save a data grid's batch of edits."),
         new("search", "Search, such as a data grid's rows. A field that asks the app's code for matches, such as an "
             + "autocomplete, times and traces each search instead, and counts one that fails."),
+        new("search_results", "Open the list of a search's matches from a PDF viewer's find bar."),
         new("select", "Select something, such as a data grid's row or a scheduler's time."),
         new("select_all", "Select every option of a select or a list box."),
         new("select_range", "Select a range of a list box's options."),

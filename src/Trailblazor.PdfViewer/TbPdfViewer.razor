@@ -154,6 +154,12 @@
             <TbIconButton AriaLabel="@Text(Labels.WholeWord, TbStrings.PdfViewerWholeWord)" ShowTooltip
                           Icon="PdfViewerIcons.WholeWord" Size="Size.Small"
                           aria-pressed="@(_wholeWord ? "true" : "false")" OnClick="ToggleWholeWordAsync" />
+            @if (ShowSidePanel && ShowSearchResults)
+            {
+                <TbIconButton AriaLabel="@Text(Labels.Results, TbStrings.PdfViewerResults)" ShowTooltip
+                              Icon="PdfViewerIcons.Results" Size="Size.Small" Disabled="@(noMatch && !ResultsShow)"
+                              aria-pressed="@(ResultsShow ? "true" : "false")" OnClick="ToggleResultsAsync" />
+            }
             <TbIconButton AriaLabel="@Text(Labels.CloseSearch, TbStrings.PdfViewerCloseSearch)" ShowTooltip
                           Icon="PdfViewerIcons.Close" Size="Size.Small" OnClick="LeaveSearchAsync" />
         </div>
@@ -212,14 +218,14 @@
             var outline = Text(Labels.Outline, TbStrings.PdfViewerOutline);
             var pages = Text(Labels.Pages, TbStrings.PdfViewerPages);
             <aside class="tb-pdf-side" data-part="side-panel" aria-label="@panel">
-                <TbTabs AriaLabel="@panel">
-                    <TbTab Text="@pages">
+                <TbTabs AriaLabel="@panel" ActiveKey="@SideTab" ActiveKeyChanged="key => _sideTab = key ?? PagesTab">
+                    <TbTab Key="@PagesTab" Text="@pages">
                         <TbVirtualList TItem="int" Items="Pages" ItemSize="ThumbnailRowHeight" Height="100%"
                                        AriaLabel="@pages" ItemLabel="PageName">
                             @Thumbnail(context)
                         </TbVirtualList>
                     </TbTab>
-                    <TbTab Text="@outline">
+                    <TbTab Key="@OutlineTab" Text="@outline">
                         @if (_outline is { Count: 0 })
                         {
                             <TbText>@Text(Labels.NoOutline, TbStrings.PdfViewerNoOutline)</TbText>
@@ -233,11 +239,11 @@
                                         ItemAttributes="_ => NoContextKey" />
                         }
                     </TbTab>
-                    @if (ShowAttachments && _attachments is { Count: > 0 } attachments)
+                    @if (AttachmentsTabShows)
                     {
-                        <TbTab Text="@Text(Labels.Attachments, TbStrings.PdfViewerAttachments)">
+                        <TbTab Key="@AttachmentsTab" Text="@Text(Labels.Attachments, TbStrings.PdfViewerAttachments)">
                             <ul class="tb-pdf-attachments" data-part="attachments">
-                                @foreach (var attachment in attachments)
+                                @foreach (var attachment in _attachments!)
                                 {
                                     <li @key="attachment.Id" class="tb-pdf-attachment" data-part="attachment">
                                         <div class="tb-pdf-attachment__text">
@@ -254,6 +260,30 @@
                                     </li>
                                 }
                             </ul>
+                        </TbTab>
+                    }
+                    @if (ResultsTabShows)
+                    {
+                        var results = Text(Labels.Results, TbStrings.PdfViewerResults);
+                        <TbTab Key="@ResultsTab" Text="@results">
+                            @if (ActiveController.SearchResult is { Total: > 0 } found)
+                            {
+                                <TbVirtualList @key="_listedMatches" @ref="_matchList" TItem="PdfSearchMatch"
+                                               ItemsProvider="ReadMatchesAsync" InitialIndex="found.Index - 1"
+                                               ItemSize="100" Height="100%" AriaLabel="@results">
+                                    <button type="button" class="tb-pdf-result" data-part="search-match"
+                                            aria-current="@(context.Index == found.Index ? "true" : null)"
+                                            @onclick="() => ActiveController.GoToMatchAsync(context.Index)">
+                                        <span class="tb-pdf-result__page">@PageName(context.Page)</span>
+                                        <span class="tb-pdf-result__text"
+                                              dir="auto">@context.Before<mark>@context.Text</mark>@context.After</span>
+                                    </button>
+                                </TbVirtualList>
+                            }
+                            else if (ActiveController.SearchResult is not null)
+                            {
+                                <TbText>@Text(Labels.NoMatches, TbStrings.PdfViewerNoMatches)</TbText>
+                            }
                         </TbTab>
                     }
                 </TbTabs>

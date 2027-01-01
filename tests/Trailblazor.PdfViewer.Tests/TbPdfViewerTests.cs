@@ -906,20 +906,45 @@ public class TbPdfViewerTests : BunitContext
     [Theory]
     [InlineData("nextMatch")]
     [InlineData("previousMatch")]
+    [InlineData("goToMatch")]
     public async Task MatchStep_ShouldReturnWhatViewerReports_WhenCalled(string method)
     {
         var expected = new PdfSearchResult("total", 2, 3, 5);
-        _bridge.Setup<PdfSearchResult>(method).SetResult(expected);
+        _bridge.Setup<PdfSearchResult>(method, _ => true).SetResult(expected);
         var controller = new PdfViewerController();
         Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
         var token = Xunit.TestContext.Current.CancellationToken;
 
-        var result = method == "nextMatch"
-            ? await controller.NextMatchAsync(token)
-            : await controller.PreviousMatchAsync(token);
+        var result = await (method switch
+        {
+            "nextMatch" => controller.NextMatchAsync(token),
+            "previousMatch" => controller.PreviousMatchAsync(token),
+            _ => controller.GoToMatchAsync(2, token),
+        });
 
         Assert.Equal(expected, result);
+        Assert.Equal(method == "goToMatch" ? [2] : [], _bridge.Invocations[method].Single().Arguments);
     }
+
+    [Fact]
+    public async Task GetSearchMatchesAsync_ShouldReadTheMatchesFromAStream_WhenTheScriptAnswers()
+    {
+        _bridge.Setup<IJSStreamReference>("getSearchMatches", 21, 20).SetResult(new JsonStream(
+            """[{"index":21,"page":4,"before":"…the ","text":"total","after":" is"}]"""));
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        var matches = await controller.GetSearchMatchesAsync(21, 20, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal([new PdfSearchMatch(21, 4, "…the ", "total", " is")], matches);
+    }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(1, -1)]
+    public async Task GetSearchMatchesAsync_ShouldThrow_WhenTheRangeCannotBe(int start, int count) =>
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new PdfViewerController().GetSearchMatchesAsync(start, count, Xunit.TestContext.Current.CancellationToken));
 
     [Fact]
     public async Task ClearSearchAsync_ShouldSendClearSearch_WhenCalled()

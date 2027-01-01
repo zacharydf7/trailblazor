@@ -3997,6 +3997,8 @@ public static class ExampleCatalog
                     + "the current page. Enter goes to the next match and Shift+Enter to the previous one, wrapping "
                     + "around, as do the bar's buttons.\n"
                     + "- Case is ignored unless Match case is on, and Whole word skips matches inside longer words.\n"
+                    + "- Results lists the matches in the side panel, each with its page and the text around it, and "
+                    + "choosing one goes to it. `ShowSearchResults=\"false\"` takes away the button and the list.\n"
                     + "- The bar stays open when another document opens, and searches it for the same text.\n"
                     + "- Escape or Close ends the search and gives focus to the pages, at the match.\n"
                     + "- With the toolbar hidden, set `SearchOpen` from a button of your own; Mod+F still works.\n"
@@ -4032,8 +4034,10 @@ public static class ExampleCatalog
                     + "- Outline shows the document's table of contents as a tree. Choosing an entry goes to its page; "
                     + "one that goes elsewhere, such as to a web address, does nothing. A document without an outline "
                     + "says so, as the guide in Password-protected documents does.\n"
-                    + "- A document with attached files has a third tab; see [Properties and "
+                    + "- A document with attached files has an Attachments tab too; see [Properties and "
                     + "attachments](components/pdf-viewer#details).\n"
+                    + "- While there's a search, a Results tab lists its matches; see "
+                    + "[Search](components/pdf-viewer#search).\n"
                     + "- The panel is as tall as the pages, and its thumbnails and outline scroll within it.\n"
                     + "- Drag the grip at the panel's bottom corner to widen it. `ShowSidePanel=\"false\"` takes away "
                     + "the button and the panel.\n"
@@ -4089,6 +4093,8 @@ public static class ExampleCatalog
                     + "| `ShowSidePanel` | On | A button that opens a side panel of page thumbnails and the document's "
                     + "outline; see Pages and outline. |\n"
                     + "| `ShowSearch` | On | A button that opens a bar to find text in the document; see Search. |\n"
+                    + "| `ShowSearchResults` | On | The side panel's list of a search's matches, and the find bar's "
+                    + "button that opens it. Needs `ShowSidePanel`. |\n"
                     + "| `ShowPageColors` | On | A button that shows the pages as light text on dark paper; see Dark "
                     + "pages. |\n"
                     + "| `ShowFullScreen` | On | A button that fills the screen with the viewer; see Full screen. |\n"
@@ -4191,7 +4197,10 @@ public static class ExampleCatalog
                     + "reports each result. Set `ShowSearch=\"false\"`, so the viewer doesn't offer its find bar "
                     + "beside yours and Mod+F stays the browser's.\n\n"
                     + "`PdfSearchOptions.CaseSensitive` and `WholeWord` narrow the matches. A page's text is read only "
-                    + "once a search needs it.",
+                    + "once a search needs it.\n\n"
+                    + "The side panel's Results tab lists the matches of your search too. For a list of your own, "
+                    + "`GetSearchMatchesAsync(1, 20)` gives the first 20 with the text around them, and "
+                    + "`GoToMatchAsync` goes to one by its `Index`.",
                     typeof(PdfViewerOwnSearchExample)),
                 new("own-page-panel", "Custom page panel", "`PdfViewerController` gives the images for a page panel "
                     + "of your own, as addresses for an `img`. The browser draws each one and keeps it until the "
@@ -4248,7 +4257,8 @@ public static class ExampleCatalog
                 typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfPageColors), typeof(PdfRegion),
                 typeof(PdfRegionStyle),
                 typeof(PdfGuide), typeof(PdfGuideAxis),
-                typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
+                typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(PdfSearchMatch),
+                typeof(RegionsChangedArgs),
                 typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem),
                 typeof(PdfDocumentProperties), typeof(PdfAttachment), typeof(PdfError),
                 typeof(RegionUpdate), typeof(EditGesture), typeof(SelectionChangedArgs), typeof(ChangeOrigin),
@@ -4262,7 +4272,7 @@ public static class ExampleCatalog
                     <div class="tb-pdf-search" data-part="search" role="group">   while the find bar is open
                         <div data-part="search-field">            a search field
                         <span data-part="search-count">           "2 of 17" or "No matches"
-                        previous and next match, match case, whole word and close
+                        previous and next match, match case, whole word, results and close
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <dialog data-part="dialog"> "Password needed"  while a document waits for its password
                         <form data-part="password">                the field, Cancel and Open
@@ -4272,7 +4282,8 @@ public static class ExampleCatalog
                         <aside data-part="side-panel">              while the side panel is open on a document
                             tabs: Pages, a feed of <button data-part="thumbnail">, aria-current on the current page;
                             Outline, a tree;
-                            Attachments, for a document with attached files, a <ul data-part="attachments">
+                            Attachments, for a document with attached files, a <ul data-part="attachments">;
+                            Results, while there's a search, a feed of <button data-part="search-match">
                         <div role="progressbar" data-part="loading">   while a document opens
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
@@ -4293,11 +4304,12 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Reaches the toolbar; the find bar's field and buttons, while it's open; the side panel, "
-                    + "while it's open (its tabs, then each thumbnail shown, the outline tree or each file's button); the "
-                    + "scrolling area; then each link and note on a page in turn, and its regions as one stop. The "
-                    + "toolbar is one stop: Left and Right move between its controls, and Home and End go to the first "
-                    + "or last."),
-                new(["Page Down", "Page Up"], "Moves between thumbnails.") { When = "In the side panel's Pages tab" },
+                    + "while it's open (its tabs, then each thumbnail or match shown, the outline tree or each file's "
+                    + "button); the scrolling area; then each link and note on a page in turn, and its regions as one "
+                    + "stop. The toolbar is one stop: Left and Right move between its controls, and Home and End go to "
+                    + "the first or last."),
+                new(["Page Down", "Page Up"], "Moves between thumbnails or matches.")
+                    { When = "In the side panel's Pages and Results tabs" },
                 new(["Enter", "Shift+Enter"], "Goes to the next or previous match. If the text hasn't been searched for "
                     + "yet, searches for it instead.") { When = "In the find bar's field" },
                 new(["Escape"], "Closes the find bar, ends the search and moves focus to the pages.")
@@ -4309,8 +4321,9 @@ public static class ExampleCatalog
                     { When = "On a note in the document" },
                 new(["Escape"], "Hides the text of the note the pointer or focus is on, pressed open or not, until the "
                     + "note is left.") { When = "While a note's text shows" },
-                new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page, or downloads the "
-                    + "focused attached file; the tabs and the outline tree take their usual keys.")
+                new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page, or to the "
+                    + "focused match, or downloads the focused attached file; the tabs and the outline tree take "
+                    + "their usual keys.")
                     { When = "In the side panel" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
@@ -4386,6 +4399,9 @@ public static class ExampleCatalog
                     + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
                 "In the side panel's Attachments tab, each file's button is named for the file, such as \"Download "
                     + "PH-2048.xml\". `Labels.Attachments` renames the tab, and `DownloadAttachment` the buttons.",
+                "In the side panel's Results tab, each match is a button named by its page and the text around it, and "
+                    + "the current one has `aria-current=\"true\"`. `Labels.Results` renames the tab, its list and the "
+                    + "find bar's button that opens it.",
                 "The properties dialog is named \"Document properties\", like its button, and lists each property as "
                     + "a term with its value. `Labels.Properties` renames both, and `DocumentTitle`, `DocumentAuthor` "
                     + "and the other `Document` labels rename the terms.",
@@ -4393,10 +4409,11 @@ public static class ExampleCatalog
                     + "what it does, such as \"Next page\". The Dark pages and Full screen buttons say whether they're "
                     + "pressed.",
                 "The find bar is a group named \"Find in document\", and so are its field and the toolbar button that "
-                    + "opens it. Its buttons are \"Previous match\", \"Next match\", \"Match case\", \"Whole word\" and "
-                    + "\"Close\". The toolbar button, Match case and Whole word say whether they're pressed. "
-                    + "`Labels.Search`, `PreviousMatch`, `NextMatch`, `MatchCase`, `WholeWord` and `CloseSearch` rename "
-                    + "them.",
+                    + "opens it. Its buttons are \"Previous match\", \"Next match\", \"Match case\", \"Whole word\", "
+                    + "\"Results\" and \"Close\". The toolbar button, Match case, Whole word and Results say whether "
+                    + "they're pressed. "
+                    + "`Labels.Search`, `PreviousMatch`, `NextMatch`, `MatchCase`, `WholeWord`, `Results` and "
+                    + "`CloseSearch` rename them.",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
                     + "for the `TbStrings.PdfViewer*` keys, which [Trailblazor's translations](guides/localization) cover.",
             ],
@@ -4404,8 +4421,8 @@ public static class ExampleCatalog
             [
                 "A polite live region announces each change of page, such as \"Page 3 of 12\", once scrolling rests "
                     + "on it.",
-                "It also announces a search's result, such as \"4 of 17\" or \"No matches\", from the find bar or "
-                    + "your code, and where a key moved or resized a region.",
+                "It also announces a search's result, such as \"4 of 17\" or \"No matches\", from the find bar, the "
+                    + "list of matches or your code, and where a key moved or resized a region.",
                 "A click that picks up a region, a handle or a rectangle's first corner announces \"Click where it "
                     + "goes, or press Escape to cancel.\" Putting it down, and letting it go, announce nothing. "
                     + "`Labels.Placing` rewords it.",
@@ -4458,11 +4475,12 @@ public static class ExampleCatalog
                 "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
                 "A note's text shows on hover or focus, stays while the pointer moves onto it, and hides with "
                     + "Escape (WCAG 1.4.13). Pressing the note keeps its text open, for touch screens.",
-                "The side panel is a complementary landmark. Its Pages tab is a feed of thumbnail buttons, which "
-                    + "Page Down and Page Up move between, and its Outline tab is a tree with the usual tree keys. The "
-                    + "current thumbnail has an outline.",
+                "The side panel is a complementary landmark. Its Pages tab is a feed of thumbnail buttons, and its "
+                    + "Results tab is a feed of matches; Page Down and Page Up move between the items of either. Its "
+                    + "Outline tab is a tree with the usual tree keys. The current thumbnail has an outline, and the "
+                    + "current match a bar beside it.",
                 "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
-                    + "fits a thumbnail.",
+                    + "fits a thumbnail and a few words of a match's text on a line.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
                     + "and links and notes keep their focus rings. A region's guides keep their line style, so dashed "
                     + "and dotted ones stay apart.",
@@ -4564,9 +4582,10 @@ public static class ExampleCatalog
                     + "and the outline of the selected one |\n| `--tb-pdf-handle-color`, `--tb-pdf-handle-fill` | The "
                     + "selected region's "
                     + "handles |\n| `--tb-pdf-note-color`, `--tb-pdf-note-border` | A note's icon |\n| "
-                    + "`--tb-pdf-match-color`, `--tb-pdf-current-match-*` | The highlights of what the find bar finds "
-                    + "|\n\n`RegionStyle` styles every region, a region takes `CssClass` and `Style` of its own, and "
-                    + "drawn regions take `PdfDrawDefaults.Style`."),
+                    + "`--tb-pdf-match-color`, `--tb-pdf-current-match-*` | The highlights of what the find bar "
+                    + "finds; `--tb-pdf-match-color` also highlights the match in each row of the Results tab |\n\n"
+                    + "`RegionStyle` styles every region, a region takes `CssClass` and `Style` of its own, and drawn "
+                    + "regions take `PdfDrawDefaults.Style`."),
             ],
             Target = new("region", "Trail guide"),
             Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar", "tb-pdf-search"],
@@ -4590,6 +4609,8 @@ public static class ExampleCatalog
                 new("side-panel", "The side panel, while it's open and a document is showing."),
                 new("thumbnail", "A page's thumbnail button in the side panel, with `data-page-number`; only those "
                     + "near the panel's view are drawn."),
+                new("search-match", "A match's button in the side panel's Results tab; only those near the panel's "
+                    + "view are drawn."),
                 new("attachments", "The side panel's list of attached files, in its Attachments tab."),
                 new("attachment", "One attached file in the list."),
                 new("attachment-name", "An attached file's name."),
@@ -4629,6 +4650,11 @@ public static class ExampleCatalog
                 "`Tb().TextField(\"Find in document\").EnterAsync(\"water\")` searches from the open find bar in both kits; "
                     + "in bUnit, it searches the fake's `PageText`. Then click \"Next match\" to move on. In Playwright, "
                     + "wrap each step in `TbPdfViewerLocator.RunAndWaitForSearchAsync`, which waits for the result.",
+                "`Tb().VirtualList(\"Results\")` reaches the side panel's list of matches in both kits, and its "
+                    + "`Item(\"ridge hut\")`, or `ItemAsync` in Playwright, finds a match by its text. Click the "
+                    + "button inside it; in Playwright, do that in `RunAndWaitForSearchAsync`.",
+                "In bUnit, each match in the Results list has its whole page's text around it; the browser cuts it "
+                    + "short. So with several matches on a page, find one by its position from 0, such as `Item(2)`.",
                 "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
                     + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
                     + "focus it before pressing keys.",
@@ -4704,6 +4730,7 @@ public static class ExampleCatalog
                     + "- `side_panel`: each time the side panel opens from the toolbar.\n"
                     + "- `search`: each search from the find bar, for new text or a changed option, not for moving "
                     + "between matches.\n"
+                    + "- `search_results`: each time the find bar's Results button opens the list of matches.\n"
                     + "- `dark_pages`: each switch of dark pages from the toolbar or a shortcut.\n"
                     + "- `enter_full_screen`: each time the viewer fills the screen from the toolbar or a shortcut.\n"
                     + "- `properties`: each time the document's properties open.\n"

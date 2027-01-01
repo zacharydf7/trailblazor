@@ -621,6 +621,18 @@ public sealed record PdfSearchOptions
 /// <param name="Page">The current match's page, or null with no match.</param>
 public sealed record PdfSearchResult(string Query, int Index, int Total, int? Page);
 
+/// <summary>
+/// One of a search's matches, with enough of the page's text around it to tell it from the others. The text is as the
+/// search reads it, so a ligature comes as its letters and a superscript as a plain digit.
+/// </summary>
+/// <param name="Index">The match's position among all of them, counting from 1, as <see cref="PdfSearchResult.Index"/>
+/// does.</param>
+/// <param name="Page">The page the match is on, counting from 1.</param>
+/// <param name="Before">The text before the match, on one line. It starts with "…" where the page has more.</param>
+/// <param name="Text">The match itself, with the page's own capitals and accents.</param>
+/// <param name="After">The text after the match, on one line. It ends with "…" where the page has more.</param>
+public sealed record PdfSearchMatch(int Index, int Page, string Before, string Text, string After);
+
 /// <summary>A region the user changed.</summary>
 /// <param name="Region">The region as it is now.</param>
 /// <param name="Previous">The region as it was before.</param>

@@ -24,8 +24,8 @@ import { canvasBytesAt, PageView, releaseCanvas } from "./page-view.js";
 import type { PageAhead } from "./pages-ahead.js";
 import { PagesAhead } from "./pages-ahead.js";
 import { RenderQueue } from "./render-queue.js";
-import type { SearchOptions, SearchResult } from "./search.js";
-import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch } from "./search.js";
+import type { SearchMatchText, SearchOptions, SearchResult } from "./search.js";
+import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch, textAround } from "./search.js";
 import type { DrawDefaults, ToolOptions, ViewerTool } from "./tool.js";
 import { commitRect } from "./tool.js";
 import { applyRegionStyle } from "./region-view.js";
@@ -561,17 +561,38 @@ export class PdfViewerElement extends HTMLElement {
    * Resolves with the result once the match is shown.
    */
   nextMatch(): Promise<SearchResult> {
-    return this.#queueSearch(() => this.#step(1));
+    return this.#queueSearch(() => this.#moveTo((search) => search.step(1)));
   }
 
   /** Moves to the previous match, wrapping from the first around to the last, as nextMatch() does. */
   previousMatch(): Promise<SearchResult> {
-    return this.#queueSearch(() => this.#step(-1));
+    return this.#queueSearch(() => this.#moveTo((search) => search.step(-1)));
   }
 
   /** Focuses the scrolling area, since the element itself takes no focus. */
   override focus(options?: FocusOptions): void {
     this.#viewport?.focus(options);
+  }
+
+  /**
+   * Moves to the match at position `index`, counting from 1, or stays at the current one if there's no match there.
+   * Otherwise works as nextMatch() does.
+   */
+  goToMatch(index: number): Promise<SearchResult> {
+    return this.#queueSearch(() => this.#moveTo((search) => search.goTo(index)));
+  }
+
+  /**
+   * The search's matches as a list of results shows them: up to `count` from the one at position `start`, counting
+   * from 1, each with the text around it. Waits for a search still under way, and gives none without a search.
+   */
+  getSearchMatches(start: number, count: number): Promise<SearchMatchText[]> {
+    return this.#queueSearch(async () => {
+      const session = this.#session;
+      const matches = this.#search?.matches.slice(start - 1, start - 1 + count) ?? [];
+      return session === undefined ? [] : Promise.all(matches.map(async ({ page, parts }, offset) =>
+        ({ index: start + offset, page, ...textAround(await session.pageText(page), parts) })));
+    });
   }
 
   /** Ends the search at once, removing its highlights. */
@@ -1834,11 +1855,11 @@ export class PdfViewerElement extends HTMLElement {
     return await this.#showMatch(session, search, signal) ? this.#searchResult! : undefined;
   }
 
-  async #step(by: 1 | -1): Promise<SearchResult> {
+  async #moveTo(change: (search: DocumentSearch) => void): Promise<SearchResult> {
     const search = this.#search;
     const session = this.#session;
     if (search !== undefined && session !== undefined) {
-      search.step(by);
+      change(search);
       await this.#showMatch(session, search);
     }
     return this.#searchResult ?? noSearch;

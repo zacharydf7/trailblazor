@@ -1019,6 +1019,39 @@ public class FakePdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task GoToMatchAsync_ShouldMoveOnlyToAMatchThatExists_WhenGivenAPosition()
+    {
+        var page = await OpenWithTextAsync("total", "", "total");
+        var controller = page.Instance.Controller;
+        var token = Xunit.TestContext.Current.CancellationToken;
+        await controller.SearchAsync("total", cancellationToken: token);
+
+        var second = await controller.GoToMatchAsync(2, token);
+        var beyond = await controller.GoToMatchAsync(3, token);
+
+        Assert.Equal(new PdfSearchResult("total", 2, 2, 3), second);
+        Assert.Equal(second, beyond);
+        Assert.Equal(3, Viewer.CurrentPage);
+    }
+
+    [Fact]
+    public async Task GetSearchMatchesAsync_ShouldGiveThoseAskedFor_WhenThereAreMore()
+    {
+        var page = await OpenWithTextAsync("Sub total\n and total", "", "total");
+        var controller = page.Instance.Controller;
+        var token = Xunit.TestContext.Current.CancellationToken;
+        var before = await controller.GetSearchMatchesAsync(1, 5, token);
+        await controller.SearchAsync("total", cancellationToken: token);
+
+        var matches = await controller.GetSearchMatchesAsync(2, 5, token);
+        var first = await controller.GetSearchMatchesAsync(1, 1, token);
+
+        Assert.Empty(before);
+        Assert.Equal([new(2, 1, "Sub total and ", "total", ""), new(3, 3, "", "total", "")], matches);
+        Assert.Equal([new PdfSearchMatch(1, 1, "Sub ", "total", " and total")], first);
+    }
+
+    [Fact]
     public async Task NextMatchAsync_ShouldReturnEmptyResultAndReportNothing_WhenThereIsNoSearch()
     {
         var page = await OpenWithTextAsync("total");

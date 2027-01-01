@@ -92,8 +92,8 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerSearchResult"/>.</summary>
     public string? SearchResult { get; init; }
 
-    /// <summary>Announces a search that found nothing, and shows that in the find bar. Leave it null for the
-    /// app's text for <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
+    /// <summary>Announces a search that found nothing, and shows that in the find bar and the side panel's Results tab.
+    /// Leave it null for the app's text for <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
     public string? NoMatches { get; init; }
 
     /// <summary>Names the toolbar's button that opens the find bar, the bar itself and its field. Leave it null
@@ -289,6 +289,10 @@ public sealed record PdfViewerLabels
     /// <summary>Names the side panel's tab with the files attached to the document. Leave it null for the app's text
     /// for <see cref="TbStrings.PdfViewerAttachments"/>.</summary>
     public string? Attachments { get; init; }
+
+    /// <summary>Names the side panel's tab that lists a search's matches, and the find bar's button that opens it.
+    /// Leave it null for the app's text for <see cref="TbStrings.PdfViewerResults"/>.</summary>
+    public string? Results { get; init; }
 
     /// <summary>Names the button that downloads a file attached to the document, such as "Download {0}": {0} is the
     /// file's name. Leave it null for the app's text for <see cref="TbStrings.PdfViewerDownloadAttachment"/>.</summary>

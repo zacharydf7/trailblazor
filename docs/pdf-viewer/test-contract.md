@@ -196,7 +196,10 @@ switches between moving and resizing, or that edits another region, ends the run
 `search(query, { caseSensitive, wholeWord })` on the element searches every page, mounted or not, and resolves to
 `{ query, index, total, page }` once it has moved to the first match on or after the current page, or else the first
 of all. `nextMatch()` and `previousMatch()` move on, wrapping around at either end, and resolve once the match is shown.
-`clearSearch()` ends the search.
+`goToMatch(index)` moves to the match at position `index`, counting from 1, or stays at the current one if there's no
+match there. `getSearchMatches(start, count)` resolves to at most `count` matches, starting at position `start`, each as
+`{ index, page, before, text, after }` with the text around it on one line, cut at whole words with "…". It waits for
+a search that is still reading the pages. `clearSearch()` ends the search.
 
 - **Announcements.** The viewer's polite live region announces each result, such as "4 of 17", or "No matches". When
   the match is on another page, this announcement replaces that page's "Page 6 of 12".
@@ -308,7 +311,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-delete-requested` | `{ region }`, the region the user pressed Delete on. It can be canceled. Unless a listener calls `preventDefault()`, the region is removed at once and `tb-pdf-regions-changed` follows. A listener that cancels it decides for itself, and removes the region if it agrees. The Blazor component cancels it whenever `OnDeleteRequested` has a handler. A locked region raises nothing |
 | `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region or putting it down with a click, `resize` for dragging a handle, putting one down with a click, or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
 | `tb-pdf-selection-change` | `{ sequence, origin, ids, primaryId }`. `ids` has every selected region in the order selected, and `primaryId` is the last of them, or `null` |
-| `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
+| `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to another match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, or a two-finger pinch that zoomed has ended, with the zoom it ended at |
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |

@@ -38,8 +38,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private int _openingPage;
     private int? _requestedPage;
     private string _searchQuery = "";
-    /// <summary>The page of each of the search's matches, in document order.</summary>
-    private List<int> _matchPages = [];
+    /// <summary>The search's matches, in document order.</summary>
+    private List<PdfSearchMatch> _matches = [];
     private int _matchIndex = -1;
     /// <summary>Completes when the document being opened has loaded, failed or been replaced.</summary>
     private TaskCompletionSource _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -709,20 +709,37 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
             }
             await WaitForDocumentAsync(cancellationToken);
             _searchQuery = query;
-            _matchPages = [.. Enumerable.Range(1, PageCount)
-                .SelectMany(page => Enumerable.Repeat(page, pattern.Count(TextOf(page))))];
-            var after = _matchPages.FindIndex(page => page >= _pageNumber);
-            _matchIndex = _matchPages.Count == 0 ? -1 : Math.Max(after, 0);
+            _matches = [.. Enumerable.Range(1, PageCount)
+                .SelectMany(page => pattern.Matches(TextOf(page)).Select(match => (page, match)))
+                .Select((found, index) => Describe(index + 1, found.page, found.match))];
+            var after = _matches.FindIndex(match => match.Page >= _pageNumber);
+            _matchIndex = _matches.Count == 0 ? -1 : Math.Max(after, 0);
             result = await ShowMatchAsync(notifications, cancellationToken);
         });
         return result;
     }
 
     Task<PdfSearchResult> IViewerBackend.NextMatchAsync(CancellationToken cancellationToken) =>
-        StepAsync(nameof(PdfViewerController.NextMatchAsync), 1, cancellationToken);
+        MoveAsync(nameof(PdfViewerController.NextMatchAsync), [], () => _matchIndex + 1, cancellationToken);
 
     Task<PdfSearchResult> IViewerBackend.PreviousMatchAsync(CancellationToken cancellationToken) =>
-        StepAsync(nameof(PdfViewerController.PreviousMatchAsync), -1, cancellationToken);
+        MoveAsync(nameof(PdfViewerController.PreviousMatchAsync), [], () => _matchIndex - 1, cancellationToken);
+
+    Task<PdfSearchResult> IViewerBackend.GoToMatchAsync(int index, CancellationToken cancellationToken) =>
+        MoveAsync(nameof(PdfViewerController.GoToMatchAsync), [index],
+            () => index >= 1 && index <= _matches.Count ? index - 1 : _matchIndex, cancellationToken);
+
+    async Task<IReadOnlyList<PdfSearchMatch>> IViewerBackend.GetSearchMatchesAsync(int start, int count,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<PdfSearchMatch> matches = [];
+        await CommandAsync(nameof(PdfViewerController.GetSearchMatchesAsync), [start, count], _ =>
+        {
+            matches = [.. _matches.Skip(start - 1).Take(count)];
+            return Task.CompletedTask;
+        });
+        return matches;
+    }
 
     Task IViewerBackend.ClearSearchAsync() =>
         CommandAsync(nameof(PdfViewerController.ClearSearchAsync), [], EndSearchAsync);
@@ -1009,18 +1026,19 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
-    private async Task<PdfSearchResult> StepAsync(string name, int by, CancellationToken cancellationToken)
+    private async Task<PdfSearchResult> MoveAsync(string name, object?[] arguments, Func<int> target,
+        CancellationToken cancellationToken)
     {
         var result = NoSearch;
-        await CommandAsync(name, [], async notifications =>
+        await CommandAsync(name, arguments, async notifications =>
         {
             if (SearchResult is null)
             {
                 return;
             }
-            if (_matchPages.Count > 0)
+            if (_matches.Count > 0)
             {
-                _matchIndex = (_matchIndex + by + _matchPages.Count) % _matchPages.Count;
+                _matchIndex = (target() + _matches.Count) % _matches.Count;
             }
             result = await ShowMatchAsync(notifications, cancellationToken);
         });
@@ -1031,12 +1049,12 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private async Task<PdfSearchResult> ShowMatchAsync(ViewerNotifications notifications,
         CancellationToken cancellationToken)
     {
-        int? page = _matchIndex < 0 ? null : _matchPages[_matchIndex];
+        int? page = _matchIndex < 0 ? null : _matches[_matchIndex].Page;
         if (page is { } shown && !IsMounted(shown))
         {
             await TurnToAsync(notifications, shown, cancellationToken);
         }
-        var result = SearchResult = new PdfSearchResult(_searchQuery, _matchIndex + 1, _matchPages.Count, page);
+        var result = SearchResult = new PdfSearchResult(_searchQuery, _matchIndex + 1, _matches.Count, page);
         await notifications.NotifySearchChanged(result);
         return result;
     }
@@ -1054,9 +1072,18 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     {
         var searching = SearchResult is not null;
         SearchResult = null;
-        _matchPages = [];
+        _matches = [];
         _matchIndex = -1;
         return searching;
+    }
+
+    /// <summary>A match with all the page's text around it; the browser cuts long text short.</summary>
+    private static PdfSearchMatch Describe(int index, int page, Match match)
+    {
+        return new(index, page, OneLine(match.Result("$`")).TrimStart(), OneLine(match.Value),
+            OneLine(match.Result("$'")).TrimEnd());
+
+        static string OneLine(string text) => Regex.Replace(text, @"\s+", " ");
     }
 
     /// <summary>

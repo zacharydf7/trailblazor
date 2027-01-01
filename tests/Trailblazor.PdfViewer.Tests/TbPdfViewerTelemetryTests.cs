@@ -62,13 +62,15 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         await Viewer.LoadDocumentAsync(pageCount: 1);
 
         await viewer.Tb().TextField("Find in document").EnterAsync("ridge");
+        await ClickAsync(viewer, "Results");
+        await viewer.Find("[data-part=search] button[aria-label=Results]").ClickAsync(new MouseEventArgs());
         await ClickAsync(viewer, "Match case");
         await ClickAsync(viewer, "Next match");
         await viewer.Tb().TextField("Find in document").EnterAsync("Ridge");
         viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
         await Viewer.LoadDocumentAsync(pageCount: 1);
 
-        Assert.Equal(["open", "search", "search", "search", "open"], Actions(used));
+        Assert.Equal(["open", "search", "search_results", "search", "search", "open"], Actions(used));
     }
 
     [Fact]

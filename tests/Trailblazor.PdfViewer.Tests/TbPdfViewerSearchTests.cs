@@ -315,12 +315,12 @@ public sealed class TbPdfViewerSearchTests : BunitContext
             .Add(component => component.Labels, new PdfViewerLabels
             {
                 Search = "Find text", PreviousMatch = "Back", NextMatch = "On", MatchCase = "Capitals",
-                WholeWord = "Words", CloseSearch = "Done", SearchResult = "{0}/{1}",
+                WholeWord = "Words", Results = "Found", CloseSearch = "Done", SearchResult = "{0}/{1}",
             }));
         await viewer.Tb().TextField("Find text").EnterAsync("hut");
 
         Assert.Equal("Find text", viewer.Find("[data-part=search]").GetAttribute("aria-label"));
-        Assert.Equal(["Back", "On", "Capitals", "Words", "Done"], viewer.FindAll("[data-part=search] button")
+        Assert.Equal(["Back", "On", "Capitals", "Words", "Found", "Done"], viewer.FindAll("[data-part=search] button")
             .Select(button => button.GetAttribute("aria-label")));
         Assert.Equal("1/1", Count(viewer));
     }

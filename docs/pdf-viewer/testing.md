@@ -163,8 +163,10 @@ Assert.Single(page.Instance.Regions);
 - **Commands.** As in the browser, a command that names a region the viewer doesn't have, or that the viewer refuses,
   fails with a `JSException`, and a command that needs a document waits for one that is opening.
 - **Search.** Set `PageText`, one string per page, and the controller's `SearchAsync`, `NextMatchAsync`,
-  `PreviousMatchAsync` and `ClearSearchAsync` match it as the browser does, with the same results and
+  `PreviousMatchAsync`, `GoToMatchAsync` and `ClearSearchAsync` match it as the browser does, with the same results and
   `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current.
+  `GetSearchMatchesAsync` and the side panel's list give each match all of its page's text; the browser cuts long
+  text short.
 - **Stream sources.** A `PdfSource.FromStream` source opens as if the server's endpoint were set up, and the fake
   never calls its function.
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage`, `PageColors`,

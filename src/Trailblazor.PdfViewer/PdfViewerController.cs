@@ -332,8 +332,13 @@ public sealed class PdfViewerController
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
+        Searches++;
         return RunAsync(backend => backend.SearchAsync(query, options, cancellationToken), cancellationToken);
     }
+
+    /// <summary>How many searches have been started, which tells a new one's result from a move between matches.
+    /// </summary>
+    internal int Searches { get; private set; }
 
     /// <summary>
     /// Moves to the next match, wrapping from the last back to the first, once any search under way has finished, and
@@ -348,6 +353,32 @@ public sealed class PdfViewerController
     /// </summary>
     public Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.PreviousMatchAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Moves to the match at position <paramref name="index"/>, counting from 1 like
+    /// <see cref="PdfSearchResult.Index"/>, or stays at the current one if there's no match there. Otherwise it works as
+    /// <see cref="NextMatchAsync"/> does.
+    /// </summary>
+    public Task<PdfSearchResult> GoToMatchAsync(int index, CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GoToMatchAsync(index, cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// The search's matches in the document's order, each with the text around it, for a list of results of your own.
+    /// It waits for any search under way to finish. The list is empty without a search, or when
+    /// <paramref name="start"/> is past the last match.
+    /// </summary>
+    /// <param name="start">The position of the first match to give, counting from 1.</param>
+    /// <param name="count">How many matches to give at most, such as those one screen of the list shows.</param>
+    /// <param name="cancellationToken">Stops the wait.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is less than 1, or
+    /// <paramref name="count"/> is negative.</exception>
+    public Task<IReadOnlyList<PdfSearchMatch>> GetSearchMatchesAsync(int start, int count,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(start, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        return RunAsync(backend => backend.GetSearchMatchesAsync(start, count, cancellationToken), cancellationToken);
+    }
 
     /// <summary>Ends the search and removes its highlights.</summary>
     public Task ClearSearchAsync() => SendAsync(backend => backend.ClearSearchAsync());

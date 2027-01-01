@@ -33,6 +33,10 @@ async function previousMatch(viewer: Viewer): Promise<SearchResult> {
   return viewer.host.evaluate((host: PdfViewerElement) => host.previousMatch());
 }
 
+async function goToMatch(viewer: Viewer, index: number): Promise<SearchResult> {
+  return viewer.host.evaluate((host: PdfViewerElement, value) => host.goToMatch(value), index);
+}
+
 async function goToPage(viewer: Viewer, pageNumber: number): Promise<void> {
   await viewer.host.evaluate((host: PdfViewerElement, value) => host.goToPage(value), pageNumber);
 }
@@ -257,6 +261,50 @@ test.describe("search", () => {
     const result = await search(viewer, "gamma");
 
     expect(result).toEqual({ query: "gamma", index: 3, total: 3, page: 6 });
+  });
+
+  test("goToMatch_ShouldScrollToTheMatchAtThatPosition_WhenItsPageIsNotMounted", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "search");
+    await search(viewer, "gamma");
+
+    const result = await goToMatch(viewer, 3);
+
+    expect(result.index).toBe(3);
+    await expectInView(viewer, 3);
+    await expect(viewer.host.locator('[data-match-index="3"]')).toHaveAttribute("data-current", "true");
+  });
+
+  test("goToMatch_ShouldStayAtTheCurrentMatch_WhenThereIsNoneAtThatPosition", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "search");
+    await search(viewer, "gamma");
+
+    expect((await goToMatch(viewer, 4)).index).toBe(1);
+    expect((await goToMatch(viewer, 0)).index).toBe(1);
+  });
+
+  test("getSearchMatches_ShouldGiveEachMatchWithTheTextAroundIt_WhenAskedWhileTheSearchRuns", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "search");
+
+    const [all, second, beyond] = await viewer.host.evaluate((host: PdfViewerElement) => {
+      void host.search("gamma");
+      return Promise.all([host.getSearchMatches(1, 10), host.getSearchMatches(2, 1), host.getSearchMatches(4, 10)]);
+    });
+
+    expect(all).toEqual([
+      { index: 1, page: 1, before: "alpha beta ", text: "gamma", after: " Gamma rays" },
+      { index: 2, page: 1, before: "alpha beta gamma ", text: "Gamma", after: " rays" },
+      { index: 3, page: 6, before: "the last ", text: "gamma", after: "" },
+    ]);
+    expect(second).toEqual([all![1]]);
+    expect(beyond).toEqual([]);
+  });
+
+  test("getSearchMatches_ShouldGiveNothing_WhenTheSearchIsCleared", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "search");
+    await search(viewer, "gamma");
+    await viewer.host.evaluate((host: PdfViewerElement) => host.clearSearch());
+
+    expect(await viewer.host.evaluate((host: PdfViewerElement) => host.getSearchMatches(1, 10))).toEqual([]);
   });
 
   test("nextMatch_ShouldTurnToMatchPage_WhenLayoutIsSinglePage", async ({ page }) => {

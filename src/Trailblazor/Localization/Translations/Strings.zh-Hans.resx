@@ -1271,6 +1271,9 @@
   <data name="PdfViewer.Attachments" xml:space="preserve">
     <value>附件</value>
   </data>
+  <data name="PdfViewer.Results" xml:space="preserve">
+    <value>搜索结果</value>
+  </data>
   <data name="PdfViewer.DownloadAttachment" xml:space="preserve">
     <value>下载 {0}</value>
   </data>

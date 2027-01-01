@@ -239,6 +239,18 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
     }
 
     [Fact]
+    public async Task Panel_ShouldOpenOnTheTabItLastShowed_WhenClosedAndOpenedAgain()
+    {
+        var viewer = await OpenPanelAsync();
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Outline");
+
+        viewer.Render(parameters => parameters.Add(component => component.SidePanelOpen, false));
+        viewer.Render(parameters => parameters.Add(component => component.SidePanelOpen, true));
+
+        Assert.Equal("Outline", viewer.Tb().Tabs("Pages and outline").Selected);
+    }
+
+    [Fact]
     public async Task Outline_ShouldSaySo_WhenTheDocumentHasNone()
     {
         var viewer = await OpenPanelAsync();
