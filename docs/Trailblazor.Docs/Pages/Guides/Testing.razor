@@ -3117,8 +3117,14 @@
             <code>Trigger</code>.
         </TbText>
         <TbText>
-            A helper's own reads, such as <code>SelectedAsync()</code>, read once. These reads retry until the value
-            matches, and after five seconds throw, naming the last value read:
+            A helper's own reads, such as <code>SelectedAsync()</code>, wait for their component to be on the page and
+            then read once, so a misspelled name throws instead of reading as empty. A few reads answer at once, since
+            nothing there is an answer too: a dialog's <code>IsOpenAsync()</code> is then false, and a validation
+            summary's <code>MessagesAsync()</code> is empty.
+        </TbText>
+        <TbText>
+            To wait for a value, use one of these reads. They retry until the value matches, and after five seconds
+            throw, naming the last value read:
         </TbText>
         <ul>
             <li><code>ExpectSelectedAsync</code> on a select</li>

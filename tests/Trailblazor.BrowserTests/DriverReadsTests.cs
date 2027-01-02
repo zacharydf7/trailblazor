@@ -406,7 +406,7 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
         var viewport = await OpenAsync(browser, "/viewport");
         var single = await OpenAsync(browser, "/one-each");
 
-        Assert.Equal("Rule 1", (await drags.Tb().Sortable().ItemsAsync())[0]);
+        Assert.Equal("Rule 1", (await drags.GetByTestId("sortable-box").Tb().Sortable().ItemsAsync())[0]);
         Assert.Equal(["Ridge loop", "Lake path"], await single.Tb().Tree().TextsAsync());
         await single.Tb().Grid().SortAsync("Trail");
         await Expect(single.Locator("tbody tr[data-part=row]").First).ToHaveTextAsync("Lake path");

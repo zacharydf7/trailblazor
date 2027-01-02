@@ -12,18 +12,30 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <summary>The board's region.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name).And(scope.Locator("section.tb-kanban"));
 
+    private ILocator ColumnTitles =>
+        Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]");
+
+    private ILocator LaneTitles => Element.Locator(":scope > [data-part=lanes] > [data-part=lane]");
+
     /// <summary>The columns' titles, left to right.</summary>
     public async Task<IReadOnlyList<string>> ColumnsAsync()
     {
         await Ready.FoundAsync(Element);
-        return await Lookup.NamesAsync(
-            Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]"));
+        return await Lookup.NamesAsync(ColumnTitles);
     }
 
     /// <summary>The names of the cards in the column titled <paramref name="column"/>, top first, or none while it's
-    /// collapsed. On a board with lanes, this throws: name the lane.</summary>
-    public async Task<IReadOnlyList<string>> CardsAsync(string column) =>
-        (await LanesAsync()).Count > 0 ? throw LanesNamed() : await Column(column).ItemsAsync();
+    /// collapsed. Throws when the board has no such column, or when it has lanes, which need
+    /// <see cref="CardsAsync(string, string)"/>.</summary>
+    public async Task<IReadOnlyList<string>> CardsAsync(string column)
+    {
+        if ((await LanesAsync()).Count > 0)
+        {
+            throw LanesNamed();
+        }
+
+        return await IsCollapsedAsync(column) ? [] : await Column(column).ItemsAsync();
+    }
 
     private static InvalidOperationException LanesNamed() =>
         new("This board has lanes, so name the lane too, as CardsAsync(column, lane) or Cell(column, lane) do.");
@@ -74,12 +86,20 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> LanesAsync()
     {
         await Ready.FoundAsync(Element);
-        return await Lookup.NamesAsync(Element.Locator(":scope > [data-part=lanes] > [data-part=lane]"));
+        return await Lookup.NamesAsync(LaneTitles);
     }
 
     /// <summary>The names of the cards in the lane titled <paramref name="lane"/> of the column titled
-    /// <paramref name="column"/>, top first, or none while the column is collapsed.</summary>
-    public Task<IReadOnlyList<string>> CardsAsync(string column, string lane) => Cell(column, lane).ItemsAsync();
+    /// <paramref name="column"/>, top first, or none while the column is collapsed. Throws when the board has no such
+    /// column or lane.</summary>
+    public async Task<IReadOnlyList<string>> CardsAsync(string column, string lane)
+    {
+        await FoundLaneAsync(lane);
+        return await IsCollapsedAsync(column) ? [] : await Cell(column, lane).ItemsAsync();
+    }
+
+    private Task FoundLaneAsync(string lane) => Lookup.FoundAsync(
+        LaneTitles.Filter(new() { HasTextRegex = Lookup.Whole(lane) }), LaneTitles, "lane", lane);
 
     /// <summary>The lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>, as a
     /// sortable list named "{column}, {lane}".</summary>
@@ -116,30 +136,39 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public TbSortableLocator Column(string column) => new(Element, column);
 
     /// <summary>Whether the column titled <paramref name="column"/> is collapsed.</summary>
-    public async Task<bool> IsCollapsedAsync(string column) =>
-        await ColumnElement(column).GetAttributeAsync("data-collapsed") is not null;
+    public Task<bool> IsCollapsedAsync(string column) => IsMarkedAsync(column, "data-collapsed");
+
+    private async Task<bool> IsMarkedAsync(string column, string mark)
+    {
+        await Lookup.FoundAsync(ColumnElement(column), ColumnTitles, "column", column);
+        return await ColumnElement(column).GetAttributeAsync(mark) is not null;
+    }
 
     /// <summary>Whether the column titled <paramref name="column"/> holds its <c>Limit</c> of cards or more.
     /// </summary>
-    public async Task<bool> IsFullAsync(string column) =>
-        await ColumnElement(column).GetAttributeAsync("data-full") is not null;
+    public Task<bool> IsFullAsync(string column) => IsMarkedAsync(column, "data-full");
 
     /// <summary>Whether the column titled <paramref name="column"/> holds fewer cards than its <c>MinLimit</c>.
     /// </summary>
-    public async Task<bool> IsUnderMinimumAsync(string column) =>
-        await ColumnElement(column).GetAttributeAsync("data-under") is not null;
+    public Task<bool> IsUnderMinimumAsync(string column) => IsMarkedAsync(column, "data-under");
 
     /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
     /// holds the <c>Max</c> of cards its lane's <c>Limits</c> give for the column, or more. False when they give none.
     /// </summary>
-    public async Task<bool> IsFullAsync(string column, string lane) =>
-        await CellElement(column, lane).GetAttributeAsync("data-full") is not null;
+    public Task<bool> IsFullAsync(string column, string lane) => IsMarkedAsync(column, lane, "data-full");
+
+    private async Task<bool> IsMarkedAsync(string column, string lane, string mark)
+    {
+        await FoundLaneAsync(lane);
+        return await IsCollapsedAsync(column) ? throw new InvalidOperationException(
+                $"The column \"{column}\" is collapsed, so it shows no cards; open it with ExpandAsync first.")
+            : await CellElement(column, lane).GetAttributeAsync(mark) is not null;
+    }
 
     /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
     /// holds fewer cards than the <c>Min</c> its lane's <c>Limits</c> give for the column. False when they give none.
     /// </summary>
-    public async Task<bool> IsUnderMinimumAsync(string column, string lane) =>
-        await CellElement(column, lane).GetAttributeAsync("data-under") is not null;
+    public Task<bool> IsUnderMinimumAsync(string column, string lane) => IsMarkedAsync(column, lane, "data-under");
 
     private ILocator CellElement(string column, string lane) => Element.Locator("[data-part=cell]").Filter(new()
     {
@@ -159,7 +188,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <c>ItemMovable</c> returns false for it, or the board is disabled. Throws when the board has no such card drawn.
     /// </summary>
     public async Task<bool> IsMovableAsync(string card) =>
-        await TbSortableLocator.CanMoveAsync(await CardAsync(card));
+        await TbSortableLocator.CanMoveAsync(await CardAsync(card), card);
 
     /// <summary>Opens the card named <paramref name="card"/> with a click on its body, which raises the board's
     /// <c>OnCardActivate</c>, and waits until the app has run it. Throws when the board has no such card drawn, or its

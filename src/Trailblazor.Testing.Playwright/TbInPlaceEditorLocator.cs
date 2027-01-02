@@ -22,6 +22,7 @@ public sealed class TbInPlaceEditorLocator(ILocator scope, string label)
     /// message is read through the field's helper.</summary>
     public async Task<string?> ErrorAsync()
     {
+        await Lookup.InPageAsync(Element);
         var error = Element.Locator(":scope > [data-part=error]");
         return await error.CountAsync() == 0 ? null : (await error.TextContentAsync())!.Trim();
     }

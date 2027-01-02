@@ -102,15 +102,19 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         .And(Root.GetByRole(AriaRole.Tabpanel, new() { Name = panel, Exact = true, IncludeHidden = true }));
 
     /// <summary>The titles of every panel's tab, group by group in reading order.</summary>
-    public async Task<IReadOnlyList<string>> PanelsAsync() =>
-        await Lookup.NamesAsync(Tabs.Locator("[data-part=title]"));
+    public Task<IReadOnlyList<string>> PanelsAsync() => TitlesAsync(Tabs);
+
+    private async Task<IReadOnlyList<string>> TitlesAsync(ILocator tabs)
+    {
+        await Lookup.InPageAsync(Root);
+        return await Lookup.NamesAsync(tabs.Locator("[data-part=title]"));
+    }
 
     /// <summary>The titles of the panels that show, one for each group, each floating window and the auto-hidden
     /// panel that is slid out, in reading order.
     /// While a group fills the dock, its panel shows and each window's.</summary>
-    public async Task<IReadOnlyList<string>> ShowingAsync() => await Lookup.NamesAsync(
-        Root.Locator(":scope > .tb-dock__group:not(.tb-dock__group--covered) .tb-dock__tab[aria-selected=true]")
-            .Locator("[data-part=title]"));
+    public Task<IReadOnlyList<string>> ShowingAsync() => TitlesAsync(
+        Root.Locator(":scope > .tb-dock__group:not(.tb-dock__group--covered) .tb-dock__tab[aria-selected=true]"));
 
     /// <summary>Clicks the tab of the panel with this title and waits until it shows, or until the dock has dropped
     /// the change because <c>CanChangeLayout</c> refused it. Throws for a panel behind the group that fills the dock,
@@ -302,13 +306,12 @@ public sealed class TbDockLocator(ILocator scope, string? name)
             : side.ToString().ToLowerInvariant();
 
     /// <summary>The titles of the panels in floating windows, window by window, oldest window first.</summary>
-    public async Task<IReadOnlyList<string>> FloatingAsync() => await Lookup.NamesAsync(Root.Locator(
-        ":scope > .tb-dock__group--floating:not(.tb-dock__group--revealed) .tb-dock__tab [data-part=title]"));
+    public Task<IReadOnlyList<string>> FloatingAsync() => TitlesAsync(
+        Root.Locator(":scope > .tb-dock__group--floating:not(.tb-dock__group--revealed) .tb-dock__tab"));
 
     /// <summary>The titles of the panels put away on the strips along the dock's edges: the top strip's, then those
     /// of the start, the end and the bottom strips.</summary>
-    public async Task<IReadOnlyList<string>> AutoHiddenAsync() =>
-        await Lookup.NamesAsync(StripButtons.Locator("[data-part=title]"));
+    public Task<IReadOnlyList<string>> AutoHiddenAsync() => TitlesAsync(StripButtons);
 
     /// <summary>Puts the panel with this title away on the strip along this edge of the dock, with "Auto-hide" in
     /// its group's menu. Throws for a panel that is on that strip already, and for <c>Before</c> or <c>After</c>.

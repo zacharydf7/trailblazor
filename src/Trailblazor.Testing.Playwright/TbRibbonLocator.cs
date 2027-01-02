@@ -35,8 +35,11 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
     public Task SelectAsync(string tab) => TabList.SelectAsync(tab);
 
     /// <summary>The names of the selected tab's groups, in order.</summary>
-    public async Task<IReadOnlyList<string>> GroupsAsync() =>
-        await Lookup.NamesAsync(Commands.Locator($"[data-part=group-label]{Own}"));
+    public async Task<IReadOnlyList<string>> GroupsAsync()
+    {
+        await Lookup.InPageAsync(Element);
+        return await Lookup.NamesAsync(Commands.Locator($"[data-part=group-label]{Own}"));
+    }
 
     /// <summary>Whether the ribbon is collapsed to its tabs, read once the ribbon is interactive. On a static page
     /// it's always false, since the ribbon there can't collapse.</summary>

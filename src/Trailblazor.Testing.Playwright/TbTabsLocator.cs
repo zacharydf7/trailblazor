@@ -22,34 +22,53 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         .And(scope.GetByRole(AriaRole.Tabpanel, new() { Name = tab, Exact = true, IncludeHidden = true }));
 
     /// <summary>The tabs' texts, in order.</summary>
-    public async Task<IReadOnlyList<string>> TabsAsync() =>
-        await Lookup.NamesAsync(List.GetByRole(AriaRole.Tab));
+    public async Task<IReadOnlyList<string>> TabsAsync()
+    {
+        await Lookup.InPageAsync(List);
+        return await Lookup.NamesAsync(List.GetByRole(AriaRole.Tab));
+    }
 
     /// <summary>The selected tab's text.</summary>
     public async Task<string?> SelectedAsync()
     {
+        await Lookup.InPageAsync(List);
         var selected = List.Locator("[role=tab][aria-selected=true]");
         return await selected.CountAsync() == 0 ? null : await selected.EvaluateAsync<string>(Lookup.Name);
     }
 
     /// <summary>The error the tab with this name shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> tab
     /// without one, or null when it shows none.</summary>
-    public Task<string?> ErrorOfAsync(string tab) =>
-        ShownError.OfAsync(List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }));
+    public async Task<string?> ErrorOfAsync(string tab) => await ShownError.OfAsync(await TabAsync(tab));
 
     /// <summary>Whether the tab with this name is disabled.</summary>
-    public Task<bool> IsDisabledAsync(string tab) =>
-        List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }).IsDisabledAsync();
+    public async Task<bool> IsDisabledAsync(string tab) => await (await TabAsync(tab)).IsDisabledAsync();
+
+    private async Task<ILocator> TabAsync(string name)
+    {
+        var tab = List.GetByRole(AriaRole.Tab, new() { Name = name, Exact = true });
+        await Lookup.FoundAsync(tab, List.GetByRole(AriaRole.Tab), "tab", name);
+        return tab;
+    }
 
     /// <summary>Clicks the tab with this name and waits until it is selected and the app has run its callbacks, such
     /// as <c>ActiveKeyChanged</c> and the tab's <c>OnClick</c>. When the tabs' <c>CanChange</c> opens a dialog to ask,
-    /// this returns once the dialog opens, so the test can answer it. Throws when the tab stays unselected, as when
-    /// <c>CanChange</c> refuses it.</summary>
+    /// this returns once the dialog opens, so the test can answer it. Throws for a disabled tab, and when the tab stays
+    /// unselected, as when <c>CanChange</c> refuses it.</summary>
     public async Task SelectAsync(string tab)
     {
         // Clicks on the tabs reach the server only once the page is interactive, which data-ready marks.
         await Ready.MarkedAsync(List);
-        var button = List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true });
+        var button = await TabAsync(tab);
+        try
+        {
+            // The app may be about to enable the tab.
+            await Assertions.Expect(button).ToBeEnabledAsync();
+        }
+        catch (PlaywrightException error)
+        {
+            throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so a user can't select it.", error);
+        }
+
         await Commit.WaitAsync(List, async () =>
         {
             await button.ClickAsync();
@@ -62,18 +81,20 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
             return;
         }
 
-        throw new InvalidOperationException(
-            $"The tab \"{tab}\" wasn't selected: it's disabled, or the tabs' CanChange refused it.");
+        throw new InvalidOperationException($"The tab \"{tab}\" wasn't selected: the tabs' CanChange refused it, or "
+            + "the app selected another tab.");
     }
 
-    /// <summary>Clicks the add button that follows the tab list and waits until the app's <c>OnAdd</c> has run.
-    /// </summary>
+    /// <summary>Clicks the add button that follows the tab list and waits until the app's <c>OnAdd</c> has run. Throws
+    /// for tabs with no add button.</summary>
     public async Task AddAsync()
     {
         await Ready.MarkedAsync(List);
+        var add = List.Locator("xpath=../*[@class='tb-tabs__actions']").Locator("[data-part=add]");
+        await Lookup.PartAsync(add, "The tabs have no add button.");
         await Commit.WaitAsync(List, async () =>
         {
-            await List.Locator("xpath=../*[@class='tb-tabs__actions']").Locator("[data-part=add]").ClickAsync();
+            await add.ClickAsync();
             return true;
         });
     }
@@ -178,14 +199,15 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         tab.EvaluateAsync<int>("tab => [...tab.parentElement.children].indexOf(tab)");
 
     /// <summary>Clicks the close mark of the tab with this name and waits until the tab's <c>OnClose</c> has run.
-    /// </summary>
+    /// Throws for a tab that can't be closed.</summary>
     public async Task CloseAsync(string tab)
     {
         await Ready.MarkedAsync(List);
+        var close = (await TabAsync(tab)).Locator("[data-part=close]");
+        await Lookup.PartAsync(close, $"The tab \"{tab}\" can't be closed.");
         await Commit.WaitAsync(List, async () =>
         {
-            await List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }).Locator("[data-part=close]")
-                .ClickAsync();
+            await close.ClickAsync();
             return true;
         });
     }

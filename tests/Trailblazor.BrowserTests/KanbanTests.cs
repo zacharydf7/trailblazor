@@ -189,9 +189,11 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Enter");
         await Expect(collapse).ToHaveAttributeAsync("aria-expanded", "false");
         var collapsed = await board.IsCollapsedAsync("Planned");
+        var hidden = await board.CardsAsync("Planned");
         await board.ExpandAsync("Past");
 
         Assert.True(collapsed);
+        Assert.Empty(hidden);
         Assert.Equal(["Winter lantern walk", "Autumn bird count"], await board.CardsAsync("Past"));
         await Expect(page.Locator("output")).ToHaveTextAsync("Collapsed: planned");
     }

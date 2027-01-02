@@ -36,9 +36,11 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     public Task<bool> IsOpenAsync() => Scope.IsOpenAsync(Element);
 
     /// <summary>The text an inline prompt works on, as it shows beside the suggestion, or an empty string before
-    /// there's a suggestion or when the text is empty.</summary>
+    /// there's a suggestion or when the text is empty. Throws while the prompt is closed.</summary>
     public async Task<string> OriginalAsync()
     {
+        await ThrowIfClosedAsync();
+        await Lookup.InPageAsync(Element);
         var original = Element.Locator("[data-part=original]");
         return await original.CountAsync() == 0 ? "" : await original.TextContentAsync() ?? "";
     }
@@ -173,13 +175,17 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
         await Assertions.Expect(panel).ToBeHiddenAsync();
     }
 
-    private async Task<ILocator> ComposerAsync()
+    private async Task ThrowIfClosedAsync()
     {
         if (await Trigger.CountAsync() > 0 && !await IsOpenAsync())
         {
             throw new InvalidOperationException("This AI prompt is closed; open it with OpenAsync first.");
         }
+    }
 
+    private async Task<ILocator> ComposerAsync()
+    {
+        await ThrowIfClosedAsync();
         await Ready.FoundAsync(Element);
         var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
         if (await input.IsDisabledAsync())

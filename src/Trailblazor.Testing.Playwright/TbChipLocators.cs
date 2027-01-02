@@ -109,8 +109,11 @@ public sealed class TbChipGroupLocator(ILocator scope, string? name)
         .And(scope.Locator(".tb-chip-group"));
 
     /// <summary>The chips' texts, in order.</summary>
-    public async Task<IReadOnlyList<string>> ChipsAsync() =>
-        await Lookup.NamesAsync(Element.Locator(".tb-chip [data-part=label]"));
+    public async Task<IReadOnlyList<string>> ChipsAsync()
+    {
+        await Lookup.InPageAsync(Element);
+        return await Lookup.NamesAsync(Element.Locator(".tb-chip [data-part=label]"));
+    }
 
     /// <summary>The chip in the group whose text is this.</summary>
     public TbChipLocator Chip(string text) => new(Element.Locator(".tb-chip"), text);

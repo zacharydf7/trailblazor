@@ -18,7 +18,11 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
     public ILocator Element => Search.Locator("xpath=ancestor::dialog[1]");
 
     /// <summary>Whether the palette is open.</summary>
-    public Task<bool> IsOpenAsync() => Search.IsVisibleAsync();
+    public async Task<bool> IsOpenAsync()
+    {
+        await Lookup.InPageAsync(Marker);
+        return await Search.IsVisibleAsync();
+    }
 
     /// <summary>Presses the palette's shortcut, such as Ctrl+K, and waits until the app's <c>OpenChanged</c> has
     /// finished, its search box has focus and its keys work. For an open palette it only waits for the keys, since

@@ -28,14 +28,22 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     /// <summary>The names of the resources drawn, in order: the timeline's rows near the view, or those of the
     /// resource columns. Empty in a view that shows no resources.</summary>
-    public async Task<IReadOnlyList<string>> ResourcesAsync() => [.. (await Element.Locator(SchedulerMarks.Resources)
-        .EvaluateAllAsync<string[]>("headers => headers.map(header => header.textContent.trim())")).Distinct()];
+    public async Task<IReadOnlyList<string>> ResourcesAsync()
+    {
+        await Lookup.InPageAsync(Element);
+        return [.. (await Element.Locator(SchedulerMarks.Resources).EvaluateAllAsync<string[]>(
+            "headers => headers.map(header => header.textContent.trim())")).Distinct()];
+    }
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
     /// the time and day they start. In the month and agenda views, each day's events in turn, those behind "+N more"
     /// included. In the timeline, only the events drawn, near the view.</summary>
-    public async Task<IReadOnlyList<string>> EventsAsync() => await Element.Locator(SchedulerMarks.Starts)
-        .EvaluateAllAsync<string[]>("events => events.map(item => item.dataset.text ?? '')");
+    public async Task<IReadOnlyList<string>> EventsAsync()
+    {
+        await Lookup.InPageAsync(Element);
+        return await Element.Locator(SchedulerMarks.Starts)
+            .EvaluateAllAsync<string[]>("events => events.map(item => item.dataset.text ?? '')");
+    }
 
     private async Task<IReadOnlyList<DateOnly>> PeriodAsync() => await ViewAsync() switch
     {

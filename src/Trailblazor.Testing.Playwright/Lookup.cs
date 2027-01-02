@@ -70,6 +70,29 @@ internal static class Lookup
         WaitAsync(found, $"No {noun} labeled \"{label}\"", () => kind.EvaluateAllAsync<string[]>(Labels), nouns,
             "labeled");
 
+    // Waits a short while for a part that only some settings give a component, then fails with the reason it's missing.
+    public static async Task PartAsync(ILocator part, string missing)
+    {
+        try
+        {
+            await AttachedAsync(part);
+        }
+        catch (TimeoutException error)
+        {
+            throw new InvalidOperationException(missing, error);
+        }
+    }
+
+    // Waits a short while for a read's component, since a missing one would read as empty. Being in the page is enough:
+    // an empty list has no size, which Playwright takes for hidden.
+    public static Task InPageAsync(ILocator element) =>
+        VersionHint.WaitAsync(element.Page, () => AttachedAsync(element));
+
+    private static Task AttachedAsync(ILocator element) => element.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Attached, Timeout = (float)Wait.TotalMilliseconds,
+    });
+
     // The names of these elements, in order, as bUnit's helpers read them.
     public static async Task<IReadOnlyList<string>> NamesAsync(ILocator elements) =>
         await elements.EvaluateAllAsync<string[]>(Names);
@@ -97,10 +120,7 @@ internal static class Lookup
     {
         try
         {
-            await found.WaitForAsync(new()
-            {
-                State = WaitForSelectorState.Attached, Timeout = (float)Wait.TotalMilliseconds,
-            });
+            await AttachedAsync(found);
         }
         catch (TimeoutException error)
         {

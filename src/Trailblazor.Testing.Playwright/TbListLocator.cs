@@ -14,8 +14,11 @@ public sealed class TbListLocator(ILocator scope, string? name)
     private ILocator Items => List.Locator(":scope > li");
 
     /// <summary>The items' names, in order.</summary>
-    public async Task<IReadOnlyList<string>> ItemsAsync() =>
-        await Lookup.NamesAsync(Items.Locator("[data-part=text]"));
+    public async Task<IReadOnlyList<string>> ItemsAsync()
+    {
+        await Lookup.InPageAsync(List);
+        return await Lookup.NamesAsync(Items.Locator("[data-part=text]"));
+    }
 
     /// <summary>Whether the item with this text is disabled. Throws for a text the list doesn't have.</summary>
     public async Task<bool> IsDisabledAsync(string item) => await IsDisabledAsync(await ItemAsync(item));

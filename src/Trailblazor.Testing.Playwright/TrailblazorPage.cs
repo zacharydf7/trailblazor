@@ -2642,37 +2642,51 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>The rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="ColumnsAsync"/>. Leaves out a row being added until it's saved; that row is in <see cref="NewRow"/>.
     /// </summary>
-    public async Task<IReadOnlyList<IReadOnlyList<string>>> RowsAsync() =>
-        await Table.Locator(OwnRows).EvaluateAllAsync<string[][]>(Texts);
+    public Task<IReadOnlyList<IReadOnlyList<string>>> RowsAsync() => TextsAsync(OwnRows);
+
+    private async Task<IReadOnlyList<IReadOnlyList<string>>> TextsAsync(string rows)
+    {
+        await Lookup.InPageAsync(Table);
+        return await TextsNowAsync(rows);
+    }
+
+    private async Task<IReadOnlyList<IReadOnlyList<string>>> TextsNowAsync(string rows) =>
+        await Table.Locator(rows).EvaluateAllAsync<string[][]>(Texts);
 
     /// <summary>How many rows the grid shows on its current page, leaving out a row being added.</summary>
-    public Task<int> RowCountAsync() => Table.Locator(OwnRows).CountAsync();
+    public async Task<int> RowCountAsync()
+    {
+        await Lookup.InPageAsync(Table);
+        return await Table.Locator(OwnRows).CountAsync();
+    }
 
     /// <summary>The rows the grid's <c>PinnedTopItems</c> pin above its other rows, each as its data cells' texts, in
     /// the order of <see cref="ColumnsAsync"/>. <see cref="RowsAsync"/> leaves them out.</summary>
-    public async Task<IReadOnlyList<IReadOnlyList<string>>> PinnedTopRowsAsync() =>
-        await Table.Locator(":scope > thead > tr[data-part=pinned-row]").EvaluateAllAsync<string[][]>(Texts);
+    public Task<IReadOnlyList<IReadOnlyList<string>>> PinnedTopRowsAsync() =>
+        TextsAsync(":scope > thead > tr[data-part=pinned-row]");
 
     /// <summary>The rows the grid's <c>PinnedBottomItems</c> pin below its other rows, each as its data cells' texts,
     /// in the order of <see cref="ColumnsAsync"/>. <see cref="RowsAsync"/> leaves them out.</summary>
-    public async Task<IReadOnlyList<IReadOnlyList<string>>> PinnedBottomRowsAsync() =>
-        await Table.Locator(":scope > tfoot > tr[data-part=pinned-row]").EvaluateAllAsync<string[][]>(Texts);
+    public Task<IReadOnlyList<IReadOnlyList<string>>> PinnedBottomRowsAsync() =>
+        TextsAsync(":scope > tfoot > tr[data-part=pinned-row]");
+
     /// <summary>Waits until the grid shows these rows, each as its data cells' texts, as <see cref="RowsAsync"/> reads
     /// them, such as once a search or a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
     /// does, naming the rows last read.</summary>
-    public Task ExpectRowsAsync(params string[][] rows) => Retry.UntilAsync(Table, RowsAsync,
+    public Task ExpectRowsAsync(params string[][] rows) => Retry.UntilAsync(Table,
+        () => TextsNowAsync(OwnRows),
         shown => shown.Count == rows.Length && shown.Zip(rows).All(pair => pair.First.SequenceEqual(pair.Second)),
         "the rows", Retry.Rows(rows), Retry.Rows);
 
     /// <summary>Waits until the grid shows this many rows, as <see cref="RowCountAsync"/> reads them. Throws after five
     /// seconds, as Playwright's <c>Expect</c> does, naming the count last read.</summary>
-    public Task ExpectRowCountAsync(int count) => Retry.UntilAsync(Table, RowCountAsync,
+    public Task ExpectRowCountAsync(int count) => Retry.UntilAsync(Table,
+        () => Table.Locator(OwnRows).CountAsync(),
         shown => shown == count, "the row count", $"{count}", shown => $"{shown}");
 
     /// <summary>The selected rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="ColumnsAsync"/>.</summary>
-    public async Task<IReadOnlyList<IReadOnlyList<string>>> SelectedAsync() =>
-        await Table.Locator($"{OwnRows}[data-selected]").EvaluateAllAsync<string[][]>(Texts);
+    public Task<IReadOnlyList<IReadOnlyList<string>>> SelectedAsync() => TextsAsync($"{OwnRows}[data-selected]");
 
     /// <summary>Whether the grid is loading rows, as it marks with <c>aria-busy</c>.</summary>
     public async Task<bool> IsBusyAsync() => await Table.GetAttributeAsync("aria-busy") == "true";
@@ -2867,7 +2881,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public async Task<ILocator> CellAsync(GridRowMatch row, string column)
     {
         var found = await FindRowAsync(row);
-        var id = await Header(column).GetAttributeAsync("data-column") ?? "";
+        var id = await ColumnIdAsync(column);
         var cell = $"td[@data-column={TbTreeLocator.XPathText(id)}]";
         // A row a merged cell covers has none of its own there, so the nearest row above that has one holds it.
         return found.Locator($"xpath=(./{cell} | ./preceding-sibling::tr[{cell}][1]/{cell})[last()]");
@@ -3123,9 +3137,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>The text of the selected range's cells, row by row, as Ctrl+C copies them; empty without a range.
     /// </summary>
-    public async Task<IReadOnlyList<IReadOnlyList<string>>> SelectedCellsAsync() =>
-        await Root.Locator(":scope > [data-part=copy] tr").EvaluateAllAsync<string[][]>(
+    public async Task<IReadOnlyList<IReadOnlyList<string>>> SelectedCellsAsync()
+    {
+        await Lookup.InPageAsync(Table);
+        return await Root.Locator(":scope > [data-part=copy] tr").EvaluateAllAsync<string[][]>(
             "rows => rows.map(row => [...row.cells].map(cell => cell.textContent))");
+    }
 
     /// <summary>Presses Ctrl+Z (Cmd+Z on a Mac) in a grid whose <c>EditMode</c> is <c>Batch</c>, undoing its last
     /// typed edit, paste or fill down, and waits until the grid has handled it. The keys go to the row cell in focus,
@@ -3450,6 +3467,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                     + "ExpandDetailsAsync and CollapseDetailsAsync.");
             }
 
+            await Lookup.PartAsync(toggle, $"The row with {row} has no child rows to show; a tree grid's row needs "
+                + "children from its ChildrenSelector or LoadChildren.");
             await AnsweredAsync(() => toggle.ClickAsync());
         }
 
@@ -3666,11 +3685,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             + "tree helpers, such as DragRowIntoAsync and MoveRowInAsync."), CultureInfo.InvariantCulture);
 
     /// <summary>Sorts the rows by this column alone, ascending or descending, clicking its header until it shows that
-    /// order, and waits for a <c>DataProvider</c>'s rows.</summary>
+    /// order, and waits for a <c>DataProvider</c>'s rows. Throws for a column that isn't <c>Sortable</c>.</summary>
     public async Task SortAsync(string column, bool descending = false)
     {
         await Ready.MarkedAsync(Root);
-        var header = Header(column);
+        var header = await HeaderAsync(column);
+        var sort = header.Locator("[data-part=sort]");
         var wanted = descending ? "descending" : "ascending";
         // A plain click sorts by the column alone; after that it reverses the order, then stops sorting by the column.
         const string state = "header => `${header.getAttribute('aria-sort')}|${header.closest('thead')"
@@ -3683,20 +3703,22 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                 break;
             }
 
-            await AnsweredAsync(() => header.Locator("[data-part=sort]").ClickAsync());
+            await Lookup.PartAsync(sort, $"The \"{column}\" column can't be sorted; make it Sortable.");
+            await AnsweredAsync(() => sort.ClickAsync());
         }
 
         await Assertions.Expect(header).ToHaveAttributeAsync("aria-sort", wanted);
         await WaitForRowsAsync();
     }
 
-    /// <summary>Selects the row this matches, with its checkbox or radio button. Throws when <c>RowSelectable</c>
-    /// returns false for the row.</summary>
+    /// <summary>Selects the row this matches, with its checkbox or radio button. Throws when the grid has no
+    /// <c>SelectionMode</c>, or <c>RowSelectable</c> returns false for the row.</summary>
     public async Task SelectAsync(GridRowMatch row)
     {
         await Ready.MarkedAsync(Root);
         var found = await FindRowAsync(row);
         var box = found.Locator("[data-part=select] input");
+        await Lookup.PartAsync(box, "The grid's rows can't be selected; set its SelectionMode.");
         // A row already selected raises no change for the app to answer.
         var changes = !await box.IsCheckedAsync();
         await ThrowIfFixedAsync(box, row, changes);
@@ -3717,13 +3739,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
     }
 
-    /// <summary>Unselects the row this matches, with its checkbox, if it's selected. Throws when
-    /// <c>RowSelectable</c> returns false for the row.</summary>
+    /// <summary>Unselects the row this matches, with its checkbox, if it's selected. Throws when the grid's
+    /// <c>SelectionMode</c> isn't <c>Multiple</c>, or <c>RowSelectable</c> returns false for the row.</summary>
     public async Task UnselectAsync(GridRowMatch row)
     {
         await Ready.MarkedAsync(Root);
         var found = await FindRowAsync(row);
         var box = found.Locator("[data-part=select] input[type=checkbox]");
+        await Lookup.PartAsync(box, "The grid's rows can't be unselected; set its SelectionMode to Multiple.");
         // A row already unselected raises no change for the app to answer.
         var changes = await box.IsCheckedAsync();
         await ThrowIfFixedAsync(box, row, changes);
@@ -3743,6 +3766,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     {
         await Ready.MarkedAsync(Root);
         var box = Table.Locator(":scope > thead [data-part=select-all]");
+        await Lookup.PartAsync(box, "The grid has no checkbox that selects every row; set its SelectionMode to "
+            + "Multiple, and with a DataProvider and Virtualize, bind AllMatching.");
         try
         {
             // A DataProvider's rows may still be loading.
@@ -3784,9 +3809,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             return;
         }
 
-        var id = await Header(column).GetAttributeAsync("data-column");
-        var cell = FilterCell(id);
+        var cell = FilterCell(await ColumnIdAsync(column));
         var input = cell.Locator("input");
+        await Lookup.PartAsync(input, $"The \"{column}\" column has no filter; make it Filterable.");
         // The cell shows the filter the grid applied, as invariant text, in the render that starts loading its rows. A
         // number box holds invariant text too, but rewrites what was typed, such as .5 as 0.5.
         var applied = text.Length == 0 ? null : await input.GetAttributeAsync("type") == "number"
@@ -3891,8 +3916,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var menu = Menu(column);
         if (await menu.CountAsync() == 0)
         {
-            var id = await Header(column).GetAttributeAsync("data-column");
-            var cell = FilterCell(id);
+            var cell = FilterCell(await ColumnIdAsync(column));
             // Clearing first leaves only the choices asked for; the filter's value goes in the same render.
             if (await cell.GetAttributeAsync("data-value") is not null)
             {
@@ -3947,8 +3971,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Ready.MarkedAsync(Root);
         var menu = Menu(column);
         var inMenu = await menu.CountAsync() > 0;
-        var id = await Header(column).GetAttributeAsync("data-column");
-        var filter = inMenu ? menu : FilterCell(id);
+        var filter = inMenu ? menu : FilterCell(await ColumnIdAsync(column));
         var range = filter.Locator(".tb-date-range__boxes");
         // Looked for before the menu opens, so a column of another kind throws at once.
         if (await range.CountAsync() == 0)
@@ -4028,15 +4051,18 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     }
 
     /// <summary>The columns' titles, in the order they show.</summary>
-    public async Task<IReadOnlyList<string>> ColumnsAsync() =>
-        await Table.Locator(":scope > thead > tr > th[data-title]")
+    public async Task<IReadOnlyList<string>> ColumnsAsync()
+    {
+        await Lookup.InPageAsync(Table);
+        return await Table.Locator(":scope > thead > tr > th[data-title]")
             .EvaluateAllAsync<string[]>("headers => headers.map(header => header.dataset.title)");
+    }
 
     /// <summary>The text of the totals row's cell under the column with this title, such as <c>"Sum 42.1"</c>, or
     /// null when the column shows no total.</summary>
     public async Task<string?> TotalAsync(string column)
     {
-        var key = await Header(column).GetAttributeAsync("data-column");
+        var key = await ColumnIdAsync(column);
         var texts = await TotalTextsAsync(Table.Locator(
             $":scope > tfoot > [data-part=totals] > td[data-column=\"{key}\"]"));
         return TotalText(string.Join(' ', texts));
@@ -4047,7 +4073,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// </summary>
     public async Task<IReadOnlyList<string?>> GroupTotalsAsync(string column)
     {
-        var key = await Header(column).GetAttributeAsync("data-column");
+        var key = await ColumnIdAsync(column);
         var texts = await TotalTextsAsync(Table.Locator(
             $":scope > tbody > [data-part=group-totals] > td[data-column=\"{key}\"]"));
         return [.. texts.Select(TotalText)];
@@ -4140,6 +4166,15 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private ILocator Header(string column) =>
         Table.Locator($":scope > thead > tr > th[data-title=\"{column}\"]");
+
+    private async Task<ILocator> HeaderAsync(string column)
+    {
+        await Lookup.PartAsync(Header(column), $"No column is titled \"{column}\".");
+        return Header(column);
+    }
+
+    private async Task<string> ColumnIdAsync(string column) =>
+        await (await HeaderAsync(column)).GetAttributeAsync("data-column") ?? "";
 }
 
 /// <summary>A <c>TbPagination</c>, found by its accessible name.</summary>
@@ -4336,6 +4371,14 @@ internal static class Choices
         {
             throw new InvalidOperationException($"The option \"{name}\" is disabled.");
         }
+    }
+
+    // Waits for the option with this name in a checkbox or radio group.
+    public static async Task<ILocator> InGroupAsync(ILocator group, AriaRole role, string name)
+    {
+        var option = group.GetByRole(role, new() { Name = name, Exact = true });
+        await Lookup.FoundAsync(option, group.Locator("[data-part=options] label > [data-part=label]"), "option", name);
+        return option;
     }
 
     // Why an option or item is off, or null when it shows no reason.

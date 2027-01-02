@@ -10,9 +10,12 @@ public sealed class TbDescriptionListLocator(ILocator scope)
     public ILocator Element => scope.Locator(".tb-description-list:not(.tb-description-list *)");
 
     /// <summary>The terms, in order.</summary>
-    public async Task<IReadOnlyList<string>> TermsAsync() =>
-        [.. (await Items.Locator(":scope > [data-part=term]").AllTextContentsAsync())
+    public async Task<IReadOnlyList<string>> TermsAsync()
+    {
+        await Lookup.InPageAsync(Element);
+        return [.. (await Items.Locator(":scope > [data-part=term]").AllTextContentsAsync())
             .Select(term => string.Join(' ', term.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))];
+    }
 
     // The list's own pairs, not those of another list inside a value.
     private ILocator Items => Element.Locator(":scope > [data-part=list] > [data-part=item]");

@@ -18,7 +18,7 @@ public sealed class TbCheckboxGroupLocator(ILocator scope, ILocator group) : TbF
     public async Task<string?> DisabledReasonAsync(string option)
     {
         await FoundAsync();
-        return await Choices.ReasonOfAsync(Option(option).Locator("xpath=.."));
+        return await Choices.ReasonOfAsync((await OptionAsync(option)).Locator("xpath=.."));
     }
 
     /// <summary>Checks the options with these names, leaving the others as they are, and waits until the app has each.
@@ -35,9 +35,9 @@ public sealed class TbCheckboxGroupLocator(ILocator scope, ILocator group) : TbF
         await FoundAsync();
         foreach (var option in options)
         {
-            await Ticks.SetAsync(Option(option), on);
+            await Ticks.SetAsync(await OptionAsync(option), on);
         }
     }
 
-    private ILocator Option(string name) => Group.GetByRole(AriaRole.Checkbox, new() { Name = name, Exact = true });
+    private Task<ILocator> OptionAsync(string name) => Choices.InGroupAsync(Group, AriaRole.Checkbox, name);
 }

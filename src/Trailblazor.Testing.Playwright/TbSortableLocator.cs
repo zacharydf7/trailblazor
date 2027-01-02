@@ -20,16 +20,19 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         + "?? item.querySelector(':scope > .tb-sortable__content').innerText.replace(/\\s+/g, ' ').trim()";
 
     /// <summary>The items' names, in the order they show.</summary>
-    public async Task<IReadOnlyList<string>> ItemsAsync() =>
-        await Items.EvaluateAllAsync<string[]>($"items => items.map({NameOfItem})");
+    public async Task<IReadOnlyList<string>> ItemsAsync()
+    {
+        await Lookup.InPageAsync(List);
+        return await Items.EvaluateAllAsync<string[]>($"items => items.map({NameOfItem})");
+    }
 
     /// <summary>Whether the user can move the item named <paramref name="item"/>. False when the list's
     /// <c>ItemMovable</c> returns false for it, or the list is disabled.</summary>
-    public Task<bool> IsMovableAsync(string item) => CanMoveAsync(Item(item));
+    public Task<bool> IsMovableAsync(string item) => CanMoveAsync(Item(item), item);
 
-    internal static async Task<bool> CanMoveAsync(ILocator item)
+    internal static async Task<bool> CanMoveAsync(ILocator item, string name)
     {
-        await item.WaitForAsync();
+        await Lookup.PartAsync(item, $"No item is named \"{name}\".");
         var handle = item.Locator(HandleButton);
         return await handle.CountAsync() > 0 && await handle.IsEnabledAsync();
     }
@@ -96,7 +99,7 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     // The button of the item's handle once the item shows, or why it has none.
     internal static async Task<ILocator> HandleAsync(ILocator item, string name)
     {
-        await item.WaitForAsync();
+        await Lookup.PartAsync(item, $"No item is named \"{name}\".");
         var handle = item.Locator(HandleButton);
         return await handle.CountAsync() > 0 ? handle : throw new InvalidOperationException(
             $"\"{name}\" can't move: its list's ItemMovable leaves it out.");
