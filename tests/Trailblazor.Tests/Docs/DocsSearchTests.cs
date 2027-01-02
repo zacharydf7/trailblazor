@@ -91,9 +91,9 @@ public class DocsSearchTests
         "Lightbox", "Focus scope", "Popover", "Popconfirm", "Product tour",
         "Overlay" })]
     [InlineData("guides",
-        new[] { "Getting started", "Forms and validation", "Accessibility", "Theming", "Palettes", "Theme studio",
-            "Spacing", "Browser", "Announcements", "Rich text", "Icons", "Localization", "Right-to-left and culture",
-            "Time zones", "Recurring events", "Testing", "Migrating tests",
+        new[] { "Getting started", "Forms and validation", "Accessibility", "Accessibility conformance report", "Theming",
+            "Palettes", "Theme studio", "Spacing", "Browser", "Announcements", "Rich text", "Icons", "Localization",
+            "Right-to-left and culture", "Time zones", "Recurring events", "Testing", "Migrating tests",
             "Plain bUnit and Playwright, and the helpers", "Wrapping components", "Coming from another library",
             "Troubleshooting", "Upgrading", "Content Security Policy", "Analyzers", "Telemetry" })]
     public void Find_ShouldRankEverythingInACategoryAsATitleMatch_WhenGivenItsName(string category, string[] titles)
@@ -220,6 +220,17 @@ public class DocsSearchTests
 
         Assert.Contains(results, result => result is { Page: "Upgrading", Section: "November 12, 2026",
             Path: "guides/upgrading#changes-2026-11-12", Match: SearchMatch.Text });
+    }
+
+    [Theory]
+    [InlineData("1.4.12")]
+    [InlineData("text spacing")]
+    public void Find_ShouldLinkTheConformanceReportsRow_WhenACriterionIsSearched(string query)
+    {
+        var results = DocsSearch.Find(query);
+
+        Assert.Contains(results, result => result is { Page: "Accessibility conformance report",
+            Section: "1.4.12 Text Spacing", Path: "guides/conformance#wcag-1-4-12", Match: SearchMatch.Text });
     }
 
     [Fact]

@@ -11348,8 +11348,8 @@ public static class ExampleCatalog
                     + "`aria-colcount` and indexes count every resource and every slot within the hours shown, and the "
                     + "arrow keys scroll to rows and slots not yet drawn, so every resource can be reached from the "
                     + "keyboard.",
-                "A click selects one slot, so a drag is never needed: Shift with Up or Down widens a selection from "
-                    + "the keyboard, and the app's form can change the times (WCAG 2.5.7).",
+                "A click selects one slot, and Shift with Up or Down widens a selection from the keyboard. Only a drag "
+                    + "selects several slots with a pointer, so let people change the times in your form (WCAG 2.5.7).",
                 "Moving an event needs no drag either: \"Change time…\" in its menu, opened by a right-click or a "
                     + "long press, takes the new times in a dialog (WCAG 2.5.7), and Space picks it up to move it "
                     + "with the arrow keys. Unlike a sortable list, whose items move by place, an event moves by time, "

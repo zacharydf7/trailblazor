@@ -25,7 +25,9 @@
         <TbText>
             Trailblazor aims for <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> Level AA. That is a target, not a
             certificate: the library hasn't had an independent audit, and a conformance claim applies to a whole page, so
-            accessible components don't make an app accessible on their own.
+            accessible components don't make an app accessible on their own. The
+            <a href="guides/conformance">conformance report</a> says how well the components meet each criterion and
+            where they fall short.
         </TbText>
 
         <DocsHeading Id="what-components-do" Text="What components do" Class="docs-section" />
@@ -248,10 +250,18 @@
             <li>
                 A message announced just as a modal dialog opens may not be spoken.
             </li>
+            <li>
+                The <a href="guides/conformance">conformance report</a> lists each WCAG criterion that some part of a
+                component doesn't meet yet.
+            </li>
         </ul>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
+            <li>
+                <a href="guides/conformance">Accessibility conformance report</a>: the result for each WCAG 2.2
+                criterion.
+            </li>
             <li><a href="guides/forms">Forms and validation</a>: errors people can find and fix.</li>
             <li><a href="guides/announcements">Announcements</a>: telling screen reader users about changes.</li>
             <li><a href="guides/analyzers">Analyzers</a>: warnings as your app builds.</li>

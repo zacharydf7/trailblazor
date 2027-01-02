@@ -127,6 +127,18 @@ public static class DocsSearch
             }
         }
 
+        // The conformance report builds its rows in a loop, so they aren't in the page's source. They rank as text, so
+        // one such as "Keyboard" doesn't come before the components' sections about it.
+        if (guide.Path == "guides/conformance")
+        {
+            foreach (var result in ConformanceCatalog.All)
+            {
+                var criterion = $"{result.Number} {result.Name}";
+                yield return page.Passage(criterion, $"{guide.Path}#{result.Id}", criterion, Plain(result.Remarks),
+                    SearchMatch.Text);
+            }
+        }
+
         foreach (var passage in MemberPassages(page, guide.Path, guide.Api))
         {
             yield return passage;

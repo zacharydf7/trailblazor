@@ -1,0 +1,141 @@
+@page "/guides/conformance"
+
+<PageTitle>Accessibility conformance report · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="about" Text="About this report" />
+        <TbTableOfContentsItem TargetId="terms" Text="Terms" />
+        <TbTableOfContentsItem TargetId="level-a" Text="Level A" />
+        <TbTableOfContentsItem TargetId="level-aa" Text="Level AA" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Accessibility conformance report</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            How well Trailblazor's components meet each WCAG 2.2 Level A and AA success criterion, how each was checked,
+            and what's left for your app to do.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="about" Text="About this report" Class="docs-section" />
+        <ul>
+            <li>
+                <strong>Product.</strong> Trailblazor's Blazor components, including the PDF viewer, as they are in the
+                latest code. That can be ahead of the latest release; the
+                <a href="guides/upgrading">upgrading guide</a> lists the changes in each release. This page changes with
+                the code, so it has no version or date of its own.
+            </li>
+            <li>
+                <strong>Standard.</strong> The 55 Level A and AA success criteria of
+                <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, which include those of WCAG 2.1 and 2.0 except
+                4.1.1 Parsing, which 2.2 dropped as obsolete.
+            </li>
+            <li>
+                <strong>Who checked.</strong> Trailblazor's own developers and automated tests. There has been no
+                independent audit.
+            </li>
+            <li>
+                <strong>Screen readers.</strong> No component has been checked with one yet. A result that depends on
+                what a screen reader says is marked "Screen reader: not yet".
+            </li>
+            <li>
+                <strong>Your app.</strong> WCAG conformance belongs to whole pages, so this report can't speak for an app
+                built with the components. Use it to fill in your own.
+            </li>
+        </ul>
+
+        <DocsHeading Id="terms" Text="Terms" Class="docs-section" />
+        <TbText>
+            The results use the terms of the VPAT, the Information Technology Industry Council's template for
+            accessibility reports:
+        </TbText>
+        <ul>
+            <li><strong>Supports.</strong> The components meet the criterion, with no known exception.</li>
+            <li><strong>Partially supports.</strong> Some part of a component doesn't meet it. The remarks say which.</li>
+            <li>
+                <strong>Not applicable.</strong> The criterion is about something the components don't do, such as
+                playing video. Your app may still have to meet it.
+            </li>
+        </ul>
+        <TbText>"Checked by" says what the result rests on:</TbText>
+        <ul>
+            <li>
+                <strong>Axe.</strong> Axe has a rule for part of the criterion, which runs on every example of every
+                component, in light and dark.
+            </li>
+            <li><strong>Tests.</strong> The library's own tests check it, most of them in a real browser.</li>
+            <li><strong>Review.</strong> Someone checked it by reading the code, and no test would catch a mistake.</li>
+            <li>
+                <strong>Screen reader: not yet.</strong> The result also depends on what a screen reader says, and not
+                every component has been checked with one.
+            </li>
+        </ul>
+        <TbText>
+            The <a href="guides/accessibility#how-its-tested">accessibility guide</a> says what each kind of test covers
+            and misses, and <a href="guides/accessibility#status">which tests each component has</a>.
+        </TbText>
+
+        <DocsHeading Id="level-a" Text="Level A" Class="docs-section" />
+        @Results("A")
+
+        <DocsHeading Id="level-aa" Text="Level AA" Class="docs-section" />
+        @Results("AA")
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li>
+                <a href="guides/accessibility">Accessibility</a>: what components do, what your app must do, and how each
+                component has been tested.
+            </li>
+            <li><a href="guides/forms">Forms and validation</a>: errors people can find and fix.</li>
+            <li><a href="guides/testing">Testing</a>: test your own pages in bUnit and Playwright.</li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private static RenderFragment Results(string level) =>
+        @<div class="docs-api" tabindex="0" role="region" aria-label="@($"Level {level} criteria")">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Criterion</th>
+                        <th scope="col">Result</th>
+                        <th scope="col">Checked by</th>
+                        <th scope="col">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var result in ConformanceCatalog.All.Where(result => result.Level == level))
+                    {
+                        <tr id="@result.Id">
+                            <th scope="row"><a href="@result.Address">@result.Number @result.Name</a></th>
+                            <td>@Shown(result.Conformance)</td>
+                            <td>@CheckedBy(result)</td>
+                            <td>@DocsText.Render(result.Remarks)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>;
+
+    private static string Shown(Conformance conformance) => conformance switch
+    {
+        Conformance.Supports => "Supports",
+        Conformance.PartiallySupports => "Partially supports",
+        _ => "Not applicable",
+    };
+
+    private static string CheckedBy(ConformanceResult result)
+    {
+        var checks = result.Checks.Select(check => check.ToString()).ToList();
+        if (result.DependsOnScreenReader)
+        {
+            checks.Add("Screen reader: not yet");
+        }
+
+        return checks.Count == 0 ? "n/a" : string.Join(", ", checks);
+    }
+}

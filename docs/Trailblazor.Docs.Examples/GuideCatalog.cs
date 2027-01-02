@@ -27,6 +27,8 @@ public static class GuideCatalog
             "Check what people enter, show server errors, list errors in a summary, and word every message well."),
         new("guides/accessibility", "Accessibility",
             "What components do for assistive technology, what your app must do, and what has and hasn't been tested."),
+        new("guides/conformance", "Accessibility conformance report",
+            "How well the components meet each WCAG 2.2 Level A and AA success criterion, and where they fall short."),
         new("guides/theming", "Theming", "Light and dark, palettes, density, and changing any design token.")
         {
             Api = [typeof(Palette), typeof(PaletteSeeds), typeof(TbPaletteStyle), typeof(ContrastProblem)],
