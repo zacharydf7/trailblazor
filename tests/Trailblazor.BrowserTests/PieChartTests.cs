@@ -6,6 +6,8 @@ namespace Trailblazor.BrowserTests;
 
 public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool HoldsTheMouse => true;
+
     // The slice under the middle of the element that has focus, by its item's number.
     private const string SliceUnderFocus = """
         () => {

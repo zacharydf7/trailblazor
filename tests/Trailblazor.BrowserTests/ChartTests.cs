@@ -5,6 +5,8 @@ namespace Trailblazor.BrowserTests;
 
 public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool HoldsTheMouse => true;
+
     // Where the labels, grid lines and the first series' markers are on the screen. A label with no width is one the
     // axis has thinned out.
     private const string Positions = """
