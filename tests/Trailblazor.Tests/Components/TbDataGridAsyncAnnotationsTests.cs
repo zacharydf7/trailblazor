@@ -337,10 +337,10 @@ public class TbDataGridAsyncAnnotationsTests : BunitContext
         _checks.Answer(free: true);
         await Finish(paste);
         Assert.Equal("Summit", Name(cut).Text);
-        var leave = LeaveAsync(cut.Find("[data-part=editor]"));
-        _checks.Answer(free: true);
-        await Finish(leave);
+        await Finish(LeaveAsync(cut.Find("[data-part=editor]")));
 
+        // Leaving the edit saves nothing, so the value isn't checked again.
+        Assert.Equal(1, _checks.Asked);
         Assert.Equal(["Summit", "Lake"], Names(cut));
     }
 

@@ -52,6 +52,8 @@ public static class TrailblazorBunitExtensions
         modules.Mode = JSRuntimeMode.Loose;
         // Showing a dialog, toast or announcement with no TbRoot calls console.warn, so plan for that call.
         context.JSInterop.SetupVoid("console.warn");
+        // On .NET 11, Virtualize asks this when its items change, and bUnit doesn't answer it. Nothing scrolls here.
+        context.JSInterop.Setup<bool>("Blazor._internal.Virtualize.isFollowingTop", _ => true).SetResult(false);
         context.ComponentFactories.Add(new InteractiveByDefault(context));
         return context;
     }

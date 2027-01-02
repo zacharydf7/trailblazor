@@ -19,7 +19,8 @@ public class TrailblazorServiceCollectionExtensionsTests
         var invokable = types.SelectMany(type => type.GetMethods())
             .Where(method => method.IsDefined(typeof(JSInvokableAttribute)))
             .SelectMany(method => method.GetParameters().Select(parameter => parameter.ParameterType).Append(
-                method.ReturnType.IsGenericType ? method.ReturnType.GetGenericArguments()[0] : method.ReturnType));
+                method.ReturnType.IsGenericType ? method.ReturnType.GetGenericArguments()[0] : method.ReturnType))
+            .Select(type => type.GetElementType() ?? type);
         var heard = types.SelectMany(type => type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
             .Select(field => field.FieldType).Where(type => type.IsGenericType
                 && type.GetGenericTypeDefinition() == typeof(DotNetObjectReference<>))
