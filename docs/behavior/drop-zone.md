@@ -33,6 +33,7 @@ Familiar apps: a trash can on a desktop, a cover photo slot in a photo album, th
 - [x] Screen readers hear the zone's label after a move into it, and the list's place after a move out. `TbDropZoneTests.Drop_ShouldRaiseOnMoveWithWhereTheItemCameFromAndSaySo_WhenAnItemIsDroppedOnTheZone`, `TbDropZoneTests.MoveToList_ShouldRaiseTheListsOnMoveWithTheZoneAsWhereItCameFrom_WhenChosenFromTheHeldItem`
 - [x] `Labels` rewords the handle, its menu and the announcement after a move into the zone. `TbDropZoneTests.Labels_ShouldWordTheAnnouncementAndTheHandle_WhenGiven`
 - [x] In forced colors, the outline of a zone under a drag stays, dashed where it refuses, and the reason why has a border. `DropZoneTests.RefusedDrop_ShouldShowADashedOutlineAndABorderedReason_WhenColorsAreForced`
+- [x] Muted and toned text in a zone under a drag has 4.5:1 contrast in every palette and theme (WCAG 1.4.3). `StateContrastTests.Text_ShouldMeetContrastMinimum_WhenItsRowCardOrOptionIsChosen`
 
 ## Telemetry
 

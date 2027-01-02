@@ -169,6 +169,10 @@ public class LinkTests(BrowserFixture fixture) : BrowserTest(fixture)
                 const probe = document.body.appendChild(document.createElement('div'));
                 probe.style.cssText = 'forced-color-adjust: none; color: LinkText';
                 const linkText = getComputedStyle(probe).color;
+                for (const box of ['alert', 'toast']) {
+                    document.body.insertAdjacentHTML('beforeend', `<div class="tb-${box} tb-${box}--filled">
+                        <a class="tb-link" href="#">Text</a><button class="tb-link tb-link--button">Text</button></div>`);
+                }
                 const links = [...document.querySelectorAll('.tb-link:not(:disabled, [aria-disabled="true"])')];
                 return [linkText, ...links.map(link => getComputedStyle(link).color)];
             }

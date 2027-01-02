@@ -82,6 +82,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] With `Masks`, the description and the incomplete message say every format, as in "Enter it as 3412 345678 90123 or 1234 5678 9012 3456." `TextFieldMaskTests.Render_ShouldDescribeEveryMasksFormat_WhenGivenMasks`, `TextFieldMaskTests.Change_ShouldSayEveryFormat_WhenTheTextFillsNoMask`
 - [x] With no helper text, message, count or mask, the input has no `aria-describedby`, rather than an empty one, on a static page too. `ComponentContractTests.Render_ShouldLeaveAriaDescribedByOff_WhenNothingDescribesAnElement`
 - [x] `HelperContent` shows in place of `HelperText` on any field, and describes the input as it does. `TbTextFieldTests.HelperContent_ShouldShowInPlaceOfTheHelperTextAndDescribeTheInput_WhenSet`
+- [x] In the texts under a field, a word longer than its line breaks to fit. `LongWordsTests.Messages_ShouldBreakAWordToFit_WhenItIsLongerThanALine`
 
 ## Telemetry
 

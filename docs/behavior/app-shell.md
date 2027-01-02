@@ -64,6 +64,7 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 - [x] A disabled link or group says it's unavailable with `aria-disabled`. `TbNavMenuTests.Disabled_ShouldKeepTheLinkFocusableButNeverFollowedOrCurrent_WhenSet`, `TbNavMenuTests.Group_ShouldStayClosedAndRefuseToOpen_WhenDisabled`
 - [x] In forced-colors mode, a disabled link or group takes the system's gray. `AppShellTests.NavMenu_ShouldGrayADisabledLinkAndGroup_WhenColorsAreForced`
 - [x] In forced-colors mode, the current link takes the system's highlight. `AppShellTests.AppShell_ShouldHighlightTheCurrentLink_WhenColorsAreForced`
+- [x] Muted and toned text in the `End` of the current page's link has 4.5:1 contrast on the tint in every palette and theme (WCAG 1.4.3). `StateContrastTests.Text_ShouldMeetContrastMinimum_WhenItsRowCardOrOptionIsChosen`
 - [x] In forced-colors mode, the button of a closed group holding the current page takes the system's highlight. `NavMenuRowTests.Group_ShouldHighlightItsButton_WhenItHoldsTheCurrentPageAndColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 

@@ -245,7 +245,7 @@
     }
 
     .tb-scheduler__more-button:focus-visible {
-        outline: var(--tb-focus-ring-width) solid var(--tb-color-primary);
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);
     }
 
@@ -263,7 +263,7 @@
     .tb-scheduler__cell:focus-visible,
     .tb-scheduler__slot:focus-visible {
         z-index: 1;
-        outline: var(--tb-focus-ring-width) solid var(--tb-color-primary);
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: calc(-1 * var(--tb-focus-ring-width));
     }
 
@@ -344,7 +344,7 @@
 
     .tb-scheduler__event:focus-visible {
         z-index: 2;
-        outline: var(--tb-focus-ring-width) solid var(--tb-color-primary);
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);
     }
 

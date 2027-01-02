@@ -1222,7 +1222,7 @@
 
     /* The tooltip of ShowFullText sits inside the text, that of a button's reason inside the button, and that of an
        error mark inside its tab or accordion header, so it takes back what its trigger's style hands down, such as
-       keeping to one line, and breaks a long ID to fit. */
+       keeping to one line. */
     .tb-text > .tb-tooltip,
     :is(.tb-data-grid__text, .tb-scheduler__event-text) > .tb-tooltip,
     :is(.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason) > .tb-tooltip,
@@ -1234,7 +1234,6 @@
         text-align: start;
         text-transform: none;
         white-space: normal;
-        overflow-wrap: anywhere;
     }
 
     /* Directly in a table's cell, text kept to one line takes the column's width rather than widening the column to
@@ -1930,6 +1929,15 @@
         a.tb-chip__action:hover,
         .tb-chip__remove:not(:disabled):hover {
             background: color-mix(in oklch, currentColor 12%, transparent);
+            color: color-mix(in oklch, currentColor, var(--tb-color-text) 40%);
+        }
+
+        /* On a solid fill the text keeps its color, so the fill steps away from it: to black under light text and to
+           white under dark. */
+        :is(.tb-chip--filled, .tb-chip--selected)
+            > :is(button.tb-chip__action, a.tb-chip__action, .tb-chip__remove):not(:disabled):hover {
+            background: lab(from var(--_tb-chip-on-fill) calc((50 - l) * 1000) 0 0 / 0.2);
+            color: inherit;
         }
     }
 
@@ -2568,6 +2576,7 @@
         font-size: var(--tb-font-size-lg);
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
+        overflow-wrap: anywhere;
     }
 
     .tb-empty-state--compact .tb-empty-state__title {
@@ -2577,6 +2586,7 @@
     .tb-empty-state__description {
         max-width: 40ch;
         color: var(--tb-color-text-muted);
+        overflow-wrap: anywhere;
     }
 
     .tb-empty-state__actions {
@@ -2954,18 +2964,22 @@
             background: var(--_tb-button-subtle);
         }
 
-        /* A soft button's hover and press deepen its fill toward its text, as the filled button's steps do. A mixed
-           toggle's do too, in every variant, outranking a filled button's own. */
+        /* A soft button's hover and press deepen its fill toward its text, or toward the step color a solid alert or
+           toast around it sets. A mixed toggle's do too, in every variant, outranking a filled button's own. The text
+           moves toward the body text's color to stay readable, except in a solid alert or toast, where it keeps its
+           color. */
         .tb-button--soft:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]),
         .tb-button[aria-pressed="mixed"]:hover:not(:disabled, [aria-disabled="true"]) {
-            background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-text) 10%);
+            background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-step, var(--_tb-button-text)) 8%);
+            color: color-mix(in oklch, var(--_tb-button-text), var(--_tb-button-strong, var(--tb-color-text)) 40%);
         }
     }
 
     :is(.tb-button--soft, .tb-button--outlined, .tb-button--text):active:not(:disabled, [aria-disabled="true"],
         [aria-pressed="true"]),
     .tb-button[aria-pressed="mixed"]:active:not(:disabled, [aria-disabled="true"]) {
-        background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-text) 18%);
+        background: color-mix(in oklch, var(--_tb-button-subtle), var(--_tb-button-step, var(--_tb-button-text)) 15%);
+        color: color-mix(in oklch, var(--_tb-button-text), var(--_tb-button-strong, var(--tb-color-text)) 40%);
     }
 
     /* A pressed toggle takes the solid fill, well past the light fill an off one shows when hovered. */
@@ -3059,7 +3073,7 @@
         display: grid;
         gap: var(--tb-space-2);
         padding: var(--tb-space-3) var(--tb-space-4);
-        border: 1px solid var(--tb-color-danger);
+        border: 1px solid var(--tb-color-danger-text);
         border-inline-start-width: 4px;
         border-radius: var(--tb-radius-md);
     }
@@ -3081,13 +3095,13 @@
     }
 
     .tb-validation-summary__link {
-        color: var(--tb-color-danger);
+        color: var(--tb-color-danger-text);
         text-decoration: underline;
     }
 
     /* A refused copy shows in the danger color as well as in its words or its icon. */
     .tb-copy-button[data-state="failed"] {
-        color: var(--tb-color-danger);
+        color: var(--tb-color-danger-text);
     }
 
     .tb-icon-button.tb-button--small {
@@ -4020,6 +4034,7 @@
     .tb-banner__message {
         grid-area: 1 / 2;
         min-width: 0;
+        overflow-wrap: break-word;
     }
 
     .tb-banner__title {
@@ -4682,9 +4697,9 @@
         color: inherit;
     }
 
-    /* On a solid fill, focus rings and buttons, the close button among them, take its text color so they stay
+    /* On a solid fill, links, focus rings and buttons, the close button among them, take its text color so they stay
        readable. A popup's panel inside the alert has the page's own background, so it sets the page's ring back,
-       which its contents inherit, and its buttons keep their own tokens. */
+       which its contents inherit, and its links and buttons keep their own colors. */
     .tb-alert--filled > * {
         --tb-focus-ring-color: var(--_tb-alert-on-fill);
     }
@@ -4693,13 +4708,28 @@
         --tb-focus-ring-color: var(--_tb-alert-page-ring);
     }
 
+    /* Forced colors draw links in the system's own color, so they drop these. */
+    @media (forced-colors: none) {
+        .tb-alert--filled :is(a, .tb-link):not(.tb-button, [popover] *) {
+            color: inherit;
+        }
+
+        /* The usual gray could vanish on the fill, so a disabled link is dimmed. */
+        .tb-alert--filled .tb-link:is(:disabled, [aria-disabled="true"]):not([popover] *) {
+            opacity: var(--tb-disabled-opacity);
+        }
+    }
+
+    /* Hover and press step the fill away from the text: to black under light text and to white under dark. */
     .tb-alert--filled .tb-button:not([popover] *) {
         --_tb-button-text: var(--_tb-alert-on-fill);
-        --_tb-button-subtle: color-mix(in oklch, var(--_tb-alert-on-fill) 16%, transparent);
+        --_tb-button-strong: var(--_tb-alert-on-fill);
+        --_tb-button-step: lab(from var(--_tb-alert-on-fill) calc((50 - l) * 1000) 0 0);
+        --_tb-button-subtle: color-mix(in oklch, var(--_tb-button-step) 20%, transparent);
         --_tb-button-fill: var(--_tb-alert-on-fill);
         --_tb-button-fill-hover: color-mix(in oklch, var(--_tb-alert-on-fill) 88%, var(--_tb-alert-fill));
         --_tb-button-fill-active: color-mix(in oklch, var(--_tb-alert-on-fill) 76%, var(--_tb-alert-fill));
-        --_tb-button-on-fill: var(--_tb-alert-fill);
+        --_tb-button-on-fill: color-mix(in oklch, var(--_tb-alert-fill), var(--_tb-button-step) 20%);
     }
 
     .tb-alert--outlined {
@@ -4721,6 +4751,7 @@
         flex-direction: column;
         gap: var(--tb-space-1);
         min-width: 0;
+        overflow-wrap: break-word;
     }
 
     .tb-alert__title {
@@ -5521,6 +5552,7 @@
     .tb-field__error,
     .tb-field__status {
         font-size: var(--tb-font-size-sm);
+        overflow-wrap: anywhere;
     }
 
     /* Where the label grows with the field's Size, the text under it does too. */
@@ -6392,6 +6424,7 @@
         font-family: inherit;
         font-size: var(--tb-font-size-xs);
         line-height: var(--tb-line-height-normal);
+        overflow-wrap: break-word;
         /* A popover clips by default, which would hide the bridge below. */
         overflow: visible;
     }
@@ -6810,6 +6843,7 @@
         color: var(--tb-color-text);
         box-shadow: var(--tb-shadow-md);
         font-family: inherit;
+        overflow-wrap: break-word;
     }
 
     /* A popup opened before its calendar or tree is drawn stays hidden until then. */
@@ -7033,6 +7067,7 @@
         display: flex;
         gap: var(--tb-space-3);
         align-items: flex-start;
+        overflow-wrap: anywhere;
     }
 
     .tb-dialog__description {
@@ -7226,12 +7261,14 @@
         font-size: var(--tb-font-size-lg);
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
+        overflow-wrap: anywhere;
     }
 
     .tb-dialog__body {
         flex: 1 1 auto;
         overflow: auto;
         padding: var(--tb-space-5);
+        overflow-wrap: break-word;
     }
 
     .tb-dialog__actions {
@@ -8394,7 +8431,7 @@
     }
 
     .tb-stepper__step--error .tb-stepper__indicator {
-        border-color: var(--tb-color-danger);
+        border-color: var(--tb-color-danger-text);
         background: var(--tb-color-danger-subtle);
         color: var(--tb-color-danger-text);
     }
@@ -8767,7 +8804,7 @@
     }
 
     .tb-signature-pad--invalid :is(.tb-signature-pad__surface, .tb-signature-pad__typed > .tb-field__control) {
-        border-color: var(--tb-color-danger);
+        border-color: var(--tb-color-danger-text);
     }
 
     /* The pad isn't a .tb-field, so its typed name's box takes the disabled and read-only looks other fields have. */
@@ -10582,6 +10619,7 @@
     .tb-toast__body {
         flex: 1 1 auto;
         min-width: 0;
+        overflow-wrap: break-word;
         padding-block: var(--tb-space-1);
     }
 
@@ -10652,13 +10690,22 @@
         color: inherit;
     }
 
+    /* Hover and press step the fill away from the text, as in a filled alert. */
     .tb-toast--filled .tb-button {
         --_tb-button-text: var(--_tb-toast-on-fill);
-        --_tb-button-subtle: color-mix(in oklch, var(--_tb-toast-on-fill) 16%, transparent);
+        --_tb-button-strong: var(--_tb-toast-on-fill);
+        --_tb-button-step: lab(from var(--_tb-toast-on-fill) calc((50 - l) * 1000) 0 0);
+        --_tb-button-subtle: color-mix(in oklch, var(--_tb-button-step) 20%, transparent);
     }
 
-    .tb-toast--filled :is(a, .tb-link) {
-        color: inherit;
+    @media (forced-colors: none) {
+        .tb-toast--filled :is(a, .tb-link) {
+            color: inherit;
+        }
+
+        .tb-toast--filled .tb-link:is(:disabled, [aria-disabled="true"]) {
+            opacity: var(--tb-disabled-opacity);
+        }
     }
 
     .tb-file-upload__zone,
@@ -11339,6 +11386,35 @@
     .tb-tree__item--selected:hover {
         background: var(--tb-color-primary-subtle);
         color: var(--tb-color-primary-text);
+    }
+
+    /* In some palettes the primary tint is strong enough to leave muted and toned text on it under 4.5:1 contrast, so
+       that text moves toward the body text's color. A custom property can't refer to itself, so the chosen part mixes
+       the colors and its children take them. */
+    :is(.tb-data-grid__row--selected, .tb-data-grid__cell--in-range, .tb-list__item--selected, .tb-tree__item--selected,
+        .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"],
+        .tb-kanban__cards .tb-sortable__item:has([data-part="select"]:checked), .tb-drop-zone[data-drop],
+        .tb-scheduler__cell[aria-selected="true"], .tb-nav-menu__link--current) {
+        --_tb-strong-muted: color-mix(in oklch, var(--tb-color-text-muted), var(--tb-color-text) 40%);
+        --_tb-strong-secondary: color-mix(in oklch, var(--tb-color-secondary-text), var(--tb-color-text) 40%);
+        --_tb-strong-neutral: color-mix(in oklch, var(--tb-color-neutral-text), var(--tb-color-text) 40%);
+        --_tb-strong-success: color-mix(in oklch, var(--tb-color-success-text), var(--tb-color-text) 40%);
+        --_tb-strong-warning: color-mix(in oklch, var(--tb-color-warning-text), var(--tb-color-text) 40%);
+        --_tb-strong-danger: color-mix(in oklch, var(--tb-color-danger-text), var(--tb-color-text) 40%);
+        --_tb-strong-info: color-mix(in oklch, var(--tb-color-info-text), var(--tb-color-text) 40%);
+    }
+
+    :is(.tb-data-grid__row--selected, .tb-data-grid__cell--in-range, .tb-list__item--selected, .tb-tree__item--selected,
+        .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"],
+        .tb-kanban__cards .tb-sortable__item:has([data-part="select"]:checked), .tb-drop-zone[data-drop],
+        .tb-scheduler__cell[aria-selected="true"], .tb-nav-menu__link--current) > * {
+        --tb-color-text-muted: var(--_tb-strong-muted);
+        --tb-color-secondary-text: var(--_tb-strong-secondary);
+        --tb-color-neutral-text: var(--_tb-strong-neutral);
+        --tb-color-success-text: var(--_tb-strong-success);
+        --tb-color-warning-text: var(--_tb-strong-warning);
+        --tb-color-danger-text: var(--_tb-strong-danger);
+        --tb-color-info-text: var(--_tb-strong-info);
     }
 
     /* On its own, the tint of a chosen row, or of one whose submenu or list is open, is too faint, so a bar marks the
@@ -12200,6 +12276,14 @@
         :is(.tb-calendar__cell, .tb-date-range__day)[data-preview] {
             border-block-style: dashed;
         }
+
+        /* The usual gray all but vanishes on the tint, so there a day that can't be chosen is dimmed toward it. */
+        .tb-calendar__cell:is(.tb-calendar__cell--in-range, [data-preview]):not(.tb-calendar__cell--selected):is(
+            [aria-disabled="true"], :disabled),
+        .tb-date-range__day:is(.tb-date-range__day--selected, [data-preview]):not(.tb-date-range__day--start,
+            .tb-date-range__day--end)[aria-disabled="true"] {
+            color: color-mix(in oklab, var(--tb-color-primary-text) 75%, var(--tb-color-primary-subtle));
+        }
     }
 
     .tb-calendar__cell[aria-disabled="true"],
@@ -12209,13 +12293,15 @@
     }
 
     /* A chosen day that is disabled or can't be chosen keeps its fill and text, dimmed together, to stay readable. */
-    .tb-calendar__cell--selected:is([aria-disabled="true"], :disabled) {
+    :is(.tb-date-range__day--start, .tb-date-range__day--end, .tb-calendar__cell--selected):is(
+        [aria-disabled="true"], :disabled) {
         color: var(--tb-color-on-primary);
         opacity: var(--tb-disabled-opacity);
     }
 
     /* Dimmed, the focus ring would be too faint, so the day isn't dimmed while it has focus. */
-    .tb-calendar__cell--selected[aria-disabled="true"]:focus-visible {
+    :is(.tb-date-range__day--start, .tb-date-range__day--end,
+        .tb-calendar__cell--selected)[aria-disabled="true"]:focus-visible {
         opacity: 1;
     }
 

@@ -283,6 +283,13 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In both testing kits, the `TbDataGrid` helper has `ExpandDetailsAsync`, `CollapseDetailsAsync`, `IsShowingDetails` and `Details` for a row's details (`IsShowingDetailsAsync` and `DetailsAsync` in Playwright). When those details hold another grid, the helper's other members no longer read or click that grid's parts, such as its totals, headers or edit form.
 - `TbTooltip` has `Focusable`, for a tooltip around text, an icon or a chip with nothing to click: the trigger is a tab stop while it has a tooltip, so the keyboard can show it. Analyzer rule TB024, a suggestion, points out a tooltip whose markup has nothing that takes focus.
 - Cut-off `TbText` and a relative `TbTimestamp` show the library's focus ring, in `--tb-focus-ring-color`, in place of the browser's.
+- A word longer than its line, such as a file name or an ID, breaks to fit in toasts, alerts, banners, dialogs, popovers, tooltips, empty states and the text under a field. It used to run past the edge.
+- A link in a filled `TbAlert` takes the alert's text color. It used to keep the page's link color, which was hard to read on the fill and nearly matched it on a primary alert.
+- Text that fell under 4.5:1 contrast in some palettes now reaches it:
+  - muted and toned text in a selected data grid row, list or tree item, listbox option or kanban card, in a range of grid cells, in a selected day of the scheduler, at the end of the current `TbNavLink`, and in a drop zone under a drag;
+  - the text of a hovered chip, of a pressed soft, outlined or text button, of a hovered `Mixed` button, and of a hovered or pressed button in a filled alert or toast.
+- Between the ends of a date range, days that can't be chosen are easier to read.
+- The scheduler's focus rings now use `--tb-focus-ring-color` instead of `--tb-color-primary`. The validation summary's links and border, a failed copy button and the error borders of `TbStepper` and `TbSignaturePad` now use `--tb-color-danger-text` instead of `--tb-color-danger`, so they stay readable if you set a light red of your own.
 
 #### 2027-01-04
 

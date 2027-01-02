@@ -23,6 +23,7 @@ Nothing of its own: it holds no gestures, only its actions.
 - [x] `Status` gives a result page its title, icon and, except for `NotFound`, tone; `Title`, `Icon` and `Tone` replace them. `TbEmptyStateTests.Status_ShouldGiveATitleAnIconAndATone_WhenSet`, `TbEmptyStateTests.Status_ShouldGiveWayToTheTitleIconAndTone_WhenTheyAreGiven`
 - [x] A status's title is the app's text, so it can be translated. `TbEmptyStateTests.Status_ShouldUseTheAppsText_WhenTheTitleIsLocalized`
 - [x] A tone colors only the icon, through the icon's own tone, in the tone's text color. `TbEmptyStateTests.Status_ShouldGiveATitleAnIconAndATone_WhenSet`, `IconTests.Icon_ShouldTakeItsTonesTextColor_WhenGivenATone`
+- [x] A word longer than its line breaks to fit. `LongWordsTests.Messages_ShouldBreakAWordToFit_WhenItIsLongerThanALine`
 
 ## Not applicable
 

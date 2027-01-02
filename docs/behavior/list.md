@@ -27,6 +27,7 @@ Nothing of its own. Items are native links and buttons, so a tap is a click.
 
 - [x] A focused item shows a ring inside its edges. `trailblazor.css`
 - [x] As well as its tint, the current item has heavier text and a bar at its start with 3:1 contrast in every palette and theme (WCAG 1.4.1 and 1.4.11). `MoreContrastTests.ChosenPart_ShouldHaveAMarkBesideItsTint_WhenNoContrastPreferenceIsSet`, `TokensTests.TextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
+- [x] Muted and toned text on the current item's tint has 4.5:1 contrast in every palette and theme (WCAG 1.4.3). `StateContrastTests.Text_ShouldMeetContrastMinimum_WhenItsRowCardOrOptionIsChosen`
 - [x] In forced-colors mode, the current item is outlined in the system's highlight color, and focus doubles that outline, since its ring would sit on it. `ListTests.SelectedItem_ShouldDoubleItsOutline_WhenFocusedWithColorsForced`
 - [x] The current item says so to screen readers, as the page on a link and as current on a button. `TbListTests.Render_ShouldMarkTheActionCurrent_WhenSelected`
 - [x] An item is named by its text and then its description. `ListTests.List_ShouldNameEachItemByItsTextThenItsDescription_WhenItHasOne`

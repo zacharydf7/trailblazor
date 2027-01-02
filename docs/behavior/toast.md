@@ -65,6 +65,8 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] Focus on a toast stays there as full screen starts or ends, and Escape still sends it back to where it was. `ToastTests.Toaster_ShouldKeepTheFocus_WhenFullScreenEnds`
 - [x] While an element in a modal dialog is full screen, that dialog's toasts and live regions are inside the element; in a non-modal dialog, the page's are. `ToastTests.Toast_ShouldBeUsable_WhenAnElementInAModalDialogFillsTheScreen`, `ToastTests.Toast_ShouldBeUsable_WhenAnElementInANonModalDialogFillsTheScreen`
 - [x] In forced colors, each toast has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
+- [x] The text of a link, or of a hovered or pressed button, in a filled toast has 4.5:1 contrast in every palette and theme (WCAG 1.4.3). `StateContrastTests.Text_ShouldMeetContrastMinimum_WhenItsLinkOrButtonIsInAFilledAlertOrToast`
+- [x] A word longer than its line breaks to fit. `LongWordsTests.Messages_ShouldBreakAWordToFit_WhenItIsLongerThanALine`
 - [x] The announcer's live regions, which toasts are announced through, aren't atomic, so a screen reader reads only the new message, not the ones still in the region. `AnnouncerTests.AnnouncerHost_ShouldMarkBothRegionsNotAtomic_WhenRendered`
 - [ ] With NVDA and Firefox, and VoiceOver and Safari, a second message said within seven seconds of the first is the only one spoken. UNCONFIRMED
 - [x] Focus anywhere in the toaster pauses every toast, as the pointer does, so none runs out while a keyboard user reads the others (WCAG 2.2.1). `ToastTests.Toasts_ShouldAllStayOpen_WhenFocusIsOnOne`, `ToastTests.Toasts_ShouldTimeOutAgain_WhenTheFocusedToastIsDismissed`

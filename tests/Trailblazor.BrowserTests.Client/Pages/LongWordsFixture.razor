@@ -1,0 +1,25 @@
+@page "/long-words"
+@inject IToastService Toasts
+@inject IDialogService Dialogs
+
+<TbStack Gap="4">
+    <TbAlert Title="@Word">@Word</TbAlert>
+    <TbBanner Title="@Word">@Word</TbBanner>
+    <TbEmptyState Title="@Word" Description="@Word" />
+    <TbTextField TValue="string" Label="Name" HelperText="@Word" />
+    <TbTextField TValue="string" Label="Email" Error="@Word" />
+    <TbStack Row Gap="2" Wrap>
+        <TbTooltip Text="@Word"><TbButton>Hint</TbButton></TbTooltip>
+        <TbPopover Label="About">@Word</TbPopover>
+        <TbButton OnClick="() => Toasts.Show(Word, options: new() { Title = Word, StayOpen = true })">Toast</TbButton>
+        <TbButton BusyWhileRunning="false" OnClick="() => Dialogs.ConfirmAsync(Word, Word)">Delete</TbButton>
+        <TbButton OnClick="() => _open = true">Details</TbButton>
+    </TbStack>
+</TbStack>
+
+<TbDialog @bind-Open="_open" Title="Details">@Word</TbDialog>
+
+@code {
+    private const string Word = "annual_report_2026_final_signed_by_the_whole_board_v2_ok.pdf";
+    private bool _open;
+}

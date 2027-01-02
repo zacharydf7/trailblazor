@@ -88,6 +88,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] In forced colors, the popover has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] Its page says what it counts with a `TelemetryName`: shown, and each time the user opens its panel. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] A word longer than its line breaks to fit. `LongWordsTests.Messages_ShouldBreakAWordToFit_WhenItIsLongerThanALine`
 
 ## Testing helpers
 

@@ -44,6 +44,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 - [x] Clicking a disabled option does nothing. `TbOption.razor`
 - [x] In forced colors, a disabled option is in the system's gray text color. `ForcedColorsTests.Example_ShouldShowEachDisabledControlAsDisabled_WhenColorsAreForced`
 - [x] As well as its tint, the selected option of a single-choice list has a bar at its start with 3:1 contrast in every palette and theme (WCAG 1.4.1 and 1.4.11). `MoreContrastTests.ChosenPart_ShouldHaveAMarkBesideItsTint_WhenNoContrastPreferenceIsSet`, `TokensTests.TextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
+- [x] Muted and toned text on the selected option's tint in a single-choice list has 4.5:1 contrast in every palette and theme (WCAG 1.4.3). `StateContrastTests.Text_ShouldMeetContrastMinimum_WhenItsRowCardOrOptionIsChosen`
 - [x] In forced colors, the selected option of a single-choice list, the reason under it included, takes the system's highlight colors. `ListBoxTests.SelectedOption_ShouldTakeTheHighlight_WhenColorsAreForced`, `ForcedColorsTests.MutedText_ShouldTakeTheHighlightsTextColor_WhenItsPartIsHighlighted`
 - [x] A disabled list's options can't be chosen. `TbListBoxTests.Click_ShouldLeaveTheValue_WhenTheListboxIsDisabled`
 - [x] A read-only list keeps its value. `TbListBoxTests.Click_ShouldKeepTheValue_WhenReadOnly`
