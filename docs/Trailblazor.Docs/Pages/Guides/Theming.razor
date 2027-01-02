@@ -121,6 +121,33 @@
             interactivity is set page by page.
         </TbText>
 
+        <DocsHeading Id="picture-for-each-mode" Text="A different logo in dark mode" Level="TextElement.H3"
+                     TextStyle="TextStyle.Subtitle" />
+        <TbText>
+            A logo drawn for a white page can disappear on a dark one. Render both versions, and give each the class
+            that hides it in the other mode: <code>tb-hide-dark</code> hides an element in dark mode and
+            <code>tb-hide-light</code> hides it in light mode.
+        </TbText>
+        <CodeBlock Label="MainLayout.razor" Code="@Logo" />
+        <ul>
+            <li>
+                They need no C# and no interactivity, so the right picture shows on a static page, such as sign-in, and
+                on a prerendered one. In System mode it follows the device's setting.
+            </li>
+            <li>
+                They read <code>data-tb-theme</code>, which <code>TbThemeHead</code>, or its script in a standalone app,
+                sets on the page. Without it they treat the page as light, even if your own CSS makes it dark.
+            </li>
+            <li>
+                In a part of the page with its own <code>data-tb-theme</code>, they follow that theme, or the inner one
+                where two such parts are nested.
+            </li>
+            <li>
+                They work on any element, and screen readers don't read what they hide, so give both pictures the same
+                <code>alt</code>. Both pictures download, so keep them small.
+            </li>
+        </ul>
+
         <DocsHeading Id="palettes" Text="Palettes" Class="docs-section" />
         <TbText>
             A palette sets the colors for both light and dark. Graphite, a near-monochrome look with ink-colored primary
@@ -1306,6 +1333,13 @@
         <section data-tb-density="compact">
             ...
         </section>
+        """;
+
+    private const string Logo = """
+        <a href="">
+            <img src="logo.svg" alt="Trail Club" class="tb-hide-dark" />
+            <img src="logo-on-dark.svg" alt="Trail Club" class="tb-hide-light" />
+        </a>
         """;
 
     private const string Palette = """

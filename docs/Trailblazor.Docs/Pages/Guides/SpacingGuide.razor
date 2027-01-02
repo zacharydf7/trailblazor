@@ -216,6 +216,10 @@
                 <a href="components/hide"><code>TbHide</code></a> wraps content in the same classes, with
                 <code>Below</code> and <code>From</code> taking a <code>Breakpoint</code>.
             </li>
+            <li>
+                To hide an element in light or in dark mode instead, use <code>tb-hide-light</code> or
+                <code>tb-hide-dark</code>, as <a href="guides/theming#picture-for-each-mode">Theming</a> shows.
+            </li>
         </ul>
         <CodeBlock Label="A table on a wide window and cards on a phone" Code="@Hide" />
         <TbText>
@@ -228,8 +232,8 @@
             breakpoints follow the window. Put <code>tb-own-breakpoints</code> on the panel, and the layouts in it follow
             the panel's width instead: a <a href="components/grid">grid</a>'s spans and offsets, a
             <a href="components/stack">stack</a>'s <code>RowFrom</code>, a
-            <a href="components/field-row">field row</a>'s labels, <code>TbHide</code> and the <code>tb-hide-*</code>
-            classes.
+            <a href="components/field-row">field row</a>'s labels, <code>TbHide</code> and the
+            <code>tb-hide-below-*</code> and <code>tb-hide-from-*</code> classes.
         </TbText>
         <CodeBlock Label="A drawer with its own breakpoints" Code="@OwnBreakpoints" />
         <ul>

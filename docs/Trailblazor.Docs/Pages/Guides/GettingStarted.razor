@@ -14,6 +14,7 @@
         <TbTableOfContentsItem TargetId="optional-setup" Text="Optional setup" />
         <TbTableOfContentsItem TargetId="dotnet-11" Text="Apps on .NET 11" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
+        <TbTableOfContentsItem TargetId="browsers" Text="Supported browsers and hosting" />
         <TbTableOfContentsItem TargetId="options" Text="App-wide options" />
         <TbTableOfContentsItem TargetId="trimming" Text="Trimming and AOT" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
@@ -28,7 +29,11 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="choose-a-setup" Text="Choose a setup" Class="docs-section" />
-        <TbText>Find your app in the table and follow its section, which also says how to check that it works.</TbText>
+        <TbText>
+            Find your app in the table and follow its section, which also says how to check that it works. The app's
+            users need a recent browser; <a href="guides/getting-started#browsers">Supported browsers</a> lists the
+            versions.
+        </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Where to start for each app">
             <table>
                 <thead>
@@ -604,6 +609,36 @@
                 </tbody>
             </table>
         </div>
+
+        <DocsHeading Id="browsers" Text="Supported browsers and hosting" Class="docs-section" />
+        <TbText>Trailblazor needs at least these versions:</TbText>
+        <ul>
+            <li>Chrome or Edge 133</li>
+            <li>Firefox 134</li>
+            <li>Safari 17.5, on a Mac, an iPhone or an iPad</li>
+        </ul>
+        <TbText>An older browser usually still shows the content, but:</TbText>
+        <ul>
+            <li>
+                The hover, pressed, subtle and text forms of the primary, secondary and status colors fall back to the
+                text color. Without CSS <code>light-dark()</code>, almost all the colors are missing.
+            </li>
+            <li>Popups, such as menus and a select's options, don't open without the Popover API.</li>
+            <li>
+                In Chrome or Edge 123 to 132, a CSS relative color in your own theme, such as the one that
+                <a href="guides/theming#brand">Try a brand color</a> writes, can crash the tab.
+            </li>
+        </ul>
+        <TbText>
+            Newer features, such as the fill that slides to the chosen option of a
+            <a href="components/segmented-control">segmented control</a>, are left out in any browser that doesn't have
+            them, even a supported one.
+        </TbText>
+        <TbText>
+            The browser tests run in recent builds of Chromium, Firefox and WebKit, the engine behind Safari, not in the
+            oldest versions above. They cover Blazor Web Apps and standalone WebAssembly apps. Blazor Hybrid, such as
+            .NET MAUI, isn't tested.
+        </TbText>
 
         <DocsHeading Id="options" Text="App-wide options" Class="docs-section" />
         <TbText>

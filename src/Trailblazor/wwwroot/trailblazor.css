@@ -14052,6 +14052,29 @@
         container: tb-breakpoints tb-row-stack / inline-size;
     }
 
+    /* Hidden in one mode. In each pair, the first selector is for an element that follows the page's theme, and the
+       second for one inside a region with its own data-tb-theme. Where two regions are nested, the inner one decides. */
+    html[data-tb-theme="dark"] .tb-hide-dark:not(html [data-tb-theme] *),
+    html [data-tb-theme="dark"] .tb-hide-dark:not(html [data-tb-theme="dark"] [data-tb-theme]:not([data-tb-theme="dark"]) *),
+    html:not([data-tb-theme="dark"], [data-tb-theme="system"]) .tb-hide-light:not(html [data-tb-theme] *),
+    html [data-tb-theme="light"] .tb-hide-light:not(html [data-tb-theme="light"] [data-tb-theme]:not([data-tb-theme="light"]) *) {
+        display: none !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        html[data-tb-theme="system"] .tb-hide-dark:not(html [data-tb-theme] *),
+        html [data-tb-theme="system"] .tb-hide-dark:not(html [data-tb-theme="system"] [data-tb-theme]:not([data-tb-theme="system"]) *) {
+            display: none !important;
+        }
+    }
+
+    @media (prefers-color-scheme: light) {
+        html[data-tb-theme="system"] .tb-hide-light:not(html [data-tb-theme] *),
+        html [data-tb-theme="system"] .tb-hide-light:not(html [data-tb-theme="system"] [data-tb-theme]:not([data-tb-theme="system"]) *) {
+            display: none !important;
+        }
+    }
+
     /* Hidden below or from a breakpoint. These widths repeat the --tb-breakpoint-* tokens, which media queries can't
        read, and !important keeps an app's own display rule, outside any layer, from showing what they hide. */
     @media (width < 640px) {

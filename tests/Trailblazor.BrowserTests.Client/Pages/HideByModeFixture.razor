@@ -1,0 +1,21 @@
+@page "/hide-by-mode"
+
+@* The page's own theme, a dark region with a light one inside it, and a region that follows the device. *@
+<p class="tb-hide-dark">Page in light</p>
+<p class="tb-hide-light">Page in dark</p>
+<section data-tb-theme="dark">
+    <p class="tb-hide-dark">Dark region in light</p>
+    <p class="tb-hide-light">Dark region in dark</p>
+    <section data-tb-theme="light">
+        <p class="tb-hide-dark">Inner region in light</p>
+        <p class="tb-hide-light">Inner region in dark</p>
+    </section>
+</section>
+<section data-tb-theme="system">
+    <p class="tb-hide-dark">Device in light</p>
+    <p class="tb-hide-light">Device in dark</p>
+</section>
+
+<div data-testid="own" class="tb-hide-dark" style="display: inline-flex">With a display of its own</div>
+<TbStack Row data-testid="stack" class="tb-hide-dark">A stack</TbStack>
+<div data-testid="from-md" class="tb-hide-dark tb-hide-from-md">Also hidden from md</div>

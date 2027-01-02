@@ -290,6 +290,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
   - the text of a hovered chip, of a pressed soft, outlined or text button, of a hovered `Mixed` button, and of a hovered or pressed button in a filled alert or toast.
 - Between the ends of a date range, days that can't be chosen are easier to read.
 - The scheduler's focus rings now use `--tb-focus-ring-color` instead of `--tb-color-primary`. The validation summary's links and border, a failed copy button and the error borders of `TbStepper` and `TbSignaturePad` now use `--tb-color-danger-text` instead of `--tb-color-danger`, so they stay readable if you set a light red of your own.
+- New utility classes `tb-hide-light` and `tb-hide-dark` hide an element in light or in dark mode, such as one of two logos. They follow the page's `data-tb-theme`, or that of the region around the element, and hide it even when your own CSS sets its `display`.
 
 #### 2027-01-04
 

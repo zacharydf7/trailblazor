@@ -59,8 +59,9 @@
                 stay under <code>style-src</code>, so no inline <code>&lt;style&gt;</code> applies without the nonce.
             </li>
             <li>
-                <strong><code>'wasm-unsafe-eval'</code></strong>: only for WebAssembly, which compiles the app's code.
-                A Blazor Server app can leave it out.
+                <strong><code>'wasm-unsafe-eval'</code></strong>: for WebAssembly, which compiles the app's code, and for
+                the image decoders of the <a href="components/pdf-viewer#notes">PDF viewer</a>, which are WebAssembly in
+                any render mode. A Blazor Server app without the viewer can leave it out.
             </li>
             <li>
                 <strong><code>connect-src 'self'</code></strong>: Blazor Server's circuit is a WebSocket to the app's
@@ -69,7 +70,8 @@
             <li>
                 <strong><code>img-src data: blob:</code></strong>: images the library builds in or makes in the
                 browser: <code>data:</code> URLs for a watermark's tile and the time field's clock icon, and a
-                <code>blob:</code> URL for a signature pad's image and for each page the PDF viewer prints.
+                <code>blob:</code> URL for a signature pad's image and for the pages the PDF viewer prints or shows as
+                thumbnails.
             </li>
         </ul>
 

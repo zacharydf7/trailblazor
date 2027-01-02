@@ -87,6 +87,56 @@ public class HideTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByText("Still map")).ToHaveCountAsync(0);
     }
 
+    // Each page opens on a device set to the other mode, so the test fails if a class follows the device instead.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideByMode_ShouldShowEachPictureOnlyInItsMode_WhenThePageOrARegionSetsTheTheme(string browser)
+    {
+        const string Dark = "Dark region in dark";
+        const string Inner = "Inner region in light";
+
+        var light = await OpenStaticAsync(browser, "/hide-by-mode", new() { ColorScheme = ColorScheme.Dark });
+        await SetThemeAsync(light, "light");
+        var dark = await OpenStaticAsync(browser, "/hide-by-mode", new() { ColorScheme = ColorScheme.Light });
+        await SetThemeAsync(dark, "dark");
+
+        Assert.Equal(["Page in light", Dark, Inner, "Device in dark"], await ShownAsync(light));
+        Assert.Equal(["Page in dark", Dark, Inner, "Device in light"], await ShownAsync(dark));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideByMode_ShouldFollowTheDevice_WhenTheThemeIsSystem(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/hide-by-mode", new() { ColorScheme = ColorScheme.Dark });
+        await SetThemeAsync(page, "system");
+        Assert.Contains("Page in dark", await ShownAsync(page));
+        Assert.DoesNotContain("Page in light", await ShownAsync(page));
+
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Light });
+
+        Assert.Contains("Page in light", await ShownAsync(page));
+        Assert.DoesNotContain("Page in dark", await ShownAsync(page));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideByMode_ShouldLeaveTheElementsOwnDisplay_WhenItShows(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/hide-by-mode");
+        await SetThemeAsync(page, "light");
+
+        Assert.Equal(["inline-flex", "flex", "none"], await DisplaysAsync());
+        await page.SetViewportSizeAsync(700, 600);
+        await Expect(page.GetByTestId("from-md")).ToBeVisibleAsync();
+        Assert.Equal(["inline-flex", "flex", "block"], await DisplaysAsync());
+        await SetThemeAsync(page, "dark");
+        Assert.Equal(["none", "none", "none"], await DisplaysAsync());
+
+        Task<string[]> DisplaysAsync() => page.EvaluateAsync<string[]>(
+            "() => [...document.querySelectorAll('[data-testid]')].map(element => getComputedStyle(element).display)");
+    }
+
+    private static Task<string[]> ShownAsync(IPage page) => page.EvaluateAsync<string[]>(
+        "() => [...document.querySelectorAll('main p')].filter(line => line.checkVisibility()).map(line => line.textContent)");
+
     private static ILocator Button(IPage page, string name) =>
         page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 

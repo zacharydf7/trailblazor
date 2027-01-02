@@ -9351,6 +9351,9 @@ public static class ExampleCatalog
                     + "[spacing guide](guides/spacing#hide-by-breakpoint) shows. The `div` that `TbHide` adds doesn't "
                     + "belong in a list or a table, or inside a sentence or a paragraph; there, put the class on a "
                     + "`span`.",
+                "To show one picture in light mode and another in dark mode, such as a logo, put `tb-hide-dark` on the "
+                    + "light mode's picture and `tb-hide-light` on the dark mode's, as the "
+                    + "[theming guide](guides/theming#picture-for-each-mode) shows.",
                 "For a table whose rows turn into cards in a narrow box, use the [table](components/table)'s "
                     + "`StackBelow`, which follows the box's width rather than the window's.",
                 "A [toolbar](components/toolbar) moves the buttons it has no room for into a menu by itself.",
@@ -14345,9 +14348,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Say what's needed, such as \"Pick at least one\", in the helper text. ARIA has no required state for a "
-                    + "group and the `Required` marker is hidden from screen readers, so until a validation message "
-                    + "appears, that text is the only way screen reader users hear what's needed.",
+                "Say what's needed, such as \"Pick at least one\", in the helper text. `Required` shows a marker and has "
+                    + "screen readers say \"required\", but neither says how many to pick.",
             ],
             Notes =
             [

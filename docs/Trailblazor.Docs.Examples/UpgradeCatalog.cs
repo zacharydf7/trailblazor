@@ -16,7 +16,7 @@ public sealed record ApiChanges(string Date, IReadOnlyList<ApiChange> Changes)
 }
 
 /// <summary>The changes to markup and behavior made on one date, such as a part or attribute that moved, each written
-/// as a sentence with names in backticks.</summary>
+/// in the catalog's markup: one or more sentences with names in backticks, sometimes with a list under them.</summary>
 public sealed record BehaviorChanges(string Date, IReadOnlyList<string> Changes)
 {
     /// <summary>The id of the date's heading on the Upgrading page.</summary>
@@ -31,8 +31,8 @@ public sealed record BehaviorChanges(string Date, IReadOnlyList<string> Changes)
 }
 
 // What CHANGELOG.md lists under "### Renamed and removed" and "### Markup and behavior", newest first: each
-// "#### date" heading starts a date, each "- " line under it is a change, and the next "##" or "###" heading ends the
-// section. A rename is written "- Before → Now".
+// "#### date" heading starts a date, each "- " line under it is a change, with any "  - " lines as its list, and the
+// next "##" or "###" heading ends the section. A rename is written "- Before → Now".
 public static class UpgradeCatalog
 {
     // Read before the lists below, which static initializers build in the order they're written.
@@ -81,13 +81,19 @@ public static class UpgradeCatalog
             }
             else if (line.StartsWith("- ", StringComparison.Ordinal) && dates is [.., var date])
             {
-                // Markdown would read a bare < as the start of a tag, so the changelog writes \<.
-                date.Lines.Add(line[2..].Replace(@"\<", "<", StringComparison.Ordinal));
+                date.Lines.Add(Unescaped(line[2..]));
+            }
+            else if (line.StartsWith("  - ", StringComparison.Ordinal) && dates is [.., { Lines: [.., _] } nested])
+            {
+                nested.Lines[^1] += $"\n- {Unescaped(line[4..])}";
             }
         }
 
         return sections;
     }
+
+    // Markdown would read a bare < as the start of a tag, so the changelog writes \<.
+    private static string Unescaped(string line) => line.Replace(@"\<", "<", StringComparison.Ordinal);
 
     private sealed record Dated(string Date, List<string> Lines);
 }

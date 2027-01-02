@@ -26,6 +26,12 @@ The packages ship together, at one version:
 - **Trailblazor.PdfViewer.Testing.Playwright**: Playwright helpers that drive `TbPdfViewer` through its test
   contract.
 
+## Supported browsers and hosting
+
+Trailblazor needs at least Chrome or Edge 133, Firefox 134 or Safari 17.5. It works in static server rendering, in the
+Server, WebAssembly and Auto render modes, and in standalone WebAssembly apps. Blazor Hybrid, such as .NET MAUI, isn't
+tested.
+
 ## Set up
 
 ```shell

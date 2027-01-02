@@ -365,25 +365,32 @@ public class GuideTests : DocsTest
     [Fact]
     public void UpgradingGuide_ShouldShowEachMarkupAndBehaviorChange_WhenOpened()
     {
-        // The section runs from its own heading to the next h2, Related; code shows a name the changelog backticks.
+        // The section runs from its own heading to the next h2, Related. A change with a list under it has its own text
+        // in a paragraph.
         var page = PageAt("guides/upgrading")
-            .FindAll(".docs-article__body > .docs-section > :is(h2, h3), .docs-article__body > ul > li")
+            .FindAll(".docs-article__body > .docs-section > :is(h2, h3), .docs-article__body > ul > li, "
+                + ".docs-article__body > ul > li > ul > li")
             .SkipWhile(part => part.Id != "behavior").Skip(1).TakeWhile(part => part.TagName != "H2")
-            .Select(part => part.TagName == "H3" ? $"#### {part.Id!["behavior-".Length..]}"
-                : $"- {string.Concat(part.ChildNodes.Select(node => node is AngleSharp.Dom.IElement { TagName: "CODE" }
-                    ? $"`{node.TextContent}`" : node.TextContent))}");
+            .Select(part => part switch
+            {
+                { TagName: "H3" } => $"#### {part.Id!["behavior-".Length..]}",
+                { ParentElement.ParentElement.TagName: "LI" } => $"  - {Markup(part)}",
+                _ => $"- {Markup(part.QuerySelector("p") ?? part)}",
+            });
 
         Assert.Equal(ChangelogSection("Markup and behavior"), page);
+
+        // Code shows a name the changelog backticks.
+        static string Markup(AngleSharp.Dom.IElement text) => string.Concat(text.ChildNodes.Select(node =>
+            node is AngleSharp.Dom.IElement { TagName: "CODE" } ? $"`{node.TextContent}`" : node.TextContent));
     }
 
-    // A section's date headings and changes, from its "###" heading to the next "##" or "###", as UpgradeCatalog reads
-    // them.
+    // Every line of a section, from its "###" heading to the next "##" or "###".
     private static IEnumerable<string> ChangelogSection(string name) =>
         File.ReadAllLines(Path.Combine(Repository.Root, "CHANGELOG.md"))
             .SkipWhile(line => line != $"### {name}").Skip(1)
             .TakeWhile(line => !line.StartsWith('#') || line.StartsWith("#### ", StringComparison.Ordinal))
-            .Where(line => line.StartsWith("#### ", StringComparison.Ordinal)
-                || line.StartsWith("- ", StringComparison.Ordinal))
+            .Where(line => line.Length > 0)
             .Select(line => line.Replace(@"\<", "<"));
 
     // The last argument lists the helpers a table covers in another helper's row, such as a switch beside a checkbox.

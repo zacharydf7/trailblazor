@@ -21,6 +21,36 @@ public class DocsSearchTests
     }
 
     [Fact]
+    public void Find_ShouldPutATypesPagesFirst_WhenGivenItsNameWithOrWithoutItsPrefix()
+    {
+        // Pages can share a type, such as ChoiceClasses.
+        var pages = ExampleCatalog.All.Select(example => (Path: $"components/{example.Name}", example.Api))
+            .Concat(GuideCatalog.All.Select(guide => (guide.Path, guide.Api)))
+            .SelectMany(page => page.Api.Select(type => (Name: type.Name.Split('`')[0], page.Path)))
+            .SelectMany(type => type.Name.StartsWith("Tb") ? [type, type with { Name = type.Name[2..] }] : new[] { type })
+            .ToLookup(type => type.Name, type => type.Path, StringComparer.OrdinalIgnoreCase);
+
+        Assert.Contains("TbTab", pages.Select(type => type.Key));
+        Assert.All(pages, type =>
+        {
+            var expected = type.Distinct().Order().ToList();
+            Assert.Equal(expected,
+                DocsSearch.Find(type.Key).Take(expected.Count).Select(result => result.Path).Order());
+        });
+        // A type's name alone doesn't bring in its members.
+        Assert.DoesNotContain(DocsSearch.Find("TbDivider"), result => result.Match == SearchMatch.Member);
+    }
+
+    [Theory]
+    [InlineData("tbtab", "components/tabs")]
+    [InlineData("TbSelect<TValue>", "components/select")]
+    [InlineData("TbRadioGroup", "components/radio-group")]
+    [InlineData("radio", "components/radio-group")]
+    [InlineData("TbThemeHead", "guides/security")]
+    public void Find_ShouldPutThePageNamedAfterATypeFirst_WhenGivenTheType(string query, string path) =>
+        Assert.Equal(path, DocsSearch.Find(query)[0].Path);
+
+    [Fact]
     public void Find_ShouldRankTitleMatchesFirst_WhenOthersMatchElsewhere()
     {
         var results = DocsSearch.Find("group");
@@ -56,11 +86,11 @@ public class DocsSearchTests
     }
 
     [Fact]
-    public void Find_ShouldRankHeadingsThenMembersThenText_WhenAWordMatchesEach()
+    public void Find_ShouldRankEachKindOfMatchInOrder_WhenAWordMatchesEach()
     {
         var matches = DocsSearch.Find("dialog").Select(result => result.Match).ToList();
 
-        Assert.Equal([SearchMatch.Title, SearchMatch.Heading, SearchMatch.Member, SearchMatch.Text],
+        Assert.Equal([SearchMatch.Type, SearchMatch.Title, SearchMatch.Heading, SearchMatch.Member, SearchMatch.Text],
             matches.Distinct());
     }
 

@@ -1,8 +1,12 @@
+using System.Collections.Frozen;
+
 namespace Trailblazor.Docs.Examples;
 
-// Where a search matched, best first: the page's title, a section's heading, an API member's name, or the text.
+// Where a search matched, best first: the name of a type the page documents, the page's title, a section's heading, an
+// API member's name, or the text.
 public enum SearchMatch
 {
+    Type,
     Title,
     Heading,
     Member,
@@ -22,7 +26,8 @@ public static class DocsSearch
     private static readonly Lazy<IReadOnlyList<Passage>> Passages = new(BuildPassages);
 
     // Every word must appear in the same passage, or in the title of its page, as in "slider step", and at least one
-    // in the passage. Results come best match first, then guides, components and recipes, in that order.
+    // in the passage; or the query is the name of a type the page documents, such as TbSlider. Results come best match
+    // first, then guides, components and recipes, in that order.
     public static IReadOnlyList<SearchResult> Find(string? query)
     {
         var words = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -32,19 +37,36 @@ public static class DocsSearch
         }
 
         return [.. Passages.Value
-            .Where(passage => words.All(word => InPassage(passage, word) || Contains(passage.Page, word))
-                && words.Any(word => InPassage(passage, word)))
+            .Where(passage => NamesType(passage, words)
+                || (words.All(word => InPassage(passage, word) || Contains(passage.Page, word))
+                    && words.Any(word => InPassage(passage, word))))
             .Select(passage => (Passage: passage, Match: MatchOf(passage, words)))
             .OrderBy(found => found.Match)
+            .ThenByDescending(found => found.Match == SearchMatch.Type && IsNamedAfter(found.Passage, words[0]))
             .Select(found => new SearchResult(found.Passage.Page, found.Passage.PagePath, found.Passage.Section,
                 found.Passage.Path, Snippet(found.Passage.Text, words), found.Match))];
     }
 
-    // When every word is in the passage's heading or the page's title, and at least one is in the heading, the passage
-    // ranks as its kind; otherwise it ranks as text.
-    private static SearchMatch MatchOf(Passage passage, string[] words) =>
-        words.All(word => Contains(passage.Heading, word) || Contains(passage.Page, word))
+    // A passage whose page documents the type the query names ranks as Type. Otherwise, when every word is in the
+    // passage's heading or the page's title, and at least one is in the heading, it ranks as its kind; if not, as text.
+    private static SearchMatch MatchOf(Passage passage, string[] words) => NamesType(passage, words) ? SearchMatch.Type
+        : words.All(word => Contains(passage.Heading, word) || Contains(passage.Page, word))
             && words.Any(word => Contains(passage.Heading, word)) ? passage.Kind : SearchMatch.Text;
+
+    private static bool NamesType(Passage passage, string[] words) =>
+        words is [var word] && passage.Types.Contains(TypeName(word));
+
+    // TbSelect<TValue>, as the API tables write it, is the type TbSelect.
+    private static string TypeName(string word) => word.Split('<')[0];
+
+    // Of the pages that document a type, the one named after it comes first: for TbRadio, Radio group and not
+    // Segmented control.
+    private static bool IsNamedAfter(Passage passage, string word)
+    {
+        var name = TypeName(word);
+        name = name.StartsWith("Tb", StringComparison.OrdinalIgnoreCase) ? name[2..] : name;
+        return passage.Page.Replace(" ", "").StartsWith(name, StringComparison.OrdinalIgnoreCase);
+    }
 
     private static bool InPassage(Passage passage, string word) =>
         Contains(passage.Heading, word) || Contains(passage.Text, word);
@@ -83,7 +105,7 @@ public static class DocsSearch
         var text = GuideText.Of(guide);
         var page = new Page(guide.Title, guide.Path);
         yield return page.Passage(null, guide.Path, $"{guide.Title} {(guide.IsRecipe ? "Recipes" : "Guides")}",
-            $"{guide.Summary} {text.Intro}", SearchMatch.Title);
+            $"{guide.Summary} {text.Intro}", SearchMatch.Title) with { Types = NamesOf(guide.Api) };
         foreach (var section in text.Sections)
         {
             yield return page.Passage(section.Title, $"{guide.Path}#{section.Id}", section.Title, section.Text,
@@ -150,7 +172,7 @@ public static class DocsSearch
         var path = $"components/{example.Name}";
         var page = new Page(example.Title, path);
         yield return page.Passage(null, path, $"{example.Title} {example.Category}", Plain(example.Summary),
-            SearchMatch.Title);
+            SearchMatch.Title) with { Types = NamesOf(example.Api) };
         yield return page.Passage("Usage", $"{path}#usage", "Usage",
             Plain([.. example.WhenToUse, .. example.WhenNotToUse]), SearchMatch.Heading);
         foreach (var section in example.Sections)
@@ -182,6 +204,12 @@ public static class DocsSearch
         }
     }
 
+    // A component's name also counts without its prefix, so "divider" leads to TbDivider's page.
+    private static HashSet<string> NamesOf(IReadOnlyList<Type> types) =>
+        types.Select(type => type.Name.Split('`')[0])
+            .SelectMany(name => name.StartsWith("Tb", StringComparison.Ordinal) ? [name, name[2..]] : new[] { name })
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     // A member name two of the page's types share is prefixed with its type, as in TbSelect<TValue>.Placeholder, so
     // their results can be told apart; matching still reads only the member's own name.
     private static IEnumerable<Passage> MemberPassages(Page page, string path, IReadOnlyList<Type> types)
@@ -211,7 +239,11 @@ public static class DocsSearch
             new(Title, Path, section, path, heading, text, kind);
     }
 
-    // Heading is what a match must be in to rank as Kind.
+    // Heading is what a match must be in to rank as Kind. Types holds the names of the types the page documents, and is
+    // empty except on the passage for the page itself.
     private sealed record Passage(string Page, string PagePath, string? Section, string Path, string Heading,
-        string Text, SearchMatch Kind);
+        string Text, SearchMatch Kind)
+    {
+        public IReadOnlySet<string> Types { get; init; } = FrozenSet<string>.Empty;
+    }
 }
