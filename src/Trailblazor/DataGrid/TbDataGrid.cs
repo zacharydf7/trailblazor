@@ -496,10 +496,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Loads a row's child rows the first time it opens, for children that come from a server. Like
     /// <see cref="ChildrenSelector"/>, it makes the grid a tree grid. The token is canceled if the row closes first. A
     /// load that fails is announced and raised on <see cref="OnLoadFailed"/>, and the row closes, so opening it tries
-    /// again. Children stay loaded for as long as the grid is on the page, even with new <see cref="Items"/>, unless one
-    /// of them turns up in another place; then their row closes, and loads them again when it next opens. Without
-    /// a <see cref="DataProvider"/>, filters match the rows loaded so far. With one, the provider sorts and filters the
-    /// top rows and gives them a page at a time, or, with <see cref="Virtualize"/>, all at once; filters leave the
+    /// again. Children stay loaded for as long as the grid is on the page, even with new <see cref="Items"/>, and
+    /// <see cref="ReloadChildrenAsync"/> loads them again. A child that later loads under another row leaves this one.
+    /// If one turns up as a top row instead, this row closes and loads its children again when it next opens. Without
+    /// a <see cref="DataProvider"/>, filters match the rows loaded so far. With one, the provider sorts and filters
+    /// the top rows and gives them a page at a time, or, with <see cref="Virtualize"/>, all at once; filters leave the
     /// children as they loaded, and the children sort among their siblings. Set this or
     /// <see cref="ChildrenSelector"/>, not both.</summary>
     [Parameter]
@@ -686,11 +687,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<GridRowEdit<TItem>> OnRowEdit { get; set; }
 
     /// <summary>Raised when the user deletes a row, with the Delete button in a column at the row's start or, with
-    /// cell navigation, the Delete key on one of its cells; remove the item, and the grid shows the rows again. A
-    /// handler that sets the delete's <see cref="GridRowDelete{TItem}.Error"/> keeps the row, and the grid shows why
-    /// above the rows and reads it out; one that keeps the row without an error, as after the user said no to a
-    /// confirmation, deleted nothing. A grid whose <see cref="EditMode"/> is <see cref="GridEditMode.Batch"/> deletes
-    /// rows with <see cref="Deletable"/> instead.</summary>
+    /// cell navigation, the Delete key on one of its cells; remove the item, and the grid shows the rows again. For a
+    /// row that <see cref="LoadChildren"/> gave, it then loads the parent's children again. A handler that sets the
+    /// delete's <see cref="GridRowDelete{TItem}.Error"/> keeps the row, and the grid shows why above the rows and
+    /// reads it out; one that keeps the row without an error, as after the user said no to a confirmation, deleted
+    /// nothing. A grid whose <see cref="EditMode"/> is <see cref="GridEditMode.Batch"/> deletes rows with
+    /// <see cref="Deletable"/> instead.</summary>
     [Parameter]
     public EventCallback<GridRowDelete<TItem>> OnRowDelete { get; set; }
 
@@ -2694,6 +2696,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             + $". {fix}");
     }
 
+    private RepeatedKeyException SameTreeKey(object key, TItem first, TItem second,
+        (IEnumerable<TItem> Items, string Name) among) =>
+        SameKey(key, first, second, $"If both are the same row, it's listed twice, under two parents or under itself; "
+            + $"check the items and what {nameof(ChildrenSelector)} or {nameof(LoadChildren)} returns. Otherwise, give "
+            + $"the grid a {nameof(KeySelector)} that gives each item a different key.", among);
+
     private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched, _query),
         (_groups, ExpandedGroupLevels), _page, _pageSize, _columnVersion,
         (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
@@ -2786,12 +2794,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 var key = KeyOf(item);
                 if (!_treeItems.TryAdd(key, item))
                 {
-                    throw SameKey(key, _treeItems[key], item, $"If both are the same row, it's listed twice, under two "
-                        + $"parents or under itself; check the items and what {nameof(ChildrenSelector)} or "
-                        + $"{nameof(LoadChildren)} returns. "
-                        + $"Otherwise, give the grid a {nameof(KeySelector)} that gives each item a different key.",
-                        providerRows is null ? (Items ?? [], nameof(Items))
-                            : (providerRows, "the rows the provider returned"));
+                    throw SameTreeKey(key, _treeItems[key], item, providerRows is null ? (Items ?? [], nameof(Items))
+                        : (providerRows, "the rows the provider returned"));
                 }
 
                 if (!top)
@@ -2874,7 +2878,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         Telemetry.Clicked(TelemetryName, args, open ? "expand" : "collapse");
-        if (!open && _childLoads.TryGetValue(key, out var loading))
+        // A row closed only while filters apply stays open without them, so its children go on loading.
+        if (!open && !filtering && _childLoads.TryGetValue(key, out var loading))
         {
             loading.Cancel.Cancel();
         }
@@ -2906,11 +2911,44 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
         }
 
-        if (_disposed || LoadChildren is not { } load || !MayLoadChildren(item) || !_openParents.ContainsKey(key))
+        if (!_disposed && MayLoadChildren(item) && _openParents.ContainsKey(key))
+        {
+            await LoadChildrenNowAsync(key, item);
+        }
+    }
+
+    /// <summary>Loads a row's children again with <see cref="LoadChildren"/>, such as after the app added or deleted
+    /// one on the server. The old ones stay in view until the new ones come, and the rows open among them stay open. A
+    /// load that fails is announced and raised on <see cref="OnLoadFailed"/>, and the old children stay. A row whose
+    /// children haven't loaded doesn't change.</summary>
+    public async Task ReloadChildrenAsync(TItem item)
+    {
+        var key = KeyOf(item);
+        // A load that is already running may have started before the change.
+        while (_childLoads.TryGetValue(key, out var running))
+        {
+            await running.Done.Task;
+        }
+
+        // A row on another page of a provider's isn't among the tree's items.
+        if (!_disposed && _loadedChildren.ContainsKey(key))
+        {
+            await LoadChildrenNowAsync(key, _treeItems.GetValueOrDefault(key, item));
+        }
+    }
+
+    // The row a child was deleted from can itself be gone once the grid has refreshed.
+    private Task ReloadParentAsync(TItem parent) =>
+        _treeItems.ContainsKey(KeyOf(parent)) ? ReloadChildrenAsync(parent) : Task.CompletedTask;
+
+    private async Task LoadChildrenNowAsync(object key, TItem item)
+    {
+        if (LoadChildren is not { } load)
         {
             return;
         }
 
+        var old = _loadedChildren.GetValueOrDefault(key);
         using var cancel = new CancellationTokenSource();
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _childLoads[key] = (cancel, done);
@@ -2918,16 +2956,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         StateHasChanged();
         var call = Telemetry.StartCall(TelemetryName, "load");
         var closedHidden = false;
+        Exception? failure = null;
         try
         {
             List<TItem> children = [.. await load(item, cancel.Token)];
             if (!cancel.IsCancellationRequested)
             {
-                var open = _openParents.Count;
-                ForgetChildrenWith([.. children.Select(KeyOf)], onlyClosed: true);
-                closedHidden = _openParents.Count < open;
+                ThrowIfTaken(item, children);
+                closedHidden = TakeFromOtherRows(key, [.. children.Select(KeyOf)]);
                 _loadedChildren[key] = children;
-                ArrangeTree();
+                // The same items may have changed in place.
+                _rowVersion++;
+                closedHidden |= ShowOverLoadedChildren(ArrangeTree);
             }
 
             call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", children.Count);
@@ -2939,25 +2979,40 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         catch (Exception exception)
         {
             call?.Finish("failed", failure: exception);
-            if (exception is RepeatedKeyException clash)
+            // The app's own code, such as a column's sort, may have refused children the row already holds.
+            if (old is null)
             {
-                ForgetChildrenWith([clash.Key]);
+                _openParents.Remove(key);
+                _loadedChildren.Remove(key);
+            }
+            else if (_loadedChildren.ContainsKey(key))
+            {
+                _loadedChildren[key] = old;
             }
 
-            _loadedChildren.Remove(key);
-            _openParents.Remove(key);
             Announcer.Polite(LoadFailedLabel);
             Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
-            await OnLoadFailed.InvokeAsync(exception);
-            await ExpandedParentsChanged.InvokeAsync([.. _openParents.Values]);
+            failure = exception;
         }
         finally
         {
             _childLoads.Remove(key);
+            // A row closed while its children loaded again has old ones, so it loads them when it next opens.
+            if (cancel.IsCancellationRequested)
+            {
+                _loadedChildren.Remove(key);
+            }
+
             done.SetResult();
         }
 
-        if (closedHidden)
+        // Raised once the load has ended, since the app's handler may load the children again.
+        if (failure is not null)
+        {
+            await OnLoadFailed.InvokeAsync(failure);
+        }
+
+        if (closedHidden || (failure is not null && old is null))
         {
             await ExpandedParentsChanged.InvokeAsync([.. _openParents.Values]);
         }
@@ -2984,7 +3039,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
             catch (RepeatedKeyException clash)
             {
-                if (!ForgetChildrenWith([clash.Key]))
+                if (!ForgetChildrenWith(clash.Key))
                 {
                     throw;
                 }
@@ -2994,12 +3049,49 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    // Closes each row whose loaded children hold any of the keys, or only lets go of the children of one that doesn't
-    // show open, so that opening it loads them again. Returns whether any did.
-    private bool ForgetChildrenWith(HashSet<object> keys, bool onlyClosed = false)
+    // A child can't be the row itself, a row above it, a top row or another of the children. Checked before the grid
+    // changes anything, so a refused load leaves every row as it was.
+    private void ThrowIfTaken(TItem parent, List<TItem> children)
     {
-        List<object> parents = [.. _loadedChildren.Where(loaded => !(onlyClosed && _shownOpen.Contains(loaded.Key))
-            && loaded.Value.Exists(child => keys.Contains(KeyOf(child)))).Select(loaded => loaded.Key)];
+        var taken = _treeItems.Where(row => !_parentOf.ContainsKey(row.Key)).ToDictionary();
+        taken[KeyOf(parent)] = parent;
+        for (var at = parent; _parentOf.TryGetValue(KeyOf(at), out var above); at = above)
+        {
+            taken[KeyOf(above)] = above;
+        }
+
+        foreach (var child in children)
+        {
+            if (!taken.TryAdd(KeyOf(child), child))
+            {
+                throw SameTreeKey(KeyOf(child), taken[KeyOf(child)], child, (children, "the loaded children"));
+            }
+        }
+    }
+
+    // Data can change between two loads, so other rows may still hold children that have moved to this one. This load
+    // is the newer one, so an open row loses just those, and one that doesn't show open loads all its children again
+    // when it next opens. Returns whether any closed for that.
+    private bool TakeFromOtherRows(object parent, HashSet<object> keys)
+    {
+        var closed = false;
+        foreach (var (at, children) in _loadedChildren.Where(loaded => !Equals(loaded.Key, parent)).ToList())
+        {
+            if (children.RemoveAll(child => keys.Contains(KeyOf(child))) > 0 && !_shownOpen.Contains(at))
+            {
+                _loadedChildren.Remove(at);
+                closed |= _openParents.Remove(at);
+            }
+        }
+
+        return closed;
+    }
+
+    // Closes each row whose loaded children hold the key. Returns whether any did.
+    private bool ForgetChildrenWith(object key)
+    {
+        List<object> parents = [.. _loadedChildren.Where(loaded => loaded.Value.Exists(child =>
+            Equals(KeyOf(child), key))).Select(loaded => loaded.Key)];
         foreach (var parent in parents)
         {
             _loadedChildren.Remove(parent);
@@ -3892,7 +3984,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 return;
             }
 
+            var hadParent = _parentOf.TryGetValue(key, out var parent);
             await RefreshAsync();
+            if (hadParent)
+            {
+                await ReloadParentAsync(parent!);
+            }
+
             // A handler that kept the row without an error, such as when the user said no to its confirmation, deleted
             // nothing.
             if (_rows.Exists(row => Equals(KeyOf(row), key)))

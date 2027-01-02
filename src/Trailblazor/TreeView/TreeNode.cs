@@ -22,6 +22,9 @@ internal sealed class TreeNode<TItem>(TItem item, object key, string id, TreeNod
     // True while lazy children haven't loaded.
     public bool LoadsChildren { get; set; }
 
+    // True once LoadChildren gave the children, even if there are none.
+    public bool LoadedChildren { get; set; }
+
     public bool HasChildren => Children.Count > 0 || MayHaveChildren;
 
     public IEnumerable<TreeNode<TItem>> Ancestors()

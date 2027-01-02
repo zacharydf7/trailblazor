@@ -24,6 +24,22 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task TreeGridLoadAgainExample_ShouldShowWhatTheServerHolds_WhenAFolderIsAddedAndAnotherDeleted()
+    {
+        var cut = Render<TreeGridLoadAgainExample>();
+        var grid = cut.Tb().Grid("Folders that change");
+        await grid.ExpandAsync("Field notes");
+
+        await cut.Tb().Button("Add a folder to Field notes").ClickAsync();
+        await grid.DeleteRowAsync("Spring survey");
+        await grid.DeleteRowAsync("Trail maps");
+
+        Assert.Equal(["Field notes", "Autumn survey", "New survey 1", "Trail maps"],
+            cut.FindAll("td[data-column=Name]").Select(cell => cell.TextContent.Trim()));
+        Assert.Contains("Trail maps is shared, so it can't be deleted.", cut.Markup);
+    }
+
+    [Fact]
     public void DataGridPageStateExample_ShouldDrawTheRowsAgain_WhenThePageStateOrAJobChanges()
     {
         var cut = Render<DataGridPageStateExample>();

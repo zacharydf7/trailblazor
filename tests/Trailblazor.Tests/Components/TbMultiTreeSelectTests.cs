@@ -275,6 +275,65 @@ public class TbMultiTreeSelectTests : BunitContext
         Assert.Equal("false", Item(cut, "Highlands").GetAttribute("aria-checked"));
     }
 
+    [Theory]
+    [InlineData(true)] // its parent loads again without it
+    [InlineData(false)] // the list goes and comes back with nothing loaded
+    public async Task Check_ShouldLeaveOutALoadedHeading_WhenItIsNoLongerInTheTree(bool reloads)
+    {
+        Place[] inHighlands = [new("north", "North ridge", [new("pine", "Pine Hollow")], Area: true)];
+        var cut = Render<TbMultiTreeSelect<Place, string>>(parameters => parameters
+            .Add(select => select.Label, "Trails")
+            .Add(select => select.Items, [Countries[0], new("cedar", "Cedar Flats")])
+            .Add(select => select.KeySelector, place => place.Id).Add(select => select.ItemText, place => place.Name)
+            .Add(select => select.ItemSelectable, place => !place.Area)
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                place.Id == "land" ? inHighlands : place.Children ?? []))
+            .Add(select => select.HasChildren, place => place.Area)
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids))).DrawPopups();
+        await Item(cut, "Highlands").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        await Item(cut, "North ridge").QuerySelector("[data-part=check]")!.ClickAsync(new());
+        var before = Chosen[^1];
+
+        if (reloads)
+        {
+            inHighlands = [new("eagle", "Eagle Ridge")];
+            await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync("land"));
+        }
+        else
+        {
+            cut.Render(parameters => parameters.Add(select => select.ReadOnly, true));
+            cut.Render(parameters => parameters.Add(select => select.ReadOnly, false));
+            cut.DrawPopups();
+            await cut.InvokeAsync(cut.Instance.RefreshAsync);
+        }
+
+        await Item(cut, "Cedar Flats").ClickAsync(new());
+
+        Assert.Equal(["pine"], before);
+        Assert.Equal(["cedar", "pine"], Chosen[^1]);
+    }
+
+    [Fact]
+    public async Task Check_ShouldCheckWhatTheTreeShows_WhenTheAppKeepsLoadedItemsThatHoldEachOther()
+    {
+        // MaxSelected has the select work out the cascade itself.
+        var held = new Dictionary<string, Place[]> { ["pine"] = [Places[0]] };
+        var cut = Render<TbMultiTreeSelect<Place, string>>(parameters => parameters
+            .Add(select => select.Label, "Trails").Add(select => select.Items, Places)
+            .Add(select => select.KeySelector, place => place.Id).Add(select => select.ItemText, place => place.Name)
+            .Add(select => select.ChildrenSelector, place => held.GetValueOrDefault(place.Id))
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                held[place.Id] = [.. place.Children ?? []]))
+            .Add(select => select.MaxSelected, 3)
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids))).DrawPopups();
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+
+        await Item(cut, "North ridge").ClickAsync(new());
+
+        Assert.Equal(["north", "pine", "eagle"], Chosen[^1]);
+    }
+
     [Fact]
     public async Task TreeSelectDriver_ShouldReadAnItemAsChosen_WhenItIsChecked()
     {

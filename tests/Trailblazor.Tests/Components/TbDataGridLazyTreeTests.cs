@@ -130,16 +130,19 @@ public class TbDataGridLazyTreeTests : BunitContext
     public async Task Toggle_ShouldCloseTheRowAndSaySo_WhenTheLoadFails()
     {
         var host = Render<AnnouncerHost>();
+        using var telemetry = this.CollectTelemetry();
         var failures = new List<Exception>();
         var tries = 0;
         var cut = RenderFolders((folder, _) => ++tries == 1
                 ? Task.FromException<IEnumerable<Folder>>(new InvalidOperationException("offline"))
                 : Task.FromResult<IEnumerable<Folder>>(Children[folder.Id]),
-            parameters => parameters.Add(grid => grid.OnLoadFailed, (Exception failure) => failures.Add(failure)));
+            parameters => parameters.Add(grid => grid.OnLoadFailed, (Exception failure) => failures.Add(failure))
+                .Add(grid => grid.TelemetryName, "folders"));
 
         await ToggleAsync(cut, 1);
 
         Assert.Equal("offline", Assert.Single(failures).Message);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("folders")).Outcome);
         Assert.Equal("false", Row(cut, 1).GetAttribute("aria-expanded"));
         host.WaitForAssertion(() => Assert.NotEmpty(host.Find("[role=status]").TextContent.Trim()));
         await ToggleAsync(cut, 1);
@@ -147,28 +150,22 @@ public class TbDataGridLazyTreeTests : BunitContext
     }
 
     [Fact]
-    public async Task Toggle_ShouldCloseBothRowsAndLoadThemAgain_WhenAChildMovedBetweenTheirLoads()
+    public async Task Toggle_ShouldTakeTheChildFromAnotherOpenRow_WhenItMovedBetweenTheirLoads()
     {
         var children = new Dictionary<int, Folder[]>(Children);
         Exception? failure = null;
         IReadOnlyCollection<Folder>? open = null;
-        using var telemetry = this.CollectTelemetry();
         var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
             parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception)
-                .Add(grid => grid.TelemetryName, "folders")
                 .Add(grid => grid.ExpandedParentsChanged, rows => open = [.. rows]));
         await ToggleAsync(cut, 1);
         (children[1], children[5]) = ([new(3, "Plans")], [new(2, "Notes")]);
 
         await ToggleAsync(cut, 5);
 
-        Assert.Contains("the same key (2)", failure?.Message);
-        Assert.Equal(["1 Docs", "1 Photos", "1 Music"], Lines(cut));
-        Assert.Empty(open!);
-        Assert.Equal(["succeeded", "failed"], telemetry.Loads("folders").Select(load => load.Outcome));
-        await ToggleAsync(cut, 5);
-        await ToggleAsync(cut, 1);
+        Assert.Null(failure);
         Assert.Equal(["1 Docs", "2 Plans", "1 Photos", "2 Notes", "1 Music"], Lines(cut));
+        Assert.Equal([1, 5], open?.Select(folder => folder.Id));
     }
 
     [Fact]
@@ -212,7 +209,7 @@ public class TbDataGridLazyTreeTests : BunitContext
     }
 
     [Fact]
-    public async Task Toggle_ShouldCloseBothRows_WhenAChildMovedFromARowThatFiltersShowOpen()
+    public async Task Toggle_ShouldTakeTheChild_WhenItMovedFromARowThatFiltersShowOpen()
     {
         var children = new Dictionary<int, Folder[]>(Children);
         Exception? failure = null;
@@ -226,8 +223,260 @@ public class TbDataGridLazyTreeTests : BunitContext
 
         await ToggleAsync(cut, 5);
 
-        Assert.Contains("the same key (2)", failure?.Message);
-        Assert.Equal(["1 Docs", "1 Photos"], Lines(cut));
+        Assert.Null(failure);
+        Assert.Equal(["1 Docs", "1 Photos", "2 Notes"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task Toggle_ShouldFailTheLoad_WhenAChildIsARowAboveIt()
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [3] = [new(4, "Sketch")], [4] = [new(3, "Plans")] };
+        Exception? failure = null;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 3);
+
+        await ToggleAsync(cut, 4);
+
+        Assert.Contains("the same key (3)", failure?.Message);
+        Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "3 Sketch", "1 Photos", "1 Music"], Lines(cut));
+        Assert.Equal("false", Row(cut, 4).GetAttribute("aria-expanded"));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(8)]
+    public async Task ReloadChildrenAsync_ShouldLeaveEveryRowAsItWas_WhenAChildHasTheSameKeyAsAnotherRow(int key)
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [5] = [new(6, "Lake")] };
+        List<Exception> failures = [];
+        var opened = 0;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception failure) => failures.Add(failure))
+                .Add(grid => grid.ExpandedParentsChanged, _ => opened++));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 5);
+        opened = 0;
+        // Lake moved here, and the last one clashes with Docs itself, a top row or the child before it.
+        children[1] = [new(6, "Lake"), new(8, "Budget"), new(key, "Clash")];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+
+        Assert.Contains($"the same key ({key})", Assert.Single(failures).Message);
+        Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "1 Photos", "2 Lake", "1 Music"], Lines(cut));
+        Assert.Equal(0, opened);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReloadChildrenAsync_ShouldLeaveEveryRowAsItWas_WhenTheAppsSortThrowsForAChild(bool loaded)
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        List<Exception> failures = [];
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception failure) => failures.Add(failure))
+                .Add(grid => grid.Sorts, [new GridSort("Id", SortDirection.Ascending)])
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(id => id.Field, folder => folder.Id)
+                    .Add(id => id.Sortable, true).Add(id => id.SortBy, folder => folder.Id == 9 ? throw new InvalidOperationException("No size")
+                        : folder.Id)));
+        if (loaded)
+        {
+            await ToggleAsync(cut, 1);
+        }
+
+        children[1] = [new(8, "Budget"), new(9, "Scan")];
+
+        await (loaded ? cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs)) : ToggleAsync(cut, 1));
+
+        Assert.Equal("No size", Assert.Single(failures).Message);
+        Assert.Equal(["1 Docs", .. loaded ? new[] { "2 Notes", "2 Plans" } : [], "1 Photos", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldLeaveTheRowOpen_WhenItIsOpenInsideAClosedOne()
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [3] = [new(4, "Sketch")] };
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 3);
+        await ToggleAsync(cut, 1);
+        children[3] = [new(4, "Sketch"), new(8, "Budget")];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Children[1][1]));
+        await ToggleAsync(cut, 1);
+
+        Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "3 Sketch", "3 Budget", "1 Photos", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldLoadTheChildren_WhenTheRowIsOnAnotherPageOfAProviders()
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]));
+        cut.Render(parameters => parameters.Add(grid => grid.Items, null).Add(grid => grid.PageSize, 1)
+            .Add(grid => grid.DataProvider, (request, _) => Task.FromResult(
+                new GridResult<Folder>([new[] { Docs, Photos }[request.StartIndex]], 2))));
+        await ToggleAsync(cut, 1);
+        await cut.Tb().Grid("Folders").GoToPageAsync(2);
+        children[1] = [new(8, "Budget")];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+        await cut.Tb().Grid("Folders").GoToPageAsync(1);
+
+        Assert.Equal(["1 Docs", "2 Budget"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task Toggle_ShouldLetTheChildrenLoadAgain_WhenTheRowClosesWhileFiltersApply()
+    {
+        var gate = new TaskCompletionSource();
+        var children = new Dictionary<int, Folder[]>(Children);
+        var cut = RenderFolders(async (folder, cancel) =>
+        {
+            _asked.Add(folder);
+            await (_asked.Count == 2 ? gate.Task.WaitAsync(cancel) : Task.CompletedTask);
+            return children[folder.Id];
+        }, parameters => parameters.Add(grid => grid.Filters, [new GridFilter("Name", FilterOperator.Contains, "o")]));
+        await ToggleAsync(cut, 1);
+        children[1] = [new(8, "Canyon")];
+        var reloading = cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+        await ToggleAsync(cut, 1);
+
+        gate.SetResult();
+        await reloading;
+        await ToggleAsync(cut, 1);
+
+        Assert.Equal(["1 Docs", "2 Canyon", "1 Photos"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldShowWhatTheServerHolds_WhenRowsAreOpenAmongTheChildren()
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [3] = [new(4, "Sketch")] };
+        IReadOnlyCollection<Folder>? selected = null;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+                .Add(grid => grid.SelectedItemsChanged, items => selected = items));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 3);
+        await cut.Tb().Grid("Folders").SelectAsync("Plans");
+        children[1] = [new(3, "Final plans"), new(8, "Budget")];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+        await cut.Tb().Grid("Folders").SelectAsync("Budget");
+
+        Assert.Equal(["1 Docs", "2 Final plans", "3 Sketch", "2 Budget", "1 Photos", "1 Music"], Lines(cut));
+        Assert.Equal(["Final plans", "Budget"], selected?.Select(folder => folder.Name));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldKeepTheOldChildren_WhenTheLoadFails()
+    {
+        var host = Render<AnnouncerHost>();
+        var failures = new List<Exception>();
+        var tries = 0;
+        var cut = RenderFolders((folder, _) => ++tries == 1 ? Task.FromResult<IEnumerable<Folder>>(Children[folder.Id])
+                : Task.FromException<IEnumerable<Folder>>(new InvalidOperationException("offline")),
+            parameters => parameters.Add(grid => grid.OnLoadFailed, (Exception failure) => failures.Add(failure)));
+        await ToggleAsync(cut, 1);
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+
+        Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "1 Photos", "1 Music"], Lines(cut));
+        Assert.Equal("offline", Assert.Single(failures).Message);
+        host.WaitForAssertion(() => Assert.NotEmpty(host.Find("[role=status]").TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldLoadOnlyForRowsThatHaveLoaded_WhenCalledForEveryRow()
+    {
+        var cut = RenderFolders();
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 1);
+
+        await cut.InvokeAsync(() => Task.WhenAll(new[] { Docs, Photos, Music }.Select(cut.Instance.ReloadChildrenAsync)));
+
+        Assert.Equal([Docs, Docs], _asked);
+        Assert.Equal(["1 Docs", "1 Photos", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldLoadAgainOnOpening_WhenTheRowClosesMeanwhile()
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        var cut = RenderFolders(async (folder, cancel) =>
+        {
+            _asked.Add(folder);
+            await (_asked.Count == 2 ? Task.Delay(Timeout.Infinite, cancel) : Task.CompletedTask);
+            return children[folder.Id];
+        });
+        await ToggleAsync(cut, 1);
+        children[1] = [new(8, "Budget")];
+
+        var reloading = cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync(Docs));
+        await ToggleAsync(cut, 1);
+        await reloading;
+        await ToggleAsync(cut, 1);
+
+        Assert.Equal(["1 Docs", "2 Budget", "1 Photos", "1 Music"], Lines(cut));
+    }
+
+    [Theory]
+    [InlineData(GridEditMode.Cell)]
+    [InlineData(GridEditMode.Batch)]
+    public async Task Delete_ShouldTakeAwayALoadedChild_WhenTheAppDeletesIt(GridEditMode mode)
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        void Delete(Folder deleted) => children[1] = [.. children[1].Where(folder => folder != deleted)];
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+        {
+            parameters.Add(grid => grid.EditMode, mode);
+            if (mode == GridEditMode.Cell)
+            {
+                parameters.Add(grid => grid.OnRowDelete, (GridRowDelete<Folder> row) => Delete(row.Item));
+            }
+            else
+            {
+                parameters.Add(grid => grid.Deletable, true).Add(grid => grid.OnBatchSave,
+                    (GridBatchEdit<Folder> batch) => batch.Deleted.ToList().ForEach(Delete));
+            }
+        });
+        var grid = cut.Tb().Grid("Folders");
+        await ToggleAsync(cut, 1);
+
+        await grid.DeleteRowAsync("Notes");
+        if (mode == GridEditMode.Batch)
+        {
+            await grid.SaveChangesAsync();
+        }
+
+        Assert.Equal(["1 Docs", "2 Plans", "1 Photos", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_ShouldNotLoadForADeletedRow_WhenItsChildIsDeletedWithIt()
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [3] = [new(4, "Sketch")] };
+        var cut = RenderFolders((folder, _) =>
+        {
+            _asked.Add(folder);
+            return Task.FromResult<IEnumerable<Folder>>(children[folder.Id]);
+        }, parameters => parameters.Add(grid => grid.EditMode, GridEditMode.Batch).Add(grid => grid.Deletable, true)
+            .Add(grid => grid.OnBatchSave, (GridBatchEdit<Folder> _) => children[1] = [Children[1][0]]));
+        var grid = cut.Tb().Grid("Folders");
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 3);
+        await grid.DeleteRowAsync("Sketch");
+        await grid.DeleteRowAsync("Plans");
+        _asked.Clear();
+
+        await grid.SaveChangesAsync();
+
+        Assert.Equal([Docs], _asked);
+        Assert.Equal(["1 Docs", "2 Notes", "1 Photos", "1 Music"], Lines(cut));
     }
 
     [Theory]

@@ -265,6 +265,103 @@ public class TbTreeSelectTests : BunitContext
     }
 
     [Fact]
+    public async Task Filter_ShouldCountWhatTheTreeShows_WhenTheAppKeepsARefusedLoadOnItsItems()
+    {
+        var host = Render<AnnouncerHost>();
+        var held = new Dictionary<string, Place[]>();
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Filterable, true)
+            .Add(select => select.ChildrenSelector, place => held.GetValueOrDefault(place.Id))
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                held[place.Id] = [new("pine", "Pine Hollow"), Places[1]])));
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+
+        cut.Find("[data-part=filter]").Input("pine");
+
+        host.WaitForAssertion(() => Assert.Contains("No matches",
+            host.FindAll("[role=status] p").Select(message => message.TextContent)));
+    }
+
+    [Fact]
+    public async Task Items_ShouldGiveTheFieldItsText_WhenTheyTakeOverALoadedItem()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Value, "pine")
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                place.Children ?? [])));
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+
+        cut.Render(parameters => parameters.Add(select => select.Items, [.. Places, new("pine", "Old Pine Hollow")]));
+
+        Assert.Equal("Old Pine Hollow", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldKeepTheChosenText_WhenTheItemWasInsideALoadedOneThatIsGone()
+    {
+        Place[] inNorth = [new("old", "Old Ridge", [new("gate", "Ridge Gate")])];
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Value, "gate")
+            .Add(select => select.ChildrenSelector, place => place.Id == "old" ? place.Children : null)
+            .Add(select => select.LoadChildren, (_, _) => Task.FromResult<IEnumerable<Place>>(inNorth)));
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        inNorth = [];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync("north"));
+
+        Assert.Equal("Ridge Gate", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldShowWhatTheServerHolds_WhenItsItemsChanged()
+    {
+        var host = Render<AnnouncerHost>();
+        Place[] inNorth = [new("pine", "Pine Hollow"), new("eagle", "Eagle Ridge"), new("old", "Old Ridge")];
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Filterable, true)
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                place.Id == "north" ? inNorth : place.Id == "old" ? [new("gate", "Ridge Gate")] : []))
+            .Add(select => select.Value, "pine"));
+        await Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        await Item(cut, "Old Ridge").QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        inNorth = [new("eagle", "Eagle Ridge"), new("new", "New Ridge")];
+
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync("north"));
+
+        Assert.Equal(["North ridge", "Eagle Ridge", "New Ridge"],
+            cut.FindAll("[role=treeitem]").Select(ItemName).Take(3));
+        Assert.Equal("Pine Hollow", cut.Find("[data-part=value]").TextContent.Trim());
+        cut.Find("[data-part=filter]").Input("ridge");
+        host.WaitForAssertion(() => Assert.Contains("Results: 3",
+            host.FindAll("[role=status] p").Select(message => message.TextContent)));
+    }
+
+    [Fact]
+    public async Task ReloadChildrenAsync_ShouldKnowTheItemsInsideAMovedBranch_WhenOneIsChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var inside = new Dictionary<string, Place[]>
+        {
+            ["north"] = [new("old", "Old Ridge")],
+            ["valley"] = [],
+            ["old"] = [new("gate", "Summit Gate")],
+        };
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.Filterable, true)
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(
+                inside.GetValueOrDefault(place.Id) ?? [])));
+        foreach (var name in new[] { "North ridge", "Old Ridge", "River valley" })
+        {
+            await Item(cut, name).QuerySelector("[data-part=toggle]")!.ClickAsync(new());
+        }
+
+        (inside["north"], inside["valley"]) = ([], inside["north"]);
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync("north"));
+        await cut.InvokeAsync(() => cut.Instance.ReloadChildrenAsync("valley"));
+
+        cut.Find("[data-part=filter]").Input("gate");
+        host.WaitForAssertion(() => Assert.Contains("Results: 1",
+            host.FindAll("[role=status] p").Select(message => message.TextContent)));
+        await Item(cut, "Summit Gate").ClickAsync(new());
+        Assert.Equal("Summit Gate", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
     public void Render_ShouldShowThePlaceholder_WhenAnIntKeyHoldsItsDefault()
     {
         var cut = Render<TbTreeSelect<Numbered, int>>(parameters => parameters.Add(select => select.Label, "Trail")

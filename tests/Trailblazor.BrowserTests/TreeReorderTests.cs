@@ -411,6 +411,54 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldKeepFocusOnTheMovedRow_WhenItLeavesThePageUntilItsNewParentLoadsAgain(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-load-move");
+        var tree = page.Tb().Tree("Places");
+        await tree.ExpandAsync("North");
+        await tree.ExpandAsync("North", "Ridge");
+        var rows = page.GetByRole(AriaRole.Tree, new() { Name = "Places" }).GetByRole(AriaRole.Treeitem);
+        await rows.Filter(new() { HasText = "Summit" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+
+        await Expect(rows).ToHaveTextAsync(["North", "Ridge", "Gate", "Pass"]);
+        await Expect(rows).ToHaveTextAsync(["North", "Ridge", "Gate", "Summit", "Pass"]);
+        await Expect(rows.Filter(new() { HasText = "Summit" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldLeaveFocusInAnotherField_WhenTheUserGoesThereWhileMovedAndRenamedRowsLoadAgain(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-load-move");
+        var tree = page.Tb().Tree("Places");
+        await tree.ExpandAsync("North");
+        await tree.ExpandAsync("North", "Ridge");
+        var rows = page.GetByRole(AriaRole.Tree, new() { Name = "Places" }).GetByRole(AriaRole.Treeitem);
+        var notes = page.GetByLabel("Notes");
+        await rows.Filter(new() { HasText = "Summit" }).FocusAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+        await Expect(rows).ToHaveTextAsync(["North", "Ridge", "Gate", "Pass"]);
+
+        await notes.ClickAsync();
+
+        await Expect(rows).ToHaveTextAsync(["North", "Ridge", "Gate", "Summit", "Pass"]);
+        await Expect(notes).ToBeFocusedAsync();
+        await rows.Filter(new() { HasText = "Pass" }).FocusAsync();
+        await page.Keyboard.PressAsync("F2");
+        var box = rows.GetByRole(AriaRole.Textbox);
+        await Expect(box).ToBeFocusedAsync();
+        await box.FillAsync("Saddle");
+        await box.PressAsync("Enter");
+
+        await notes.ClickAsync();
+
+        await Expect(rows).ToHaveTextAsync(["North", "Ridge", "Gate", "Summit", "Saddle"]);
+        await Expect(notes).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldAddAStopWhereItsSlotSays_WhenTheSlotsButtonIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");

@@ -15615,6 +15615,8 @@ public static class ExampleCatalog
                     + "- A branch that loads no items becomes a plain item. With `ChildrenSelector`, `HasChildren` "
                     + "makes a heading with no items openable.\n"
                     + "- The filter covers only the branches loaded so far.\n"
+                    + "- `ReloadChildrenAsync(key)` loads a branch again after its items changed, as it does in a "
+                    + "[tree view](components/tree-view#load-again).\n"
                     + "- `UnmatchedText` names a value whose item hasn't loaded, such as the saved Cedar Flats here, "
                     + "in a region not yet opened. The tree then opens at its first item, since it can't tell which "
                     + "region holds the saved one.",
@@ -15627,10 +15629,11 @@ public static class ExampleCatalog
                     + "them are checked; `CascadeChecks=\"false\"` checks each row on its own.\n\n"
                     + "Details:\n"
                     + "- When `ItemSelectable` leaves out a heading, it has a checkbox only while checks cascade. The "
-                    + "checkbox checks the items inside it, including those that load later, but the heading isn't "
-                    + "part of the value.\n"
-                    + "- The value lists keys in tree order, except that with `LoadChildren` the keys of loaded items "
-                    + "come after the rest.\n"
+                    + "checkbox checks the items inside it, including those that load when it first opens, but the "
+                    + "heading isn't part of the value.\n"
+                    + "- An item that `ReloadChildrenAsync` adds under a checked one starts unchecked, and the one "
+                    + "above it shows as mixed.\n"
+                    + "- The value lists keys in tree order, and those whose items haven't loaded come last.\n"
                     + "- The filter, `LoadChildren`, `UnmatchedText` and `Virtualize` work as they do for one item.",
                     typeof(MultiTreeSelectExample)),
                 new("limit", "Limiting the number of choices", "`MaxSelected` caps how many items a "
@@ -22697,6 +22700,20 @@ public static class ExampleCatalog
                     + "shows while they load. If the load fails, a row offers to try again, and `OnLoadFailed` gets the "
                     + "exception. A row that loads no children becomes a leaf and loses its toggle, even when "
                     + "`HasChildren` names it.", typeof(TreeViewLoadExample)),
+                new("load-again", "Loading children again", "A row keeps the children it loaded. After the app adds or "
+                    + "deletes one, call `ReloadChildrenAsync` with the key of the row they're under to load them "
+                    + "again. Here, open North ridge, then add a trail or rename one. The old children stay in view "
+                    + "until the new ones come, and the rows open among them stay open. If the load fails, the old "
+                    + "children stay, and the failure is announced and raised on `OnLoadFailed`.\n\n"
+                    + "After a move or a rename, the tree does this itself once `OnMove` or `OnRename` returns, so "
+                    + "save the change there.\n\n"
+                    + "- After a move, the children of each row that lost or gained one load again. After a rename, "
+                    + "the children of the renamed row's parent do, unless the row already shows the new text.\n"
+                    + "- A child that loads under a different row leaves its old one.\n"
+                    + "- In a tree with checkboxes, a child that a reload adds under a checked row starts unchecked, "
+                    + "and the row shows as mixed.\n"
+                    + "- A load fails when two of the children have the same key, or one has the key of a row above "
+                    + "it or of an item the app gave the tree.", typeof(TreeViewLoadAgainExample)),
                 new("prerendered-children", "Open rows on a prerendered page", "On a prerendered page, a row that "
                     + "starts open loads its children twice: once while the page prerenders and again when it turns "
                     + "interactive, with a loading row in place of the children in between. With a `PrerenderKey`, "
@@ -23055,7 +23072,8 @@ public static class ExampleCatalog
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
                     + "that no constructor takes, unless it is computed from the others.") { Pitfall = true },
                 new("After changing `Items` in place, call `RefreshAsync`. A new collection, or an `OnMove`, builds the "
-                    + "rows again by itself.") { Pitfall = true },
+                    + "rows again by itself. For children that `LoadChildren` gave, call `ReloadChildrenAsync` with "
+                    + "their parent's key.") { Pitfall = true },
                 new("Without a `KeySelector`, each item is its own key. That suits strings, and records whose members "
                     + "all compare by value. A record that holds a list or an array of its children doesn't, and "
                     + "neither do instances of other classes, which compare by reference unless the class overrides "
@@ -23215,6 +23233,8 @@ public static class ExampleCatalog
                     + "`[data-part=\"text\"]`, as the helpers do.",
                 "`RenameAsync(path, text)` presses F2 on a row, types the text and presses Enter, in bUnit and "
                     + "Playwright. A refused name leaves the box open with `[data-part=\"rename-error\"]`.",
+                "With `LoadChildren`, a move or a rename can load children again, so a test that counts those calls "
+                    + "gets more of them.",
                 "The helpers follow only the tree's own rows, not those of a tree inside a row.",
                 "In a virtualized tree, the helpers scroll until the row renders, and a drag needs both rows in view "
                     + "together.",
@@ -25129,15 +25149,26 @@ public static class ExampleCatalog
                     + "waits for them. If the load fails, the grid tells screen readers, the row closes so that "
                     + "opening it tries again, and `OnLoadFailed` gets the exception, so the app can show the error, "
                     + "as this one does. Rows `ExpandedParents` opens load too.\n\n"
-                    + "Children stay loaded for as long as the grid is on the page, even with new `Items`. When one of "
-                    + "them turns up in another place, as after it moved, the row it loaded under closes and loads its "
-                    + "children again when it opens. If the new place is under another row and both rows are open, "
-                    + "that row's load counts as failed, so it closes too. So does a row with a child that's already a "
-                    + "top row.\n\n"
+                    + "Children stay loaded for as long as the grid is on the page, even with new `Items`. To load "
+                    + "them again, see [Loading children again](components/tree-grid#load-again).\n\n"
                     + "With `Items`, sorting, filters, totals and an "
                     + "export cover the rows loaded so far, and `ScrollToAsync` reaches only rows whose parents have "
                     + "loaded.",
                     typeof(TreeGridLoadExample)),
+                new("load-again", "Loading children again", "After the app adds, changes or deletes a child, call "
+                    + "`ReloadChildrenAsync` with the row it's under to load that row's children again. Here, open "
+                    + "Field notes, then add a folder or delete one. The old children stay in view until the new ones "
+                    + "come, and the rows open among them stay open. If the load fails, the old children stay, and "
+                    + "the failure is announced and raised on `OnLoadFailed`.\n\n"
+                    + "When the user deletes a child, the grid does this itself once `OnRowDelete` or `OnBatchSave` "
+                    + "returns, so remove the child from your data there.\n\n"
+                    + "- A child that loads under a different row leaves its old one.\n"
+                    + "- When a loaded child turns up as a top row, the row it loaded under closes, and loads its "
+                    + "children again when it next opens.\n"
+                    + "- A load fails when two of the children have the same key, or one has the key of a row above "
+                    + "it or of a top row.\n"
+                    + "- To show new values in one loaded row, call `ReplaceItem` instead (see "
+                    + "[Updating one row](components/data-grid#replace-item)).", typeof(TreeGridLoadAgainExample)),
                 new("provider-rows", "Top rows from a provider", "With a `DataProvider` and `LoadChildren`, the "
                     + "provider sorts and filters the top rows and gives them a page at a time with a `PageSize`, and "
                     + "each row's children load as it opens, under it on its page.\n\n"

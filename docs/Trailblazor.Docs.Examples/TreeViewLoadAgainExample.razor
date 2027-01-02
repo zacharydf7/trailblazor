@@ -1,0 +1,52 @@
+<TbStack Gap="3">
+    <TbButton OnClick="AddAsync">Add a trail to North ridge</TbButton>
+    <TbTreeView @ref="_tree" TItem="Place" TKey="int" AriaLabel="Regions whose trails change" Items="Regions"
+                KeySelector="place => place.Id" ItemText="place => place.Name" LoadChildren="LoadTrailsAsync"
+                HasChildren="IsRegion" OnRename="Rename" ItemRenamable="place => !IsRegion(place)">
+        <ItemEndTemplate>
+            @if (!IsRegion(context.Item))
+            {
+                <TbIconButton Icon="ExampleIcons.Pencil" Size="Size.Small"
+                              AriaLabel="@($"Rename {context.Item.Name}")"
+                              OnClick="() => _tree.StartRenameAsync(context.Key)" />
+            }
+        </ItemEndTemplate>
+    </TbTreeView>
+</TbStack>
+
+@code {
+    private static readonly Place[] Regions = [new(1, "North ridge"), new(2, "River valley")];
+
+    // Stands in for the trails on a server.
+    private readonly Dictionary<int, List<Place>> _trails = new()
+    {
+        [1] = [new(11, "Pine Hollow"), new(12, "Eagle Ridge")],
+        [2] = [new(21, "Cedar Flats")],
+    };
+
+    private TbTreeView<Place, int> _tree = null!;
+    private int _added;
+
+    private bool IsRegion(Place place) => _trails.ContainsKey(place.Id);
+
+    private async Task AddAsync()
+    {
+        _trails[1].Add(new(100 + ++_added, $"New trail {_added}"));
+        await _tree.ReloadChildrenAsync(1);
+    }
+
+    // The tree loads the region's trails again by itself, which brings the new name.
+    private void Rename(TreeRename<Place> rename)
+    {
+        var trails = _trails.Values.First(trails => trails.Contains(rename.Item));
+        trails[trails.IndexOf(rename.Item)] = rename.Item with { Name = rename.Text };
+    }
+
+    private async Task<IEnumerable<Place>> LoadTrailsAsync(Place region, CancellationToken cancel)
+    {
+        await Task.Delay(500, cancel);
+        return _trails[region.Id];
+    }
+
+    private sealed record Place(int Id, string Name);
+}

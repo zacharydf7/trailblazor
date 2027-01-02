@@ -440,7 +440,11 @@ public partial class TbDataGrid<TItem>
         }
 
         Announcer.Polite(Text(Labels.ChangesSaved, TbStrings.DataGridChangesSaved));
+        // A parent that was deleted too, or sits under a row that was, has no children to load.
+        var parents = deleted.Where(pair => _parentOf.ContainsKey(pair.Key)).Select(pair => _parentOf[pair.Key])
+            .DistinctBy(KeyOf).Where(parent => !deleted.Exists(pair => IsWithin(parent, pair.Value))).ToList();
         await RefreshAsync();
+        await Task.WhenAll(parents.Select(ReloadParentAsync));
     }
 
     // As with a row edit's new row, each value typed into an added row is set on its item where the grid can.

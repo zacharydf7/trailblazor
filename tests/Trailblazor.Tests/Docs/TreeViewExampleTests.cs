@@ -45,6 +45,19 @@ public class TreeViewExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task LoadAgainExample_ShouldShowTheNewTrailAndTheNewName_WhenOneIsAddedAndAnotherRenamed()
+    {
+        var cut = Render<TreeViewLoadAgainExample>();
+        var tree = cut.Tb().Tree("Regions whose trails change");
+        await tree.ExpandAsync("North ridge");
+
+        await cut.Tb().Button("Add a trail to North ridge").ClickAsync();
+        await tree.RenameAsync(["North ridge", "Pine Hollow"], "Pine Hollow loop");
+
+        Assert.Equal(["North ridge", "Pine Hollow loop", "Eagle Ridge", "New trail 1", "River valley"], tree.Texts);
+    }
+
+    [Fact]
     public void LoadExample_ShouldOfferToTryAgainAndCountTheFailure_WhenALoadFails()
     {
         var cut = Render<TreeViewLoadExample>();

@@ -1,0 +1,52 @@
+<TbStack Gap="3">
+    <TbButton OnClick="AddAsync">Add a folder to Field notes</TbButton>
+    <TbDataGrid @ref="_grid" TItem="Folder" Items="Folders" AriaLabel="Folders that change"
+                KeySelector="folder => folder.Id" LoadChildren="LoadSubfoldersAsync"
+                HasChildren="folder => _subfolders.ContainsKey(folder.Id)" OnRowDelete="Delete">
+        <TbColumn Field="folder => folder.Name" />
+        <TbColumn Field="folder => folder.Files" />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private static readonly Folder[] Folders = [new(1, "Field notes", 14), new(2, "Trail maps", 9)];
+
+    // Stands in for the folders on a server.
+    private readonly Dictionary<int, List<Folder>> _subfolders = new()
+    {
+        [1] = [new(11, "Spring survey", 6), new(12, "Autumn survey", 3)],
+        [2] = [new(21, "Scans", 9)],
+    };
+
+    private TbDataGrid<Folder> _grid = null!;
+    private int _added;
+
+    private async Task AddAsync()
+    {
+        _subfolders[1].Add(new(100 + ++_added, $"New survey {_added}", 0));
+        await _grid.ReloadChildrenAsync(Folders[0]);
+    }
+
+    private void Delete(GridRowDelete<Folder> row)
+    {
+        if (Folders.Contains(row.Item))
+        {
+            row.Error = $"{row.Item.Name} is shared, so it can't be deleted.";
+            return;
+        }
+
+        // The grid loads the parent's folders again by itself.
+        foreach (var folders in _subfolders.Values)
+        {
+            folders.Remove(row.Item);
+        }
+    }
+
+    private async Task<IEnumerable<Folder>> LoadSubfoldersAsync(Folder folder, CancellationToken cancel)
+    {
+        await Task.Delay(500, cancel);
+        return _subfolders[folder.Id];
+    }
+
+    private sealed record Folder(int Id, string Name, int Files);
+}

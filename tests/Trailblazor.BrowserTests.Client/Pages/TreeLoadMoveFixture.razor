@@ -1,0 +1,46 @@
+@page "/tree-load-move"
+
+@* A tree whose rows load when opened, and load again after a move or a rename. North takes longest, so a row moved out
+   of Ridge leaves the page before it comes back under North. *@
+<input aria-label="Notes" />
+<TbTreeView TItem="Place" TKey="int" AriaLabel="Places" Items="Roots" KeySelector="place => place.Id"
+            ItemText="place => place.Name" LoadChildren="LoadAsync" HasChildren="place => _inside.ContainsKey(place.Id)"
+            OnMove="Move" OnRename="Rename" />
+
+@code {
+    private static readonly Place[] Roots = [new(1, "North")];
+
+    private readonly Dictionary<int, List<Place>> _inside = new()
+    {
+        [1] = [new(2, "Ridge"), new(3, "Pass")],
+        [2] = [new(4, "Summit"), new(5, "Gate")],
+    };
+
+    private void Move(TreeMove<Place> move)
+    {
+        var (item, target) = (move.Items[0], move.Target!);
+        _inside.Values.Single(places => places.Contains(item)).Remove(item);
+        if (move.Position == TreeMovePosition.Inside)
+        {
+            _inside[target.Id].Add(item);
+            return;
+        }
+
+        var siblings = _inside.Values.Single(places => places.Contains(target));
+        siblings.Insert(siblings.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0), item);
+    }
+
+    private void Rename(TreeRename<Place> rename)
+    {
+        var siblings = _inside.Values.Single(places => places.Contains(rename.Item));
+        siblings[siblings.IndexOf(rename.Item)] = rename.Item with { Name = rename.Text };
+    }
+
+    private async Task<IEnumerable<Place>> LoadAsync(Place place, CancellationToken cancel)
+    {
+        await Task.Delay(place.Id == 1 ? 700 : 100, cancel);
+        return _inside[place.Id];
+    }
+
+    private sealed record Place(int Id, string Name);
+}

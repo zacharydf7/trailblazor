@@ -31,8 +31,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private readonly Dictionary<object, TreeNode<TItem>> _nodes = [];
     private readonly Dictionary<string, TreeNode<TItem>> _byId = [];
     private readonly Dictionary<object, List<TItem>> _loaded = [];
-    private readonly Dictionary<object, CancellationTokenSource> _loads = [];
+    private readonly Dictionary<object, (CancellationTokenSource Cancel, TaskCompletionSource Done)> _loads = [];
     private readonly HashSet<object> _failed = [];
+
+    // The rows whose children the tree has asked LoadChildren for, whatever came of it.
+    private readonly HashSet<object> _asked = [];
     private readonly Dictionary<object, bool?> _checkStates = [];
     private readonly Dictionary<object, ElementReference> _rowRefs = [];
     // What a TbTreeItemEnd in a row's template shows at the row's end, by the row's key.
@@ -151,7 +154,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     public Func<TItem, object?>? ParentKeySelector { get; set; }
 
     /// <summary>Loads an item's children the first time it is opened. The token is canceled if the item is closed
-    /// first.</summary>
+    /// first. The children stay loaded for as long as the tree is on the page, and <see cref="ReloadChildrenAsync"/>
+    /// loads them again. One that turns up in <see cref="Items"/> or under another item moves there. A load fails when
+    /// two of the children have the same key, or one has the key of an item above it or of one the app gave the tree.
+    /// </summary>
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
 
@@ -342,11 +348,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>Raised when the user moves rows, by dragging them, from a row's move handle or with Alt+Shift and the
     /// arrow keys, with what moved and where to. The tree doesn't move them: apply the move to your items, so it can
-    /// be undone like any other change, and the tree builds its rows again from them once this returns. Setting it
-    /// lets rows be dragged and gives each movable row a move handle. With a <see cref="MoveGroup"/>, an item from
-    /// another list of the group is raised here too, with that list's id as <see cref="TreeMove{TItem}.FromList"/>:
-    /// take it out of that list as you put it in the tree. A row that moves to another list is raised on that list's
-    /// <c>OnMove</c> instead.</summary>
+    /// be undone like any other change, and the tree builds its rows again from them once this returns. Where
+    /// <see cref="LoadChildren"/> gave the children of a row they moved out of or into, those children then load again.
+    /// Setting it lets rows be dragged and gives each movable row a move handle. With a <see cref="MoveGroup"/>, an
+    /// item from another list of the group is raised here too, with that list's id as
+    /// <see cref="TreeMove{TItem}.FromList"/>: take it out of that list as you put it in the tree. A row that moves to
+    /// another list is raised on that list's <c>OnMove</c> instead.</summary>
     [Parameter]
     public EventCallback<TreeMove<TItem>> OnMove { get; set; }
 
@@ -396,8 +403,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>Raised when the user renames a row. F2, or <see cref="StartRenameAsync"/>, turns the row's text into a
     /// text box holding it; Enter or leaving the box saves, and Escape cancels. The tree doesn't rename the item:
     /// apply the new text to your item, or set <see cref="TreeRename{TItem}.Error"/> to keep the box open showing why
-    /// not. The tree builds its rows again from your items once this returns. Saving the text the row already has
-    /// closes the box without raising it. Setting it lets rows be renamed.</summary>
+    /// not. The tree builds its rows again from your items once this returns. If a row that <see cref="LoadChildren"/>
+    /// gave doesn't show the new text then, the children of the row's parent load again. Saving the text the row
+    /// already has closes the box without raising it. Setting it lets rows be renamed.</summary>
     [Parameter]
     public EventCallback<TreeRename<TItem>> OnRename { get; set; }
 
@@ -595,8 +603,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>Builds the rows again from <see cref="Items"/> after they, or the children they hold, changed in
     /// place, or after what <see cref="KeySelector"/>, <see cref="ChildrenSelector"/>,
     /// <see cref="ParentKeySelector"/> or <see cref="HasChildren"/> read from outside the item changed; a parent render
-    /// reads them again only for a new collection. Children already loaded with <see cref="LoadChildren"/> stay.
-    /// </summary>
+    /// reads them again only for a new collection. Children already loaded with <see cref="LoadChildren"/> stay;
+    /// <see cref="ReloadChildrenAsync"/> loads them again.</summary>
     public Task RefreshAsync()
     {
         RebuildChanged();
@@ -1167,7 +1175,19 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
         if (ParentKeySelector is not { } parentOf)
         {
-            _roots.AddRange(Items.Select(item => AddWithChildren(item, null)));
+            Queue<TreeNode<TItem>> loaded = [];
+            _roots.AddRange(Items.Select(item => AddWithChildren(item, null, loaded)));
+            // Loaded children are the tree's own copy, so once the app gives one of them another place, that place wins.
+            // One that another loaded row holds too is only left out here, since that row may lose it when it reloads.
+            while (loaded.TryDequeue(out var parent))
+            {
+                var children = _loaded[parent.Key];
+                children.RemoveAll(child => IsGiven(RequiredKeyOf(child)));
+                parent.Children.AddRange((GivenInside(parent.Item, parent.Key) ?? children)
+                    .Where(child => !_nodes.ContainsKey(RequiredKeyOf(child)))
+                    .Select(child => AddWithChildren(child, parent, loaded, inLoaded: true)));
+            }
+
             return;
         }
 
@@ -1208,14 +1228,22 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         return node;
     }
 
-    private TreeNode<TItem> AddWithChildren(TItem item, TreeNode<TItem>? parent)
+    // A row with loaded children joins the queue, and they're added once every item the app gave has its place. Items
+    // inside a loaded row can come from loads at different times, so there one that already has a place is left out.
+    private TreeNode<TItem> AddWithChildren(TItem item, TreeNode<TItem>? parent, Queue<TreeNode<TItem>> loaded,
+        bool inLoaded = false)
     {
         var node = Add(item, parent);
-        var given = ChildrenSelector?.Invoke(item);
-        var children = given ?? (_loaded.TryGetValue(node.Key, out var loaded) ? loaded : null);
-        if (children is not null)
+        node.LoadedChildren = _loaded.ContainsKey(node.Key);
+        var given = GivenInside(item, node.Key);
+        if (node.LoadedChildren)
         {
-            node.Children.AddRange(children.Select(child => AddWithChildren(child, node)));
+            loaded.Enqueue(node);
+        }
+        else if (given is not null)
+        {
+            node.Children.AddRange(given.Where(child => !inLoaded || !_nodes.ContainsKey(RequiredKeyOf(child)))
+                .Select(child => AddWithChildren(child, node, loaded, inLoaded)));
         }
         else if (LoadChildren is not null)
         {
@@ -1228,15 +1256,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         return node;
     }
 
+    // The app may keep the children it loads on its items. Once the tree has asked for a row's children, those count only
+    // while it holds a load it accepted, and not while one runs for the first time, or after one failed or was canceled.
+    private IEnumerable<TItem>? GivenInside(TItem item, object key) =>
+        AwaitsLoad(key) ? null : ChildrenSelector?.Invoke(item);
+
+    internal bool AwaitsLoad(object key) => _asked.Contains(key) && !_loaded.ContainsKey(key);
+
     private TreeNode<TItem> Add(TItem item, TreeNode<TItem>? parent, object? key = null)
     {
-        key ??= KeyOf(item) ?? throw new InvalidOperationException($"{nameof(TbTreeView<TItem, TKey>)}'s " +
-            $"{nameof(KeySelector)} gave an item a null key; every item needs a key.");
+        key ??= RequiredKeyOf(item);
         var id = _ids.IdOf(key);
         if (_nodes.ContainsKey(key))
         {
-            throw new InvalidOperationException($"{nameof(TbTreeView<TItem, TKey>)} has two items with the key " +
-                $"{key}; each item's {nameof(KeySelector)} must give a different key.");
+            throw TwoItemsWith(key);
         }
 
         var node = new TreeNode<TItem>(item, key, id, parent);
@@ -1244,6 +1277,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         _byId[id] = node;
         return node;
     }
+
+    private static InvalidOperationException TwoItemsWith(object key) => new($"{nameof(TbTreeView<TItem, TKey>)} has " +
+        $"two items with the key {key}; each item's {nameof(KeySelector)} must give a different key.");
 
     // The visible rows, in order, with the place each holds among its siblings.
     private void Flatten()
@@ -1275,7 +1311,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                     continue;
                 }
 
-                if (_loads.ContainsKey(node.Key))
+                // Children that load again stay in view until the new ones come.
+                if (_loads.ContainsKey(node.Key) && !node.LoadedChildren)
                 {
                     _rows.Add(new TreeRow<TItem>(node, 1, 1, TreeRowKind.Loading));
                 }
@@ -1812,6 +1849,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         RebuildChanged();
         StateHasChanged();
         Announcer.Polite(string.Format(CultureInfo.CurrentCulture, said, moved, TextOf(target)));
+        var loaded = await ReloadParentsAsync(keepFocus, [.. sources.Select(source => source.Parent),
+            position == TreeMovePosition.Inside ? target : target.Parent]);
         if (position == TreeMovePosition.Inside)
         {
             await ExpandAsync((TKey)target.Key);
@@ -1820,7 +1859,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         // Blazor moves the row's element to its new place, which takes focus off it, so it gets focus back.
         if (keepFocus)
         {
-            await ScrollToAsync((TKey)sources[0].Key, focus: true);
+            await FocusAfterLoadAsync((TKey)sources[0].Key, loaded);
         }
     }
 
@@ -1976,6 +2015,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // Without a KeySelector, OnParametersSet has checked that the items are keys.
     private object KeyOf(TItem item) => KeySelector is null ? item! : KeySelector(item);
+
+    private object RequiredKeyOf(TItem item) => KeyOf(item) ?? throw new InvalidOperationException(
+        $"{nameof(TbTreeView<TItem, TKey>)}'s {nameof(KeySelector)} gave an item a null key; every item needs a key.");
 
     object ITreeItemHost<TItem>.KeyOf(TItem item) => KeyOf(item);
 
@@ -2145,12 +2187,6 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
-        // Closing a row that is loading stops the load.
-        foreach (var closed in _expanded.Except(expanded).Where(_loads.ContainsKey).ToList())
-        {
-            await _loads[closed].CancelAsync();
-        }
-
         if (!_expanded.IsSubsetOf(expanded))
         {
             _expandAllDepth = null;
@@ -2161,6 +2197,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         Flatten();
         // Called from code as well as from events, so the tree renders the change itself.
         StateHasChanged();
+        // Closing a row that is loading stops the load, which starts again if it ends while the row still counts as open.
+        foreach (var closed in before.Except(expanded).Where(_loads.ContainsKey).ToList())
+        {
+            await _loads[closed].Cancel.CancelAsync();
+        }
+
         await ExpandedKeysChanged.InvokeAsync(Reported(_expanded));
         await ReportExpansionAsync(before, asking);
     }
@@ -2217,16 +2259,74 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
     }
 
-    private async Task LoadIfNeededAsync(TreeNode<TItem> node)
+    private Task LoadIfNeededAsync(TreeNode<TItem> node) =>
+        node.LoadsChildren && !_loads.ContainsKey(node.Key) && _expanded.Contains(node.Key)
+            ? LoadChildrenOfAsync(node) : Task.CompletedTask;
+
+    /// <summary>Loads the children of the row with this key again with <see cref="LoadChildren"/>, such as after the
+    /// app added or deleted one on the server. The old ones stay in view until the new ones come, and the rows open
+    /// among them stay open. A load that fails is announced and raised on <see cref="OnLoadFailed"/>, and the old
+    /// children stay. A key no row has, or a row whose children haven't loaded, changes nothing.</summary>
+    public Task ReloadChildrenAsync(TKey key) => ReloadAsync(key);
+
+    private async Task ReloadAsync(object key)
     {
-        if (LoadChildren is not { } load || !node.LoadsChildren || _loads.ContainsKey(node.Key)
-            || !_expanded.Contains(node.Key))
+        // A load that is already running may have started before the change.
+        while (_loads.TryGetValue(key, out var running))
+        {
+            await running.Done.Task;
+        }
+
+        if (!_disposed && _nodes.TryGetValue(key, out var node) && node.LoadedChildren)
+        {
+            await LoadChildrenOfAsync(node);
+        }
+    }
+
+    // Loaded children are the tree's own copy, which the app can't change, so once it has moved or renamed one, the
+    // rows that held it or hold it now load theirs again. Returns whether rows may have loaded.
+    private async Task<bool> ReloadParentsAsync(bool keepFocus, params IEnumerable<TreeNode<TItem>?> parents)
+    {
+        if (LoadChildren is null)
+        {
+            return false;
+        }
+
+        if (keepFocus)
+        {
+            await FocusScope.RememberFocusAsync(Modules, _tree);
+        }
+
+        // New Items the app's handler set arrive with the app's render, which waits until this one yields.
+        await Task.Yield();
+        await Task.WhenAll(parents.OfType<TreeNode<TItem>>().Select(parent => parent.Key).Distinct()
+            .Where(key => _loaded.ContainsKey(key) || _loads.ContainsKey(key)).ToList().Select(ReloadAsync));
+        return true;
+    }
+
+    // Once rows have loaded, the user may have gone on to another control, where focus then stays.
+    private async Task FocusAfterLoadAsync(TKey key, bool loaded)
+    {
+        await ScrollToAsync(key, focus: !loaded);
+        if (loaded && DrawnRow(key) is { } row)
+        {
+            await FocusScope.FocusUnlessMovedAsync(Modules, _tree, row);
+        }
+    }
+
+    private async Task LoadChildrenOfAsync(TreeNode<TItem> node)
+    {
+        if (LoadChildren is not { } load)
         {
             return;
         }
 
         using var cancel = new CancellationTokenSource();
-        _loads[node.Key] = cancel;
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loaded = false;
+        Exception? failure = null;
+        _loads[node.Key] = (cancel, done);
+        _asked.Add(node.Key);
         _failed.Remove(node.Key);
         Flatten();
         StateHasChanged();
@@ -2234,8 +2334,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         var call = reporter.Telemetry.StartCall(reporter.Name, "load");
         try
         {
-            _loaded[node.Key] = [.. await load(node.Item, cancel.Token)];
-            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", _loaded[node.Key].Count);
+            List<TItem> children = [.. await load(node.Item, cancel.Token)];
+            KeepLoaded(node, children);
+            loaded = true;
+            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", children.Count);
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
@@ -2246,14 +2348,25 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         catch (Exception exception)
         {
             call?.Finish("failed", failure: exception);
-            _failed.Add(node.Key);
+            if (!node.LoadedChildren)
+            {
+                _failed.Add(node.Key);
+            }
+
             Announcer.Polite(LoadFailedLabel);
             reporter.Telemetry.Failed(reporter.Name, AriaLabel, "load", exception);
-            await OnLoadFailed.InvokeAsync(exception);
+            failure = exception;
         }
         finally
         {
             _loads.Remove(node.Key);
+            done.SetResult();
+        }
+
+        // Raised once the load has ended, since the app's handler may load the children again.
+        if (failure is not null)
+        {
+            await OnLoadFailed.InvokeAsync(failure);
         }
 
         if (_disposed)
@@ -2261,15 +2374,27 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
-        // A row opened again before its canceled load ended starts a new one now.
-        if (cancel.IsCancellationRequested && _expanded.Contains(node.Key) && !_loaded.ContainsKey(node.Key))
+        if (cancel.IsCancellationRequested && !loaded)
         {
-            await LoadIfNeededAsync(node);
-            return;
+            _loaded.Remove(node.Key);
         }
 
         Build();
-        if (CheckLoadedChildren(node.Key))
+        Choice?.ChildrenLoaded();
+        // A row opened again before its canceled load ended starts a new one now.
+        if (cancel.IsCancellationRequested && _nodes.TryGetValue(node.Key, out var reopened) && reopened.LoadsChildren
+            && _expanded.Contains(node.Key))
+        {
+            await LoadChildrenOfAsync(reopened);
+            return;
+        }
+
+        if (node.LoadedChildren)
+        {
+            // Children loaded again may be the same items, changed in place.
+            _rowsVersion += DrawsByVersion ? 0 : 1;
+        }
+        else if (CheckLoadedChildren(node.Key))
         {
             await CheckedKeysChanged.InvokeAsync(Reported(_checked));
         }
@@ -2277,6 +2402,49 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         Flatten();
         StateHasChanged();
     }
+
+    // Data can change between two loads, so another row may still hold a child, or an item inside one. This load is the
+    // newer one, so the other row loses it. A child with the key of an item the app gave, of this row or of one above
+    // it fails the load.
+    private void KeepLoaded(TreeNode<TItem> parent, List<TItem> children)
+    {
+        parent = _nodes.GetValueOrDefault(parent.Key) ?? parent;
+        HashSet<object> above = [parent.Key, .. parent.Ancestors().Select(row => row.Key)];
+        HashSet<object> taken = [];
+        foreach (var key in children.Select(RequiredKeyOf))
+        {
+            if (IsGiven(key) || above.Contains(key) || !taken.Add(key))
+            {
+                throw TwoItemsWith(key);
+            }
+        }
+
+        children.ForEach(TakeInside);
+        foreach (var (_, others) in _loaded.Where(loaded => !Equals(loaded.Key, parent.Key)))
+        {
+            others.RemoveAll(child => taken.Contains(RequiredKeyOf(child)));
+        }
+
+        _loaded[parent.Key] = children;
+
+        void TakeInside(TItem item)
+        {
+            foreach (var child in GivenInside(item, RequiredKeyOf(item)) ?? [])
+            {
+                if (RequiredKeyOf(child) is var key && !above.Contains(key) && taken.Add(key))
+                {
+                    TakeInside(child);
+                }
+            }
+        }
+    }
+
+    // Whether a row with this key is in the items the app gave, rather than among loaded children.
+    private bool IsGiven(object key) =>
+        _nodes.TryGetValue(key, out var row) && !row.Ancestors().Any(outer => outer.LoadedChildren);
+
+    // The children loaded so far for a tree select, which shows their text in its field.
+    internal IReadOnlyList<TItem>? LoadedInside(TKey key) => _loaded.GetValueOrDefault(key);
 
     // A row checked before its children loaded checks them too, as a cascade would have.
     private bool CheckLoadedChildren(object key)
@@ -2346,6 +2514,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
+        var loaded = false;
         await CountedAsync(async () =>
         {
             _savingRename = true;
@@ -2361,26 +2530,48 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                         Announcer.Polite(error);
                         return;
                     }
-
-                    Telemetry.Used(TelemetryName, "rename");
-                    // The app renames its item, often in place, so the rows are built again from the items.
-                    RebuildChanged();
-                    Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
-                        Labels.Renamed ?? Localizer[TbStrings.TreeViewRenamed], rename.Text,
-                        _nodes.TryGetValue(rename.Key, out var renamed) ? TextOf(renamed) : text));
                 }
 
-                _rename = null;
+                // The user may have started to rename another row meanwhile.
+                if (ReferenceEquals(_rename, rename))
+                {
+                    _rename = null;
+                }
             }
             finally
             {
                 _savingRename = false;
             }
+
+            if (text == rename.Text)
+            {
+                return;
+            }
+
+            Telemetry.Used(TelemetryName, "rename");
+            // The app renames its item, often in place, so the rows are built again from the items.
+            RebuildChanged();
+            if (LoadChildren is not null && _nodes.TryGetValue(rename.Key, out var saved) && TextOf(saved) != text)
+            {
+                // The box goes before the rows load, so the user can work on meanwhile.
+                StateHasChanged();
+                if (keepFocus && _rename is null)
+                {
+                    await FocusScope.RememberFocusAsync(Modules, _tree);
+                    await ScrollToAsync((TKey)rename.Key, focus: true);
+                }
+
+                loaded = await ReloadParentsAsync(keepFocus: false, saved.Parent);
+            }
+
+            Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
+                Labels.Renamed ?? Localizer[TbStrings.TreeViewRenamed], rename.Text,
+                _nodes.TryGetValue(rename.Key, out var renamed) ? TextOf(renamed) : text));
         });
         StateHasChanged();
         if (keepFocus && _rename is null)
         {
-            await ScrollToAsync((TKey)rename.Key, focus: true);
+            await FocusAfterLoadAsync((TKey)rename.Key, loaded);
         }
     }
 
@@ -2442,7 +2633,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         _keepsPrerendered?.Dispose();
         _scrollAfterRender?.Done.TrySetResult();
         _scrolls.ForEach(scroll => scroll.Done.TrySetResult());
-        foreach (var load in _loads.Values)
+        foreach (var (load, _) in _loads.Values)
         {
             await load.CancelAsync();
         }

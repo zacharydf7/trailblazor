@@ -130,15 +130,22 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
     {
         RebuildChanged();
         StateHasChanged();
+        var loaded = false;
         // A struct's default, the target in an empty tree, may have no key.
-        if (move is { Target: { } target, Position: TreeMovePosition.Inside } && KeyOf(target) is TKey key)
+        if (move.Target is { } target && KeyOf(target) is TKey key)
         {
-            await ExpandAsync(key);
+            var inside = move.Position == TreeMovePosition.Inside;
+            var row = _nodes.GetValueOrDefault(key);
+            loaded = await ReloadParentsAsync(follow, inside ? row : row?.Parent);
+            if (inside)
+            {
+                await ExpandAsync(key);
+            }
         }
 
         if (follow)
         {
-            await ScrollToAsync((TKey)KeyOf(move.Items[0]), focus: true);
+            await FocusAfterLoadAsync((TKey)KeyOf(move.Items[0]), loaded);
         }
     }
 
@@ -189,6 +196,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
         Telemetry.Used(TelemetryName, "move", input);
         RebuildChanged();
         StateHasChanged();
+        await ReloadParentsAsync(keepFocus: false, node.Parent);
     }
 
     // A row that leaves is named in its SortableMove by its index among its siblings, which matches the app's data only

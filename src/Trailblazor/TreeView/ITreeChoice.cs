@@ -6,6 +6,9 @@ internal interface ITreeChoice
 {
     Task ChosenAsync(object key);
 
+    // The tree has taken children that loaded, or dropped some.
+    void ChildrenLoaded();
+
     // The tree inside has no TelemetryName, so it counts and traces its lazy loads as the tree select.
     ControlTelemetry Telemetry { get; }
 

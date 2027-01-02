@@ -59,7 +59,7 @@ public class TbMultiTreeSelect<TItem, [DynamicallyAccessedMembers(DynamicallyAcc
         var key = KeyOf(item);
         if (!_passes.TryGetValue(key, out var passes))
         {
-            var most = CascadeChecks ? 1 + Under(item).Count() + _parents : 1;
+            var most = CascadeChecks ? 1 + Walk(Inside(item)).Count() + _parents : 1;
             passes = !_limitKeys.Contains(key) && most > _room
                 && ValueOf(WithChecked(_limitKeys, item), items).Count > MaxSelected;
             _passes[key] = passes;
@@ -184,9 +184,10 @@ public class TbMultiTreeSelect<TItem, [DynamicallyAccessedMembers(DynamicallyAcc
 
         foreach (var item in checkedItems)
         {
-            keys.UnionWith(Under(item).Where(inside => ItemDisabled?.Invoke(inside) != true).Select(KeyOf));
+            keys.UnionWith(Walk(Inside(item)).Where(inside => ItemDisabled?.Invoke(inside) != true).Select(KeyOf));
         }
 
+        HashSet<TKey> seen = [.. Items.Select(KeyOf)];
         foreach (var item in Items)
         {
             InStep(item);
@@ -194,7 +195,7 @@ public class TbMultiTreeSelect<TItem, [DynamicallyAccessedMembers(DynamicallyAcc
 
         bool InStep(TItem item)
         {
-            List<TItem> inside = [.. Inside(item)];
+            List<TItem> inside = [.. Inside(item).Where(child => seen.Add(KeyOf(child)))];
             if (inside.Count == 0)
             {
                 return keys.Contains(KeyOf(item));
@@ -215,16 +216,14 @@ public class TbMultiTreeSelect<TItem, [DynamicallyAccessedMembers(DynamicallyAcc
         }
     }
 
-    private IEnumerable<TItem> Under(TItem item) =>
-        Inside(item).SelectMany(inside => Under(inside).Prepend(inside));
-
-    // The value for the tree's checked keys: the items held in memory in tree order, then loaded children, then keys
-    // whose items haven't loaded. When ItemSelectable leaves out a heading, its key isn't part of the value.
+    // The value for the tree's checked keys: those of the items in the tree, in its order, then keys whose items haven't
+    // loaded or are gone. When ItemSelectable leaves out a heading, its key isn't part of the value.
     private IReadOnlyList<TKey> ValueOf(IReadOnlyCollection<TKey> keys, OrderedDictionary<TKey, TItem> items)
     {
         var chosen = keys.ToHashSet();
         var known = items.Where(pair => chosen.Contains(pair.Key) && ItemSelectable?.Invoke(pair.Value) != false);
-        return [.. known.Select(pair => pair.Key), .. keys.Where(key => !items.ContainsKey(key))];
+        return [.. known.Select(pair => pair.Key), .. keys.Where(key => !items.ContainsKey(key)
+            && !(_loaded.TryGetValue(key, out var gone) && ItemSelectable?.Invoke(gone) == false))];
     }
 
     // Checked in any order, the same keys are the same value.

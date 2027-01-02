@@ -71,8 +71,7 @@
     // Milliseconds of quiet in the filter box before the tree filters.
     private const int FilterDelay = 200;
 
-    private readonly Dictionary<TKey, TItem> _loaded = [];
-    private readonly Dictionary<TKey, List<TItem>> _loadedInside = [];
+    private protected readonly Dictionary<TKey, TItem> _loaded = [];
     private OrderedDictionary<TKey, TItem>? _byKey;
     private object? _byKeyFor;
     private ElementReference _trigger;
@@ -108,7 +107,8 @@
     [Parameter]
     public Func<TItem, IEnumerable<TItem>?>? ChildrenSelector { get; set; }
 
-    /// <summary>Loads an item's children when it first opens, in place of <see cref="ChildrenSelector"/>.</summary>
+    /// <summary>Loads an item's children when it first opens, in place of <see cref="ChildrenSelector"/>.
+    /// <see cref="ReloadChildrenAsync"/> loads them again.</summary>
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
 
@@ -258,14 +258,22 @@
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _trigger.FocusAsync(preventScroll);
 
-    // The children it loads are kept, so the field can show a chosen one's text.
+    // The children it loads are kept, so the field can show a chosen one's text, even once the tree no longer has it.
     private async Task<IEnumerable<TItem>> LoadAndKeepAsync(TItem item, CancellationToken cancel)
     {
         List<TItem> children = [.. await LoadChildren!(item, cancel)];
-        children.ForEach(child => _loaded[KeyOf(child)] = child);
-        _loadedInside[KeyOf(item)] = children;
-        OnChildrenLoaded();
+        foreach (var child in Walk(children))
+        {
+            _loaded[KeyOf(child)] = child;
+        }
+
         return children;
+    }
+
+    void ITreeChoice.ChildrenLoaded()
+    {
+        _byKey = null;
+        OnChildrenLoaded();
     }
 
     private protected virtual void OnChildrenLoaded()
@@ -451,16 +459,20 @@
 
     // The items inside an item as the tree finds them: those held in memory, or else those loaded so far.
     private protected IEnumerable<TItem> Inside(TItem item) =>
-        ChildrenSelector?.Invoke(item) ?? _loadedInside.GetValueOrDefault(KeyOf(item)) ?? [];
+        (_tree?.AwaitsLoad(KeyOf(item)) == true ? null : ChildrenSelector?.Invoke(item))
+            ?? _tree?.LoadedInside(KeyOf(item)) ?? [];
 
-    // The items held in memory, in tree order, then the children loaded so far.
-    private protected IEnumerable<TItem> Known() => Walk(Items).Concat(_loaded.Values);
+    // The items in the tree, in its order, with the children loaded so far.
+    private protected IEnumerable<TItem> Known() => Walk(Items);
 
-    // Each item, then the items inside it, without recursing, so a deep tree can't overflow the stack.
-    private IEnumerable<TItem> Walk(IEnumerable<TItem>? items)
+    // Each item, then the items inside it, without recursing, so a deep tree can't overflow the stack. An item held
+    // twice, or inside itself, comes once, and one of those given comes in place of a copy inside another.
+    private protected IEnumerable<TItem> Walk(IEnumerable<TItem>? items)
     {
+        List<TItem> given = [.. items ?? []];
+        var seen = given.Select(KeyOf).ToHashSet();
         var levels = new Stack<IEnumerator<TItem>>();
-        levels.Push((items ?? []).GetEnumerator());
+        levels.Push(given.GetEnumerator());
         try
         {
             while (levels.TryPeek(out var level))
@@ -471,10 +483,10 @@
                     continue;
                 }
 
-                yield return level.Current;
-                if (ChildrenSelector?.Invoke(level.Current) is { } children)
+                if (levels.Count == 1 || seen.Add(KeyOf(level.Current)))
                 {
-                    levels.Push(children.GetEnumerator());
+                    yield return level.Current;
+                    levels.Push(Inside(level.Current).GetEnumerator());
                 }
             }
         }
@@ -500,11 +512,11 @@
         return attributes;
     }
 
-    // Each known item by its key: those held in memory in tree order, then the children loaded so far. Like the tree's
-    // rows, it's rebuilt for new items or selectors, a loaded child or RefreshAsync, but not on every render.
+    // Each known item by its key, in tree order. Like the tree's rows, it's rebuilt for new items or selectors, loaded
+    // children or RefreshAsync, but not on every render.
     private protected OrderedDictionary<TKey, TItem> ByKey()
     {
-        var builtFor = (Items, _loaded.Count, KeySelector?.Method, ChildrenSelector?.Method);
+        var builtFor = (Items, KeySelector?.Method, ChildrenSelector?.Method);
         if (_byKey is null || !builtFor.Equals(_byKeyFor))
         {
             _byKey = [];
@@ -521,7 +533,7 @@
 
     /// <summary>Reads <see cref="Items"/> again, after it, or the children it holds, changed in place, or after what
     /// <see cref="KeySelector"/> or <see cref="ChildrenSelector"/> read from outside the item changed. Children already
-    /// loaded with <see cref="LoadChildren"/> stay.</summary>
+    /// loaded with <see cref="LoadChildren"/> stay; <see cref="ReloadChildrenAsync"/> loads them again.</summary>
     public Task RefreshAsync()
     {
         _byKey = null;
@@ -529,8 +541,23 @@
         return _tree?.RefreshAsync() ?? Task.CompletedTask;
     }
 
+    /// <summary>Loads the items inside the item with this key again with <see cref="LoadChildren"/>, such as after the
+    /// app added or deleted one on the server. The old ones stay in view until the new ones come, and what the user
+    /// chose stays chosen. A load that fails is announced and raised on <see cref="OnLoadFailed"/>, and the old items
+    /// stay. A key no item has, or an item whose children haven't loaded, changes nothing.</summary>
+    public async Task ReloadChildrenAsync(TKey key)
+    {
+        if (_tree is not null)
+        {
+            await _tree.ReloadChildrenAsync(key);
+            // The button shows a chosen item's text, which may have changed.
+            StateHasChanged();
+        }
+    }
+
     private protected string TextOf(TKey key, OrderedDictionary<TKey, TItem> items) =>
-        items.TryGetValue(key, out var item) ? ItemText(item) : UnmatchedText?.Invoke(key) ?? key.ToString() ?? "";
+        items.TryGetValue(key, out var item) || _loaded.TryGetValue(key, out item) ? ItemText(item)
+            : UnmatchedText?.Invoke(key) ?? key.ToString() ?? "";
 
     Task ITreeChoice.ChosenAsync(object key) => ChosenAsync((TKey)key);
 
