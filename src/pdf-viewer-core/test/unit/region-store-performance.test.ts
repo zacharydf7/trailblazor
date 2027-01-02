@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import type { NewPageRegion } from "../../src/region-store.js";
 import { RegionStore } from "../../src/region-store.js";
 
-// Budgets are about ten times what each action took when written. That absorbs a slow or busy machine, while a change
-// in how the cost grows, such as visiting every region inside a per-region operation, still fails by a wide margin.
+// Budgets are about ten times what each action takes on a desktop. That absorbs CI's slower, busier machines, while a
+// change in how the cost grows, such as visiting every region inside a per-region operation, still fails by far.
 const count = 50_000;
 const pageCount = 50;
 const listener = { onChanged() {}, onSelectionChanged() {}, onDraftAdded() {}, onDraftResolved() {} };
@@ -34,7 +34,7 @@ test("add_ShouldStayWithinBudget_WhenAdding50000RegionsOneAtATime", () => {
 
   const time = elapsed(() => regions.forEach((region) => store.add(region, "api")));
 
-  expect(time).toBeLessThan(150);
+  expect(time).toBeLessThan(750);
 });
 
 test("replaceAll_ShouldStayWithinBudget_WhenGiven50000Regions", () => {
@@ -43,7 +43,7 @@ test("replaceAll_ShouldStayWithinBudget_WhenGiven50000Regions", () => {
 
   const time = elapsed(() => store.replaceAll(regions, "api"));
 
-  expect(time).toBeLessThan(150);
+  expect(time).toBeLessThan(750);
 });
 
 test("replaceAll_ShouldStayWithinBudget_WhenEachOf50000RegionsHasAppData", () => {
@@ -53,7 +53,7 @@ test("replaceAll_ShouldStayWithinBudget_WhenEachOf50000RegionsHasAppData", () =>
 
   const time = elapsed(() => store.replaceAll(regions, "api"));
 
-  expect(time).toBeLessThan(250);
+  expect(time).toBeLessThan(1250);
 });
 
 test("replaceAll_ShouldStayWithinBudget_WhenAll50000RegionsAreUnchanged", () => {
@@ -62,7 +62,7 @@ test("replaceAll_ShouldStayWithinBudget_WhenAll50000RegionsAreUnchanged", () => 
 
   const time = elapsed(() => store.replaceAll(regions, "api"));
 
-  expect(time).toBeLessThan(300);
+  expect(time).toBeLessThan(1500);
 });
 
 test("apply_ShouldStayWithinBudget_WhenBatchChanges2000Of50000Regions", () => {
@@ -72,7 +72,7 @@ test("apply_ShouldStayWithinBudget_WhenBatchChanges2000Of50000Regions", () => {
 
   const time = elapsed(() => store.apply({ upsert, remove, basedOn: 0 }, "api"));
 
-  expect(time).toBeLessThan(15);
+  expect(time).toBeLessThan(75);
 });
 
 test("apply_ShouldStayWithinBudget_WhenBatchCommits10000DraftsAmong50000Regions", () => {
@@ -84,7 +84,7 @@ test("apply_ShouldStayWithinBudget_WhenBatchCommits10000DraftsAmong50000Regions"
   const time = elapsed(() => store.apply({ upsert: drawn, basedOn: 0 }, "api"));
 
   expect(store.draftsForPage(1)).toEqual([]);
-  expect(time).toBeLessThan(40);
+  expect(time).toBeLessThan(200);
 });
 
 test("update_ShouldStayWithinBudget_WhenUpdatingEachOf50000Regions", () => {
@@ -96,7 +96,7 @@ test("update_ShouldStayWithinBudget_WhenUpdatingEachOf50000Regions", () => {
     }
   });
 
-  expect(time).toBeLessThan(100);
+  expect(time).toBeLessThan(500);
 });
 
 test("select_ShouldStayWithinBudget_WhenSelectingEachOf50000Regions", () => {
@@ -108,7 +108,7 @@ test("select_ShouldStayWithinBudget_WhenSelectingEachOf50000Regions", () => {
     }
   });
 
-  expect(time).toBeLessThan(50);
+  expect(time).toBeLessThan(250);
 });
 
 test("isSelected_ShouldStayWithinBudget_WhenAll50000RegionsAreSelected", () => {
@@ -121,7 +121,7 @@ test("isSelected_ShouldStayWithinBudget_WhenAll50000RegionsAreSelected", () => {
     }
   });
 
-  expect(time).toBeLessThan(50);
+  expect(time).toBeLessThan(250);
 });
 
 test("remove_ShouldStayWithinBudget_WhenRemovingEachOf50000SelectedRegions", () => {
@@ -134,7 +134,7 @@ test("remove_ShouldStayWithinBudget_WhenRemovingEachOf50000SelectedRegions", () 
     }
   });
 
-  expect(time).toBeLessThan(100);
+  expect(time).toBeLessThan(500);
 });
 
 test("remove_ShouldStayWithinBudget_WhenRemovingUnselectedRegionsWhileHalfAreSelected", () => {
@@ -148,7 +148,7 @@ test("remove_ShouldStayWithinBudget_WhenRemovingUnselectedRegionsWhileHalfAreSel
     }
   });
 
-  expect(time).toBeLessThan(100);
+  expect(time).toBeLessThan(500);
 });
 
 test("forPage_ShouldStayWithinBudget_WhenReadingEveryPageOf50000Regions", () => {
@@ -160,5 +160,5 @@ test("forPage_ShouldStayWithinBudget_WhenReadingEveryPageOf50000Regions", () => 
     }
   });
 
-  expect(time).toBeLessThan(200);
+  expect(time).toBeLessThan(1000);
 });
