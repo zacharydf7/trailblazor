@@ -24,6 +24,8 @@ public partial class CallbackCountTests
     private const string Dialog = "it opens and closes as a dialog, whose host's data-tb-answered-dialogs counts "
         + "OpenChanged";
     private const string Popover = "its TbPopover's data-open-commits counts OpenChanged";
+    private const string MenuList = "the ContextMenuList it shares with a tab's menu renders data-commits and "
+        + "data-open-commits";
 
     // Components whose own source renders no count, with the reason.
     private static readonly Dictionary<string, string> CountedElsewhere = new()
@@ -37,6 +39,7 @@ public partial class CallbackCountTests
             + "wait on",
         ["TbAsyncContent"] = Load, ["TbVirtualList"] = Load,
         ["TbBreadcrumb"] = "part of TbBreadcrumbs: its TbLink, or its TbMenuItem in the overflow menu, counts OnClick",
+        ["TbContextMenu"] = MenuList,
         ["TbCountdown"] = "OnExtend is a TbButton's click, which counts, and OnElapsed comes from the clock",
         ["TbDialog"] = "the dialog host's data-tb-answered-dialogs counts OpenChanged, which Dialog().CancelAsync and "
             + "ChooseAsync wait on",
@@ -83,6 +86,7 @@ public partial class CallbackCountTests
         ["TbColorPicker"] = Typed, ["TbDatePicker"] = Popover, ["TbDateTimePicker"] = Popover,
         ["TbCommandPalette"] = "its hotkey's data-commits counts OpenChanged from the shortcut, which OpenAsync waits "
             + "on, and its own data-commits a choice's close; Escape closes it as a dialog, which its host counts",
+        ["TbContextMenu"] = MenuList,
         ["TbDialog"] = Dialog, ["TbDrawer"] = Dialog, ["TbHotkeysHelp"] = Dialog, ["TbLightbox"] = Dialog,
         ["TbOverlay"] = "a click that closes it counts in data-clicks once OpenChanged has finished",
         ["TbPopconfirm"] = Popover, ["TbTreeSelect"] = Popover, ["TbMultiTreeSelect"] = Popover,
