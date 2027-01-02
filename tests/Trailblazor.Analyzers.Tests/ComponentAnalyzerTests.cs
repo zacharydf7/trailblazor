@@ -1680,6 +1680,203 @@ public class ComponentAnalyzerTests
         Assert.Empty(ids);
     }
 
+    // A grid that takes row clicks, with what a page sets beside OnRowClick and writes inside the grid.
+    private static string ClickedGrid(string columns, string settings = "") => $$"""
+        __builder.OpenComponent<TbDataGrid<string>>(0);
+        {{GridItems}}
+        __builder.AddComponentParameter(2, nameof(TbDataGrid<string>.OnRowClick),
+            EventCallback.Factory.Create<string>(this, _ => { }));
+        {{settings}}
+        __builder.AddComponentParameter(30, "ChildContent", (RenderFragment)((__builder2) => {
+            __builder2.OpenComponent<TbColumn<string, int>>(31);
+            __builder2.AddComponentParameter(32, "Title", "Length");
+            __builder2.CloseComponent();
+            {{columns}}
+        }));
+        __builder.CloseComponent();
+        """;
+
+    // A column whose cells hold what the page writes in them.
+    private static string TemplateColumn(string cell) => $$"""
+        __builder2.OpenComponent<TbTemplateColumn<string>>(33);
+        __builder2.AddAttribute(34, "CellTemplate", (RenderFragment<string>)((context) => (__builder3) => {
+            {{cell}}
+        }));
+        __builder2.CloseComponent();
+        """;
+
+    public static TheoryData<string, string> PointerOnlyGrids() => new()
+    {
+        { "", "" },
+        { "", """__builder.AddComponentParameter(3, "CellNavigation", false);""" },
+        { TemplateColumn("__builder3.AddContent(35, context);"), "" },
+        { TemplateColumn("""
+            __builder3.OpenElement(35, "strong");
+            __builder3.AddAttribute(36, "class", "trail");
+            __builder3.AddMarkupContent(37, "<em>Open</em>");
+            __builder3.CloseElement();
+            __builder3.OpenComponent<TbBadge>(38);
+            __builder3.AddAttribute(39, "ChildContent", (RenderFragment)((__builder4) => {
+                __builder4.AddContent(40, "New");
+            }));
+            __builder3.CloseComponent();
+            """), "" },
+        // An empty grid's button does nothing to a row.
+        { "", """
+            __builder.AddComponentParameter(3, "EmptyContent", (RenderFragment)((__builder2) => {
+                __builder2.OpenElement(4, "button");
+                __builder2.CloseElement();
+            }));
+            """ },
+    };
+
+    [Theory]
+    [MemberData(nameof(PointerOnlyGrids))]
+    public async Task ComponentAnalyzer_ShouldSuggestAWayFromTheKeyboard_WhenOnlyAPointerCanClickAGridsRows(
+        string columns, string settings)
+    {
+        var diagnostic = Assert.Single(await RunAsync(ClickedGrid(columns, settings)));
+
+        Assert.Equal("Only a pointer can click TbDataGrid's rows. Set CellNavigation, or put a button in each row " +
+            "that does what OnRowClick does.", diagnostic.GetMessage());
+        Assert.Equal(("TB023", DiagnosticSeverity.Info), (diagnostic.Id, diagnostic.Severity));
+    }
+
+    public static TheoryData<string, string> KeyboardGrids() => new()
+    {
+        { "", """__builder.AddComponentParameter(3, "CellNavigation", true);""" },
+        { "", """__builder.AddComponentParameter(3, "CellNavigation", _flag);""" },
+        { "", """__builder.AddComponentParameter(3, "CellSelection", true);""" },
+        { "", GridChildren },
+        { "", GridLoadChildren },
+        { "", "__builder.AddMultipleAttributes(3, new Dictionary<string, object>());" },
+        { "", """__builder.AddComponentParameter(3, "ToolbarContent", _content);""" },
+        { "", """
+            __builder.AddComponentParameter(3, "DetailTemplate",
+                (RenderFragment<string>)((context) => (__builder2) => { }));
+            """ },
+        { "", """
+            __builder.AddComponentParameter(3, "RowAttributes",
+                (System.Func<string, IReadOnlyDictionary<string, object>?>)(trail => null));
+            """ },
+        { """
+            __builder2.OpenComponent<TbColumn<string, int>>(33);
+            __builder2.AddComponentParameter(34, "Editable", true);
+            __builder2.CloseComponent();
+            """, "" },
+        { """
+            __builder2.OpenComponent<TbColumn<string, int>>(33);
+            __builder2.AddMultipleAttributes(34, new Dictionary<string, object>());
+            __builder2.CloseComponent();
+            """, "" },
+        { """
+            __builder2.OpenComponent<TbActionColumn<string>>(33);
+            __builder2.CloseComponent();
+            """, "" },
+        { "__builder2.AddContent(33, _content);", "" },
+        { "Write(__builder2);", "" },
+        { """
+            __builder2.OpenComponent<TbTemplateColumn<string>>(33);
+            __builder2.AddAttribute(34, "CellTemplate", (RenderFragment<string>)Cell);
+            __builder2.CloseComponent();
+            """, "" },
+        { TemplateColumn("""
+            __builder3.OpenComponent<TbButton>(35);
+            __builder3.AddAttribute(36, "aria-label", "Open");
+            __builder3.CloseComponent();
+            """), "" },
+        { TemplateColumn("""
+            __builder3.OpenElement(35, "a");
+            __builder3.AddAttribute(36, "href", context);
+            __builder3.CloseElement();
+            """), "" },
+        { TemplateColumn("""
+            __builder3.OpenElement(35, "span");
+            __builder3.AddAttribute(36, "tabindex", "0");
+            __builder3.CloseElement();
+            """), "" },
+        { TemplateColumn("""
+            __builder3.OpenElement(35, "span");
+            __builder3.AddMultipleAttributes(36, new Dictionary<string, object>());
+            __builder3.CloseElement();
+            """), "" },
+        { TemplateColumn("""
+            __builder3.OpenElement(35, "app-button");
+            __builder3.CloseElement();
+            """), "" },
+        { TemplateColumn("""__builder3.AddMarkupContent(35, "<a href=\"/map\">Map</a>");"""), "" },
+        { TemplateColumn("""__builder3.AddMarkupContent(35, "<app-button>Map</app-button>");"""), "" },
+        { TemplateColumn("__builder3.AddContent(35, (MarkupString)context);"), "" },
+    };
+
+    [Theory]
+    [MemberData(nameof(KeyboardGrids))]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAGridsRowsMayBeReachedFromTheKeyboard(string columns,
+        string settings) =>
+        Assert.Empty(await IdsAsync(ClickedGrid(columns, settings), """
+            private bool _flag = true;
+
+            private RenderFragment _content = _ => { };
+
+            private void Write(RenderTreeBuilder builder) { }
+
+            private RenderFragment Cell(string trail) => _content;
+            """));
+
+    // Razor opens a grid and its columns in helpers when it infers their types.
+    [Theory]
+    [InlineData("false", "TB023")]
+    [InlineData("true", "")]
+    public async Task ComponentAnalyzer_ShouldReadAGridsColumns_WhenRazorInfersTheirTypes(string editable,
+        string expected)
+    {
+        var ids = await IdsAsync($$"""
+            TypeInference.CreateTbDataGrid_0(__builder, 0, 1, new[] { "cedar" }, 2,
+                EventCallback.Factory.Create<string>(this, _ => { }), 3, (__builder2) => {
+                    TypeInference.CreateTbColumn_1_CaptureParameters(trail => trail.Length, out var __arg0);
+                    TypeInference.CreateTbColumn_1(__builder2, 4, 5, __arg0, 6, {{editable}});
+                });
+            """, """
+            internal static class TypeInference
+            {
+                public static void CreateTbDataGrid_0<TItem>(RenderTreeBuilder __builder, int seq, int __seq0,
+                    IEnumerable<TItem> __arg0, int __seq1, EventCallback<TItem> __arg1, int __seq2,
+                    RenderFragment __arg2)
+                {
+                    __builder.OpenComponent<TbDataGrid<TItem>>(seq);
+                    __builder.AddComponentParameter(__seq0, nameof(TbDataGrid<TItem>.Items), __arg0);
+                    __builder.AddComponentParameter(__seq1, nameof(TbDataGrid<TItem>.OnRowClick), __arg1);
+                    __builder.AddComponentParameter(__seq2, "ChildContent", __arg2);
+                    __builder.CloseComponent();
+                }
+
+                public static void CreateTbColumn_1<TValue>(RenderTreeBuilder __builder, int seq, int __seq0,
+                    System.Linq.Expressions.Expression<System.Func<string, TValue>> __arg0, int __seq1, bool __arg1)
+                {
+                    __builder.OpenComponent<TbColumn<string, TValue>>(seq);
+                    __builder.AddComponentParameter(__seq0, "Field", __arg0);
+                    __builder.AddComponentParameter(__seq1, "Editable", __arg1);
+                    __builder.CloseComponent();
+                }
+
+                public static void CreateTbColumn_1_CaptureParameters<TValue>(
+                    System.Linq.Expressions.Expression<System.Func<string, TValue>> __arg0,
+                    out System.Linq.Expressions.Expression<System.Func<string, TValue>> __arg0_out) =>
+                    __arg0_out = __arg0;
+            }
+            """);
+
+        Assert.Equal(expected == "" ? [] : [expected], ids);
+    }
+
+    [Fact]
+    public void GridContent_ShouldNameTypesTheLibraryHas_WhenListingWhatHoldsNoControl()
+    {
+        var library = typeof(TbButton).Assembly;
+
+        Assert.All(GridContent.DisplayOnly, name => Assert.NotNull(library.GetType(name)));
+    }
+
     [Theory]
     [InlineData("Mod+", "can't be read: end each alternate with one key, after any of Mod, Ctrl, Alt, Shift and Meta, " +
         "as in \"Mod+S\", and separate alternates with spaces")]

@@ -238,6 +238,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
   - a line over the title of an open panel's button in a `TbDockManager`'s strip, also drawn with `::before`.
 - Matches in a `TbHighlight`, and those the rich text editor's find bar finds, now have a line under them. In the PDF viewer, every match now has an outline, not only the current one, and the match in each row of the Results tab has a line under it. `--tb-pdf-match-outline` sets the color of both, and `--tb-pdf-current-match-outline` still sets the current one's. A `TbHighlight`'s match no longer has rounded corners.
 - The bar on a changed cell of a `TbDataGrid` that edits in batches is darker in light themes, for 3:1 contrast.
+- The analyzer has a new suggestion, TB023, for a `TbDataGrid` whose `OnRowClick` only a pointer can reach: one without `CellNavigation` and with no button, link or editable column in its markup. Like the other suggestions, it shows in the editor and never fails a build.
 
 #### 2027-01-04
 

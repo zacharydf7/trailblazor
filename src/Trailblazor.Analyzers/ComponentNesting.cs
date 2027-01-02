@@ -76,13 +76,7 @@ internal static class ComponentNesting
     {
         if (call.TargetMethod.ContainingType.Name == "TypeInference")
         {
-            return call.TargetMethod.OriginalDefinition.DeclaringSyntaxReferences
-                .Select(reference => reference.GetSyntax())
-                .SelectMany(syntax => syntax.DescendantNodes().OfType<InvocationExpressionSyntax>())
-                .Select(syntax => call.SemanticModel!.GetOperation(syntax)).OfType<IInvocationOperation>()
-                .Where(open => open.TargetMethod.Name == "OpenComponent" && open.TargetMethod.TypeArguments.Length == 1)
-                .Select(open => open.TargetMethod.TypeArguments[0]).OfType<INamedTypeSymbol>()
-                .Select(type => AtCall(type, call)).FirstOrDefault();
+            return OpenIn(call)?.TargetMethod.TypeArguments[0] is INamedTypeSymbol type ? AtCall(type, call) : null;
         }
 
         if (call.TargetMethod.Name is not ("AddAttribute" or "AddComponentParameter")
@@ -113,6 +107,13 @@ internal static class ComponentNesting
 
         return null;
     }
+
+    // The OpenComponent in the type-inference helper that a call runs; null for a helper that only works out types.
+    internal static IInvocationOperation? OpenIn(IInvocationOperation call) =>
+        call.TargetMethod.OriginalDefinition.DeclaringSyntaxReferences.Select(reference => reference.GetSyntax())
+            .SelectMany(syntax => syntax.DescendantNodes().OfType<InvocationExpressionSyntax>())
+            .Select(syntax => call.SemanticModel!.GetOperation(syntax)).OfType<IInvocationOperation>()
+            .FirstOrDefault(open => open.TargetMethod is { Name: "OpenComponent", TypeArguments.Length: 1 });
 
     private static bool SameBuilder(IInvocationOperation one, IInvocationOperation other) =>
         SymbolEqualityComparer.Default.Equals(ComponentUsage.Builder(one), ComponentUsage.Builder(other));

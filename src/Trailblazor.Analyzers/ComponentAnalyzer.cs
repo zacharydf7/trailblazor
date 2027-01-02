@@ -16,7 +16,7 @@ namespace Trailblazor.Analyzers;
 /// keys that can't be used as written, forms given OnSubmit beside OnValidSubmit or OnInvalidSubmit, a TelemetryName
 /// built from data, parameters set under their names from before a rename, attributes that are neither a parameter
 /// nor HTML, and a PrerenderKey without PrerenderJson in a trimmed app. It also suggests a filterable select for an
-/// autocomplete that opens a known list on focus.</summary>
+/// autocomplete that opens a known list on focus, and a way to click a data grid's rows from the keyboard.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 {
@@ -124,7 +124,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
         Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection, Rules.QuotesEndEarly,
-        Rules.KeysKeptByTheBrowser, Rules.ClashingKeys);
+        Rules.KeysKeptByTheBrowser, Rules.ClashingKeys, Rules.PointerOnlyRows);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -153,6 +153,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 compilation.GetTypeByMetadataName("Trailblazor.TbAutocomplete`1"),
                 [.. KeyedTrees.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbDataGrid`1"),
+                [.. GridContent.DisplayOnly.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbHotkey"),
                 compilation.GetTypeByMetadataName("Trailblazor.TbForm"),
                 compilation.GetTypeByMetadataName("Trailblazor.TbScheduler`1"), Renamed(compilation));
@@ -231,6 +232,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckKnownList(context, usage, types.Autocomplete);
         CheckReferenceKeys(context, invocation, usage, types);
         CheckGridSetup(context, usage, types.DataGrid);
+        CheckRowClick(context, usage, types, razorFiles);
         CheckHotkeyKeys(context, usage, types.Hotkey);
         CheckSubmitHandlers(context, usage, types.Form);
         CheckTelemetryName(context, usage);
@@ -509,6 +511,26 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.GridSetup, usage.Parameters[parameter!].Location,
                 problem));
+        }
+    }
+
+    // ChildrenSelector and LoadChildren turn on cell navigation, a DetailTemplate puts a button in each row, and
+    // RowAttributes may make the rows take focus.
+    private static readonly string[] OtherWaysToClickARow =
+        ["ChildrenSelector", "LoadChildren", "DetailTemplate", "RowAttributes"];
+
+    // Enter clicks a row only with cell navigation, which CellSelection, a tree's rows and an editable column turn on
+    // too. Splatted attributes may hold any of these parameters.
+    private static void CheckRowClick(OperationAnalysisContext context, ComponentUsage usage, KnownTypes types,
+        ImmutableDictionary<string, AdditionalText> razorFiles)
+    {
+        if (SymbolEqualityComparer.Default.Equals(usage.Component.OriginalDefinition, types.DataGrid)
+            && IsGiven(usage, "OnRowClick") && !IsOn(usage, "CellNavigation") && !IsOn(usage, "CellSelection")
+            && !OtherWaysToClickARow.Any(usage.Has) && !usage.HasSplattedAttributes
+            && GridContent.HoldsNoControl(usage, types.DisplayOnly, razorFiles, context.CancellationToken))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.PointerOnlyRows,
+                usage.Parameters["OnRowClick"].Location, usage.Component.Name));
         }
     }
 
@@ -941,7 +963,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     }
 
     // A parameter of the component's own that's set, and not to false. An attribute it doesn't take does nothing.
-    private static bool IsOn(ComponentUsage usage, string name) =>
+    internal static bool IsOn(ComponentUsage usage, string name) =>
         Property(usage.Component, name) is not null && usage.Parameters.TryGetValue(name, out var parameter)
         && !(Unwrap(parameter.Value)?.ConstantValue is { HasValue: true, Value: false });
 
@@ -983,7 +1005,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     // The value as written in markup, looking through conversions, Razor's type checks, the EventCallback.Factory call
     // that wraps an EventCallback passed along, and the parameters of its type-inference helpers, which receive the
     // markup's values from a call elsewhere in the page.
-    private static IOperation? Unwrap(IOperation? value) => value switch
+    internal static IOperation? Unwrap(IOperation? value) => value switch
     {
         IConversionOperation conversion => Unwrap(conversion.Operand),
         IInvocationOperation { TargetMethod.Name: "TypeCheck", Arguments.Length: 1 } check =>
@@ -1069,8 +1091,9 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? dialogService, (INamedTypeSymbol Child, INamedTypeSymbol Host)[] hosted,
         (INamedTypeSymbol Item, INamedTypeSymbol List)[] listed, INamedTypeSymbol[] sliders,
         INamedTypeSymbol? treeView, INamedTypeSymbol[] labeled, INamedTypeSymbol? autocomplete,
-        INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol? hotkey, INamedTypeSymbol? form,
-        INamedTypeSymbol? scheduler, (INamedTypeSymbol Type, string Old, string New)[] renamed)
+        INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol[] displayOnly,
+        INamedTypeSymbol? hotkey, INamedTypeSymbol? form, INamedTypeSymbol? scheduler,
+        (INamedTypeSymbol Type, string Old, string New)[] renamed)
     {
         public (INamedTypeSymbol Type, string[] Names)[] Named { get; } = named;
 
@@ -1097,6 +1120,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         public INamedTypeSymbol[] KeyedTrees { get; } = keyedTrees;
 
         public INamedTypeSymbol? DataGrid { get; } = dataGrid;
+
+        public INamedTypeSymbol[] DisplayOnly { get; } = displayOnly;
 
         public INamedTypeSymbol? Hotkey { get; } = hotkey;
 

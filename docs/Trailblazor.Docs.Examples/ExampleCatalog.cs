@@ -23343,7 +23343,8 @@ public static class ExampleCatalog
                 new("row-click", "Clicking a row", "`SelectionMode` lets people select one row (`Single`) or several "
                     + "(`Multiple`), as [Sort, page and select](components/data-grid#sort-page-and-select) shows. A "
                     + "click on a row then selects it, unless the click lands on a button, link or field inside the "
-                    + "row. `OnRowClick` reports the click.\n\n"
+                    + "row. `OnRowClick` reports the click. Without cell navigation only a pointer can click a row, so "
+                    + "the Open button here does the same.\n\n"
                     + "- `RowClickSelects=\"false\"` leaves selecting to the checkboxes.\n"
                     + "- The second click of a double-click doesn't count, and neither does a drag that selects a "
                     + "row's text to copy it.\n"
@@ -24526,7 +24527,8 @@ public static class ExampleCatalog
                 "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
                     + "level to fit the page.",
                 "Without cell navigation, only a pointer clicks a row, so whatever `OnRowClick` does needs a button in "
-                    + "a cell too, as [Clicking a row](components/data-grid#row-click) shows.",
+                    + "a cell too, as [Clicking a row](components/data-grid#row-click) shows. Analyzer rule "
+                    + "[TB023](guides/analyzers#tb023) points out a grid whose markup has no such button.",
                 "Set `RowLabel` when a row's first column doesn't say which row it is, so its checkbox, move handle, "
                     + "Delete button and actions can.",
                 "Give each list of a `MoveGroup` its own label, since the other lists' menus and the testing "

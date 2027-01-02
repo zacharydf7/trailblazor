@@ -170,4 +170,13 @@ internal static class Rules
         "tables with Ctrl+Alt and an arrow key, Home, End, Page Up or Page Down, and NVDA and JAWS start their own " +
         "commands with Insert. On a Mac, VoiceOver starts its own with Ctrl+Alt (Control and Option). Firefox opens " +
         "a private window with Ctrl+Shift+P.", Guide + "tb022");
+
+    public static readonly DiagnosticDescriptor PointerOnlyRows = new("TB023",
+        "Only a pointer can click a data grid's rows", "Only a pointer can click {0}'s rows. Set CellNavigation, or " +
+        "put a button in each row that does what OnRowClick does.", Accessibility, DiagnosticSeverity.Info,
+        isEnabledByDefault: true, "Without cell navigation, a data grid's rows take no focus, so people who use only " +
+        "the keyboard can't do what OnRowClick does (WCAG 2.1.1). With CellNavigation, Enter on a cell clicks its " +
+        "row. A grid is reported only when everything in it, apart from EmptyContent, LoadingContent and " +
+        "FailedContent, is written in the page's markup, with no button, link, field, TbActionColumn or editable " +
+        "column.", Guide + "tb023");
 }

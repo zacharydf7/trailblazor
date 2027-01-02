@@ -337,6 +337,19 @@
                             don't need those keys.
                         </td>
                     </tr>
+                    <tr id="tb023">
+                        <th scope="row">TB023</th>
+                        <td>
+                            A suggestion, not a warning: a <code>TbDataGrid</code> has an <code>OnRowClick</code>, but
+                            no cell navigation and no button, link or editable column, so people who use only the
+                            keyboard can't do what a click on a row does (WCAG 2.1.1).
+                        </td>
+                        <td>
+                            Set <code>CellNavigation</code>, and Enter on a cell clicks its row. Or put a button in
+                            each row that does the same as <code>OnRowClick</code>, as
+                            <a href="components/data-grid#row-click">Clicking a row</a> shows.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -489,6 +502,25 @@
                 name shaped like a type parameter on a generic component gets TB005, and the rest of an attribute cut
                 short by a quote gets TB020, on any component, with no TB018 for that component's other names.
             </li>
+            <li>
+                TB023 reports a grid only when everything in it, apart from <code>EmptyContent</code>,
+                <code>LoadingContent</code> and <code>FailedContent</code>, is written in the page's markup: columns
+                that aren't <code>Editable</code>, HTML with no button, link or form field, and components that only
+                show something, such as <code>TbText</code> or <code>TbBadge</code>. Any other component, including
+                your own, may hold a button, and so may a <code>RenderFragment</code> or <code>MarkupString</code>
+                from your C#, so a grid with one isn't reported.
+            </li>
+            <li>
+                TB023 doesn't report a grid with <code>CellSelection</code>, <code>ChildrenSelector</code> or
+                <code>LoadChildren</code>, which have cell navigation too, one with a <code>DetailTemplate</code>,
+                whose rows each have a button, or one given <code>RowAttributes</code> or attributes spread with
+                <code>@@attributes</code>, which may hold anything. It counts <code>OnRowClick</code> as TB009 counts
+                a parameter, and takes <code>CellNavigation</code> set from a variable as on.
+            </li>
+            <li>
+                TB023 can't tell what a button does, so it doesn't report a grid that has one. Check that the button
+                does what <code>OnRowClick</code> does.
+            </li>
         </ul>
 
         <DocsHeading Id="turning-a-rule-off" Text="Turning a rule off" Class="docs-section" />
@@ -496,7 +528,7 @@
             The rules are warnings, or errors in a project that treats warnings as errors. To turn one off for a whole
             project, list it in <code>NoWarn</code>. A <code>#pragma warning disable</code> in a page doesn't silence a
             warning on a component with no parameters set in its markup, because that warning is reported at the
-            component's tag. TB011, TB012 and TB022 are suggestions: they show in the editor and don't fail a
+            component's tag. TB011, TB012, TB022 and TB023 are suggestions: they show in the editor and don't fail a
             build, even one that treats warnings as errors. They are turned off the same way.
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@NoWarn" />
