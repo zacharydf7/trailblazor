@@ -51,7 +51,8 @@
          data-move="@(_leaving is null ? null : _move)"
          data-direction="@(_leaving is null ? null : _back ? "back" : "forward")"
          data-transition="@(_leaving is null ? null : MoveName)">
-        <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+        @* Not fixed, so a slide in a component of the app's own renders as the carousel turns. *@
+        <CascadingValue Value="this">@ChildContent@(_order.End(_slides))</CascadingValue>
     </div>
     @if (ShowPicker && Positions > 1)
     {

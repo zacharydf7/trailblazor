@@ -55,6 +55,7 @@ public partial class TbCarousel
     private ITimer? _timer;
     private TimeSpan _timerInterval;
     private bool _disposed;
+    private bool _shown;
     private readonly ItemHandlers<int, Func<MouseEventArgs, Task>> _goTo;
 
     /// <summary>Creates the carousel.</summary>
@@ -151,7 +152,7 @@ public partial class TbCarousel
     private int InRange(int index) => Math.Clamp(index, 0, Positions - 1);
 
     // While the page is asked where a late slide sits, the slide that was showing stays.
-    private bool Ordering => _order.Unknown && RendererInfo.IsInteractive;
+    private bool Ordering => _order.Unknown && _shown;
 
     [Inject]
     private IOptions<TrailblazorOptions> Options { get; set; } = default!;
@@ -194,8 +195,9 @@ public partial class TbCarousel
         StateHasChanged();
     }
 
-    // The shown slide stays shown, in its new place, unless the app gave the place to show.
-    private async Task OrderSlidesAsync()
+    // The shown slide stays shown, in its new place, unless the app gave the place to show. The first render shows a
+    // place, not a slide.
+    private async Task OrderSlidesAsync(bool firstRender)
     {
         var ordered = await _order.AskAsync(Modules, _slides);
         if (ordered is not null)
@@ -204,7 +206,7 @@ public partial class TbCarousel
             _slides.Clear();
             _slides.AddRange(ordered);
             _leaving = null;
-            _current = InRange(_slides.IndexOf(shown));
+            _current = InRange(firstRender ? _current : _slides.IndexOf(shown));
             StateHasChanged();
         }
 
@@ -269,7 +271,6 @@ public partial class TbCarousel
         // A new ActiveIndex from the parent shows that slide at once and ends any move. An index the carousel
         // reported itself, which a bound parent passes back, changes nothing.
         TakeGivenIndex();
-        _order.NoteRender(_slides);
         if (ActiveIndex != _lastIndex)
         {
             _lastIndex = ActiveIndex;
@@ -293,9 +294,10 @@ public partial class TbCarousel
     {
         Telemetry.Rendered(TelemetryName);
         TakeGivenIndex();
+        _shown = true;
         if (Ordering)
         {
-            await OrderSlidesAsync();
+            await OrderSlidesAsync(firstRender);
         }
 
         if (_current != _knownIndex && _slides.Count > 0 && !Ordering && !_disposed)

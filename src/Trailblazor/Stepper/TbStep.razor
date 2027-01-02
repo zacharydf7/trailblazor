@@ -226,6 +226,9 @@
 
     internal void Forget() => _shown = false;
 
+    // A step the stepper starts at isn't announced, as nobody moved to it.
+    internal void StartAsCurrent() => _wasCurrent = true;
+
     internal void Attach(TbForm form) => _forms.Add(form);
 
     internal void Detach(TbForm form) => _forms.Remove(form);

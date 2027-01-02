@@ -10,7 +10,7 @@
     data-part="stepper" data-ready="@(RendererInfo.IsInteractive ? "" : null)" style="@Style"
     data-commits="@(RendererInfo.IsInteractive ? _commits : null)" data-readonly="@(ReadOnly ? "" : null)"
     class="@ClassNames.Join("tb-stepper", Vertical ? "tb-stepper--vertical" : null, Class)">
-    <CascadingValue Value="this">@ChildContent</CascadingValue>
+    <CascadingValue Value="this">@ChildContent@(_order.End(_steps))</CascadingValue>
 </ol>
 @* A list holds only its steps, so a horizontal stepper's content, its buttons and the completed content follow it. *@
 @if (!Vertical)
@@ -190,7 +190,6 @@ else if (!Vertical && ShowsNavigation)
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        _order.NoteRender(_steps);
         if (ActiveKey != _lastActive)
         {
             _lastActive = ActiveKey;
@@ -225,6 +224,15 @@ else if (!Vertical && ShowsNavigation)
         {
             _steps.Clear();
             _steps.AddRange(ordered);
+            // The start was the first step to register, which another component's step may come before.
+            if (firstRender && !_givenKey && !ReadOnly)
+            {
+                CurrentStep?.Forget();
+                Current = null;
+                ChooseStart();
+                CurrentStep?.StartAsCurrent();
+            }
+
             StateHasChanged();
         }
 

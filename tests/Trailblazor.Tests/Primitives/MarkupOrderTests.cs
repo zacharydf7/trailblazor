@@ -18,45 +18,69 @@ public class MarkupOrderTests : BunitContext
 
     private JsModuleLoader Modules => Services.GetRequiredService<JsModuleLoader>();
 
-    // Runs as the renderer runs its work: what is queued waits for the work before it to finish.
-    private Task OnRendererAsync(Func<Task> work) => Renderer.Dispatcher.InvokeAsync(work);
-
-    // On Blazor Server the next render can come before OnAfterRender, which waits for the browser.
-    [Fact]
-    public Task Add_ShouldNotKnowTheOrder_WhenAnItemComesAfterTheFirstItemsRenderButBeforeItsAfterRender() =>
-        OnRendererAsync(async () =>
-        {
-            _order.Add(_items, "Pine");
-            _order.Add(_items, "Cedar");
-            Assert.False(_order.Unknown);
-
-            await Task.Yield();
-            _order.Add(_items, "Oak");
-
-            Assert.True(_order.Unknown);
-        });
-
-    [Fact]
-    public Task Add_ShouldKnowTheOrder_WhenTheFirstItemsComeAfterAllOthersWent() => OnRendererAsync(async () =>
+    private sealed class Item : ComponentBase
     {
-        _order.Add(_items, "Pine");
-        await Task.Yield();
-        _items.Clear();
+        [Parameter]
+        public Action Register { get; set; } = default!;
 
-        _order.Add(_items, "Cedar");
-        _order.Add(_items, "Oak");
+        protected override void OnInitialized() => Register();
+    }
 
-        Assert.False(_order.Unknown);
+    private void RenderItems(params string[] names) => Render(builder =>
+    {
+        foreach (var name in names)
+        {
+            Action register = () => _order.Add(_items, name);
+            builder.OpenComponent<Item>(0);
+            builder.AddComponentParameter(1, nameof(Item.Register), register);
+            builder.CloseComponent();
+        }
+
+        builder.AddContent(2, _order.End(_items));
     });
 
     [Fact]
-    public Task AskAsync_ShouldAskAgain_WhenAnItemComesWhileThePageAnswers() => OnRendererAsync(async () =>
+    public void Add_ShouldNotKnowTheOrder_WhenAnItemComesAfterTheMarkupsEnd()
+    {
+        RenderItems("Pine", "Cedar");
+        Assert.False(_order.Unknown);
+
+        _order.Add(_items, "Oak");
+
+        Assert.True(_order.Unknown);
+    }
+
+    // Components nested to different depths bring their items in an order of their own.
+    [Fact]
+    public void Add_ShouldNotKnowTheOrder_WhenTheMarkupHoldsNoItemItself()
+    {
+        RenderItems();
+
+        _order.Add(_items, "Pine");
+        Assert.False(_order.Unknown);
+        _order.Add(_items, "Cedar");
+
+        Assert.True(_order.Unknown);
+    }
+
+    [Fact]
+    public void Add_ShouldKnowTheOrder_WhenTheFirstItemsComeAfterAllOthersWent()
+    {
+        RenderItems("Pine");
+        _items.Clear();
+
+        RenderItems("Cedar", "Oak");
+
+        Assert.False(_order.Unknown);
+    }
+
+    [Fact]
+    public async Task AskAsync_ShouldAskAgain_WhenAnItemComesWhileThePageAnswers()
     {
         var answers = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js");
         var first = answers.Setup<int[]>("orderOf", call => ((Array)call.Arguments[0]!).Length == 2);
         answers.Setup<int[]>("orderOf", call => ((Array)call.Arguments[0]!).Length == 3).SetResult([2, 1, 0]);
-        _order.Add(_items, "Pine");
-        await Task.Yield();
+        RenderItems("Pine");
         _order.Add(_items, "Cedar");
 
         var asking = _order.AskAsync(Modules, _items);
@@ -67,5 +91,5 @@ public class MarkupOrderTests : BunitContext
 
         Assert.Equal(["Oak", "Cedar", "Pine"], await asking);
         Assert.False(_order.Unknown);
-    });
+    }
 }

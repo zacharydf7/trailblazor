@@ -11,7 +11,8 @@
      data-commits="@(RendererInfo.IsInteractive ? _commits : null)" data-stack-below="@StackWidth"
      data-pixel-limits="@(HasPixelLimits ? "" : null)"
      class="@ClassNames.Join("tb-splitter", Vertical ? "tb-splitter--vertical" : null, Class)">
-    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    @* Not fixed, so a pane in a component of the app's own renders as the panes resize. *@
+    <CascadingValue Value="this">@ChildContent</CascadingValue>
 </div>
 
 @code {

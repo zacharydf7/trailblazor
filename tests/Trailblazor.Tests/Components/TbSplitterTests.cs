@@ -352,6 +352,29 @@ public class TbSplitterTests : BunitContext
         Assert.Contains("max-block-size: 400px", cut.Find("[data-part=pane]").GetAttribute("style"));
     }
 
+    private sealed class MapPane : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbSplitterPane>(0);
+            builder.AddComponentParameter(1, nameof(TbSplitterPane.Label), "Map");
+            builder.CloseComponent();
+        }
+    }
+
+    // The component has no parameters, so Blazor doesn't render it again along with the splitter.
+    [Fact]
+    public async Task Resize_ShouldReachThePanes_WhenTheyAreInAnotherComponent()
+    {
+        var module = SetUpScript();
+        var cut = Render<TbSplitter>(parameters => parameters.AddChildContent<MapPane>().AddChildContent<MapPane>());
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => report.Value.OnResize(PaneIds(cut), [70, 30], 1));
+
+        Assert.Equal("70", cut.Find("[role=separator]").GetAttribute("aria-valuenow"));
+    }
+
     [Fact]
     public async Task Order_ShouldPutAPaneAddedLaterInItsPlace_WhenTheBrowserReportsTheMarkupOrder()
     {

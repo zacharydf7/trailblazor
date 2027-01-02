@@ -707,6 +707,65 @@ public class TbStepperTests : BunitContext
         Assert.Equal(["back", "next"], Buttons(cut));
     }
 
+    // A step in another component registers once the steps beside that component have.
+    [Theory]
+    [InlineData(null, "Account", "next")]
+    [InlineData("Profile", "Profile", "back,finish")]
+    public void Render_ShouldStartInMarkupOrder_WhenTheFirstStepIsInAnotherComponent(string? active, string start,
+        string buttons)
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js");
+        order.Setup<int[]>("orderOf", _ => true).SetResult([1, 0]);
+
+        var cut = Render<TbStepper>(parameters =>
+        {
+            parameters.Add(stepper => stepper.AriaLabel, "Sign-up").Add(stepper => stepper.ShowNavigation, true)
+                .Add(stepper => stepper.ChildContent, (RenderFragment)(builder =>
+                {
+                    builder.OpenComponent<AccountStep>(0);
+                    builder.CloseComponent();
+                    AddStep(builder, 10, "Profile", disabled: false);
+                }));
+            if (active is not null)
+            {
+                parameters.Add(stepper => stepper.ActiveKey, active);
+            }
+        });
+
+        Assert.Equal(start, cut.Tb().Stepper("Sign-up").Current);
+        Assert.Equal(buttons.Split(','), Buttons(cut));
+    }
+
+    // The first step is a component deeper than the second, so it registers later.
+    [Fact]
+    public async Task Render_ShouldMoveTheStartWithoutSayingSo_WhenThePageAnswersLate()
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true);
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.KeepAlive, true)
+            .AddChildContent<DynamicComponent>(step => step.Add(component => component.Type, typeof(AccountStep)))
+            .AddChildContent<ProfileStep>());
+        Assert.Equal("Profile", cut.Tb().Stepper("Sign-up").Current);
+
+        await cut.InvokeAsync(() => order.SetResult([1, 0]));
+
+        cut.WaitForAssertion(() => Assert.Equal("Account", cut.Tb().Stepper("Sign-up").Current));
+        Assert.Equal(["Account content"], Contents(cut));
+        Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    private sealed class AccountStep : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+            AddStep(builder, 0, "Account", disabled: false);
+    }
+
+    private sealed class ProfileStep : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+            AddStep(builder, 0, "Profile", disabled: false);
+    }
+
     // The same sequences as each test's later render, so the steps it keeps stay the same components.
     private IRenderedComponent<TbStepper> RenderSteps(string active) => Render<TbStepper>(parameters => parameters
         .Add(stepper => stepper.ActiveKey, active).Add(stepper => stepper.AriaLabel, "Sign-up")

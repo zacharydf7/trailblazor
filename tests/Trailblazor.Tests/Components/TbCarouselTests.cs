@@ -400,7 +400,6 @@ public class TbCarouselTests : BunitContext
         }
     };
 
-    // Its trails are ready before the renderer gets to the work its first render queued.
     private sealed class QuickTrails : ComponentBase
     {
         private string[] _trails = [];
@@ -430,6 +429,45 @@ public class TbCarouselTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Equal(["1 of 3", "2 of 3", "3 of 3"],
             cut.FindAll("[data-part=slide]").Select(slide => slide.GetAttribute("aria-label"))));
+        Assert.Equal("See all", Shown(cut.FindComponent<TbCarousel>()));
+    }
+
+    private sealed class PineSlide : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, Slides(["Pine"]));
+    }
+
+    // A slide in another component registers once the slides beside that component have.
+    [Theory]
+    [InlineData(0, "Cedar", "Pine")]
+    [InlineData(1, "Pine", "Cedar")]
+    public async Task ActiveIndex_ShouldBeAPlaceInThePage_WhenTheFirstSlideIsInAnotherComponent(int index,
+        string beforeTheAnswer, string shown)
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true);
+        var cut = Render<TbCarousel>(parameters => parameters.Add(carousel => carousel.AriaLabel, "Featured trails")
+            .Add(carousel => carousel.ActiveIndex, index).AddChildContent<PineSlide>()
+            .AddChildContent(Slides(["Cedar"])));
+        Assert.Equal(beforeTheAnswer, Shown(cut));
+
+        await cut.InvokeAsync(() => order.SetResult([1, 0]));
+
+        cut.WaitForAssertion(() => Assert.Equal(shown, Shown(cut)));
+    }
+
+    // The component has no parameters, so Blazor doesn't render it again along with the carousel.
+    [Fact]
+    public void Next_ShouldHideTheSlideBefore_WhenThatSlideIsInAnotherComponent()
+    {
+        var cut = Render<TbCarousel>(parameters => parameters.Add(carousel => carousel.AriaLabel, "Featured trails")
+            .Add(carousel => carousel.Transition, CarouselTransition.None).AddChildContent(Slides(["Cedar"]))
+            .AddChildContent<PineSlide>());
+        cut.Find("[data-part=next]").Click();
+        Assert.Equal("Pine", Shown(cut));
+
+        cut.Find("[data-part=previous]").Click();
+
+        Assert.Equal("Cedar", Shown(cut));
     }
 
     [Fact]
