@@ -99,10 +99,11 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
 
     /// <summary>Presses Alt and then each of these key tips in turn, as a user does: a tab's, then one of its
     /// commands', or the one of a control beside the tabs. Each call starts from Alt, after putting away any key
-    /// tips left showing. Where Alt goes to another ribbon on the page, focus moves to this ribbon's selected tab
-    /// first, and a command's key then gives focus back to that tab. It waits for each key tip's badge to show before
-    /// pressing its key, and for the app's handler to finish after it. Throws for anything but one letter or digit,
-    /// for a key after the one that chose a command, and on a static page, where key tips don't work.</summary>
+    /// tips left showing. Where Alt goes to another ribbon on the page, or to the page around the ribbon's iframe,
+    /// focus moves to this ribbon's selected tab first, and a command's key then gives focus back to that tab. It
+    /// waits for each key tip's badge to show before pressing its key, and for the app's handler to finish after it.
+    /// Throws for anything but one letter or digit, for a key after the one that chose a command, and on a static
+    /// page, where key tips don't work.</summary>
     public async Task PressKeyTipsAsync(params string[] keyTips)
     {
         if (await IsStaticAsync())
@@ -118,7 +119,14 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
 
         await Ready.MarkedAsync(Element);
         var keyboard = Element.Page.Keyboard;
-        var showing = Element.Page.Locator("[data-part=ribbon][data-key-tips]");
+        var selectedTab = Element.Locator(":scope > .tb-tabs > [role=tablist] > [role=tab][tabindex='0']");
+        // Keys go to the page around an iframe until something in the iframe has focus.
+        if (!await Element.EvaluateAsync<bool>("() => document.hasFocus()"))
+        {
+            await selectedTab.FocusAsync();
+        }
+
+        var showing = Scope.Document(Element).Locator("[data-part=ribbon][data-key-tips]");
         // Alt would only hide key tips that a tab's key left showing in an earlier call, so they're put away first.
         if (await showing.CountAsync() > 0)
         {
@@ -132,7 +140,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         if (await Element.GetAttributeAsync("data-key-tips") is null && await showing.CountAsync() > 0)
         {
             await keyboard.PressAsync("Alt");
-            await Element.Locator(":scope > .tb-tabs > [role=tablist] > [role=tab][tabindex='0']").FocusAsync();
+            await selectedTab.FocusAsync();
             await keyboard.PressAsync("Alt");
         }
 

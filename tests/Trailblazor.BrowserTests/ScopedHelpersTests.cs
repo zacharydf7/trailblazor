@@ -60,6 +60,74 @@ public class ScopedHelpersTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("counts")).ToHaveTextAsync("0,3");
     }
 
+    private async Task<IFrameLocator> FramedAsync(string browser, string path) =>
+        (await OpenAsync(browser, $"/framed/{path}")).FrameLocator("iframe[title=Framed]");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tb_ShouldFindTheListOrBoxAFieldOpens_WhenAFrameIsTheScope(string browser)
+    {
+        var comment = (await FramedAsync(browser, "slow-callbacks")).Tb().MentionInput("Slow comment");
+        var notes = (await FramedAsync(browser, "rich-text-mentions")).Tb().RichTextEditor("Notes");
+        var leader = await FramedAsync(browser, "examples/smart-paste/basic");
+
+        await comment.TypeAsync("Hi @an");
+        await comment.ChooseAsync("Ana Lopez");
+        await notes.MentionAsync(" @ad", "Adam Ant");
+        await leader.Tb().SmartPaste().PasteAsync("Robin Vale, robin@ridge.example, 555-0100, a party of 4");
+
+        Assert.StartsWith("Hi @Ana Lopez", await comment.TextAsync());
+        Assert.Contains("Adam Ant", await notes.HtmlAsync());
+        Assert.Equal("Robin Vale", await leader.Tb().TextField("Leader's name").TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tb_ShouldFindTheDialogAnActionOpensOrAnswers_WhenAFrameIsTheScope(string browser)
+    {
+        var classes = await FramedAsync(browser, "examples/scheduler/recurring");
+        var trip = await FramedAsync(browser, "examples/stepper");
+        var hike = await FramedAsync(browser, "examples/tabs");
+        var slow = await FramedAsync(browser, "dialog-slow");
+
+        await classes.Tb().Scheduler("Climbing wall classes").MoveAsync("Youth team",
+            new DateTime(2026, 6, 16, 17, 0, 0), RecurrenceScope.AllEvents);
+        await trip.Tb().Stepper("Trip checkout").NextAsync();
+        await trip.Tb().TextField("Name on the card").EnterAsync("Robin Hale");
+        await trip.Tb().Stepper("Trip checkout").GoToAsync("Trip");
+        await hike.Tb().TextField("Journal entry").EnterAsync("Bring extra water.");
+        await hike.Tb().Tabs("Hike planner").SelectAsync("Schedule");
+        await slow.Tb().Button("Open notes").ClickAsync();
+        await slow.Tb().Dialog("Slow notes").ChooseAsync("Close");
+
+        await Expect(classes.Locator("output")).ToHaveTextAsync("Moved every Youth team to Tue Jun 16, 5:00 PM");
+        await Expect(trip.GetByRole(AriaRole.Alertdialog, new() { Name = "Leave payment?" })).ToBeVisibleAsync();
+        await Expect(hike.GetByRole(AriaRole.Alertdialog, new() { Name = "Leave the journal?" })).ToBeVisibleAsync();
+        Assert.Equal("closed 1", await slow.GetByTestId("slow").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tb_ShouldPressDragCopyAndFollowInTheFrame_WhenAFrameIsTheScope(string browser)
+    {
+        var journal = await FramedAsync(browser, "ribbon-key-tips");
+        var bookings = await FramedAsync(browser, "examples/scheduler/moving");
+        var wall = bookings.Tb().Scheduler("Climbing wall bookings");
+        var hikes = (await FramedAsync(browser, "grid-cells")).Tb().Grid("Hikes");
+        var names = await FramedAsync(browser, "accessible-names");
+
+        await journal.Tb().Ribbon("Journal").PressKeyTipsAsync("H", "N");
+        await wall.ShowViewAsync(SchedulerView.Month);
+        await wall.DragAsync("Youth team", new DateOnly(2026, 6, 24));
+        await (await hikes.CellAsync("Eagle Ridge", "Region")).FocusAsync();
+        var copied = await hikes.CopyAsync();
+        await names.Tb().Button("Check").ClickAsync();
+        await names.Tb().ValidationSummary().FollowAsync("Pick a trail.");
+
+        await Expect(journal.GetByTestId("last")).ToHaveTextAsync("New entry");
+        await Expect(bookings.Locator("output"))
+            .ToHaveTextAsync("Moved Youth team to Wed Jun 24, 4:00 PM to 5:30 PM");
+        Assert.Equal("North ridge", copied);
+        await Expect(names.GetByLabel("Trail", new() { Exact = true })).ToBeFocusedAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tb_ShouldFindTheFieldsInTheFrame_WhenAFrameIsTheScope(string browser)
     {

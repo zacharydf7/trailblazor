@@ -22,11 +22,6 @@ public sealed class TbValidationSummaryLocator(ILocator scope)
         var target = (await link.GetAttributeAsync("href"))!.Split('#')[1];
         await link.ClickAsync();
         // Focus lands on the field's control, which for a group sits inside the element the link points at.
-        await scope.Page.WaitForFunctionAsync("""
-            id => {
-                const target = document.getElementById(id);
-                return target !== null && target.contains(document.activeElement);
-            }
-            """, target);
+        await Assertions.Expect(Scope.Document(scope).Locator($"[id='{target}']:focus-within")).ToBeAttachedAsync();
     }
 }

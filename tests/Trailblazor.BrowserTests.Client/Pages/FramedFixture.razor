@@ -1,0 +1,9 @@
+@page "/framed/{*Address}"
+
+@* Any other page of this host, in a frame that doesn't start at the page's corner. *@
+<iframe src="@Address" title="Framed" style="margin: 3rem 0 0 3rem; width: 1200px; height: 50rem"></iframe>
+
+@code {
+    [Parameter]
+    public string? Address { get; set; }
+}

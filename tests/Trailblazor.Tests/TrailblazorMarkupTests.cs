@@ -743,6 +743,29 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.False(open);
     }
 
+    [Theory]
+    [InlineData("Archive")]
+    [InlineData("Delete")]
+    [InlineData("Save")]
+    public async Task Dialog_ShouldThrowAndClickNothing_WhenTheButtonIsDisabledOrBusy(string name)
+    {
+        Render<DialogHost>();
+        var clicks = 0;
+        var cut = Render<TbDialog>(parameters => parameters.Add(dialog => dialog.Title, "Edit trail")
+            .Add(dialog => dialog.Open, true)
+            .AddChildContent("<button disabled>Archive</button>")
+            .AddChildContent<TbButton>(button => button.Add(each => each.Disabled, true)
+                .Add(each => each.OnClick, () => clicks++).AddChildContent("Delete"))
+            .AddChildContent<TbButton>(button => button.Add(each => each.Loading, true)
+                .Add(each => each.OnClick, () => clicks++).AddChildContent("Save")));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Dialog("Edit trail").ChooseAsync(name));
+
+        Assert.StartsWith(name == "Save" ? "The button is busy" : "The button is disabled", error.Message);
+        Assert.Equal(0, clicks);
+    }
+
     [Fact]
     public async Task Dialog_ShouldFindAndCancelADialogByTheTitleItShows_WhenItsTitleIsRichContent()
     {

@@ -39,16 +39,22 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     }
 
     /// <summary>Removes this tag with its remove button and waits until the app has taken it out.</summary>
-    public Task RemoveAsync(string tag) => OnceFoundAsync(() => Commit.WaitAsync(Input, async () =>
+    public async Task RemoveAsync(string tag)
     {
-        if (await Lookup.NamedAsync(Tags, tag, ".tb-chip__label") is not [var named, ..])
+        await FoundAsync();
+        // A click on a prerendered field's button does nothing.
+        await Ready.MarkedAsync(Input);
+        await Commit.WaitAsync(Input, async () =>
         {
-            throw new InvalidOperationException($"The tag input has no tag \"{tag}\" that can be removed.");
-        }
+            if (await Lookup.NamedAsync(Tags, tag, ".tb-chip__label") is not [var named, ..])
+            {
+                throw new InvalidOperationException($"The tag input has no tag \"{tag}\" that can be removed.");
+            }
 
-        await named.Locator("[data-part=remove]").ClickAsync();
-        return true;
-    }));
+            await named.Locator("[data-part=remove]").ClickAsync();
+            return true;
+        });
+    }
 
     /// <summary>Removes every tag with the field's clear button, as a user does, and waits until the app has taken them
     /// out. A field that isn't <c>Clearable</c>, has no tags, or is read-only or disabled has no clear button, so this

@@ -498,6 +498,23 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("summary")).ToHaveTextAsync("<p>Short</p>");
     }
 
+    // A drop needs no focus, so it reaches an editor that nobody can type in.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Disabled_ShouldKeepItsText_WhenSomethingIsDroppedOnIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var archived = Editor(page, "Archived");
+        await Expect(archived).ToHaveAttributeAsync("data-ready", "");
+
+        // The editor finds where a drop goes only on the visible part of the page.
+        await archived.ScrollIntoViewIfNeededAsync();
+        await DropAtStartAsync(archived, "<p>Dropped</p>");
+
+        // Longer than an editor takes to draw a drop it accepts.
+        await page.WaitForTimeoutAsync(300);
+        await Expect(archived).ToHaveTextAsync("Old");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ReadOnly_ShouldKeepItsTextButLetItBeSelected_WhenTheUserTriesToEditIt(string browser)
     {

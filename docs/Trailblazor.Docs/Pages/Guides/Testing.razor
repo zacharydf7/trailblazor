@@ -2233,7 +2233,10 @@
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">When a helper throws</TbText>
         <ul>
-            <li>As in Playwright, choosing refuses a disabled field.</li>
+            <li>
+                As in Playwright, choosing refuses a disabled field. <code>Dialog(title).ChooseAsync(button)</code> also
+                refuses a disabled or busy button.
+            </li>
             <li>
                 When a helper refuses, or can't find its component, it faults the task it returns rather than throwing
                 at the call, so a test that holds the task, or passes it to <code>Task.WhenAll</code>, sees the error

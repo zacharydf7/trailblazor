@@ -582,7 +582,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             return;
         }
 
-        var question = Grid.Page.Locator("dialog[open]:has([data-part=scope])");
+        var question = Scope.Document(Grid).Locator("dialog[open]:has([data-part=scope])");
         var choice = question.Locator("[data-part=scope] input[type=radio]").Nth((int)chosen);
         await Commit.WaitAsync(question.Locator("[data-part=scope]"), async () =>
         {
@@ -657,12 +657,18 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     private async Task DragBetweenAsync(double[] points, RecurrenceScope? scope)
     {
         var mouse = Grid.Page.Mouse;
+        // The points count from the corner of the scheduler's own frame, and the mouse's from the page's.
+        var onPage = (await Grid.BoundingBoxAsync())!;
+        var inFrame = await Grid.EvaluateAsync<double[]>(
+            "grid => [grid.getBoundingClientRect().left, grid.getBoundingClientRect().top]");
+        var (left, top) = (onPage.X - (float)inFrame[0], onPage.Y - (float)inFrame[1]);
+        var (fromX, fromY) = (left + (float)points[0], top + (float)points[1]);
         await DropAsync(async () =>
         {
-            await mouse.MoveAsync((float)points[0], (float)points[1]);
+            await mouse.MoveAsync(fromX, fromY);
             await mouse.DownAsync();
-            await mouse.MoveAsync((float)points[0], (float)points[1] + 8, new() { Steps = 2 });
-            await mouse.MoveAsync((float)points[2], (float)points[3], new() { Steps = 10 });
+            await mouse.MoveAsync(fromX, fromY + 8, new() { Steps = 2 });
+            await mouse.MoveAsync(left + (float)points[2], top + (float)points[3], new() { Steps = 10 });
             await mouse.UpAsync();
         }, scope);
     }

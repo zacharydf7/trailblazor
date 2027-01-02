@@ -10,7 +10,7 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     /// <summary>The field's text area or input, for typing into and reading its text.</summary>
     public ILocator Input => @field.And(scope.Locator(".tb-mention-input__input"));
 
-    private ILocator Listbox => scope.Page.Locator(".tb-mention-input__listbox:popover-open");
+    private ILocator Listbox => Scope.Document(scope).Locator(".tb-mention-input__listbox:popover-open");
 
     /// <summary>The text the field shows.</summary>
     public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
@@ -29,7 +29,7 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     {
         await FoundAsync();
         await Ready.MarkedAsync(Input);
-        var listbox = scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']");
+        var listbox = Scope.Document(scope).Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']");
         var searched = await listbox.GetAttributeAsync("data-results-for");
         // Filling raises an input even with the text the field holds, unless both are empty.
         await Commit.CountedAsync(Input, "data-text-commits", async () =>

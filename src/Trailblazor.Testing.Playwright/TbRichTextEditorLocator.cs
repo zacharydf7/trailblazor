@@ -12,12 +12,10 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
 
     /// <summary>Replaces the editor's text with this HTML, as pasting it over everything does, and leaves the editor,
     /// which commits it, then waits until the app has it. The editor keeps only the formats it allows, as with any
-    /// paste.</summary>
+    /// paste. Throws for a disabled or read-only editor, whose text a user can't change.</summary>
     public async Task EnterAsync(string html)
     {
-        await FoundAsync();
-        // Until the script has attached, the editing area is plain markup that a paste would bypass.
-        await Ready.MarkedAsync(Input);
+        await UnlockedAsync();
         await Commit.WaitAsync(Input, () => PasteAsync(html));
     }
 
@@ -64,8 +62,9 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// <summary>Gives the paragraph with this text a direction as its toolbar buttons do: puts the caret at the
     /// paragraph's end, presses Left-to-right or Right-to-left (for <see cref="RichTextDirection.Auto"/>, the pressed
     /// one, which takes the direction off), and leaves the editor, which commits it, then waits until the app has it.
-    /// Does nothing when the paragraph has that direction already. A <c>'\n'</c> in the text is a line break. The
-    /// editor needs <c>AllowDirection</c> and its toolbar.</summary>
+    /// Does nothing when the paragraph has that direction already, and otherwise throws for a disabled or read-only
+    /// editor. A <c>'\n'</c> in the text is a line break. The editor needs <c>AllowDirection</c> and its
+    /// toolbar.</summary>
     public async Task SetDirectionAsync(string paragraph, RichTextDirection direction)
     {
         var found = await ParagraphWithAsync(paragraph);
@@ -95,7 +94,8 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// at the paragraph's end, chooses the language with this BCP 47 tag (for null, Default, which takes the
     /// paragraph's language off), and leaves the editor, which commits it, then waits until the app has it. Text in
     /// another language inside the paragraph keeps its own. A <c>'\n'</c> in the text is a line break. The editor
-    /// needs <c>AllowLanguage</c>, the language among its <c>Languages</c>, and its toolbar.</summary>
+    /// needs <c>AllowLanguage</c>, the language among its <c>Languages</c>, and its toolbar. A disabled or read-only
+    /// editor throws.</summary>
     public Task SetLanguageAsync(string paragraph, string? language) => ChooseLanguageAsync(paragraph, null, language);
 
     /// <summary>Puts <paramref name="text"/>, in the paragraph with the text <paramref name="paragraph"/>, in a
@@ -104,7 +104,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// which commits it, then waits until the app has it. When <paramref name="text"/> is all of the paragraph's text,
     /// the paragraph itself takes the language. A <c>'\n'</c> in either text is a line break. Throws when the
     /// paragraph doesn't have the text, or has it more than once. The editor needs <c>AllowLanguage</c>, the language
-    /// among its <c>Languages</c>, and its toolbar.</summary>
+    /// among its <c>Languages</c>, and its toolbar. A disabled or read-only editor throws.</summary>
     public Task SetLanguageAsync(string paragraph, string text, string? language)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
@@ -146,7 +146,8 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
 
     /// <summary>Aligns the paragraph with this text as its toolbar button does: puts the caret at the paragraph's
     /// end, presses the button, and leaves the editor, which commits it, then waits until the app has it. A
-    /// <c>'\n'</c> in the text is a line break. The editor needs <c>AllowAlignment</c> and its toolbar.</summary>
+    /// <c>'\n'</c> in the text is a line break. The editor needs <c>AllowAlignment</c> and its toolbar. A disabled or
+    /// read-only editor throws.</summary>
     public async Task AlignAsync(string paragraph, RichTextAlignment alignment)
     {
         var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
@@ -178,7 +179,8 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// <summary>Puts a page break after the paragraph with this text, as Ctrl+Enter (Cmd+Enter on macOS) at its end
     /// does, then leaves the editor, which commits it, and waits until the app has it. The editor starts an empty
     /// paragraph after the break, as word processors do. A <c>'\n'</c> in the text is a line break. The editor
-    /// needs <c>RichTextBlocks.PageBreaks</c> in its <c>Blocks</c>; without it the key does nothing.</summary>
+    /// needs <c>RichTextBlocks.PageBreaks</c> in its <c>Blocks</c>; without it the key does nothing. A disabled or
+    /// read-only editor throws.</summary>
     public async Task InsertPageBreakAsync(string paragraph)
     {
         await SelectInAsync(paragraph);
@@ -237,8 +239,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     // given some of that text, selects it.
     private async Task SelectInAsync(string paragraph, string? text = null)
     {
-        await FoundAsync();
-        await Ready.MarkedAsync(Input);
+        await UnlockedAsync();
         var found = await Input.EvaluateAsync<int>("""
             (editor, [text, part]) => {
                 const nested = node => /^(UL|OL)$/.test(node.nodeName);
@@ -301,21 +302,23 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// <summary>Mentions an item: types this text at the end of the editor's text, chooses the suggestion with this
     /// name, and leaves the editor, which commits it, then waits until the app has it. The text must end with a
     /// trigger and the start of the mention, such as <c>"Thanks @ad"</c>. A suggestion drawn by a
-    /// <c>MentionItemTemplate</c> can also be found by its item's text.</summary>
+    /// <c>MentionItemTemplate</c> can also be found by its item's text. A disabled or read-only editor
+    /// throws.</summary>
     public Task MentionAsync(string typed, string suggestion) => ChooseAsync(typed, suggestion);
 
     /// <summary>Runs a slash command, one of the editor's own or of the app's: types this text at the end of the
     /// editor's text, chooses the command with this name, waits until it has run, and leaves the editor, which
     /// commits the text, then waits until the app has it. The text must end with a slash and the start of the
-    /// command's name or of one of its keywords, such as <c>" /pack"</c>.</summary>
+    /// command's name or of one of its keywords, such as <c>" /pack"</c>. A disabled or read-only editor
+    /// throws.</summary>
     public Task SlashCommandAsync(string typed, string command) => ChooseAsync(typed, command);
 
     private async Task ChooseAsync(string typed, string option)
     {
-        await FoundAsync();
+        await UnlockedAsync();
         // The list is there once the editor suggests mentions or has slash commands, and its script has attached.
-        var list = scope.Page.Locator("[data-part=mention-list][data-ready]")
-            .And(scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']"));
+        var list = Scope.Document(scope).Locator(
+            $"[id='{await Input.GetAttributeAsync("aria-controls")}'][data-part=mention-list][data-ready]");
         await Assertions.Expect(list).ToBeAttachedAsync();
         await Input.EvaluateAsync("""
             editor => {
@@ -340,6 +343,19 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         // One of the app's commands puts its HTML in and calls back only once .NET has heard of the choice.
         await Assertions.Expect(Input).Not.ToHaveAttributeAsync("data-running-command", "");
         await BlurAndWaitAsync();
+    }
+
+    // Until the script has attached, the editing area is plain markup. A locked editor ignores a paste, so without this
+    // check EnterAsync would return as if it had worked.
+    private async Task UnlockedAsync()
+    {
+        await FoundAsync();
+        await Ready.MarkedAsync(Input);
+        if (await Input.GetAttributeAsync("aria-disabled") == "true"
+            || await Input.GetAttributeAsync("aria-readonly") == "true")
+        {
+            throw new InvalidOperationException("This editor is disabled or read-only, so its text can't be changed.");
+        }
     }
 
     private async Task BlurAndWaitAsync()

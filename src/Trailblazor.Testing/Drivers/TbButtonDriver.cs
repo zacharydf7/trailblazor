@@ -43,6 +43,20 @@ public sealed class TbButtonDriver
     public async Task ClickAsync()
     {
         var button = _find();
+        ThrowIfOff(button);
+        if (button.LocalName != "a" && button.HasAttribute("data-static"))
+        {
+            throw new InvalidOperationException("On a static page the button does nothing, or the browser posts its "
+                + "form; render the page interactively to use it.");
+        }
+
+        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+        _scripts.Follow(button);
+    }
+
+    // bUnit runs a disabled button's own handler, which no browser does.
+    internal static void ThrowIfOff(IElement button)
+    {
         if (button.GetAttribute("aria-busy") == "true")
         {
             throw new InvalidOperationException("The button is busy, so it ignores clicks until its Loading, its "
@@ -53,14 +67,5 @@ public sealed class TbButtonDriver
         {
             throw new InvalidOperationException("The button is disabled, so a user can't click it.");
         }
-
-        if (button.LocalName != "a" && button.HasAttribute("data-static"))
-        {
-            throw new InvalidOperationException("On a static page the button does nothing, or the browser posts its "
-                + "form; render the page interactively to use it.");
-        }
-
-        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
-        _scripts.Follow(button);
     }
 }

@@ -166,7 +166,7 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
     // dialog, which the browser opens and closes, is never counted, even when an interactive TbRoot holds the host.
     private async Task AnsweredAsync(ILocator dialog, Func<Task> act)
     {
-        var host = scope.Page.Locator("[data-tb-answered-dialogs]");
+        var host = Scope.Document(scope).Locator("[data-tb-answered-dialogs]");
         if (await host.CountAsync() == 0 || await dialog.GetAttributeAsync("closedby") is not null)
         {
             await act();

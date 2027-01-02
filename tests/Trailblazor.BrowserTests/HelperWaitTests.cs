@@ -409,6 +409,19 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RichTextEditor_ShouldThrow_WhenItsTextCannotBeChanged(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+
+        foreach (var label in new[] { "Approved", "Archived" })
+        {
+            var editor = page.Tb().RichTextEditor(label);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => editor.EnterAsync("<p>New</p>"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => editor.MentionAsync("@ad", "Adam Ant"));
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RichTextEditor_ShouldReturnOnceTheAppHasTheValue_WhenEntered(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
@@ -819,6 +832,20 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         await day.ChooseAsync(new DateOnly(2026, 5, 2));
 
         Assert.Equal("day 2026-05-02 #2", await page.GetByTestId("slow").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldRemoveTheTagOnceInteractive_WhenThePageIsStillPrerendered(string browser)
+    {
+        var (page, held) = await OpenHeldAsync(browser, "/examples/tag-input/basic");
+        var features = page.Tb().TagInput("Trail features");
+
+        var removing = features.RemoveAsync("Shade");
+        await page.WaitForTimeoutAsync(300);
+        held.SetResult();
+        await removing;
+
+        Assert.DoesNotContain("Shade", await features.TagsAsync(), StringComparer.Ordinal);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -291,6 +291,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - Between the ends of a date range, days that can't be chosen are easier to read.
 - The scheduler's focus rings now use `--tb-focus-ring-color` instead of `--tb-color-primary`. The validation summary's links and border, a failed copy button and the error borders of `TbStepper` and `TbSignaturePad` now use `--tb-color-danger-text` instead of `--tb-color-danger`, so they stay readable if you set a light red of your own.
 - New utility classes `tb-hide-light` and `tb-hide-dark` hide an element in light or in dark mode, such as one of two logos. They follow the page's `data-tb-theme`, or that of the region around the element, and hide it even when your own CSS sets its `display`.
+- A disabled `TbRichTextEditor` no longer accepts anything dropped on it. It used to insert the text and raise `ValueChanged`.
+- In bUnit, a dialog helper's `ChooseAsync` throws for a button that is disabled or busy. It used to run the click handler of a plain `<button>` anyway, and to do nothing for a `TbButton`.
+- In Playwright, the rich text editor's helpers that change its text throw for a disabled or read-only editor, and the tag input's `RemoveAsync` waits until the page is interactive.
+- In Playwright, more helpers work inside an iframe: those for mentions, slash commands, `TbSmartPaste`, the question about a repeating event in `TbScheduler`, dragging its events, a dialog that `CanChange` opens in `TbTabs` or `TbStepper`, answering a dialog, a ribbon's key tips, a validation summary's `FollowAsync` and a grid's `CopyAsync`. They used to look for some things in the page around the iframe.
 
 #### 2027-01-04
 

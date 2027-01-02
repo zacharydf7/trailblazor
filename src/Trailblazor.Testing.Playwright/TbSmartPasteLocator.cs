@@ -30,7 +30,7 @@ public sealed class TbSmartPasteLocator(ILocator scope, string? label)
             () => navigator.clipboard.readText = () => Promise.reject(new DOMException('Refused', 'NotAllowedError'))
             """);
         await Commit.ClickedAsync(Button);
-        var box = scope.Page.Locator("dialog.tb-smart-paste__box[open]:not([data-leaving])");
+        var box = Scope.Document(scope).Locator("dialog.tb-smart-paste__box[open]:not([data-leaving])");
         await Assertions.Expect(box).ToBeVisibleAsync();
         await box.Locator("[data-part=text]").FillAsync(text);
         await Commit.ClickedAsync(box.Locator("[data-part=fill]"));

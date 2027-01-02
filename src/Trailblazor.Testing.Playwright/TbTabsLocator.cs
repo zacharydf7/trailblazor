@@ -57,7 +57,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         });
         // The click's commit comes with the render that selects the tab, unless a dialog the click opened is asking.
         if (await button.GetAttributeAsync("aria-selected") == "true"
-            || await List.Page.Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
+            || await Scope.Document(List).Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
         {
             return;
         }

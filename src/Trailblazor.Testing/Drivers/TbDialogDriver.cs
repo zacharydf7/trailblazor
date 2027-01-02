@@ -61,7 +61,7 @@ public sealed class TbDialogDriver
 
     /// <summary>Clicks the dialog's button with this name, such as a confirm's <c>Delete</c> or a form's <c>Save</c>.
     /// When the click closes the dialog, this waits for a <c>TbDialog</c>'s or <c>TbDrawer</c>'s <c>OpenChanged</c> to
-    /// finish.</summary>
+    /// finish. Throws for a busy or disabled button, which a user can't click.</summary>
     public async Task ChooseAsync(string button)
     {
         var dialog = _scripts.Dialog(Find()).Dialog;
@@ -72,6 +72,7 @@ public sealed class TbDialogDriver
                 + $"{buttons.Count}.");
         }
 
+        TbButtonDriver.ThrowIfOff(only);
         await ClickAndWaitAsync(dialog, only);
     }
 

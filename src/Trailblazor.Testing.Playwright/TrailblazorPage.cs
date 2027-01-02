@@ -3179,16 +3179,16 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// Throws when nothing was copied, such as when focus isn't in a grid with <c>CellSelection</c>.</summary>
     public async Task<string> CopyAsync()
     {
-        var page = Root.Page;
-        await page.EvaluateAsync("""
+        // Run on the grid, so that the window is its own when it's in an iframe.
+        await Root.EvaluateAsync("""
             () => {
                 window.tbCopied = null;
                 addEventListener('copy', event => window.tbCopied = event.clipboardData.getData('text/plain'),
                     { once: true });
             }
             """);
-        await page.Keyboard.PressAsync("ControlOrMeta+c");
-        return await page.EvaluateAsync<string?>("() => window.tbCopied")
+        await Root.Page.Keyboard.PressAsync("ControlOrMeta+c");
+        return await Root.EvaluateAsync<string?>("() => window.tbCopied")
             ?? throw new InvalidOperationException("Nothing was copied; focus a cell of a grid with CellSelection.");
     }
 

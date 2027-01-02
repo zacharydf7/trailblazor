@@ -71,7 +71,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
         });
         // The click's commit comes with the render that moves the stepper, unless a dialog the click opened is asking.
         if (await button.GetAttributeAsync("aria-current") == "step"
-            || await Element.Page.Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
+            || await Scope.Document(Element).Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
         {
             return;
         }
