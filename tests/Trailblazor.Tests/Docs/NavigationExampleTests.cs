@@ -68,18 +68,13 @@ public class NavigationExampleTests : DocsTest
     }
 
     [Fact]
-    public async Task TabsReorderExample_ShouldMoveTheStop_WhenItsPanelsButtonsAreClicked()
+    public async Task TabsReorderExample_ShouldMoveTheStop_WhenAMoveIsChosenFromItsMenu()
     {
         var cut = Render<TabsReorderExample>();
-        var panel = cut.Tb().Tabs("Day plan").Panel("Falls");
 
-        await panel.Button("Move later").ClickAsync();
-        Assert.Contains("Order of the day: Trailhead, Lookout, Falls, Lake", cut.Markup);
-        await panel.Button("Move earlier").ClickAsync();
-        await panel.Button("Move earlier").ClickAsync();
+        await cut.Tb().Tabs("Day plan").ChooseFromTabMenuAsync("Falls", "Move to the end");
 
-        Assert.Contains("Order of the day: Falls, Trailhead, Lookout, Lake", cut.Markup);
-        Assert.True(panel.Button("Move earlier").Element.HasAttribute("disabled"));
+        Assert.Contains("Order of the day: Trailhead, Lookout, Lake, Falls", cut.Markup);
     }
 
     // bUnit's markup loses a re-rendered header's reference id, so the tab's own reference is compared instead.

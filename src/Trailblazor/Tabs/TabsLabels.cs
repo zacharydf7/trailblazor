@@ -1,6 +1,6 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbTabs"/> says to screen readers.</summary>
+/// <summary>The words a <see cref="TbTabs"/> says to screen readers, and the text of the tab menu's items.</summary>
 public sealed record TabsLabels
 {
     /// <summary>Names the add button. Leave it null for the app's text for <see cref="TbStrings.TabsAdd"/>.</summary>
@@ -19,6 +19,27 @@ public sealed record TabsLabels
     /// <see cref="TbTabs.Reorderable"/>. Leave it null for the app's text for <see cref="TbStrings.TabsMoveHint"/>.
     /// </summary>
     public string? MoveHint { get; init; }
+
+    /// <summary>Names the menu of moves that a right-click, a long press, Shift+F10 or the context menu key opens on a
+    /// tab, with <see cref="TbTabs.Reorderable"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.DockTabMenu"/>, which a dock's tabs use too.</summary>
+    public string? TabMenu { get; init; }
+
+    /// <summary>The tab menu's item that moves the tab one place toward the start. Leave it null for the app's text for
+    /// <see cref="TbStrings.DockMoveTabBack"/>.</summary>
+    public string? MoveBack { get; init; }
+
+    /// <summary>The tab menu's item that moves the tab one place toward the end. Leave it null for the app's text for
+    /// <see cref="TbStrings.DockMoveTabForward"/>.</summary>
+    public string? MoveForward { get; init; }
+
+    /// <summary>The tab menu's item that moves the tab to the start. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoveToStart"/>.</summary>
+    public string? MoveToStart { get; init; }
+
+    /// <summary>The tab menu's item that moves the tab to the end. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoveToEnd"/>.</summary>
+    public string? MoveToEnd { get; init; }
 
     /// <summary>Describes a tab with <see cref="TbTab.Invalid"/> set and no <see cref="TbTab.Error"/>, and is read out
     /// after the tab's text when the mark appears. Leave it null for the app's text for

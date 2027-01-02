@@ -60,6 +60,25 @@
     }
 </TbTabs>
 <p data-testid="meals">@string.Join(", ", _meals)</p>
+
+@* Tabs in a context menu of the app's, which opens on a shelter in a panel, though what each tab shows has a key too. *@
+<TbContextMenu AriaLabel="Shelters">
+    <ChildContent>
+        <TbTabs AriaLabel="Shelter plan" Reorderable OnReorder="move => move.ApplyTo(_shelters)">
+            @foreach (var shelter in _shelters)
+            {
+                <TbTab @key="shelter">
+                    <TextContent><span data-context-key="@shelter">@shelter</span></TextContent>
+                    <ChildContent><p data-context-key="@shelter">Beds in @shelter</p></ChildContent>
+                </TbTab>
+            }
+        </TbTabs>
+    </ChildContent>
+    <Items Context="opened">
+        <TbMenuItem>Book @(opened.Key ?? "any shelter")</TbMenuItem>
+    </Items>
+</TbContextMenu>
+<p data-testid="shelters">@string.Join(", ", _shelters)</p>
 @* Room to scroll the page, so a row can sit at the window's top. *@
 <div style="block-size: 150vh"></div>
 
@@ -69,6 +88,7 @@
     private readonly List<string> _legs = [.. Enumerable.Range(1, 12).Select(leg => $"Leg {leg}")];
     private readonly List<string> _camps = [.. Enumerable.Range(1, 12).Select(camp => $"Camp {camp}")];
     private readonly List<string> _ridges = ["North", "East", "South"];
+    private readonly List<string> _shelters = ["Hut", "Barn", "Cave"];
     private readonly List<string> _meals = ["Breakfast", "Lunch", "Dinner"];
     private int _index = 1;
     private int _asked;

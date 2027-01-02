@@ -184,9 +184,9 @@ public class TbContextMenuTests : BunitContext
     {
         var handle = _module.SetupModule("createContextMenu", _ => true);
         handle.SetupVoid("dispose", _ => true).SetVoidResult();
-        var cut = RenderMenu();
+        RenderMenu();
 
-        await cut.Instance.DisposeAsync();
+        await DisposeComponentsAsync();
 
         Assert.Single(handle.Invocations["dispose"]);
     }

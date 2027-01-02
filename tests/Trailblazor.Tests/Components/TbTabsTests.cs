@@ -1047,11 +1047,11 @@ public class TbTabsTests : BunitContext
         var cut = Render<ReorderHost>();
         var falls = cut.FindAll("[role=tab]")[1].Id!;
 
-        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls"));
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls", "keyboard"));
         await ReportMarkupOrderAsync(cut, order());
-        await cut.InvokeAsync(() => order().Value.OnMove(falls, "Home", "Falls"));
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "Home", "Falls", "keyboard"));
         await ReportMarkupOrderAsync(cut, order());
-        await cut.InvokeAsync(() => order().Value.OnMove(falls, "End", "Falls"));
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "End", "Falls", "keyboard"));
         await ReportMarkupOrderAsync(cut, order());
 
         Assert.Equal([new TabMove(1, 2, null), new TabMove(2, 0, null), new TabMove(0, 2, null)],
@@ -1084,7 +1084,7 @@ public class TbTabsTests : BunitContext
         var cut = Render<ReorderHost>(parameters => parameters.Add(host => host.Index, 1));
         var falls = cut.FindAll("[role=tab]")[1].Id!;
 
-        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls"));
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls", "keyboard"));
         await ReportMarkupOrderAsync(cut, order());
 
         Assert.Equal(["Trailhead", "Lake", "Falls"], cut.FindAll("[role=tab]").Select(tab => tab.TextContent));
@@ -1104,11 +1104,11 @@ public class TbTabsTests : BunitContext
             .Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
         var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
 
-        await cut.InvokeAsync(() => order().Value.OnMove(ids[2], "ArrowUp", "Reviews"));
-        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowUp", "Overview"));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[2], "ArrowUp", "Reviews", "keyboard"));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowUp", "Overview", "keyboard"));
         await cut.InvokeAsync(() => order().Value.OnDrop(ids[0], ids[1], true, "Overview"));
         cut.Render(parameters => parameters.Add(tabs => tabs.Reorderable, false));
-        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowDown", "Overview"));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowDown", "Overview", "keyboard"));
 
         Assert.Empty(moves);
         Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
@@ -1124,7 +1124,7 @@ public class TbTabsTests : BunitContext
             .Add(tabs => tabs.ChildContent, WithIntroAfterOverview));
         var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
 
-        await cut.InvokeAsync(() => order().Value.OnMove(ids[1], "Home", "Intro"));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[1], "Home", "Intro", "keyboard"));
         // A report of another order, such as one a tab the app adds brings, isn't the move.
         await cut.InvokeAsync(() => order().Value.OnReorder([ids[0], ids[2], ids[1], ids[3]]));
 
@@ -1143,12 +1143,117 @@ public class TbTabsTests : BunitContext
         var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
         var intro = cut.FindAll("[role=tab]")[1];
 
-        await cut.InvokeAsync(() => order().Value.OnMove(intro.Id!, "Home", "Intro"));
+        await cut.InvokeAsync(() => order().Value.OnMove(intro.Id!, "Home", "Intro", "keyboard"));
         // The browser reports the order the app moved its tabs to.
         await cut.InvokeAsync(() => order().Value.OnReorder([ids[1], ids[0], ids[2], ids[3]]));
 
         Assert.Equal("Move with Alt+Shift.", cut.Find($"[id='{intro.GetAttribute("aria-describedby")}']").TextContent);
         Assert.Equal(["Intro: 1/4"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task TabMenu_ShouldMoveItsTabAndReadTheMoveOut_WhenAnItemIsChosen()
+    {
+        var cut = Render<ReorderHost>();
+        var tabs = cut.Tb().Tabs();
+
+        await tabs.ChooseFromTabMenuAsync("Falls", "Move tab forward");
+        await tabs.ChooseFromTabMenuAsync("Falls", "Move to the start");
+        await tabs.ChooseFromTabMenuAsync("Trailhead", "Move to the end");
+        await tabs.ChooseFromTabMenuAsync("Lake", "Move tab back");
+
+        Assert.Equal([new TabMove(1, 2, null), new TabMove(2, 0, null), new TabMove(1, 2, null),
+            new TabMove(1, 0, null)], cut.Instance.Moves);
+        Assert.Equal(["Lake", "Falls", "Trailhead"], tabs.Tabs);
+        Assert.Equal(["Falls moved to position 3 of 3.", "Falls moved to position 1 of 3.",
+            "Trailhead moved to position 3 of 3.", "Lake moved to position 1 of 3."],
+            Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task TabMenu_ShouldAskTheScriptForTheMoveWithWhatChoseTheItem_WhenTheScriptIsAttached()
+    {
+        var handle = await AttachTabsAsync(JSInterop.SetupModule("./_content/Trailblazor/tabs.js"));
+        handle.SetupVoid("move", _ => true).SetVoidResult();
+        var cut = Render<ReorderHost>();
+        var falls = cut.FindAll("[role=tab]")[1].Id;
+
+        await cut.Tb().Tabs().ChooseFromTabMenuAsync("Falls", "Move to the end");
+        await cut.Find("[role=menuitem][data-move=Home]").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal([falls, "End", "pointer"], handle.Invocations["move"][0].Arguments);
+        // A key's click has no detail.
+        Assert.Equal([falls, "Home", "keyboard"], handle.Invocations["move"][1].Arguments);
+    }
+
+    [Fact]
+    public async Task TabMenu_ShouldTurnOffTheMovesThatWouldLeaveTheTabInPlace_WhenTheTabIsFirstOrLast()
+    {
+        var cut = Render<ReorderHost>();
+        var tabs = cut.Tb().Tabs();
+
+        foreach (var (tab, item) in new[] { ("Trailhead", "Move tab back"), ("Trailhead", "Move to the start"),
+            ("Lake", "Move tab forward"), ("Lake", "Move to the end") })
+        {
+            var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                tabs.ChooseFromTabMenuAsync(tab, item));
+            Assert.Contains("is disabled", refusal.Message);
+        }
+
+        Assert.Empty(cut.Instance.Moves);
+    }
+
+    [Fact]
+    public void Render_ShouldGiveOnlyTheTabsThatMoveAMenu_WhenReorderableOrNot()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { })
+            .Add(tabs => tabs.Labels, new TabsLabels { TabMenu = "Move a stop" })
+            .Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
+
+        Assert.Equal("Move a stop", cut.Find(".tb-tabs > [role=menu]").GetAttribute("aria-label"));
+        // The disabled tab can't be moved, so the browser's own menu opens on it.
+        Assert.Equal([true, true, false],
+            cut.FindAll("[role=tab]").Select(tab => tab.GetAttribute("data-context-key") == tab.Id));
+        cut.Render(parameters => parameters.Add(tabs => tabs.Reorderable, false));
+        Assert.Empty(cut.FindAll("[role=menu], [data-context-key], .tb-context-menu"));
+    }
+
+    [Fact]
+    public async Task Render_ShouldLeaveTheTabsToTheAppsContextMenu_WhenTheyHaveContextKeysOfTheirOwn()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { })
+            .AddChildContent<TbTab>(tab => tab.Add(falls => falls.Text, "Falls").Add(falls => falls.HeaderAttributes,
+                new Dictionary<string, object> { ["data-context-key"] = "falls" }))
+            .AddChildContent<TbTab>(tab => tab.Add(lake => lake.Text, "Lake")));
+
+        Assert.Empty(cut.FindAll("[role=menu], .tb-context-menu"));
+        Assert.Equal(["falls", null],
+            cut.FindAll("[role=tab]").Select(tab => tab.GetAttribute("data-context-key")));
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Tabs().ChooseFromTabMenuAsync("Falls", "Move to the end"));
+        Assert.Contains("ContextMenu()", refusal.Message);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldNameTheTabMenusItems_WhenGiven()
+    {
+        var moves = new List<TabMove>();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove move) => moves.Add(move))
+            .Add(tabs => tabs.Labels, new TabsLabels
+            {
+                MoveBack = "Earlier", MoveForward = "Later", MoveToStart = "First", MoveToEnd = "Last",
+            })
+            .Add(tabs => tabs.ChildContent, WithIntroAfterOverview));
+
+        foreach (var item in new[] { "Earlier", "Later", "First", "Last" })
+        {
+            await cut.Tb().Tabs().ChooseFromTabMenuAsync("Intro", item);
+        }
+
+        Assert.Equal([0, 2, 0, 3], moves.Select(move => move.To));
     }
 
     // The tabs script reports the order the tabs render in, as it does once the app has moved one.

@@ -36,25 +36,25 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
 
     // A drag near an edge of what scrolls keeps it scrolling, and rows passing the pointer count as moves. Only items
     // laid out side by side scroll sideways: a grid row's handle can sit in a box's start edge without the user asking.
-    // A row of tabs turns off scrolling up and down, since it can sit near the window's top or bottom.
+    // A row of tabs turns off scrolling up and down, since it can sit near the window's top or bottom. An item that a
+    // finger picked up near an edge waits for the finger to move, since resting on may open its context menu instead.
     const scrollNearEdge = now => {
         const { scroller, sideways, pointer } = drag;
         const [box, across] = [boxOf(scroller), boxOf(sideways)];
         const before = [scroller.scrollTop, sideways.scrollLeft];
         const step = scrollSpeed * Math.min(Math.max(now - drag.scrolledAt, 0), longestStep);
         // Instant, since a page's smooth scrolling wouldn't have moved by the check below.
-        if (scrollsDown()) {
+        if (drag.moved && scrollsDown()) {
             scroller.scrollBy({ top: towardEdge(pointer.clientY, box.top, box.bottom) * step, behavior: 'instant' });
         }
 
-        if (scrollsSideways()) {
+        if (drag.moved && scrollsSideways()) {
             const direction = towardEdge(pointer.clientX, across.left, across.right);
             sideways.scrollBy({ left: direction * step, behavior: 'instant' });
         }
 
         drag.scrolledAt = now;
         if (scroller.scrollTop !== before[0] || sideways.scrollLeft !== before[1]) {
-            drag.moved = true;
             onMove(pointer);
         }
 
@@ -137,7 +137,7 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
     const onPointerUp = event => {
         if (drag && event.pointerId === drag.pointerId) {
             // A finger that held still and then lifted has only tapped slowly: nothing drops, and its click goes on
-            // to the item. A drag has moved once the pointer has, or once the list has scrolled under it.
+            // to the item.
             const moved = Boolean(drag.moved);
             end();
             justDragged = moved;

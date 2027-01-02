@@ -1,4 +1,6 @@
 #nullable enable
+*REMOVED*Trailblazor.TbContextMenu.DisposeAsync() -> System.Threading.Tasks.ValueTask
+*REMOVED*override Trailblazor.TbContextMenu.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
 Trailblazor.ChatLabels.Files.init -> void
 Trailblazor.IToastService.StayOpen.get -> bool
@@ -9,6 +11,16 @@ Trailblazor.LightboxLabels.Loading.get -> string?
 Trailblazor.LightboxLabels.Loading.init -> void
 Trailblazor.PaginationLabels.ChangeOpensPage.get -> string?
 Trailblazor.PaginationLabels.ChangeOpensPage.init -> void
+Trailblazor.TabsLabels.MoveBack.get -> string?
+Trailblazor.TabsLabels.MoveBack.init -> void
+Trailblazor.TabsLabels.MoveForward.get -> string?
+Trailblazor.TabsLabels.MoveForward.init -> void
+Trailblazor.TabsLabels.MoveToEnd.get -> string?
+Trailblazor.TabsLabels.MoveToEnd.init -> void
+Trailblazor.TabsLabels.MoveToStart.get -> string?
+Trailblazor.TabsLabels.MoveToStart.init -> void
+Trailblazor.TabsLabels.TabMenu.get -> string?
+Trailblazor.TabsLabels.TabMenu.init -> void
 Trailblazor.TbChat.Accept.get -> string?
 Trailblazor.TbChat.Accept.set -> void
 Trailblazor.TbChat.MaxFileSize.get -> long
@@ -52,3 +64,4 @@ const Trailblazor.TbStrings.PdfViewerResetLayers = "PdfViewer.ResetLayers" -> st
 const Trailblazor.TbStrings.PdfViewerResults = "PdfViewer.Results" -> string!
 const Trailblazor.TbStrings.PdfViewerTwoPages = "PdfViewer.TwoPages" -> string!
 const Trailblazor.TbStrings.PdfViewerTwoPagesWithCover = "PdfViewer.TwoPagesWithCover" -> string!
+override Trailblazor.TbContextMenu.OnAfterRender(bool firstRender) -> void

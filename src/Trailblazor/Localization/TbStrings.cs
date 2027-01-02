@@ -1587,14 +1587,16 @@ public static class TbStrings
     /// <summary>"Options for {0}": names a dock group's menu button; {0} is the title of its showing panel.</summary>
     public const string DockMenu = "Dock.Menu";
 
-    /// <summary>"Tab options": names the menu that opens on a dock's tab with a right-click, a long press, Shift+F10
-    /// or the context menu key.</summary>
+    /// <summary>"Tab options": names the menu that opens on a dock's tab or a reorderable tab with a right-click, a long
+    /// press, Shift+F10 or the context menu key.</summary>
     public const string DockTabMenu = "Dock.TabMenu";
 
-    /// <summary>"Move tab back": a dock menu item that moves the tab one place toward the start of its row.</summary>
+    /// <summary>"Move tab back": a menu item that moves a dock's tab or a reorderable tab one place toward the start.
+    /// </summary>
     public const string DockMoveTabBack = "Dock.MoveTabBack";
 
-    /// <summary>"Move tab forward": a dock menu item that moves the tab one place toward the end of its row.</summary>
+    /// <summary>"Move tab forward": a menu item that moves a dock's tab or a reorderable tab one place toward the end.
+    /// </summary>
     public const string DockMoveTabForward = "Dock.MoveTabForward";
 
     /// <summary>"Move to group": a dock submenu that lists the other groups.</summary>
@@ -3303,10 +3305,10 @@ public static class TbStrings
     /// list's button that moves the marked items down.</summary>
     public const string SortableMoveDown = "Sortable.MoveDown";
 
-    /// <summary>"Move to the start": a move handle's menu item that moves its item first.</summary>
+    /// <summary>"Move to the start": a menu item of a move handle or a reorderable tab that moves it first.</summary>
     public const string SortableMoveToStart = "Sortable.MoveToStart";
 
-    /// <summary>"Move to the end": a move handle's menu item that moves its item last.</summary>
+    /// <summary>"Move to the end": a menu item of a move handle or a reorderable tab that moves it last.</summary>
     public const string SortableMoveToEnd = "Sortable.MoveToEnd";
 
     /// <summary>"{0} moved to position {1} of {2}.": said after an item of a sortable list, a grid row or a transfer

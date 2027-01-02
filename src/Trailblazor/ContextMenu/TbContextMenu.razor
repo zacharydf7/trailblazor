@@ -1,10 +1,7 @@
 @namespace Trailblazor
-@using Microsoft.JSInterop
 @using Trailblazor.Internal.Events
 @using Trailblazor.Primitives
 @inherits TbComponentBase
-@implements IAsyncDisposable
-@inject JsModuleLoader Modules
 
 @* data-static: a static page never runs the script, so the browser's own menu opens and tests know not to wait for it.
    stopPropagation keeps an outer context menu's handler from hearing this one's openings too. *@
@@ -14,32 +11,14 @@
      data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      @ontbcontextmenuopen="OnOpening" @ontbcontextmenuopen:stopPropagation>
     @ChildContent
-    @* data-open is set in the render that draws the items as the menu opens, and data-key and data-request name the key
-       and request those items were drawn for. *@
-    <div @ref="_menu" id="@MenuId" popover="manual" role="menu" aria-label="@AriaLabel" data-part="menu"
-         data-key="@(_context.Key ?? "")" data-request="@_request" data-open="@(_open ? "" : null)"
-         data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
-         data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
-         class="@ClassNames.Join("tb-menu__list", ClassNames.Modifier("tb-menu__list", ItemSize), Classes?.Menu)">
-        <CascadingValue Value="Commits" IsFixed>
-            <CascadingValue Value="Classes">@Items?.Invoke(_context)</CascadingValue>
-        </CascadingValue>
-    </div>
+    @ContextMenuList.For(list => _list = list, () => _target, Items, AriaLabel, itemSize: ItemSize, classes: Classes,
+        openChanged: EventCallback.Factory.Create<bool>(this, OnOpenChangedAsync))
 </div>
 
 @code {
     private ElementReference _target;
-    private ElementReference _menu;
-    private MenuCommits? _commits;
-    private IJSObjectReference? _handle;
-    private DotNetObjectReference<MenuEvents>? _events;
+    private ContextMenuList _list = default!;
     private ControlTelemetry? _telemetry;
-    private ContextMenuContext _context = new();
-    private int _request;
-    private bool _open;
-    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
-    private int _openCommits;
-    private bool _disposed;
 
     /// <summary>The area the menu opens on. Put <c>data-context-key</c> on the elements inside it that each need
     /// their own items, such as a list's rows, and <see cref="Items"/> is drawn for the key of the one the menu opens
@@ -92,88 +71,20 @@
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
 
-    private string MenuId => field ??= $"tb-context-menu-{ElementIds.For(Services).Next()}-list";
-
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private MenuCommits Commits => _commits ??= new(() => _ = InvokeAsync(StateHasChanged));
-
     /// <inheritdoc />
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        Telemetry.Rendered(TelemetryName);
-        if (!firstRender)
-        {
-            return;
-        }
+    protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-        try
-        {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/menu.js");
-            if (_disposed)
-            {
-                return;
-            }
+    private void OnOpening(ContextMenuOpenEventArgs args) => _list.Open(args);
 
-            _events = DotNetObjectReference.Create(new MenuEvents(DispatchExceptionAsync, OnToggleAsync, MenuId));
-            var handle = await module.InvokeAsync<IJSObjectReference?>("createContextMenu", _target, _menu, _events);
-            if (handle is not null && _disposed)
-            {
-                await handle.DisposeHandleAsync();
-                return;
-            }
-
-            _handle = handle;
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the menu went with it.
-        }
-    }
-
-    // The script asks for the items of another key before it shows the menu, and shows it once they're drawn.
-    private void OnOpening(ContextMenuOpenEventArgs args)
-    {
-        _context = new() { Key = args.Key is { Length: > 0 } key ? key : null };
-        _request = args.Request;
-    }
-
-    // The menu is drawn again each time it opens, so items that depend on state changed since the page last rendered
-    // are up to date.
-    private async Task OnToggleAsync(bool open)
+    private Task OnOpenChangedAsync(bool open)
     {
         if (open)
         {
             Telemetry.Used(TelemetryName);
         }
 
-        var changed = open != _open;
-        _open = open;
-        StateHasChanged();
-        // Counted in finally, after the app's callback, since that render shows the menu open before it runs.
-        try
-        {
-            if (changed)
-            {
-                await OpenChanged.InvokeAsync(open);
-            }
-        }
-        finally
-        {
-            _openCommits++;
-            StateHasChanged();
-        }
-    }
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        _disposed = true;
-        if (_handle is not null)
-        {
-            await _handle.DisposeHandleAsync();
-        }
-
-        _events?.Dispose();
+        return OpenChanged.InvokeAsync(open);
     }
 }

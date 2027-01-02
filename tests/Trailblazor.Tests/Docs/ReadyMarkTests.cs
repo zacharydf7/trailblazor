@@ -5,16 +5,18 @@ namespace Trailblazor.Tests.Docs;
 
 public partial class ReadyMarkTests
 {
-    // Classes no docs page lists in its API: ToastHost, CommandPaletteKeys, RibbonPanel and ActionColumnRuler are
-    // checked through the toast, command palette, ribbon and data grid pages; DialogFrame needs no mark, since its
-    // script is what opens the dialog, so a test waits for the dialog itself; BrowserService and JsModuleLoader are services; ThemeWatch only reports
-    // the device's theme, InteractionWatch only times clicks, and TbDialogActions only keeps a focused field clear of
-    // its buttons; the headless behaviors (AnchoredPosition,
-    // DismissableLayer and FocusScope) are created by the components that use them, whose marks cover them.
+    // Classes no docs page lists in its API: ToastHost, CommandPaletteKeys, RibbonPanel, ActionColumnRuler and
+    // ContextMenuList are checked through the toast, command palette, ribbon, data grid and context menu pages;
+    // DialogFrame needs no mark, since its script is what opens the dialog, so a test waits for the dialog itself;
+    // BrowserService and JsModuleLoader are services; ThemeWatch only reports the device's theme, InteractionWatch only
+    // times clicks, and TbDialogActions only keeps a focused field clear of its buttons; the headless behaviors
+    // (AnchoredPosition, DismissableLayer and FocusScope) are created by the components that use them, whose marks
+    // cover them.
     private static readonly Dictionary<string, string?> Hosts = new()
     {
         ["ToastHost"] = "toast", ["CommandPaletteKeys"] = "command-palette", ["DialogFrame"] = null,
         ["BrowserService"] = null, ["RibbonPanel"] = "ribbon", ["ActionColumnRuler"] = "data-grid",
+        ["ContextMenuList"] = "context-menu",
         ["ThemeWatch"] = null, ["InteractionWatch"] = null, ["TbDialogActions"] = null,
         ["AnchoredPosition"] = null, ["DismissableLayer"] = null, ["FocusScope"] = null, ["JsModuleLoader"] = null,
     };

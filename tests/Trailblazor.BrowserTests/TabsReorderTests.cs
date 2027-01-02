@@ -358,6 +358,138 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Falls, Lake, Lookout, Trailhead");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabMenu_ShouldMoveItsTabAndGiveItFocusBack_WhenAnItemIsChosenWithTheKeys(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var falls = Tab(page, "Day plan", "Falls");
+        await MenuIsReadyAsync(page, "Day plan");
+        await falls.FocusAsync();
+
+        await page.Keyboard.PressAsync("Shift+F10");
+        await Expect(Item(page, "Move tab back")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
+        await Expect(falls).ToBeFocusedAsync();
+        await Expect(Announced(page)).ToHaveTextAsync("Falls moved to position 3 of 4.");
+        await Expect(falls).ToHaveAttributeAsync("aria-selected", "true");
+        // The moved tab's menu offers the moves it can make from its new place.
+        await Expect(List(page, "Day plan")).Not.ToHaveAttributeAsync("data-moving", "");
+        await page.Keyboard.PressAsync("Shift+F10");
+        await Item(page, "Move to the end").ClickAsync();
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Lookout, Lake, Falls");
+        await Expect(List(page, "Day plan")).Not.ToHaveAttributeAsync("data-moving", "");
+        await page.Keyboard.PressAsync("Shift+F10");
+        await Expect(Item(page, "Move to the end")).ToBeDisabledAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabMenu_ShouldBringTheMovedTabIntoView_WhenAClickMovesItPastTheEndOfARowThatOverflows(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var leg = Tab(page, "Long trip", "Leg 3");
+        // Safari on a Mac doesn't focus a tab that's pressed, so nothing brings the moved tab along.
+        await page.EvaluateAsync("() => addEventListener('mousedown', event => event.preventDefault(), true)");
+
+        await page.Tb().Tabs("Long trip").ChooseFromTabMenuAsync("Leg 3", "Move to the end");
+
+        await Expect(Tabs(page, "Long trip").Last).ToHaveTextAsync("Leg 3");
+        await Expect(leg).ToBeInViewportAsync(new() { Ratio = 0.99f });
+        var (row, moved) = ((await List(page, "Long trip").BoundingBoxAsync())!, (await leg.BoundingBoxAsync())!);
+        Assert.True(moved.X + moved.Width <= row.X + row.Width + 1, "The moved tab is past the row's end.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabMenu_ShouldLeaveThePanelsToTheAppsContextMenu_WhenTheTabsAreInOne(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().ContextMenu("Shelters").On(page.GetByText("Beds in Hut")).ChooseAsync("Book Hut");
+        Assert.Equal(["Move tab back", "Move tab forward", "Move to the start", "Move to the end"],
+            await page.Tb().ContextMenu().On(Tab(page, "Shelter plan", "Barn")).ItemsAsync());
+        await Tab(page, "Shelter plan", "Barn").ClickAsync(new() { Button = MouseButton.Right });
+        await Expect(Item(page, "Move tab back")).ToBeVisibleAsync();
+        // A right-click on the tab's menu opens neither the app's menu nor the browser's.
+        await page.EvaluateAsync("""
+            () => {
+                addEventListener('contextmenu', event => window.kept = event.defaultPrevented);
+                addEventListener('tb-context-menu-open', () => window.asked = true);
+            }
+            """);
+        await Item(page, "Move tab back").ClickAsync(new() { Button = MouseButton.Right });
+        Assert.True(await page.EvaluateAsync<bool>("() => window.kept && !window.asked"));
+        await Item(page, "Move tab back").ClickAsync();
+
+        await Expect(page.GetByTestId("shelters")).ToHaveTextAsync("Barn, Hut, Cave");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MenuHelper_ShouldReturnOnceTheDialogOpens_WhenOnReorderAsksWithADialog(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Tabs("Asked plan").ChooseFromTabMenuAsync("Breakfast", "Move tab forward");
+
+        await Expect(page.GetByTestId("meals")).ToHaveTextAsync("Breakfast, Lunch, Dinner");
+        await page.Tb().Dialog("Move this meal?").ChooseAsync("Move");
+        await Expect(page.GetByTestId("meals")).ToHaveTextAsync("Lunch, Breakfast, Dinner");
+    }
+
+    // Only Chromium can drive touch from Playwright.
+    [Fact]
+    public async Task LongPress_ShouldOpenTheTabsMenuAndMoveNothing_WhenTheFingerRestsThenSlidesAndLifts()
+    {
+        var page = await OpenAsync("chromium", "/tabs-reorder", new() { HasTouch = true });
+        await MenuIsReadyAsync(page, "Day plan");
+        var lake = (await Tab(page, "Day plan", "Lake").BoundingBoxAsync())!;
+        var first = (await Tab(page, "Day plan", "Trailhead").BoundingBoxAsync())!;
+        var touch = await page.Context.NewCDPSessionAsync(page);
+        await HoldTimersAsync(page);
+
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", lake.X + 20, lake.Y + lake.Height / 2);
+        await page.Clock.RunForAsync(2000);
+        await Expect(Item(page, "Move tab back")).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-dragging]")).ToHaveCountAsync(0);
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", first.X + 4, first.Y + first.Height / 2);
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
+        await page.Clock.RunForAsync(500);
+
+        await Expect(Item(page, "Move tab back")).ToBeVisibleAsync();
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Falls, Lookout, Lake");
+        await Expect(Tab(page, "Day plan", "Lake")).ToHaveAttributeAsync("aria-selected", "false");
+    }
+
+    // Only Chromium can drive touch from Playwright.
+    [Fact]
+    public async Task LongPress_ShouldOpenTheTabsMenuWithoutScrollingTheRow_WhenTheTabIsAtItsScrollingEnd()
+    {
+        var page = await OpenAsync("chromium", "/tabs-reorder", new() { HasTouch = true });
+        await MenuIsReadyAsync(page, "Long trip");
+        var row = (await List(page, "Long trip").BoundingBoxAsync())!;
+        var touch = await page.Context.NewCDPSessionAsync(page);
+        await HoldTimersAsync(page);
+
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", row.X + row.Width - 10, row.Y + row.Height / 2);
+        await page.Clock.RunForAsync(2000);
+        await Expect(Item(page, "Move tab back")).ToBeVisibleAsync();
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
+        await page.Clock.RunForAsync(500);
+
+        await Expect(Item(page, "Move tab back")).ToBeVisibleAsync();
+        Assert.Equal(0, await List(page, "Long trip").EvaluateAsync<int>("row => row.scrollLeft"));
+        await Expect(page.GetByTestId("legs"))
+            .ToHaveTextAsync(string.Join(", ", Enumerable.Range(1, 12).Select(leg => $"Leg {leg}")));
+    }
+
+    private static Task MenuIsReadyAsync(IPage page, string list) => Expect(List(page, list)
+        .Locator("xpath=../*[@role='menu']")).ToHaveAttributeAsync("data-ready", "");
+
+    private static ILocator Item(IPage page, string name) =>
+        page.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
+
     // Presses the tab, moves to the point, checks what shows, and lets go.
     private static async Task DragAsync(IPage page, ILocator tab, double x, double y, Func<Task> whileOver)
     {

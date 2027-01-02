@@ -622,6 +622,10 @@
                                     Alt+Shift and the keys, and returns once the tabs show the app's new order
                                 </li>
                                 <li>
+                                    <code>ChooseFromTabMenuAsync(tab, item)</code> opens a tab's menu of moves, as
+                                    a right-click does, and clicks the item with that name
+                                </li>
+                                <li>
                                     <code>ErrorOf(tab)</code> reads the error a tab shows: its <code>Error</code>, "Has
                                     errors" for an <code>Invalid</code> tab, or null
                                 </li>
@@ -5432,6 +5436,8 @@
             "`CloseAsync(tab)` clicks a tab's close mark and `AddAsync()` the add button, each waiting for the app's "
                 + "handler",
             "`MoveAsync(tab, index)` moves a tab to a place, counting from 0, with Alt+Shift and the keys, and "
+                + "returns once the tabs show the app's new order",
+            "`ChooseFromTabMenuAsync(tab, item)` right-clicks a tab and clicks an item in its menu of moves, and "
                 + "returns once the tabs show the app's new order",
             "`ErrorOfAsync(tab)` reads the error a tab shows: its `Error`, \"Has errors\" for an `Invalid` tab, or "
                 + "null"),

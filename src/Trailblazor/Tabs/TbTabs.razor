@@ -1,6 +1,7 @@
 @namespace Trailblazor
 @using System.Globalization
 @using Microsoft.JSInterop
+@using Trailblazor.Internal.Events
 @using Trailblazor.Primitives
 @inherits TbComponentBase
 @implements IAsyncDisposable
@@ -37,7 +38,10 @@
          aria-orientation="@(InColumn ? "vertical" : "horizontal")"
          data-activation="@(Activation == TabActivation.Automatic ? "automatic" : "manual")"
          data-focusable-panels="@PanelStops"
-         class="@ClassNames.Join("tb-tabs__list", Centered ? "tb-tabs__list--centered" : null, Classes?.List)">
+         class="@ClassNames.Join("tb-tabs__list", Centered ? "tb-tabs__list--centered" : null,
+                    HasTabMenu ? "tb-context-menu" : null, Classes?.List)"
+         data-keyed-only="@(HasTabMenu ? "" : null)" @ontbcontextmenuopen="@(args => _tabMenu?.Open(args))"
+         @ontbcontextmenuopen:stopPropagation>
         @foreach (var tab in _tabs)
         {
             var selected = tab == ActiveTab;
@@ -50,6 +54,7 @@
                     aria-disabled="@(tab.ShowsReason ? "true" : null)" data-part="tab"
                     aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", ShortcutsOf(tab))"
                     aria-describedby="@WithTheirs(tab, "aria-describedby", HintsOf(tab))"
+                    data-context-key="@(HasTabMenu && !tab.Disabled ? tab.TabId : OwnKeyOf(tab))"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                     data-clicks="@(RendererInfo.IsInteractive ? tab.Clicks : null)" data-tb-telemetry="@tab.TimedName"
                     class="@ClassNames.Join("tb-tabs__tab", tab.HasError ? "tb-tabs__tab--error" : null,
@@ -103,6 +108,12 @@
             @End
         </div>
     }
+    @* A tab list holds only tabs, so their menu is beside it. *@
+    @if (HasTabMenu)
+    {
+        @ContextMenuList.For(menu => _tabMenu = menu, () => _list, MoveItems,
+            Labels.TabMenu ?? Localizer[TbStrings.DockTabMenu], outside: true)
+    }
     @* Not fixed, so every tab re-renders with the list and its panel follows the selection. *@
     <CascadingValue Value="this">@ChildContent</CascadingValue>
 </div>
@@ -122,6 +133,7 @@
     // What a move the user asked for will read out, and the order that shows the app made it.
     private (List<TbTab> Order, string Said)? _pendingMove;
     private ElementReference _list;
+    private ContextMenuList? _tabMenu;
     private IJSObjectReference? _handle;
     // A CanChange answer is pending, so another change is ignored.
     private bool _asking;
@@ -184,11 +196,13 @@
     [Parameter]
     public Func<TabChange, Task<bool>>? CanChange { get; set; }
 
-    /// <summary>Lets the user put the tabs in another order, by dragging a tab along the list, or with Alt+Shift and the
-    /// arrow keys along the list, Home or End, on the focused tab. Each move raises <see cref="OnReorder"/>, which
-    /// must make it, and is read out once the app has made it. It needs an interactive page; a static page can't move
-    /// tabs. Needs an <see cref="OnReorder"/>; without one, the tabs throw an
-    /// <see cref="InvalidOperationException"/>.</summary>
+    /// <summary>Lets the user put the tabs in another order. They can drag a tab along the list, or press Alt+Shift with
+    /// an arrow key along the list, Home or End on the focused tab. A right-click, a long press, Shift+F10 or the context
+    /// menu key opens a menu of the same moves on a tab. Each move raises <see cref="OnReorder"/>, which must make it,
+    /// and is read out once the app has made it. Needs an <see cref="OnReorder"/>; without one, the tabs throw an
+    /// <see cref="InvalidOperationException"/>. It also needs an interactive page; a static page can't move tabs. To
+    /// open a context menu of your own on the tabs instead, give them a <c>data-context-key</c> in
+    /// <see cref="TbTab.HeaderAttributes"/>.</summary>
     [Parameter]
     public bool Reorderable { get; set; }
 
@@ -271,8 +285,8 @@
     public EventCallback OnAdd { get; set; }
 
     /// <summary>The words the tabs say to screen readers: the add button's name, the scroll buttons' names, the hints
-    /// that say how to close or move a tab, and what is read out after a move. Each one left null uses the app's
-    /// text.</summary>
+    /// that say how to close or move a tab, and what is read out after a move; and the text of the tab menu's items.
+    /// Each one left null uses the app's text.</summary>
     [Parameter]
     public TabsLabels Labels { get; set; } = new();
 
@@ -325,6 +339,11 @@
 
     // Moving needs the script, so a static page can't.
     private bool CanReorder => Reorderable && RendererInfo.IsInteractive;
+
+    // When the app gives any tab a context key, the tabs are in a context menu of the app's, and that one opens instead.
+    private bool HasTabMenu => CanReorder && !_tabs.Exists(tab => OwnKeyOf(tab) is not null);
+
+    private static object? OwnKeyOf(TbTab tab) => tab.HeaderAttributes?.GetValueOrDefault("data-context-key");
 
     private string? ShortcutsOf(TbTab tab) => ClassNames.Joined([tab.CanClose ? "Delete Backspace" : null,
         CanReorder && !tab.Disabled ? (InColumn ? ColumnMoveKeys : RowMoveKeys) : null], " ");
@@ -642,13 +661,46 @@
 
     private int IndexOfTab(string tabId) => _tabs.FindIndex(tab => tab.TabId == tabId);
 
-    private Task MoveByKeyAsync(string tabId, string key, string name) =>
+    private Task MoveByKeyAsync(string tabId, string key, string name, string input) =>
         IndexOfTab(tabId) is >= 0 and var from && ItemMover<TbTab>.TargetOf(key, from, _tabs.Count) is { } to
-            ? MoveAsync(from, to, "keyboard", name) : Task.CompletedTask;
+            ? MoveAsync(from, to, input, name) : Task.CompletedTask;
 
     private Task DropAsync(string tabId, string targetId, bool before, string name) =>
         ItemMover<TbTab>.DropIndex(IndexOfTab(tabId), IndexOfTab(targetId), before) is { } to
             ? MoveAsync(IndexOfTab(tabId), to, "pointer", name) : Task.CompletedTask;
+
+    // The tab's menu makes the moves its keys do, for people who can neither drag nor use the keys.
+    private RenderFragment MoveItems(ContextMenuContext context) => __builder =>
+    {
+        if (_tabs.Find(each => each.TabId == context.Key) is not { } tab)
+        {
+            return;
+        }
+
+        var (isFirst, isLast) = (tab == _tabs[0], tab == _tabs[^1]);
+        <TbMenuItem data-move="ArrowUp" Disabled="isFirst" OnClick="@(args => MoveFromMenuAsync(tab, "ArrowUp", args))">
+            @(Labels.MoveBack ?? Localizer[TbStrings.DockMoveTabBack])
+        </TbMenuItem>
+        <TbMenuItem data-move="ArrowDown" Disabled="isLast" OnClick="@(args => MoveFromMenuAsync(tab, "ArrowDown", args))">
+            @(Labels.MoveForward ?? Localizer[TbStrings.DockMoveTabForward])
+        </TbMenuItem>
+        <TbMenuItem data-move="Home" Disabled="isFirst" OnClick="@(args => MoveFromMenuAsync(tab, "Home", args))">
+            @(Labels.MoveToStart ?? Localizer[TbStrings.SortableMoveToStart])
+        </TbMenuItem>
+        <TbMenuItem data-move="End" Disabled="isLast" OnClick="@(args => MoveFromMenuAsync(tab, "End", args))">
+            @(Labels.MoveToEnd ?? Localizer[TbStrings.SortableMoveToEnd])
+        </TbMenuItem>
+    };
+
+    // The script makes one move at a time, and knows the tab's name as screen readers read it. In bUnit there is no
+    // script, and the tabs' driver reads data-move and makes the move.
+    private async Task MoveFromMenuAsync(TbTab tab, string key, MouseEventArgs args)
+    {
+        if (_handle is not null)
+        {
+            await _handle.InvokeVoidAsync("move", tab.TabId, key, ControlTelemetry.InputOf(args));
+        }
+    }
 
     // The app moves the tab; the headers follow once the browser reports the tabs' new order, as for any reorder.
     private async Task MoveAsync(int from, int to, string input, string name)

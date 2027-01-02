@@ -112,7 +112,10 @@ public sealed class TbContextMenuLocator
             throw new InvalidOperationException("This context menu is disabled.");
         }
 
-        await Ready.MarkedAsync(_target);
+        // A tab list can't hold its menu, which is beside it and has the mark.
+        var beside = await _target.GetAttributeAsync("role") == "tablist";
+        var menu = _target.Locator(beside ? "xpath=../*[@role='menu']" : ":scope > [role=menu]");
+        await Ready.MarkedAsync(beside ? menu : _target);
         // The element can render after the area turns ready, as rows the app loads do.
         try
         {
@@ -130,7 +133,6 @@ public sealed class TbContextMenuLocator
             throw new InvalidOperationException(KeyedOnly);
         }
 
-        var menu = _target.Locator(":scope > [role=menu]");
         // A data-open left from the last opening would pass the wait below before this opening's items are drawn.
         if (await Scope.IsOpenAsync(menu))
         {

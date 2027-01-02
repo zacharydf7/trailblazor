@@ -142,8 +142,10 @@ export function createContextMenu(target, menu, events) {
 
     const keyOf = (element, area = target) => {
         let keyed = element.closest('[data-context-key]');
-        // A key inside a context menu nested in the area is that menu's.
-        while (keyed && ![area, keyed].includes(keyed.closest('.tb-context-menu'))) {
+        // A key inside a context menu nested in the area is that menu's, and a tab list's keys are on the tabs, not in
+        // what the app shows inside one.
+        while (keyed && (![area, keyed].includes(keyed.closest('.tb-context-menu'))
+            || area.role === 'tablist' && keyed.parentElement !== area)) {
             keyed = keyed.parentElement.closest('[data-context-key]');
         }
 
@@ -196,16 +198,11 @@ export function createContextMenu(target, menu, events) {
 
         return area;
     };
-    // A context menu inside the target handles its own area. This menu sits inside the target too, so its events
-    // bubble here, and a right-click on it opens nothing else. A disabled one leaves every way in to the browser.
+    // A context menu inside the target handles its own area. Unless this menu is beside the target, its events bubble
+    // here, and a right-click on it opens nothing else. A disabled one leaves every way in to the browser.
     const ownArea = event => !target.hasAttribute('data-disabled')
         && areaOf(event.target) === target && !menu.contains(event.target);
     const onContextMenu = event => {
-        if (menu.contains(event.target)) {
-            event.preventDefault();
-            return;
-        }
-
         if (!ownArea(event)) {
             return;
         }
@@ -309,6 +306,8 @@ export function createContextMenu(target, menu, events) {
             }
         }
     };
+    // The browser's own menu doesn't open over this one.
+    const onMenuContextMenu = event => event.preventDefault();
     const onMenuEscape = event => {
         if (event.key === 'Escape' && !menu.querySelector('[role="menu"]:popover-open')) {
             event.preventDefault();
@@ -316,38 +315,50 @@ export function createContextMenu(target, menu, events) {
         }
     };
 
+    // The key and the finger that opened the menu can be let go over it, and it may sit outside the area.
+    const held = target.contains(menu) ? [target] : [target, menu];
+    for (const part of held) {
+        part.addEventListener('keyup', onKeyUp);
+        part.addEventListener('click', onHeldClick, true);
+    }
+
     target.addEventListener('contextmenu', onContextMenu);
     target.addEventListener('keydown', onKeyDown);
-    target.addEventListener('keyup', onKeyUp);
     target.addEventListener('pointerdown', onPointerDown);
     target.addEventListener('pointermove', onPointerMove);
     target.addEventListener('pointerup', onLift);
     target.addEventListener('pointercancel', onLift);
-    target.addEventListener('click', onHeldClick, true);
     target.addEventListener('tb-drag-pickup', onPickup);
     document.addEventListener('pointerdown', onOutsidePress, true);
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    menu.addEventListener('contextmenu', onMenuContextMenu);
     menu.addEventListener('keydown', onMenuEscape);
-    // Set once the page is interactive, so tests know a right-click opens the menu.
-    target.dataset.ready = '';
+    // Set once the page is interactive, so tests know a right-click opens the menu. An area that doesn't hold its menu
+    // already has a data-ready of its own, so the mark goes on the menu.
+    const marked = target.contains(menu) ? target : menu;
+    marked.dataset.ready = '';
 
     return keepHandle(target, {
         dispose() {
-            delete target.dataset.ready;
+            delete marked.dataset.ready;
             cancelPress();
             requestObserver.disconnect();
             lists.dispose();
+            for (const part of held) {
+                part.removeEventListener('keyup', onKeyUp);
+                part.removeEventListener('click', onHeldClick, true);
+            }
+
             target.removeEventListener('contextmenu', onContextMenu);
             target.removeEventListener('keydown', onKeyDown);
-            target.removeEventListener('keyup', onKeyUp);
             target.removeEventListener('pointerdown', onPointerDown);
             target.removeEventListener('pointermove', onPointerMove);
             target.removeEventListener('pointerup', onLift);
             target.removeEventListener('pointercancel', onLift);
-            target.removeEventListener('click', onHeldClick, true);
             target.removeEventListener('tb-drag-pickup', onPickup);
             document.removeEventListener('pointerdown', onOutsidePress, true);
             window.removeEventListener('scroll', onScroll, { capture: true });
+            menu.removeEventListener('contextmenu', onMenuContextMenu);
             menu.removeEventListener('keydown', onMenuEscape);
         },
     });

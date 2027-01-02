@@ -22036,19 +22036,21 @@ public static class ExampleCatalog
                     + "its place, "
                     + "such as one you select as you remove it.",
                     typeof(TabsClosableExample)),
-                new("reorder", "Moving tabs", "With `Reorderable`, people move a tab by dragging it along the list, or "
-                    + "with Alt+Shift and the arrow keys along the list, Home or End while it has focus. Each move "
-                    + "raises `OnReorder` with a `TabMove`, which names the tab's place before and after it and its "
-                    + "`Key`; move the tab in your list there, as `ApplyTo` does. Give each `TbTab` in the loop a "
-                    + "`@key`, so a moved tab keeps its panel.\n\n"
+                new("reorder", "Moving tabs", "With `Reorderable`, people move a tab by dragging it along the list, with "
+                    + "Alt+Shift and the arrow keys along the list, Home or End while it has focus, or from the menu "
+                    + "that a right-click or a long press opens on it. Each move raises `OnReorder` with a "
+                    + "`TabMove`, which names the tab's place before and after it and its `Key`; move the tab in "
+                    + "your list there, as `ApplyTo` does.\n\n"
+                    + "- Give each `TbTab` in the loop a `@key`, so a moved tab keeps its panel.\n"
                     + "- The selected tab stays selected.\n"
                     + "- The move is read out once made.\n"
                     + "- Moving a tab doesn't ask `CanChange`, since the selection doesn't change.\n"
                     + "- A finger holds still on a tab for a moment before it drags, so a swipe still scrolls the "
-                    + "row.\n"
+                    + "row; one that stays still opens the menu instead.\n"
                     + "- Dragging a tab near either end of a scrolling row scrolls the row, or a column that scrolls.\n"
-                    + "- The Move earlier and Move later buttons in each panel move the tab in the list themselves, "
-                    + "for people who can't drag or use the keys.",
+                    + "- To open your own [context menu](components/context-menu) on the tabs instead, give them a "
+                    + "`data-context-key` in `HeaderAttributes`. One tab with a key turns the built-in menu off for "
+                    + "all of them.",
                     typeof(TabsReorderExample)),
                 new("add", "Adding tabs", "`OnAdd` ends the row of tabs with an add button, named by `Labels.Add`, or "
                     + "\"Add tab\" in English. Add a tab there, and select it to show it. The button stays at the row's "
@@ -22100,6 +22102,10 @@ public static class ExampleCatalog
                 {
                     When = "With `Reorderable`",
                 },
+                new(["Shift+F10", "Context menu key"], "Opens the tab's menu of moves on its first item.")
+                {
+                    When = "On an enabled tab, with `Reorderable`",
+                },
                 new(["Escape"], "Cancels the drag and leaves the tab where it was.") { When = "While dragging a tab" },
             ],
             Labeling =
@@ -22107,6 +22113,8 @@ public static class ExampleCatalog
                 "Give the list an `AriaLabel`.",
                 "The unseen button that closes the selected tab is named for it, as in \"Close Ridge loop\". "
                     + "`Labels.CloseTab` replaces that, with `{0}` for the tab's name.",
+                "With `Reorderable`, the menu that opens on a tab is named \"Tab options\". `Labels.TabMenu` rewords "
+                    + "that, and `Labels.MoveBack`, `MoveForward`, `MoveToStart` and `MoveToEnd` reword its items.",
             ],
             Announcements =
             [
@@ -22146,6 +22154,9 @@ public static class ExampleCatalog
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
                     + "again.",
                 "A tab moved with its keys keeps focus in its new place, and is scrolled into view.",
+                "The menu on a tab with `Reorderable` makes each move with clicks or taps, so nobody has to drag (WCAG "
+                    + "2.5.7). A move that would leave the tab in place is `aria-disabled`, and the moved tab is "
+                    + "scrolled into view.",
                 "With reduced motion, the selected tab's line or pill moves at once instead of sliding.",
                 "With `Soft`, the selected tab has an edge with 3:1 contrast as well as its tint.",
             ],
@@ -22157,9 +22168,10 @@ public static class ExampleCatalog
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
                 "Word `Error` to say what needs fixing. A failed save can't move focus into a hidden panel, so "
                     + "select the first tab that needs fixing, or show a validation summary.",
-                "With `Reorderable`, also offer a way to move a tab without dragging or keys, such as Move left and "
-                    + "Move right buttons in the tab's panel, for people who can't drag or use the keys; moving the "
-                    + "tab in your list is all it takes.",
+                "Nothing on screen shows that a tab has a menu, so tell people about it, or offer the moves elsewhere "
+                    + "too.",
+                "If you replace the tabs' menu with your own, put the moves in it, for people who can't drag or use "
+                    + "the keys. Moving the tab in your list is all it takes.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -22188,7 +22200,7 @@ public static class ExampleCatalog
                 new("list", "The row of tabs. Its attributes:\n\n"
                     + "- `data-more-left` and `data-more-right` on the sides that fade.\n"
                     + "- `data-reorderable` with `Reorderable` once the page is interactive.\n"
-                    + "- `data-moving` from a move key or drop until it can take the next one, so a test that presses "
+                    + "- `data-moving` from a move key, a drop or a choice in a tab's menu until it can take the next one, so a test that presses "
                     + "the keys itself waits for that to go.\n\nWhere the browser supports anchor positioning and "
                     + "colors aren't forced, its `::after` is the selected tab's line in `Text` and `Outlined` tabs, "
                     + "and the copy of the pill's fill that slides to a newly selected tab in `Soft` and `Filled` "
@@ -22200,6 +22212,8 @@ public static class ExampleCatalog
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
                 new("close-selected", "The unseen button over the selected tab's close mark."),
+                new("menu", "With `Reorderable`, the menu of moves that opens on a tab. In the markup it sits beside the "
+                    + "tab list, and it gets `data-ready` once a right-click will open it."),
                 new("error-icon", "The warning mark of a tab with an `Error` or `Invalid`."),
                 new("tooltip", "The tooltip that shows a tab's message when its warning mark is hovered or the tab "
                     + "gets keyboard focus, or that shows a disabled tab's `DisabledReason`. It's hidden from screen "
@@ -22259,6 +22273,9 @@ public static class ExampleCatalog
                     + "make a step.",
                 "In a browser, `MoveAsync` waits until the tabs show the app's new order. In bUnit, it reports that "
                     + "order as the browser would, so the tabs follow too.",
+                "`ChooseFromTabMenuAsync(\"Summary\", \"Move to the start\")` in both `Tabs` helpers opens a tab's menu "
+                    + "as a right-click does and clicks that item. The tabs follow as they do after `MoveAsync`. It "
+                    + "throws for a disabled tab or item, and for tabs with a menu of your own.",
                 "A drag needs a real pointer, so test one in a browser: press with `page.Mouse`, move a few pixels "
                     + "to start the drag, then move in steps to the target.",
                 "In a browser, `CloseAsync` and `AddAsync` wait until the app's handler has run.",
@@ -22288,7 +22305,7 @@ public static class ExampleCatalog
                     + "header first renders and `trailblazor.control.used` each time the user selects it, or with "
                     + "`trailblazor.action` `close` when the user closes it, or `refuse` when the user chooses it "
                     + "and `CanChange` refuses, or `move` when the user moves it, with `trailblazor.input` `pointer` "
-                    + "for a drag or `keyboard` for its keys.",
+                    + "for a drag or a click in the tab's menu, or `keyboard` for its keys or a key in that menu.",
                 TimedClicks + " A click on a tab or its close mark is timed under `TbTab`, but a tab the arrow keys "
                     + "select, or one closed or moved with keys, isn't, since no click reaches it.",
             ],

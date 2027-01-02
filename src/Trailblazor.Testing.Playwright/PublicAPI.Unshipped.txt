@@ -5,5 +5,6 @@ Trailblazor.Testing.Playwright.TbCheckboxGroupLocator.DisabledReasonAsync(string
 Trailblazor.Testing.Playwright.TbFileUploadLocator.RejectedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbLightboxLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbRadioGroupLocator.DisabledReasonAsync(string! option) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbTabsLocator.ChooseFromTabMenuAsync(string! tab, string! item) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbToggleGroupLocator.DisabledReasonAsync(string! item) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTreeLocator.UncheckAsync(params string![]! path) -> System.Threading.Tasks.Task!

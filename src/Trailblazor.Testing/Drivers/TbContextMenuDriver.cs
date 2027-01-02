@@ -127,6 +127,8 @@ public sealed class TbContextMenuDriver
         return list;
     }
 
+    // A tab list can't hold its menu, which is beside it.
     internal static IElement Menu(IElement target) =>
-        target.Children.Single(child => child.GetAttribute("role") == "menu");
+        (target.GetAttribute("role") == "tablist" ? target.ParentElement! : target).Children
+            .Single(child => child.GetAttribute("role") == "menu");
 }

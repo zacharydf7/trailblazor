@@ -166,11 +166,11 @@ public static class ConformanceCatalog
                 + "for a [carousel](components/carousel) whose buttons show your own content."),
         NotApplicable("2.5.4", "Motion Actuation", "A", "No component reacts to the device being moved."),
         new("2.5.7", "Dragging Movements", "AA", Partially, [Tests],
-            "Drags have a button, a menu or a click that does the same, with these exceptions: reordering "
-                + "[tabs](components/tabs), unless your app adds buttons for it; widening the PDF viewer's side "
-                + "panel; choosing a range of slots in a [scheduler](components/scheduler) or of cells in a [data "
-                + "grid](components/data-grid); and, in a [tree view](components/tree-view) or tree grid that limits "
-                + "where rows can be dropped, some moves to another parent."),
+            "Drags have a button, a menu or a click that does the same, with these exceptions: widening the PDF "
+                + "viewer's side panel; choosing a range of slots in a [scheduler](components/scheduler) or of cells "
+                + "in a [data grid](components/data-grid); and, in a [tree view](components/tree-view) or tree grid "
+                + "that limits where rows can be dropped, some moves to another parent. If your own context menu "
+                + "replaces the one on [tabs](components/tabs), put the moves in it."),
         new("2.5.8", "Target Size (Minimum)", "AA", Supports, [Axe, Tests],
             "Controls are at least 24 by 24 pixels, or have that much room around them. As the criterion allows, a "
                 + "slider counts as one target, and a thin slice or a crowded point in a chart is only as big as its "

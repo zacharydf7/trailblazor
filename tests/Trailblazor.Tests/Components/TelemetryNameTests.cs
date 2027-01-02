@@ -559,7 +559,7 @@ public class TelemetryNameTests : BunitContext
         var order = (DotNetObjectReference<TabOrder>)JSInterop.Invocations["attachTabs"].Single().Arguments[1]!;
         var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
 
-        await cut.InvokeAsync(() => order.Value.OnMove(ids[1], "Home", "Billing"));
+        await cut.InvokeAsync(() => order.Value.OnMove(ids[1], "Home", "Billing", "keyboard"));
         await cut.InvokeAsync(() => order.Value.OnDrop(ids[1], ids[0], true, "Billing"));
 
         Assert.Equal([("billing-tab", "TbTab", "move"), ("billing-tab", "TbTab", "move")], Uses());

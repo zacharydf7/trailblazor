@@ -242,7 +242,7 @@ public sealed class InteractionDurationTests : BunitContext
         tabs.FindAll("[role=tab]")[1].Click();
         tabs.Find("[data-part=add]").Click();
         var overview = tabs.FindAll("[role=tab]")[0].Id!;
-        await tabs.InvokeAsync(() => order.Value.OnMove(overview, "ArrowDown", "Overview"));
+        await tabs.InvokeAsync(() => order.Value.OnMove(overview, "ArrowDown", "Overview", "keyboard"));
         await tabs.InvokeAsync(() => order.Value.OnClose(overview));
         var meanwhile = (Clicks(), tabs.Find("[role=tablist]").GetAttribute("data-commits"));
         await tabs.InvokeAsync(clicked.SetResult);

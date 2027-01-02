@@ -81,27 +81,17 @@ public sealed class TbTabsDriver
     /// <paramref name="index"/> is past the last tab.</summary>
     public async Task MoveAsync(string tab, int index)
     {
-        if (!_find().HasAttribute("data-reorderable"))
-        {
-            throw new InvalidOperationException("The tabs can't be moved: they aren't Reorderable, or the page isn't "
-                + "interactive.");
-        }
-
+        ThrowIfItCannotMove(tab);
         var count = Headers().Count;
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
-        if (IsDisabled(tab))
-        {
-            throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
-        }
-
         var order = _scripts.Tabs(Find(tab).Id!);
         var from = Headers().IndexOf(Find(tab));
         while (from != index)
         {
             var key = index == 0 ? "Home" : index == count - 1 ? "End" : index < from ? "ArrowUp" : "ArrowDown";
             var header = Find(tab);
-            await _scripts.InvokeAsync(() => order.OnMove(header.Id!, key, NameOf(header)));
+            await _scripts.InvokeAsync(() => order.OnMove(header.Id!, key, NameOf(header), "keyboard"));
             await _scripts.InvokeAsync(() => order.OnReorder(AnchorOrder()));
             var now = Headers().IndexOf(Find(tab));
             if (now == from || key is "Home" or "End")
@@ -110,6 +100,43 @@ public sealed class TbTabsDriver
             }
 
             from = now;
+        }
+    }
+
+    /// <summary>Opens the menu of moves of the tab with this text, as a right-click does, and clicks the item with this
+    /// name, such as "Move to the start". The tabs then take the order the app renders them in, as the browser reports
+    /// it. Throws when the tabs aren't <c>Reorderable</c>, the tab or the item is disabled, or the app gives any of them a
+    /// <c>data-context-key</c> for a context menu of its own, which <c>ContextMenu()</c> finds.</summary>
+    public async Task ChooseFromTabMenuAsync(string tab, string item)
+    {
+        ThrowIfItCannotMove(tab);
+        if (!_find().HasAttribute("data-keyed-only"))
+        {
+            throw new InvalidOperationException("The tabs have no menu of moves, because the app gives one of them a "
+                + "data-context-key for its own context menu. Use ContextMenu() to open that one.");
+        }
+
+        var header = Find(tab);
+        var order = _scripts.Tabs(header.Id!);
+        await new TbContextMenuDriver(_find, _scripts, header.Id!).ChooseAsync(item);
+        // The item asks the tabs' script to make its move.
+        var key = TbMenuDriver.Find(TbContextMenuDriver.Menu(_find()), item, TbMenuDriver.Choosable, "item")
+            .GetAttribute("data-move")!;
+        await _scripts.InvokeAsync(() => order.OnMove(header.Id!, key, NameOf(header), "pointer"));
+        await _scripts.InvokeAsync(() => order.OnReorder(AnchorOrder()));
+    }
+
+    private void ThrowIfItCannotMove(string tab)
+    {
+        if (!_find().HasAttribute("data-reorderable"))
+        {
+            throw new InvalidOperationException("The tabs can't be moved: they aren't Reorderable, or the page isn't "
+                + "interactive.");
+        }
+
+        if (IsDisabled(tab))
+        {
+            throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
         }
     }
 

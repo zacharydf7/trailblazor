@@ -93,7 +93,8 @@
     /// <summary>Extra attributes for the tab's header, such as a <c>data-*</c> one that a tour or a script finds it
     /// by. Where one of them names an attribute the tab sets itself, such as its role or its state, the tab's own
     /// wins. An <c>aria-describedby</c> or <c>aria-keyshortcuts</c> given here is kept, and a tab that can be
-    /// closed adds its close hint and its keys after it.</summary>
+    /// closed adds its close hint and its keys after it. A <c>data-context-key</c> is kept too, and opens a context menu
+    /// of yours on the tab instead of the menu of moves <see cref="TbTabs.Reorderable"/> adds.</summary>
     [Parameter]
     public IReadOnlyDictionary<string, object>? HeaderAttributes { get; set; }
 

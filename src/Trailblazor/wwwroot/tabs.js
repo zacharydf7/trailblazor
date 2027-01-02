@@ -13,7 +13,8 @@ const enabledTab = '[role="tab"]:not(:disabled, [aria-disabled="true"])';
 // enabled one, through `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order
 // in which tabs register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable
 // tab closes it, as on a chip. In a list with data-reorderable, a drag along the list or Alt+Shift with an arrow along
-// it, Home or End moves a tab as it does a tree's row: the move is reported to `order`, and the app makes it.
+// it, Home or End moves a tab as it does a tree's row: the move is reported to `order`, and the app makes it. The tabs'
+// menu asks for the same moves through the handle.
 export function attachTabs(list, order, followsSelection) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!list) {
@@ -42,12 +43,15 @@ export function attachTabs(list, order, followsSelection) {
             }
         });
     };
-    // Whether the moved tab just took its place, in view under the pointer or with the focus Blazor keeps on it.
+    // Whether the moved tab just took its place; if so, it's scrolled into view. A drop leaves it in view under the
+    // pointer, and a move key leaves it in view with focus, which Blazor keeps on it. A move from the menu can put it
+    // out of view, since Safari doesn't focus a pressed tab.
     const justMoved = () => {
         if (!moved?.tab.isConnected || [...list.children].indexOf(moved.tab) === moved.at) {
             return false;
         }
 
+        scrollIntoList(moved.tab);
         moved = null;
         return true;
     };
@@ -62,7 +66,7 @@ export function attachTabs(list, order, followsSelection) {
             const stays = isOff(tab) || at === 0 && ['ArrowUp', 'Home'].includes(key)
                 || at === last && ['ArrowDown', 'End'].includes(key);
             if (!stays) {
-                move(tab, 'OnMove', tab.id, key, nameOf(tab));
+                move(tab, 'OnMove', tab.id, key, nameOf(tab), 'keyboard');
             }
 
             return;
@@ -397,6 +401,12 @@ export function attachTabs(list, order, followsSelection) {
         },
         onCancel: endDrag,
     });
+    // A finger resting longer than a pickup opens the tabs' menu, which takes the press from the drag.
+    const onMenuOpening = event => {
+        if (event.newState === 'open' && event.target.parentElement === root && event.target.role === 'menu') {
+            pointerDrag.cancel();
+        }
+    };
 
     // A tab may have rendered between the first render and this call.
     reportOrder();
@@ -406,8 +416,18 @@ export function attachTabs(list, order, followsSelection) {
     list.addEventListener('focusin', onFocusIn);
     list.addEventListener('focusout', onFocusOut);
     root.addEventListener('focusout', onPanelFocusOut);
+    // A popover's toggle events don't bubble, so they are heard on their way down.
+    root.addEventListener('beforetoggle', onMenuOpening, { capture: true });
     list.dataset.ready = '';
     const handle = DotNet.createJSObjectReference(keepHandle(list, {
+        // Called for an item of a tab's menu, with the key that makes the same move. It doesn't wait for the app, which
+        // may take longer to answer than .NET waits for a script.
+        move(id, key, input) {
+            const tab = [...list.children].find(each => each.id === id);
+            if (tab) {
+                move(tab, 'OnMove', id, key, nameOf(tab), input);
+            }
+        },
         // Called when the app refuses a change, which leaves focus on the tab the user chose.
         focusSelected() {
             if (list.contains(list.ownerDocument.activeElement)) {
@@ -424,6 +444,7 @@ export function attachTabs(list, order, followsSelection) {
             list.removeEventListener('focusin', onFocusIn);
             list.removeEventListener('focusout', onFocusOut);
             root.removeEventListener('focusout', onPanelFocusOut);
+            root.removeEventListener('beforetoggle', onMenuOpening, { capture: true });
             list.removeEventListener('scroll', onScroll);
             edges.dispose();
             root.removeEventListener('click', onScrollerClick);

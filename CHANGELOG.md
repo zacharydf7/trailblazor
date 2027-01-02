@@ -16,6 +16,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 #### 2027-01-05
 
 - Firefox 128 to 133 → Firefox 134 or later: up to Firefox 132, the hover, pressed, subtle and text forms of the primary, secondary and status colors fall back to the text color, and 133 hasn't been checked
+- TbContextMenu.DisposeAsync() → Nothing to call: Blazor disposes the component. A subclass that overrides OnAfterRender now has to call base.OnAfterRender, which counts the menu as shown in telemetry; one that overrides OnAfterRenderAsync needs no change
 
 #### 2027-01-01
 
@@ -248,6 +249,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - A `Danger` or `Warning` toast no longer waits behind toasts of other tones. It waits only while `ToastSettings.MaxVisible` others of those two tones show, so a position can now show more than `MaxVisible` toasts in all. The same goes for a waiting toast that an update makes `Danger` or `Warning`. No toast leaves the screen to make room for another.
 - Switching to another browser tab or app no longer ends an edit in a `TbDataGrid`, or in a `TbInPlaceEditor` with `SaveOnBlur`. It used to save the edit, and to drop a new row with nothing typed in it. It still does while a `TbDockManager` panel has a browser window of its own.
 - When the user moves focus elsewhere while a `TbDataGrid` loads its rows again after saving a new row, focus stays there and the grid stays on its page. Both used to go to the new row. In a grid that edits in a form, focus stays there after any save.
+- In a `TbTabs` with `Reorderable`, a right-click or a long press on a tab, or Shift+F10, opens a menu that moves it back, forward, to the start or to the end, for people who can't drag or use the keys. It takes the place of the browser's menu there, and of a `TbContextMenu` of yours around the tabs, even for a `data-context-key` inside a tab's `TextContent`; to keep yours, give the tabs the key in `HeaderAttributes`. `Labels` rewords the menu, and `ChooseFromTabMenuAsync` in both testing kits chooses from it.
 
 #### 2027-01-04
 
