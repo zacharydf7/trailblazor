@@ -749,7 +749,7 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Tabs_ShouldMarkTheSelectedTabWithAFillAndNoLine_WhenTheVariantIsSoft(string browser)
+    public async Task Tabs_ShouldMarkTheSelectedTabWithAFillAndAnEdgeAllAround_WhenTheVariantIsSoft(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tabs");
         var layers = page.GetByRole(AriaRole.Tablist, new() { Name = "Map layers" });
@@ -757,22 +757,21 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
         var other = layers.GetByRole(AriaRole.Tab, new() { Name = "Satellite" });
 
         await Expect(selected).Not.ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
-        await Expect(selected).ToHaveCSSAsync("box-shadow", NoLine);
+        await Expect(selected).ToHaveCSSAsync("box-shadow", EdgeAllAround);
         await Expect(other).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Tabs_ShouldFillTheSelectedTabWithNoLine_WhenAVerticalListIsSoft(string browser)
+    public async Task Tabs_ShouldMarkTheSelectedTabWithAFillAndAnEdgeAllAround_WhenAVerticalListIsSoft(string browser)
     {
         var page = await OpenAsync(browser, "/tab-variants");
         var selected = page.GetByRole(AriaRole.Tab, new() { Name = "Packs" });
 
         await Expect(selected).Not.ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
-        await Expect(selected).ToHaveCSSAsync("box-shadow", NoLine);
+        await Expect(selected).ToHaveCSSAsync("box-shadow", EdgeAllAround);
     }
 
-    // A tab with no line has no shadow, or the see-through one it keeps for the line to fade in.
-    private static readonly Regex NoLine = new(@"^(none|rgba\(0, 0, 0, 0\).*)$");
+    private static readonly Regex EdgeAllAround = new("^okl.* 0px 0px 0px 1px inset$");
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldCheckEveryPanelsFieldsAndMarkTheTabsToFix_WhenRenderAllPanelsIsSet(string browser)
