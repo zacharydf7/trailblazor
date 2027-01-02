@@ -20,14 +20,26 @@ public class TrailblazorServiceCollectionExtensionsTests
             .Where(method => method.IsDefined(typeof(JSInvokableAttribute)))
             .SelectMany(method => method.GetParameters().Select(parameter => parameter.ParameterType).Append(
                 method.ReturnType.IsGenericType ? method.ReturnType.GetGenericArguments()[0] : method.ReturnType));
+        var heard = types.SelectMany(type => type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
+            .Select(field => field.FieldType).Where(type => type.IsGenericType
+                && type.GetGenericTypeDefinition() == typeof(DotNetObjectReference<>))
+            .Select(reference => reference.GetGenericArguments()[0]).Where(type => type.IsGenericType
+                && type.GetGenericTypeDefinition() == typeof(BrowserListener<>))
+            .Select(listener => listener.GetGenericArguments()[0]).Select(type => type.GetElementType() ?? type)
+            .ToList();
+        Assert.Contains(typeof(InteractionTime), heard);
+        // Calls to a script take any object, so these are found only by publishing an app.
+        Type[] given = [typeof(PopoverAnchor), typeof(SaveFileType)];
 
         var kept = typeof(TrailblazorServiceCollectionExtensions).GetMethod(nameof(
                 TrailblazorServiceCollectionExtensions.AddTrailblazor))!
             .GetCustomAttributes<DynamicDependencyAttribute>().Select(dependency => dependency.Type);
 
-        // The framework's own types and enums need nothing kept. A type parameter's closed type can't be seen here, so
-        // a type sent through BrowserListener<T>, such as Viewport, goes on AddTrailblazor's list by hand.
-        Assert.Empty(events.Concat(invokable).Distinct().Where(type => !type.IsGenericParameter && !type.IsEnum
+        // The framework's own types and enums need nothing kept. BrowserService creates its BrowserListener<T> in a
+        // generic method, so this test can't see what T is, and a type used there, such as Viewport, goes on
+        // AddTrailblazor's list by hand.
+        Assert.Empty(events.Concat(invokable).Concat(heard).Concat(given).Distinct().Where(type =>
+            !type.IsGenericParameter && !type.IsEnum
             && type.Namespace?.StartsWith("System", StringComparison.Ordinal) != true
             && type.Namespace?.StartsWith("Microsoft.", StringComparison.Ordinal) != true).Except(kept!));
     }

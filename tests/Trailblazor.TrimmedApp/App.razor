@@ -1,3 +1,5 @@
+@using System.Diagnostics.Metrics
+@implements IDisposable
 @inject IDialogService Dialogs
 
 @* A dialog opened only through IDialogService, whose parameters trimming could drop, and a field that converts its
@@ -7,6 +9,19 @@
 <output data-testid="name">@_name</output>
 <TbNumberField @bind-Value="_length" Label="Length in miles" />
 <output data-testid="length">@_length</output>
+
+@* An editor, whose options trimming could stop from reaching its script. *@
+<TbRichTextEditor @bind-Value="_notes" Label="Trail notes" />
+<output data-testid="notes">@_notes</output>
+
+@* A popover opened at a point, which trimming could stop from reaching its script too. *@
+<TbButton OnClick="() => _pointOpen = true">Show the trailhead</TbButton>
+<TbPopover @bind-Open="_pointOpen" AnchorPoint="Trailhead" Title="Trailhead">Park by the bridge.</TbPopover>
+
+@* A button with a TelemetryName, whose click times could reach .NET blank after trimming. *@
+<TbButton TelemetryName="count-hikers" OnClick="() => _hikers++">Count a hiker</TbButton>
+<output data-testid="hikers">@_hikers</output>
+<output data-testid="timed">@_timed</output>
 
 @* An icon from each icon package, so the trimmed build takes in those packages too. *@
 <TbIcon Icon="MaterialSymbols.Outlined.Hiking" Label="Hiking" />
@@ -23,9 +38,33 @@
 <TbPropertyGrid Model="_hike" Label="Hike" />
 
 @code {
+    private static readonly ViewportPoint Trailhead = new(40, 60);
+
     private readonly Hike _hike = new();
     private string _name = "Ridge loop";
     private decimal? _length = 4.5m;
+    private string? _notes;
+    private bool _pointOpen;
+    private int _hikers;
+    private string? _timed;
+    private readonly MeterListener _listener = new();
+
+    protected override void OnInitialized()
+    {
+        _listener.InstrumentPublished = (instrument, listener) =>
+        {
+            if (instrument.Name == "trailblazor.interaction.duration")
+            {
+                listener.EnableMeasurementEvents(instrument);
+            }
+        };
+        _listener.SetMeasurementEventCallback<double>((_, _, tags, _) =>
+        {
+            _timed = tags.ToArray().Single(tag => tag.Key == "trailblazor.telemetry_name").Value?.ToString();
+            StateHasChanged();
+        });
+        _listener.Start();
+    }
 
     private async Task RenameAsync()
     {
@@ -36,4 +75,6 @@
 
     private static Task<GridResult<Trail>> LoadTrailsAsync(GridRequest request, CancellationToken cancel) =>
         Task.FromResult(new GridResult<Trail>([new(1, "Ridge loop"), new(2, "Creek path")], 2));
+
+    public void Dispose() => _listener.Dispose();
 }

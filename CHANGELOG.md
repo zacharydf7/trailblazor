@@ -251,6 +251,9 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - When the user moves focus elsewhere while a `TbDataGrid` loads its rows again after saving a new row, focus stays there and the grid stays on its page. Both used to go to the new row. In a grid that edits in a form, focus stays there after any save.
 - In a `TbTabs` with `Reorderable`, a right-click or a long press on a tab, or Shift+F10, opens a menu that moves it back, forward, to the start or to the end, for people who can't drag or use the keys. It takes the place of the browser's menu there, and of a `TbContextMenu` of yours around the tabs, even for a `data-context-key` inside a tab's `TextContent`; to keep yours, give the tabs the key in `HeaderAttributes`. `Labels` rewords the menu, and `ChooseFromTabMenuAsync` in both testing kits chooses from it.
 - The focus ring now shows on a calendar's chosen day, a date range's first and last day, the selected tab of a filled `TbTabs` and the remove button of a filled or selected chip. There it takes the color of the part's text and sits inside the fill. The usual ring was often the same color as the fill, or too close to it to see.
+- `TbRichTextEditor` works in a published WebAssembly app. Publishing trims the app by default, which used to keep the editor's options from reaching its script, so nobody could type in the editor, though it worked in development.
+- In a published WebAssembly app, a `TbPopover` with an `Anchor` or `AnchorPoint` opens there, and `IBrowserService.SaveAsync` takes `Types`. Both used to throw.
+- In a published WebAssembly app with `TimeInteractions` on, a click on a control with a `TelemetryName` is now timed. It used to show an error soon after instead.
 
 #### 2027-01-04
 

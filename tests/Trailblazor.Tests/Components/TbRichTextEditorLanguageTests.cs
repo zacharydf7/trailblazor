@@ -36,7 +36,8 @@ public class TbRichTextEditorLanguageTests : BunitContext
             .Select(tool => tool.GetAttribute("data-direction") ?? tool.GetAttribute("data-part")));
         Assert.Equal("Tongue", cut.Find("[data-part=language-menu] button").GetAttribute("aria-label"));
         Assert.Contains("\"languages\":\"fr ar-SA\"",
-            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+                JsonSerializerOptions.Web));
         cut.Find("[data-part=language-menu] button").Click();
 
         cut.WaitForAssertion(() => Assert.Equal(["None", "French", "Arabic"],
@@ -53,7 +54,8 @@ public class TbRichTextEditorLanguageTests : BunitContext
 
         Assert.Empty(cut.FindAll("[data-part=language-menu]"));
         Assert.Contains("\"languages\":null",
-            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+                JsonSerializerOptions.Web));
 
         cut.Render(parameters => parameters.Add(editor => editor.AllowLanguage, true)
             .Add(editor => editor.Languages, []));
@@ -106,7 +108,7 @@ public class TbRichTextEditorLanguageTests : BunitContext
 
         Assert.Equal("<h2 lang=\"ar\">عنوان</h2><p lang=\"fr\">Bonjour</p><p>Body <span lang=\"de\">Text</span></p>"
             + "<ul><li lang=\"es\">Uno</li></ul>", attached[1]);
-        Assert.Contains("\"language\":true", JsonSerializer.Serialize(attached[2]));
+        Assert.Contains("\"language\":true", JsonSerializer.Serialize(attached[2], JsonSerializerOptions.Web));
         // Languages are only kept, so the toolbar gets no button for them.
         Assert.Equal(Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes"))
             .FindAll("[data-part=toolbar] button").Count, spoken.FindAll("[data-part=toolbar] button").Count);
@@ -121,7 +123,7 @@ public class TbRichTextEditorLanguageTests : BunitContext
         var attached = _module.Invocations["attachRichTextEditor"].Single().Arguments;
 
         Assert.Equal("<h2>عنوان</h2><p>Bonjour</p><p>Body Text</p><ul><li>Uno</li></ul>", attached[1]);
-        Assert.Contains("\"language\":false", JsonSerializer.Serialize(attached[2]));
+        Assert.Contains("\"language\":false", JsonSerializer.Serialize(attached[2], JsonSerializerOptions.Web));
     }
 
     [Fact]

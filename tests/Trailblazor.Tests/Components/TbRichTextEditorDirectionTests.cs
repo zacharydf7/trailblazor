@@ -25,7 +25,8 @@ public class TbRichTextEditorDirectionTests : BunitContext
     }
 
     private string Options =>
-        JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
 
     [Fact]
     public void AllowDirection_ShouldAddTwoDirectionButtonsAfterTheAlignmentButtons_WhenOn()
@@ -61,7 +62,7 @@ public class TbRichTextEditorDirectionTests : BunitContext
 
         Assert.Equal(["<h2 dir=\"rtl\">عنوان</h2><p dir=\"ltr\">Body</p>", "<h2>عنوان</h2><p>Body</p>"],
             attached.Select(arguments => arguments[1]));
-        Assert.Contains("\"direction\":false", JsonSerializer.Serialize(attached[1][2]));
+        Assert.Contains("\"direction\":false", JsonSerializer.Serialize(attached[1][2], JsonSerializerOptions.Web));
         Assert.Empty(plain.FindAll("button[data-direction]"));
         Assert.NotEmpty(directed.FindAll("button[data-direction]"));
     }

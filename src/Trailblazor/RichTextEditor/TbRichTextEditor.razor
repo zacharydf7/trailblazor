@@ -333,7 +333,7 @@
     private string? _parameterValue;
     // The value the editor last reported, until the app gives another, such as the one before.
     private string? _reported;
-    private object? _sentOptions;
+    private RichTextEditorOptions? _sentOptions;
     private bool _disposed;
     private bool _asking;
     private (string? Value, bool Missing)? _missing;
@@ -1000,40 +1000,37 @@
     private void OnCharactersLeft(CharactersLeftEventArgs args) =>
         Announcer.Polite(FieldCount.CharactersLeft(Localizer, args.Left, Labels.CharactersLeft));
 
-    // An anonymous object compares by value, so the script hears of options only when they change.
-    private object Options => new
+    private RichTextEditorOptions Options => new()
     {
-        formats = string.Join(' ', MarkToolsFor(Formats).Select(tool => tool.Format)
+        Formats = string.Join(' ', MarkToolsFor(Formats).Select(tool => tool.Format)
             .Concat(Formats.HasFlag(RichTextFormats.Color) ? ["color"] : [])),
-        marks = string.Join(' ', (Marks ?? []).Select(mark => mark.Name)),
-        // One mark or block of the app's own to a line: its name, then its keys.
-        shortcuts = string.Join('\n', (Marks ?? []).Select(mark => (mark.Name, mark.Shortcut))
+        Marks = string.Join(' ', (Marks ?? []).Select(mark => mark.Name)),
+        Shortcuts = string.Join('\n', (Marks ?? []).Select(mark => (mark.Name, mark.Shortcut))
             .Concat((CustomBlocks ?? []).Select(block => (block.Name, block.Shortcut)))
             .Where(own => own.Shortcut is not null)
             .Select(own => $"{own.Name} {own.Shortcut!.ReplaceLineEndings(" ")}")),
-        blocks = string.Join(' ', BlockTools.Select(tool => tool.Block).OfType<string>()
+        Blocks = string.Join(' ', BlockTools.Select(tool => tool.Block).OfType<string>()
             .Concat(Blocks.HasFlag(RichTextBlocks.Rules) ? ["rule"] : [])
             .Concat(Blocks.HasFlag(RichTextBlocks.Tables) ? ["table"] : [])
             .Concat(Blocks.HasFlag(RichTextBlocks.PageBreaks) ? ["pagebreak"] : [])),
-        links = Formats.HasFlag(RichTextFormats.Link) ? string.Join(' ', LinkSchemes) : null,
-        images = Blocks.HasFlag(RichTextBlocks.Images) ? string.Join(' ', ImageSchemes) : null,
-        mentions = KeepsMentions ? MentionTriggers : null,
-        align = AllowAlignment,
-        direction = AllowDirection,
-        language = AllowLanguage,
-        languages = AllowLanguage ? string.Join(' ', (Languages ?? []).Select(language => language.Tag)) : null,
-        pageBreak = PageBreakLabel,
-        print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
-        counts = TelemetryName is not null,
-        slash = SlashCommands,
-        markdown = MarkdownShortcuts,
-        uploads = ShowsImageButton && !Disabled,
-        transformsPaste = TransformPaste is not null,
-        readOnly = ReadOnly,
-        updateOnInput = UpdateOnInput,
-        updateDelay = UpdateDelay?.TotalMilliseconds,
-        // Only messages to a server have a size limit, and each part of a value is an event that renders the editor.
-        splitsValue = RendererInfo.Name != "WebAssembly",
+        Links = Formats.HasFlag(RichTextFormats.Link) ? string.Join(' ', LinkSchemes) : null,
+        Images = Blocks.HasFlag(RichTextBlocks.Images) ? string.Join(' ', ImageSchemes) : null,
+        Mentions = KeepsMentions ? MentionTriggers : null,
+        Align = AllowAlignment,
+        Direction = AllowDirection,
+        Language = AllowLanguage,
+        Languages = AllowLanguage ? string.Join(' ', (Languages ?? []).Select(language => language.Tag)) : null,
+        PageBreak = PageBreakLabel,
+        Print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
+        Counts = TelemetryName is not null,
+        Slash = SlashCommands,
+        Markdown = MarkdownShortcuts,
+        Uploads = ShowsImageButton && !Disabled,
+        TransformsPaste = TransformPaste is not null,
+        ReadOnly = ReadOnly,
+        UpdateOnInput = UpdateOnInput,
+        UpdateDelay = UpdateDelay?.TotalMilliseconds,
+        SplitsValue = RendererInfo.Name != "WebAssembly",
     };
 
     private protected override bool LabelTargetsInput => false;

@@ -24,7 +24,8 @@ public class TbRichTextEditorLayoutTests : BunitContext
     }
 
     private string Options =>
-        JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
 
     [Fact]
     public void AllowAlignment_ShouldAddFourAlignmentButtonsAfterTheBlockButtons_WhenOn()
@@ -94,7 +95,8 @@ public class TbRichTextEditorLayoutTests : BunitContext
 
         Assert.Equal(("Page break", "Control+Enter Meta+Enter", null), (button.GetAttribute("aria-label"),
             button.GetAttribute("aria-keyshortcuts"), button.GetAttribute("aria-pressed")));
-        Assert.Contains("\"blocks\":\"rule pagebreak\"", JsonSerializer.Serialize(attached[0][2]));
+        Assert.Contains("\"blocks\":\"rule pagebreak\"", JsonSerializer.Serialize(attached[0][2],
+            JsonSerializerOptions.Web));
         Assert.Equal("<p>a</p><hr data-tb-break=\"page\"><p>b</p>", attached[0][1]);
         // Page breaks are off by default, like tables, so the default editor drops one.
         Assert.Empty(without.FindAll("button[data-command=pagebreak]"));

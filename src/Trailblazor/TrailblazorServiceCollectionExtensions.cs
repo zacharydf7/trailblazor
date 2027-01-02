@@ -12,8 +12,10 @@ public static class TrailblazorServiceCollectionExtensions
     private const DynamicallyAccessedMemberTypes Kept =
         DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties;
 
-    // Blazor uses reflection to read custom event arguments and viewport changes from JSON and to write move checks
-    // back to the tree's and sortable list's scripts, so trimming must keep their constructors and properties.
+    // Blazor uses reflection to read custom event arguments, viewport changes and click times from JSON, and to write
+    // move checks, popover anchors and a save dialog's file types to it, so trimming must keep these types'
+    // constructors and properties. A record with a primary constructor can't even be written without its parameters'
+    // names, so one that a script is given goes here too.
     /// <summary>Registers Trailblazor's dialog, toast, announcer, browser, localizer, theme and telemetry services,
     /// and applies <paramref name="configure"/> to the app-wide <see cref="TrailblazorOptions"/>.</summary>
     [DynamicDependency(Kept, typeof(NumberChangeEventArgs))]
@@ -40,6 +42,9 @@ public static class TrailblazorServiceCollectionExtensions
     [DynamicDependency(Kept, typeof(ContextMenuOpenEventArgs))]
     [DynamicDependency(Kept, typeof(MoveCheck))]
     [DynamicDependency(Kept, typeof(Viewport))]
+    [DynamicDependency(Kept, typeof(InteractionTime))]
+    [DynamicDependency(Kept, typeof(PopoverAnchor))]
+    [DynamicDependency(Kept, typeof(SaveFileType))]
     public static IServiceCollection AddTrailblazor(this IServiceCollection services,
         Action<TrailblazorOptions>? configure = null)
     {

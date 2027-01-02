@@ -489,7 +489,7 @@ own the same way:
   heading on components that stay invisible, and the `BundleStyles` XML doc.
 
 The budgets at the top of the script sit about 5% above the sizes when they were last set, except `Trailblazor.wasm`'s,
-which sits about 1% above: 5% of its 1.5 MB would let a jump of about 75 KB through. A change that goes over a budget
+which sits about 1% above: 5% of its 2.2 MB would let a jump of about 110 KB through. A change that goes over a budget
 either gets smaller or raises the budget in the same commit, with the reason given in its review: new features earn
 their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, or 1%
 for `Trailblazor.wasm`, so the next small addition still fits and a big one still fails. Turning off the moves `CanMove`
@@ -509,7 +509,8 @@ the budget to 1,671,000. About a dozen features after it, such as pagination's p
 in the browser on .NET 11 (#1234), menus on the scheduler's empty slots (#1239), working on when a script can't load
 (#1240) and reading digits of any script (#1242) took it to 1,734,421 bytes, and the budget to 1,752,000. New texts in
 ten languages, most of them the PDF viewer's, the chat's limits on attached files and the lightbox's photos that fail to
-load took it to 1,754,389 bytes, and the budget to 1,772,000.
+load took it to 1,754,389 bytes, and the budget to 1,772,000. The test app now shows a rich text editor too, to check
+that it works in a trimmed app, which took the file from 1,761,045 to 2,184,473 bytes, and the budget to 2,206,000.
 
 ## Scrolling a large grid
 

@@ -302,7 +302,7 @@ public class TbRichTextEditorTests : BunitContext
             + "\"print\":null,\"counts\":false,\"slash\":false,\"markdown\":true,\"uploads\":false,"
             + "\"transformsPaste\":false,\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250,"
             + "\"splitsValue\":true}",
-            JsonSerializer.Serialize(arguments[2]));
+            JsonSerializer.Serialize(arguments[2], JsonSerializerOptions.Web));
     }
 
     [Fact]
@@ -311,7 +311,8 @@ public class TbRichTextEditorTests : BunitContext
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes"));
 
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
 
         Assert.Contains("\"splitsValue\":false", options);
     }
@@ -324,7 +325,8 @@ public class TbRichTextEditorTests : BunitContext
 
         var rule = cut.Find("button[data-command=rule]");
         var clear = cut.Find("button[data-command=clear]");
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
 
         Assert.Equal("Horizontal line", rule.GetAttribute("aria-label"));
         Assert.Equal(("Clear formatting", "Control+\\ Meta+\\"),
@@ -349,7 +351,8 @@ public class TbRichTextEditorTests : BunitContext
             .Add(editor => editor.Formats, RichTextFormats.Link).Add(editor => editor.LinkSchemes, ["https"]));
 
         var link = cut.Find("button[data-command=link]");
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
 
         Assert.Equal("Link", link.GetAttribute("aria-label"));
         Assert.Equal("dialog", link.GetAttribute("aria-haspopup"));
@@ -484,7 +487,8 @@ public class TbRichTextEditorTests : BunitContext
         await area.TriggerEventAsync("ontbrichtextpaste", new RichTextChangeEventArgs { Html = "b</b></p><p>c</p>" });
 
         Assert.Contains("\"transformsPaste\":true",
-            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+                JsonSerializerOptions.Web));
         Assert.Equal(["<p>AB</p><p>C</p>"], _handle.Invocations["insertPasted"].Single().Arguments);
     }
 
@@ -539,7 +543,8 @@ public class TbRichTextEditorTests : BunitContext
         // The server reads the mention back as the script wrote it, so it has nothing to correct.
         Assert.Equal(Html, value);
         Assert.Empty(_handle.Invocations["setValue"]);
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
         Assert.Contains("\"mentions\":\"@\"", options);
     }
 
@@ -554,7 +559,8 @@ public class TbRichTextEditorTests : BunitContext
 
         Assert.Equal("<p>Ask @Ada today</p>", value);
         Assert.Equal("<p>Ask @Ada today</p>", Assert.Single(_handle.Invocations["setValue"]).Arguments[0]);
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
         Assert.Contains("\"mentions\":null", options);
     }
 
@@ -569,7 +575,8 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Equal(("listbox", cut.Find("label").Id),
             (list.GetAttribute("role"), list.GetAttribute("aria-labelledby")));
         Assert.NotNull(Assert.Single(_handle.Invocations["setMentions"]).Arguments[0]);
-        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+            JsonSerializerOptions.Web);
         Assert.Contains("\"mentions\":\"@#\"", options);
     }
 
@@ -690,7 +697,7 @@ public class TbRichTextEditorTests : BunitContext
             (buttons[1].GetAttribute("aria-pressed"), buttons[1].GetAttribute("aria-keyshortcuts")));
         // The script learns the kinds and their keys with the editor's own, and the value keeps only these kinds.
         var attach = _module.Invocations["attachRichTextEditor"].Single();
-        var options = JsonSerializer.Serialize(attach.Arguments[2]);
+        var options = JsonSerializer.Serialize(attach.Arguments[2], JsonSerializerOptions.Web);
         Assert.Contains("\"blocks\":\"quote callout note rule\"", options);
         Assert.Contains("\"shortcuts\":\"callout Alt\\u002BShift\\u002BC\"", options);
         Assert.Equal("<p data-tb-block=\"callout\">Mind</p><p>x</p>", attach.Arguments[1]);
@@ -831,7 +838,8 @@ public class TbRichTextEditorTests : BunitContext
             .Add(editor => editor.Commands, [Signature]));
 
         Assert.Contains("\"slash\":true",
-            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2],
+                JsonSerializerOptions.Web));
         await cut.InvokeAsync(() => MentionEvents().OnQuery("/", "", 1, "paragraph"));
 
         Assert.Equal([("heading1", "Heading 1"), ("heading2", "Heading 2"), ("heading3", "Heading 3"),
@@ -1154,7 +1162,7 @@ public class TbRichTextEditorTests : BunitContext
         cut.Render(parameters => parameters.Add(editor => editor.ReadOnly, true));
 
         var options = Assert.Single(_handle.Invocations["setOptions"]).Arguments[0];
-        Assert.Equal(true, options!.GetType().GetProperty("readOnly")!.GetValue(options));
+        Assert.True(Assert.IsType<RichTextEditorOptions>(options).ReadOnly);
     }
 
     [Theory]
@@ -1541,7 +1549,7 @@ public class TbRichTextEditorTests : BunitContext
 
         var arguments = _module.Invocations["attachRichTextEditor"].Single().Arguments;
         Assert.Equal("<p>Pine</p><img src=\"https://example.com/pine.png\" alt=\"Pine\">", arguments[1]);
-        Assert.Contains("\"images\":\"https http\"", JsonSerializer.Serialize(arguments[2]));
+        Assert.Contains("\"images\":\"https http\"", JsonSerializer.Serialize(arguments[2], JsonSerializerOptions.Web));
     }
 
     [Fact]
@@ -1553,7 +1561,7 @@ public class TbRichTextEditorTests : BunitContext
 
         var arguments = _module.Invocations["attachRichTextEditor"].Single().Arguments;
         Assert.Equal("<p>Pine</p>", arguments[1]);
-        Assert.Contains("\"images\":\"https\"", JsonSerializer.Serialize(arguments[2]));
+        Assert.Contains("\"images\":\"https\"", JsonSerializer.Serialize(arguments[2], JsonSerializerOptions.Web));
     }
 
     [Fact]

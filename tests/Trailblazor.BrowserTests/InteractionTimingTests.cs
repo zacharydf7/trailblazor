@@ -456,7 +456,7 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
     // The script sends what it has when the page is hidden, as when the user switches tabs; a frame and a task first
     // let it time the last click. Wait for that click's counter first, as the kit's helpers do: "Saves" can change
     // a render earlier, and a click whose counter changes after the hide isn't timed.
-    private static Task FlushAsync(IPage page) => page.EvaluateAsync("""
+    internal static Task FlushAsync(IPage page) => page.EvaluateAsync("""
         () => new Promise(resolve => requestAnimationFrame(() => setTimeout(() => {
             Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
             document.dispatchEvent(new Event('visibilitychange'));

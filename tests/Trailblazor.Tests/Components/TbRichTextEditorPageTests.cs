@@ -23,7 +23,7 @@ public class TbRichTextEditorPageTests : BunitContext
     }
 
     private JsonElement OptionsOf(int editor) => JsonSerializer.SerializeToElement(
-        _module.Invocations["attachRichTextEditor"].ElementAt(editor).Arguments[2]);
+        _module.Invocations["attachRichTextEditor"].ElementAt(editor).Arguments[2], JsonSerializerOptions.Web);
 
     [Fact]
     public void ShowPrint_ShouldAddAPrintButtonThatCtrlPAlsoPresses_WhenOn()

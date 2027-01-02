@@ -33,6 +33,40 @@ public class TrimmedAppTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RichTextEditor_ShouldBindWhatIsTyped_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        await page.Tb().RichTextEditor("Trail notes").EnterAsync("Steep after the bridge");
+
+        await Expect(page.GetByTestId("notes")).ToContainTextAsync("Steep after the bridge");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldOpenAtItsPoint_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        await page.Tb().Button("Show the trailhead").ClickAsync();
+
+        var popover = page.GetByRole(AriaRole.Dialog, new() { Name = "Trailhead" });
+        await Expect(popover).ToBeVisibleAsync();
+        Assert.InRange((await popover.BoundingBoxAsync())!.Y, 60, 80);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InteractionTimes_ShouldReachTheApp_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        await page.Tb().Button("Count a hiker").ClickAsync();
+        await Expect(page.GetByTestId("hikers")).ToHaveTextAsync("1");
+        await InteractionTimingTests.FlushAsync(page);
+
+        await Expect(page.GetByTestId("timed")).ToHaveTextAsync("count-hikers");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Icon_ShouldDrawItsMaterialSymbol_WhenTheAppIsFullyTrimmed(string browser)
     {
         var page = await OpenTrimmedAppAsync(browser);

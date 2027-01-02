@@ -26,6 +26,23 @@ public partial class ScriptImportsTests
     public void Initializer_ShouldImportTheScript_WhenItMustNotArriveLate(string script) =>
         Assert.Contains(new Uri(Initializer, script), ImportsOf(Initializer));
 
+    // Trimming a published app breaks an anonymous object that a script is given, and no warning says so.
+    [Fact]
+    public void Components_ShouldGiveScriptsNoAnonymousObjects_WhenAnAppMayBeTrimmed()
+    {
+        var source = Path.Combine(Repository.Root, "src", "Trailblazor");
+        var makers = Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories)
+            .Where(file => Path.GetExtension(file) is ".cs" or ".razor")
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Contains("obj"))
+            .Where(file => AnonymousObject().IsMatch(File.ReadAllText(file)))
+            .Select(Path.GetFileName);
+
+        Assert.Empty(makers);
+    }
+
+    [GeneratedRegex(@"\bnew\s*\{")]
+    private static partial Regex AnonymousObject();
+
     // The loader tries a script again when it can't be loaded; a component that imported one itself would end the
     // circuit. The PDF viewer can't use the loader from its own package, so it has its own retry.
     [Fact]
