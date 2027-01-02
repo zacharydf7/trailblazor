@@ -55,6 +55,7 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 
 - [x] Each separator is one tab stop. `TbSplitterPane.razor`
 - [x] A separator's `aria-valuenow`, `aria-valuemin` and `aria-valuemax` count limits in pixels, turned into percent of the splitter as it is now, though `aria-valuemin` stays 0 for a pane that can collapse. A splitter that turns vertical counts them from its height. `SplitterTests.Splitter_ShouldMeasureItsHeight_WhenItTurnsVertical`, `TbSplitterTests.MinPixelsAndMaxPixels_ShouldLimitThePanes_WhenTheBrowserReportsTheirLength`
+- [x] The grip always shows on the line's middle, its icon in the muted text color, so people can see where to drag though the line is faint (WCAG 1.4.11). `trailblazor.css`, `TokensTests.TextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
 - [x] The grip stays out of the tab order, since the separator's keys do the same. `TbSplitterTests.Render_ShouldGiveEachSeparatorAGripMenuOutOfTheTabOrder_WhenGivenPanes`
 - [x] `Labels` replaces the separator's and grip's names, the grip menu's items and the name of a pane with no `Label`. `TbSplitterTests.Labels_ShouldWordTheSeparatorsAndTheirMenus_WhenGiven`
 - [x] Pressing a separator focuses it, and only keyboard focus highlights it. `SplitterDragTests.Separator_ShouldShowAHighlightOnlyForKeyboardFocus_WhenPressedThenGivenAKeyOrTabbedBackTo`

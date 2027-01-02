@@ -27,10 +27,11 @@ public class TbGaugeTests : BunitContext
         var label = cut.Find("[data-part=label]");
         Assert.Equal(("Trailhead parking", label.Id, null), (label.TextContent,
             meter.GetAttribute("aria-labelledby"), meter.GetAttribute("aria-label")));
-        // The track and the filled part are the same whole arc; the styles fill it up to the value.
+        // The track, its groove and the filled part are the same whole arc; the styles fill it up to the value.
         var arc = GaugeArc.Path(0, 1, 45);
         var indicator = cut.Find("[data-part=indicator]");
-        Assert.Equal((arc, arc, "100"), (cut.Find(".tb-gauge__track").GetAttribute("d"), indicator.GetAttribute("d"),
+        Assert.Equal((arc, arc, arc, "100"), (cut.Find(".tb-gauge__track").GetAttribute("d"),
+            cut.Find(".tb-gauge__groove").GetAttribute("d"), indicator.GetAttribute("d"),
             indicator.GetAttribute("pathLength")));
         Assert.Equal("72", cut.Find("[data-part=value]").TextContent);
         Assert.Empty(cut.FindAll("[data-part=range], [data-part=min], [data-part=max], .tb-gauge__band"));

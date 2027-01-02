@@ -675,12 +675,41 @@
         block-size: 1px;
     }
 
+    /* The line is faint, so a short bar in the middle of it shows where to drag. */
+    :is(.tb-dock__separator, .tb-dock__slide-separator)::after {
+        content: "";
+        position: absolute;
+        inset-block-start: calc(50% - 12px);
+        inset-inline-start: calc(50% - 2px);
+        inline-size: 4px;
+        block-size: 24px;
+        border-radius: var(--tb-radius-full);
+        background: var(--tb-border-strong);
+        transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
+    }
+
+    /* Like the grip, it sits above a line that runs along a row of tabs, clear of the showing tab's mark. */
+    :is(.tb-dock__separator--vertical, .tb-dock__slide-separator--top, .tb-dock__slide-separator--bottom)::after {
+        inset-block-start: 1px;
+        inset-inline-start: calc(50% - 12px);
+        inline-size: 24px;
+        block-size: 4px;
+    }
+
+    :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::after {
+        background: var(--tb-color-primary);
+    }
+
     :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::before {
         background: var(--tb-color-primary);
         box-shadow: 0 0 0 1px var(--tb-color-primary);
     }
 
     @media (hover: hover) {
+        :is(.tb-dock__separator, .tb-dock__slide-separator):hover::after {
+            background: var(--tb-color-primary);
+        }
+
         :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before {
             background: var(--tb-color-primary);
             box-shadow: 0 0 0 1px var(--tb-color-primary);
@@ -711,7 +740,8 @@
             forced-color-adjust: none;
         }
 
-        :is(.tb-dock__separator, .tb-dock__slide-separator)::before {
+        :is(.tb-dock__separator, .tb-dock__slide-separator)::before,
+        :is(.tb-dock__separator, .tb-dock__slide-separator)::after {
             background: CanvasText;
         }
 
@@ -721,7 +751,15 @@
             outline: 1px solid Highlight;
         }
 
+        :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::after {
+            background: Highlight;
+        }
+
         @media (hover: hover) {
+            :is(.tb-dock__separator, .tb-dock__slide-separator):hover::after {
+                background: Highlight;
+            }
+
             :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before {
                 background: Highlight;
                 outline: 1px solid Highlight;

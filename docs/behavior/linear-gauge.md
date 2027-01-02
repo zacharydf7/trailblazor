@@ -38,6 +38,7 @@ Nothing of its own, for the same reason.
 - [x] Right to left, the bar fills from the right, with `Min` under its right end and the target mirrored. `LinearGaugeTests.Target_ShouldBeMarkedAcrossTheBarAtItsValue_WhenThePageRunsEitherWay`
 - [x] Text is written as the current culture writes it, and the numbers in the markup with a period. `TbLinearGaugeTests.Render_ShouldWriteNumbersWithAPeriod_WhenTheCultureUsesACommaForDecimals`
 - [x] `--tb-linear-gauge-height` sets how high the bar is, 0.5rem by default. `LinearGaugeTests.Bar_ShouldTakeTheHeightSetForIt_WhenTheTokenIsGiven`
+- [x] The unfilled part of the bar has an edge with 3:1 contrast against the surface in every palette and theme (WCAG 1.4.11). `LinearGaugeTests.Bar_ShouldShowAnEdgeInTheStrongBorderColor_WhenPartOfItIsUnfilled`, `TokensTests.NonTextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
 - [x] In forced-colors mode the bar has an outline, the filled part takes the highlight color, and the bands and the target the text color. `LinearGaugeTests.Gauge_ShouldTakeSystemColors_WhenColorsAreForced`
 - [x] A change of value moves the filled part over a fifth of a second, or at once with reduced motion. `LinearGaugeTests.Gauge_ShouldMoveItsFilledPartAtOnce_WhenMotionIsReduced`
 

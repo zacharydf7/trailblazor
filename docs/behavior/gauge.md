@@ -38,7 +38,8 @@ Nothing of its own, for the same reason.
 - [x] Right to left, the dial still runs clockwise from the lower left. `GaugeTests.Ends_ShouldBeUnderTheArcsEndsWithTheLowestOnTheLeft_WhenThePageRunsEitherWay`
 - [x] It is 10rem wide by default, `Diameter` sets its width, and its text scales with it. `GaugeTests.Text_ShouldScaleWithTheGauge_WhenGivenADiameter`
 - [x] `--tb-gauge-diameter` sets the width of every gauge under an element, and a gauge is never wider than the room it has. `GaugeTests.Gauges_ShouldTakeTheDiameterSetAroundThemAndNoMoreThanTheRoom_WhenInsideCards`
-- [x] In forced-colors mode the filled part takes the highlight color and the bands the text color. `GaugeTests.Gauge_ShouldTakeSystemColors_WhenColorsAreForced`
+- [x] The unfilled part of the arc has an edge 1 pixel wide at any size, with 3:1 contrast against the surface in every palette and theme (WCAG 1.4.11). `GaugeTests.Track_ShouldShowAnEdgeInTheStrongBorderColor_WhenPartOfItIsUnfilled`, `TokensTests.NonTextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
+- [x] In forced-colors mode the filled part takes the highlight color, the edge of the unfilled part the system's gray, and the bands the text color. `GaugeTests.Gauge_ShouldTakeSystemColors_WhenColorsAreForced`
 - [x] A change of value moves the filled part over a fifth of a second, or at once with reduced motion. `GaugeTests.Gauge_ShouldMoveItsFilledPartAtOnce_WhenMotionIsReduced`
 
 ## Not applicable

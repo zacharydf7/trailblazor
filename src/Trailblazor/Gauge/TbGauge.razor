@@ -16,6 +16,7 @@
     <div data-part="dial" class="tb-gauge__dial">
         <svg viewBox="@GaugeArc.Box" aria-hidden="true" focusable="false">
             <path class="tb-gauge__track" d="@arc" />
+            <path class="tb-gauge__groove" d="@arc" />
             @for (var place = 0; place < bands.Count; place++)
             {
                 <path class="@ClassNames.Join("tb-gauge__band", bands[place].Range.Tone is { } tone

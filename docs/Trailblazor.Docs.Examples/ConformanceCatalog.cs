@@ -100,10 +100,10 @@ public static class ConformanceCatalog
                 + "schedulers, charts and PDF pages can scroll sideways in a box of their own, which the criterion "
                 + "allows."),
         new("1.4.11", "Non-text Contrast", "AA", Partially, [Tests],
-            "Field borders, focus rings, checkboxes, sliders, progress bars and chart colors reach 3:1 in every "
-                + "built-in palette. These don't: the tints listed under 1.4.1, the unfilled part of a "
-                + "[gauge](components/gauge), and the line between two panes of a [splitter](components/splitter) or "
-                + "a [dock manager](components/dock-manager)."),
+            "Field borders, focus rings, checkboxes, sliders, progress bars, gauges and chart colors reach 3:1 in "
+                + "every built-in palette. So do the grip on a [splitter](components/splitter)'s line and the short "
+                + "bar on a [dock manager](components/dock-manager)'s, though the rest of those lines is fainter. "
+                + "The tints listed under 1.4.1 don't reach it."),
         new("1.4.12", "Text Spacing", "AA", Partially, [Axe, Tests],
             "With the spacing the criterion asks for, no text in the examples is cut off, except an event's title in "
                 + "a [scheduler](components/scheduler), whose box is sized by the event's times. The agenda view "

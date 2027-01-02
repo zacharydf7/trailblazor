@@ -95,6 +95,28 @@ public class DockManagerResizeTests(BrowserFixture fixture) : DockManagerPage(fi
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Separator_ShouldShowABarInTheMiddleOfItsLine_WhenNothingPointsAtIt(string browser)
+    {
+        var page = await OpenDockAsync(browser);
+        var bar = (string name) => Separator(page, name).EvaluateAsync<string>("""
+            line => {
+                const bar = getComputedStyle(line, '::after');
+                const box = line.getBoundingClientRect();
+                const off = [box.width / 2 - parseFloat(bar.left) - parseFloat(bar.width) / 2,
+                    box.height / 2 - parseFloat(bar.top) - parseFloat(bar.height) / 2];
+                const [right, down] = off.map(pixels => Math.round(pixels * 10) / 10);
+                return `${bar.width} by ${bar.height}, ${right} before and ${down} above, ${bar.backgroundColor}`;
+            }
+            """);
+        // TokensTests checks that this color has 3:1 contrast with every surface.
+        var color = await SystemColorAsync(page, "var(--tb-border-strong)");
+
+        Assert.Equal($"4px by 24px, 0 before and 0 above, {color}", await bar("Resize Trails"));
+        // The line is a pixel high, so this bar ends where the line does, clear of the tabs below.
+        Assert.Equal($"24px by 4px, 0 before and 1.5 above, {color}", await bar("Resize Notes"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dock_ShouldMarkTheShowingTabAndAFocusedSeparatorInTheHighlight_WhenColorsAreForced(string browser)
     {
         var page = await OpenDockAsync(browser, options: new() { ForcedColors = ForcedColors.Active });
@@ -109,15 +131,17 @@ public class DockManagerResizeTests(BrowserFixture fixture) : DockManagerPage(fi
         Assert.Equal([highlight, "none", highlight, "none", highlight], tops);
 
         var separator = Separator(page, "Resize Trails");
-        var line = () => separator.EvaluateAsync<string>("line => getComputedStyle(line, '::before').backgroundColor");
-        Assert.Equal(await SystemColorAsync(page, "CanvasText"), await line());
+        var colors = () => separator.EvaluateAsync<string[]>(
+            "line => ['::before', '::after'].map(part => getComputedStyle(line, part).backgroundColor)");
+        var text = await SystemColorAsync(page, "CanvasText");
+        Assert.Equal([text, text], await colors());
         await separator.FocusAsync();
         // A key press puts the browser in keyboard mode, so :focus-visible matches after focus from a script.
         await page.Keyboard.PressAsync("ArrowRight");
-        // The line's color eases in, so it is read once the transition ends.
+        // The colors ease in, so they are read once the transitions end.
         await WaitForFadesAsync(page);
 
-        Assert.Equal(highlight, await line());
+        Assert.Equal([highlight, highlight], await colors());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -13510,13 +13510,22 @@
     }
 
     .tb-gauge__track,
+    .tb-gauge__groove,
     .tb-gauge__indicator {
         stroke-width: 8;
         stroke-linecap: round;
     }
 
+    /* A stroke can't have an outline, so a narrower arc, the groove, covers all but the track's edges. They stay 1px
+       wide at any size: 8cqi is the track's own width, 8 of its box's 100. */
     .tb-gauge__track {
+        stroke: var(--tb-border-strong);
+    }
+
+    .tb-gauge__groove {
         stroke: var(--tb-border-subtle);
+        stroke-width: calc(8cqi - 2px);
+        vector-effect: non-scaling-stroke;
     }
 
     /* The indicator is the whole arc, 100 long, dashed once up to the value. The gap after the dash is longer than the
@@ -13651,6 +13660,7 @@
         block-size: var(--tb-linear-gauge-height, 0.5rem);
         border-radius: var(--tb-radius-full);
         background: var(--tb-border-subtle);
+        box-shadow: inset 0 0 0 1px var(--tb-border-strong);
     }
 
     .tb-linear-gauge__indicator {
@@ -13717,6 +13727,10 @@
            which one the value is in. */
         .tb-gauge__track {
             stroke: GrayText;
+        }
+
+        .tb-gauge__groove {
+            stroke: Canvas;
         }
 
         .tb-gauge__indicator {

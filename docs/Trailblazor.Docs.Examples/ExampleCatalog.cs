@@ -2411,11 +2411,12 @@ public static class ExampleCatalog
                 "It can't be focused and handles no keys, since it has nothing to operate. Screen readers reach it "
                     + "as they read the page.",
                 "The value and the range's name are text in the text colors, never in the range's color. The "
-                    + "filled part and the bands have 3:1 contrast against the surface in both themes.",
+                    + "filled part, the bands and the edge of the unfilled part have 3:1 contrast against the "
+                    + "surface in both themes.",
                 "A change of value moves the filled part over a fifth of a second, or at once with reduced motion.",
                 "In forced-colors mode, such as Windows high contrast, the filled part takes the system's highlight "
-                    + "color, the rest of the arc the system's gray and the bands the text color. The range's name "
-                    + "still says which range the value is in.",
+                    + "color, the edge of the unfilled part the system's gray, and the bands the text color. The "
+                    + "range's name still says which range the value is in.",
             ],
             AppDuties =
             [
@@ -2573,7 +2574,8 @@ public static class ExampleCatalog
                 "It can't be focused and handles no keys, since it has nothing to operate. Screen readers reach it "
                     + "as they read the page.",
                 "The value and the range's name are text in the text colors, never in the range's color. The "
-                    + "filled part and the bands have 3:1 contrast against the surface in both themes.",
+                    + "filled part, the bands and the edge of the unfilled part have 3:1 contrast against the "
+                    + "surface in both themes.",
                 "The target's mark is in the text color with a ring in the surface's color, so it shows on the "
                     + "filled part and off it.",
                 "A change of value moves the filled part over a fifth of a second, or at once with reduced motion.",
@@ -8314,6 +8316,8 @@ public static class ExampleCatalog
                     + "the unseen button over the close mark always move focus the same way.",
                 "Each separator is a focusable `separator` that follows the window splitter pattern: its arrow "
                     + "keys move it, and a mouse or a finger drags it.",
+                "A short bar in the middle of each separator's line shows where to drag, with 3:1 contrast "
+                    + "against the surface in both themes.",
                 "A click or tap on a separator's grip opens its menu, which makes the part before the separator "
                     + "larger or smaller by 10%. The menu is the single-pointer alternative to dragging (WCAG "
                     + "2.5.7). The grip shows while the pointer is on the separator, and always where the main "

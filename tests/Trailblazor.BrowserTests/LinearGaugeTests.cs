@@ -26,6 +26,16 @@ public class LinearGaugeTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Bar_ShouldShowAnEdgeInTheStrongBorderColor_WhenPartOfItIsUnfilled(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/linear-gauge/basic");
+
+        // TokensTests checks that this color has 3:1 contrast with every surface.
+        await Expect(page.Locator("[data-part=bar]").First).ToHaveCSSAsync("box-shadow",
+            $"{await SystemColorAsync(page, "var(--tb-border-strong)")} 0px 0px 0px 1px inset");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Value_ShouldStayAboveTheBarsEnd_WhenTheGaugeHasNoLabel(string browser)
     {
         var page = await OpenAsync(browser, "/examples/linear-gauge/table");

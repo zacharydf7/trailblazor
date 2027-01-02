@@ -169,6 +169,27 @@ public class GaugeTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Track_ShouldShowAnEdgeInTheStrongBorderColor_WhenPartOfItIsUnfilled(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/gauge/basic");
+        var gauge = page.Locator(".tb-gauge").First;
+        var track = gauge.Locator(".tb-gauge__track");
+        var groove = gauge.Locator(".tb-gauge__groove");
+
+        // TokensTests checks that this color has 3:1 contrast with every surface.
+        await Expect(track).ToHaveCSSAsync("stroke", await SystemColorAsync(page, "var(--tb-border-strong)"));
+
+        // The track is 8 hundredths of the gauge's width, and its edges stay 1px wide at every size.
+        foreach (var (width, middle) in new[] { (200, "14px"), (80, "4.4px") })
+        {
+            await gauge.EvaluateAsync("(gauge, width) => { gauge.style.inlineSize = `${width}px`; }", width);
+            await Expect(groove).ToHaveCSSAsync("stroke-width", middle);
+        }
+
+        await Expect(groove).ToHaveCSSAsync("vector-effect", "non-scaling-stroke");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Gauge_ShouldTakeSystemColors_WhenColorsAreForced(string browser)
     {
         var page = await OpenAsync(browser, "/examples/gauge/ranges", new() { ForcedColors = ForcedColors.Active });
@@ -179,6 +200,8 @@ public class GaugeTests(BrowserFixture fixture) : BrowserTest(fixture)
             await SystemColorAsync(page, "Highlight"));
         await Expect(gauge.Locator(".tb-gauge__track")).ToHaveCSSAsync("stroke",
             await SystemColorAsync(page, "GrayText"));
+        await Expect(gauge.Locator(".tb-gauge__groove")).ToHaveCSSAsync("stroke",
+            await SystemColorAsync(page, "Canvas"));
         // The bands lose their tones, and the range's name still says which one the value is in.
         await Expect(gauge.Locator(".tb-gauge__band").Nth(0)).ToHaveCSSAsync("stroke", text);
         await Expect(gauge.Locator(".tb-gauge__band").Nth(2)).ToHaveCSSAsync("stroke", text);

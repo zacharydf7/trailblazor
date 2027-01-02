@@ -379,14 +379,16 @@ public class DockManagerAutoHideTests(BrowserFixture fixture) : DockManagerPage(
         await page.Keyboard.PressAsync("Enter");
         var edge = page.GetByRole(AriaRole.Separator, new() { Name = "Resize Gear", Exact = true });
         await Expect(edge).ToBeVisibleAsync();
-        var line = () => edge.EvaluateAsync<string>("line => getComputedStyle(line, '::before').backgroundColor");
-        Assert.Equal(await SystemColorAsync(page, "CanvasText"), await line());
+        var colors = () => edge.EvaluateAsync<string[]>(
+            "line => ['::before', '::after'].map(part => getComputedStyle(line, part).backgroundColor)");
+        var (text, highlight) = (await SystemColorAsync(page, "CanvasText"), await SystemColorAsync(page, "Highlight"));
+        Assert.Equal([text, text], await colors());
 
         await edge.FocusAsync();
-        // The line's color eases in, so it is read once the transition ends.
+        // The colors ease in, so they are read once the transitions end.
         await WaitForFadesAsync(page);
 
-        Assert.Equal(await SystemColorAsync(page, "Highlight"), await line());
+        Assert.Equal([highlight, highlight], await colors());
     }
 
     // Only Chromium emulates a phone, whose pointer can't hover.
