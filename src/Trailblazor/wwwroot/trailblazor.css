@@ -6347,6 +6347,13 @@
         display: inline-flex;
     }
 
+    /* Text, an icon or a chip that takes focus to show its tooltip. */
+    :is(.tb-tooltip-anchor, .tb-text--full-text, .tb-timestamp):focus-visible {
+        border-radius: var(--tb-radius-sm);
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
     /* A long press shows the tooltip, so keep Safari from opening its own menu for a link. */
     :is(.tb-tooltip-anchor, .tb-text--full-text) {
         -webkit-touch-callout: none;

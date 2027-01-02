@@ -5258,7 +5258,7 @@ public static class ExampleCatalog
                 "For an icon people press, use an [icon button](components/icon-button).",
                 "For a photo or picture, use an [image](components/image).",
             ],
-            Related = ["icon-button", "image"],
+            Related = ["icon-button", "image", "tooltip"],
             Sections =
             [
                 new("sizes", "Sizes", "`Size` picks a fixed step: `Small`, `Medium` by default, or `Large`.",
@@ -9967,7 +9967,8 @@ public static class ExampleCatalog
             [
                 "Use it for tags and filters that people add, remove or toggle.",
                 "Use one with a `Tone` and no handlers as a status label, such as Completed or Failed in a table "
-                    + "cell.",
+                    + "cell. To explain the status, put it in a [tooltip](components/tooltip#focusable) with "
+                    + "`Focusable`.",
             ],
             WhenNotToUse =
             [
@@ -9977,7 +9978,7 @@ public static class ExampleCatalog
                 "To bind a row of filters to one value or a list of values, use a "
                     + "[toggle group](components/toggle-group).",
             ],
-            Related = ["badge", "button", "checkbox-group", "toggle-group"],
+            Related = ["badge", "button", "checkbox-group", "toggle-group", "tooltip"],
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -19559,15 +19560,16 @@ public static class ExampleCatalog
             FullWidth = true,
             WhenToUse =
             [
-                "Use it for a short hint about a control, such as what it does or its keyboard shortcut.",
+                "Use it for a short hint about a control, such as what it does or its keyboard shortcut, or about an "
+                    + "icon or a status chip.",
             ],
             WhenNotToUse =
             [
                 "For links, buttons or anything longer to read, use a [popover](components/popover), which the "
                     + "keyboard can reach.",
                 "For something people need in order to use the page, put it on the page, such as a field's "
-                    + "`HelperText`, because on a touch screen only a long press shows it, which people may not think "
-                    + "to try.",
+                    + "`HelperText`, because on a touch screen a control's tooltip shows only on a long press, which "
+                    + "people may not think to try.",
                 "To say why a button is off, use its `DisabledReason`, which also shows in a tooltip on a tap.",
                 "For an icon button's name, use the [icon button](components/icon-button)'s `ShowTooltip`.",
             ],
@@ -19589,6 +19591,16 @@ public static class ExampleCatalog
                 new("description", "Describing a control", "Wrap a tooltip around a control, and `Text` appears when "
                     + "the pointer rests on the control or it takes keyboard focus. On a menu or popover trigger, the "
                     + "tooltip shows again when Escape closes the popup and hands focus back.", typeof(TooltipExample)),
+                new("focusable", "Text, icons and chips", "The keyboard shows a tooltip by moving focus to its "
+                    + "trigger, but text, an icon or a chip with nothing to click takes none. `Focusable` makes such "
+                    + "a trigger a tab stop while it has a tooltip. Leave it off around a control, which is a tab "
+                    + "stop already, and inside one, such as around a button's icon. Press Tab to reach the chip and "
+                    + "the star here.\n\n"
+                    + "Each one is a tab stop, so a long list of them adds many. In a [data "
+                    + "grid](components/data-grid) with `CellNavigation`, Tab skips them, and Enter on the cell moves "
+                    + "focus to the trigger instead of clicking the row.\n\n"
+                    + "Analyzer rule [TB024](guides/analyzers#tb024) points out a tooltip whose markup has nothing "
+                    + "that takes focus.", typeof(TooltipFocusableExample)),
                 new("repeating-the-name", "Repeating the name", "A tooltip becomes its control's description. When "
                     + "it only repeats what the control's name already says, as on an icon button, "
                     + "`Describes=\"false\"` keeps screen readers from hearing the same words twice; the tooltip is "
@@ -19627,14 +19639,16 @@ public static class ExampleCatalog
             Api = [typeof(TbTooltip), typeof(TooltipSettings)],
             Keyboard =
             [
-                new(["Tab"], "Moving focus to the control shows its tooltip, and moving away hides it."),
+                new(["Tab"], "Moving focus to the control, or to a trigger made `Focusable`, shows its tooltip, and "
+                    + "moving away hides it."),
                 new(["Escape"], "Hides the tooltip, without also closing a dialog it is in, and sets a bound `Open` "
                     + "back to null."),
             ],
             Labeling =
             [
                 "A tooltip is a description, not a name: its text goes into the `aria-describedby` of the first "
-                    + "focusable element it wraps. That element still needs a name of its own.",
+                    + "focusable element it wraps, or of the trigger itself when it wraps none, as with `Focusable`. "
+                    + "Either one still needs a name of its own.",
                 "With `Describes=\"false\"` it adds no description and is hidden from screen readers, for a trigger "
                     + "that already describes itself with the same words.",
             ],
@@ -19669,9 +19683,11 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the trigger its own name, such as an icon button's `AriaLabel`, since the tooltip only "
-                    + "describes it. Keep the tooltip to a short hint; anything people must read or act on belongs on "
-                    + "the page.",
+                "Set `Focusable` on a tooltip around something that takes no focus, such as text, an icon or a status "
+                    + "chip. Without it, the keyboard can't show the tooltip.",
+                "Give the trigger its own name, such as an icon button's `AriaLabel` or an icon's `Label`, since the "
+                    + "tooltip only describes it. Keep the tooltip to a short hint; anything people must read or act "
+                    + "on belongs on the page.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =

@@ -19,6 +19,7 @@ Familiar apps: the "Expires Dec 4, 2026" line on a membership page, the sent tim
 ## Focus
 
 - [x] A missing value shows a dash, which screen readers hear as "Not set". `TbTimestampTests.Render_ShouldShowADashReadAsNotSet_WhenTheValueIsNull`
+- [x] A relative timestamp with keyboard focus shows the focus ring. `TimestampTests.Relative_ShouldBeDescribedByTheExactTime_WhenFocused`
 - [x] A relative timestamp's exact time is its description. `TbTimestampTests.TbTimestamp_ShouldDescribeExactTime_WhenRelative`, `TimestampTests.Relative_ShouldBeDescribedByTheExactTime_WhenFocused`
 
 ## Time zones

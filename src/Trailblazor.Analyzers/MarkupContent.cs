@@ -5,32 +5,39 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Trailblazor.Analyzers;
 
-// Reads what markup writes inside a data grid, to tell whether any of it may act from the keyboard.
-internal static class GridContent
+// Reads what markup writes inside a data grid or a tooltip, to tell whether any of it may take focus.
+internal static class MarkupContent
 {
     // The grid's columns, and components that only show something or whose content is checked as well. Any other
-    // component may hold a button.
+    // component may hold a button, and so may one of these with a parameter from Actions.
     internal static readonly string[] DisplayOnly =
     [
         "Trailblazor.TbColumn`2", "Trailblazor.TbTemplateColumn`1", "Trailblazor.TbColumnGroup`1",
-        "Trailblazor.TbAvatar", "Trailblazor.TbBadge", "Trailblazor.TbHighlight", "Trailblazor.TbIcon",
-        "Trailblazor.TbImage", "Trailblazor.TbProgress", "Trailblazor.TbRatingDisplay", "Trailblazor.TbStack",
-        "Trailblazor.TbText", "Trailblazor.TbTimestamp", "Trailblazor.TbTooltip",
+        "Trailblazor.TbAvatar", "Trailblazor.TbBadge", "Trailblazor.TbChip", "Trailblazor.TbHighlight",
+        "Trailblazor.TbIcon", "Trailblazor.TbImage", "Trailblazor.TbProgress", "Trailblazor.TbRatingDisplay",
+        "Trailblazor.TbStack", "Trailblazor.TbText", "Trailblazor.TbTimestamp", "Trailblazor.TbTooltip",
     ];
+
+    // What makes a chip a button or a link.
+    private static readonly string[] Actions = ["OnClick", "Href", "SelectedChanged", "OnRemove"];
 
     private static readonly string[] Controls = ["a", "button", "input", "select", "textarea", "summary"];
 
-    private static readonly Regex ControlTag =
-        new($@"<(({string.Join("|", Controls)})\b|[a-z][a-z0-9]*-)", RegexOptions.IgnoreCase);
+    // What makes any other element take focus.
+    private static readonly string[] FocusAttributes = ["tabindex", "contenteditable"];
 
-    // Shown in place of the rows, so nothing in them acts on a row.
-    private static readonly string[] WithoutRows = ["EmptyContent", "LoadingContent", "FailedContent"];
+    private static readonly Regex FocusableTag = new($@"<(({string.Join("|", Controls)})\b|[a-z][a-z0-9]*-"
+        + $@"|[^>]*\s({string.Join("|", FocusAttributes)})\b)", RegexOptions.IgnoreCase);
 
-    // Whether the grid surely holds no button, link or field: it is all written in markup, as columns that can't be
-    // edited, text and components from DisplayOnly.
-    public static bool HoldsNoControl(ComponentUsage grid, INamedTypeSymbol[] displayOnly,
+    // The first three show in place of a grid's rows, so nothing in them acts on a row. TextContent shows in a tooltip's
+    // bubble, which the keyboard can't reach.
+    private static readonly string[] Elsewhere = ["EmptyContent", "LoadingContent", "FailedContent", "TextContent"];
+
+    // Whether the component surely holds nothing that takes focus: it is all written in markup, as columns that can't
+    // be edited, text and components from DisplayOnly.
+    public static bool HoldsNoControl(ComponentUsage usage, INamedTypeSymbol[] displayOnly,
         ImmutableDictionary<string, AdditionalText> razorFiles, CancellationToken cancel) =>
-        grid.Parameters.Where(parameter => !WithoutRows.Contains(parameter.Key))
+        usage.Parameters.Where(parameter => !Elsewhere.Contains(parameter.Key))
             .Select(parameter => ComponentAnalyzer.Unwrap(parameter.Value.Value))
             .Where(value => IsContent(value?.Type))
             .All(content => content!.DescendantsAndSelf().All(part => IsPlain(part, displayOnly, razorFiles, cancel)));
@@ -46,9 +53,9 @@ internal static class GridContent
         IInvocationOperation { TargetMethod.Name: "OpenElement" } open =>
             open.Arguments[1].Value.ConstantValue.Value is string tag && !tag.Contains('-') && !Controls.Contains(tag),
         IInvocationOperation { TargetMethod.Name: "AddMarkupContent" } markup =>
-            markup.Arguments[1].Value.ConstantValue.Value is string html && !ControlTag.IsMatch(html),
+            markup.Arguments[1].Value.ConstantValue.Value is string html && !FocusableTag.IsMatch(html),
         IInvocationOperation { TargetMethod.Name: "AddAttribute" or "AddComponentParameter" } attribute =>
-            attribute.Arguments[1].Value.ConstantValue.Value is not "tabindex",
+            !FocusAttributes.Contains(attribute.Arguments[1].Value.ConstantValue.Value),
         // Splatted attributes may hold a tabindex.
         IInvocationOperation { TargetMethod.Name: "AddMultipleAttributes" } => false,
         // Text, rather than a RenderFragment or a MarkupString.
@@ -67,7 +74,7 @@ internal static class GridContent
         ImmutableDictionary<string, AdditionalText> razorFiles, CancellationToken cancel) =>
         ComponentUsage.Read(open, razorFiles, cancel) is { HasSplattedAttributes: false } usage
         && displayOnly.Contains(usage.Component.OriginalDefinition, SymbolEqualityComparer.Default)
-        && !ComponentAnalyzer.IsOn(usage, "Editable");
+        && !ComponentAnalyzer.IsOn(usage, "Editable") && !Actions.Any(usage.Has);
 
     private static bool IsContent(ITypeSymbol? type) => type is { Name: "RenderFragment" }
         && type.ContainingNamespace.ToDisplayString() == "Microsoft.AspNetCore.Components";

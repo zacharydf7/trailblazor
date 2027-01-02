@@ -41,4 +41,4 @@ Nothing of its own, for the same reason.
 - Choosing a rating: that's the job of the [rating](rating.md), where people pick a whole number of stars.
 - A `precision` parameter: a tenth matches how averages are written, and an app that wants halves rounds its value to a half before passing it.
 - Announcing a new value: it would interrupt everything else, so screen readers read the image when they reach it.
-- A tooltip with the exact value: `ShowValue` writes it out, and a tooltip on something that can't take focus is out of reach of the keyboard.
+- A tooltip with the exact value: `ShowValue` writes it out, so nobody has to hover or tab to read it.

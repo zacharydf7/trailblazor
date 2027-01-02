@@ -36,6 +36,30 @@ public class TbTooltipTests : BunitContext
         Assert.Equal((side, alignment), (bubble.GetAttribute("data-placement"), bubble.GetAttribute("data-align")));
     }
 
+    [Theory]
+    [InlineData("Five reviews", false, "0")]
+    [InlineData("Five reviews", true, null)]
+    [InlineData(" ", false, null)]
+    public void Focusable_ShouldMakeTheTriggerATabStop_WhenItHasATooltip(string text, bool disabled, string? expected)
+    {
+        var cut = Render<TbTooltip>(parameters => parameters.Add(tooltip => tooltip.Text, text)
+            .Add(tooltip => tooltip.Disabled, disabled).Add(tooltip => tooltip.Focusable, true)
+            .AddChildContent("Top rated"));
+
+        Assert.Equal(expected, cut.Find(".tb-tooltip-anchor").GetAttribute("tabindex"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Focusable_ShouldLeaveTheAppsOwnTabIndex_WhenGivenOne(bool focusable)
+    {
+        var cut = Render<TbTooltip>(parameters => parameters.Add(tooltip => tooltip.Text, "Five reviews")
+            .Add(tooltip => tooltip.Focusable, focusable).AddUnmatched("tabindex", "-1"));
+
+        Assert.Equal("-1", cut.Find(".tb-tooltip-anchor").GetAttribute("tabindex"));
+    }
+
     [Fact]
     public void Render_ShouldCenterTheTooltip_WhenNoAlignmentIsGiven()
     {

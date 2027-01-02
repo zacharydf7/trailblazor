@@ -1869,12 +1869,81 @@ public class ComponentAnalyzerTests
         Assert.Equal(expected == "" ? [] : [expected], ids);
     }
 
+    // A tooltip with its settings, around the content.
+    private static string Tooltip(string content, string settings = "") => $$"""
+        __builder.OpenComponent<TbTooltip>(0);
+        __builder.AddComponentParameter(1, "Text", "3 photos were too large");
+        {{settings}}
+        __builder.AddComponentParameter(10, "ChildContent", (RenderFragment)((__builder2) => {
+            {{content}}
+        }));
+        __builder.CloseComponent();
+        """;
+
+    private static string Chip(string parameter = "") => $$"""
+        __builder2.OpenComponent<TbChip>(11);
+        __builder2.AddComponentParameter(12, "Text", "Uploaded with errors");
+        {{parameter}}
+        __builder2.CloseComponent();
+        """;
+
+    public static TheoryData<string, string> PointerOnlyTooltips() => new()
+    {
+        { "__builder2.AddContent(11, \"Uploaded\");", "" },
+        { Chip(), "" },
+        { Chip(), "__builder.AddComponentParameter(2, \"Focusable\", false);" },
+        // A button in the bubble doesn't count, since the keyboard can't reach it.
+        { Chip(), """
+            __builder.AddComponentParameter(2, "TextContent", (RenderFragment)((__builder2) => {
+                __builder2.OpenElement(3, "button");
+                __builder2.CloseElement();
+            }));
+            """ },
+    };
+
+    [Theory]
+    [MemberData(nameof(PointerOnlyTooltips))]
+    public async Task ComponentAnalyzer_ShouldSuggestATabStop_WhenNothingInATooltipTakesFocus(string content,
+        string settings)
+    {
+        var diagnostic = Assert.Single(await RunAsync(Tooltip(content, settings)));
+
+        Assert.Equal("The keyboard can't show this TbTooltip, since nothing it wraps takes focus. Put it around a " +
+            "control, such as a button, or set Focusable.", diagnostic.GetMessage());
+        Assert.Equal(("TB024", DiagnosticSeverity.Info), (diagnostic.Id, diagnostic.Severity));
+    }
+
+    public static TheoryData<string, string> KeyboardTooltips() => new()
+    {
+        { Chip(), "__builder.AddComponentParameter(2, \"Focusable\", true);" },
+        { Chip(), "__builder.AddComponentParameter(2, \"Focusable\", _flag);" },
+        { Chip(), "__builder.AddComponentParameter(2, \"Open\", true);" },
+        { Chip(), "__builder.AddAttribute(2, \"tabindex\", \"0\");" },
+        { Chip(), "__builder.AddMultipleAttributes(2, new Dictionary<string, object>());" },
+        { Chip("__builder2.AddComponentParameter(13, \"Href\", \"/uploads\");"), "" },
+        { Chip("__builder2.AddComponentParameter(13, \"OnRemove\", EventCallback.Factory.Create(this, () => { }));"),
+            "" },
+        { "__builder2.AddMarkupContent(11, \"<button>Upload</button>\");", "" },
+        { "__builder2.AddMarkupContent(11, \"<span tabindex=\\\"0\\\">Uploaded</span>\");", "" },
+        { "__builder2.AddContent(11, _content);", "" },
+    };
+
+    [Theory]
+    [MemberData(nameof(KeyboardTooltips))]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenTheKeyboardMayReachATooltip(string content,
+        string settings) =>
+        Assert.Empty(await IdsAsync(Tooltip(content, settings), """
+            private bool _flag = true;
+
+            private RenderFragment _content = _ => { };
+            """));
+
     [Fact]
-    public void GridContent_ShouldNameTypesTheLibraryHas_WhenListingWhatHoldsNoControl()
+    public void MarkupContent_ShouldNameTypesTheLibraryHas_WhenListingWhatHoldsNoControl()
     {
         var library = typeof(TbButton).Assembly;
 
-        Assert.All(GridContent.DisplayOnly, name => Assert.NotNull(library.GetType(name)));
+        Assert.All(MarkupContent.DisplayOnly, name => Assert.NotNull(library.GetType(name)));
     }
 
     [Theory]

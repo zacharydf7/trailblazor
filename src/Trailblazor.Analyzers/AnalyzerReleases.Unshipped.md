@@ -28,3 +28,4 @@ TB020 | Usage | Warning | An attribute's quotes end early
 TB021 | Usage | Warning | A hotkey's keys belong to the browser
 TB022 | Usage | Info | A hotkey's keys don't work for everyone
 TB023 | Accessibility | Info | Only a pointer can click a data grid's rows
+TB024 | Accessibility | Info | The keyboard can't show a tooltip

@@ -53,7 +53,8 @@
             <li>
                 <strong>Build warnings.</strong> The <a href="guides/analyzers">analyzers</a> warn about an unnamed
                 control (TB001), an untitled dialog (TB002) and a field without a label (TB004) as your app builds. In
-                the editor, TB023 also points out a data grid whose rows only a pointer can click.
+                the editor, TB023 also points out a data grid whose rows only a pointer can click, and TB024 a tooltip
+                the keyboard can't show.
             </li>
             <li>
                 <strong>User settings.</strong> Components keep their outlines and fills in forced colors and stop moving
@@ -90,6 +91,10 @@
             <li>
                 Tell screen reader users about changes they can't see, such as a saved form or a finished search, with
                 the <a href="guides/announcements">announcer</a> or an <code>output</code> element.
+            </li>
+            <li>
+                Give the keyboard a way to do what a <a href="components/data-grid#row-click">grid's row click</a> does,
+                and to show a <a href="components/tooltip#focusable">tooltip around text or an icon</a>.
             </li>
             <li>
                 Let people who need more time <a href="components/toast#stay-open">keep toasts open</a> until they close

@@ -180,7 +180,8 @@ const follow = anchor => {
         }
     } else if (held === 'false') {
         hide(anchor);
-    } else if (shown?.anchor === anchor && !anchor.matches(':hover') && !anchor.querySelector(':focus-visible')) {
+    } else if (shown?.anchor === anchor && !anchor.matches(':hover, :focus-visible')
+        && !anchor.querySelector(':focus-visible')) {
         hide(anchor);
     }
 };
@@ -379,7 +380,7 @@ document.addEventListener('keydown', event => {
 
 // Adds the tooltip's id to the trigger's description unless it's already there, and takes it back while the
 // tooltip only repeats the trigger's name (which a screen reader would then read twice) or is hidden from screen
-// readers for good, not only while it's closed. Then it sets a TbTooltip's data-ready, which tests wait for before
+// readers for good, not only while it's closed or because its trigger holds it. Then it sets a TbTooltip's data-ready, which tests wait for before
 // hovering; text marks its own once it is measured.
 function describe(tooltip) {
     const anchor = tooltip.parentElement;
@@ -387,7 +388,8 @@ function describe(tooltip) {
     const ids = describedBy(trigger);
     const repeatsName = trigger.getAttribute('aria-label')?.trim() === tooltip.textContent.trim()
         || tooltip.dataset.describes === 'false'
-        || (tooltip.getAttribute('aria-hidden') === 'true' && !hiddenWhileClosed(tooltip));
+        || (tooltip.getAttribute('aria-hidden') === 'true' && tooltip.dataset.describes !== 'true'
+            && !hiddenWhileClosed(tooltip));
     if (!ids.includes(tooltip.id) && !repeatsName) {
         trigger.setAttribute('aria-describedby', [...ids, tooltip.id].join(' '));
     } else if (ids.includes(tooltip.id) && repeatsName) {

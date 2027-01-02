@@ -350,6 +350,19 @@
                             <a href="components/data-grid#row-click">Clicking a row</a> shows.
                         </td>
                     </tr>
+                    <tr id="tb024">
+                        <th scope="row">TB024</th>
+                        <td>
+                            A suggestion, not a warning: a <code>TbTooltip</code> wraps only things that take no
+                            focus, such as text, an icon or a chip with nothing to click, so people who use only the
+                            keyboard can't show it (WCAG 2.1.1).
+                        </td>
+                        <td>
+                            Set <code>Focusable</code>, which makes the trigger a tab stop, as
+                            <a href="components/tooltip#focusable">Text, icons and chips</a> shows. Where the tooltip
+                            sits inside a button or a link, put it around that instead.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -506,9 +519,9 @@
                 TB023 reports a grid only when everything in it, apart from <code>EmptyContent</code>,
                 <code>LoadingContent</code> and <code>FailedContent</code>, is written in the page's markup: columns
                 that aren't <code>Editable</code>, HTML with no button, link or form field, and components that only
-                show something, such as <code>TbText</code> or <code>TbBadge</code>. Any other component, including
-                your own, may hold a button, and so may a <code>RenderFragment</code> or <code>MarkupString</code>
-                from your C#, so a grid with one isn't reported.
+                show something, such as <code>TbText</code> or a <code>TbChip</code> with nothing to click. Any other
+                component, including your own, may hold a button, and so may a <code>RenderFragment</code> or
+                <code>MarkupString</code> from your C#, so a grid with one isn't reported.
             </li>
             <li>
                 TB023 doesn't report a grid with <code>CellSelection</code>, <code>ChildrenSelector</code> or
@@ -521,6 +534,12 @@
                 TB023 can't tell what a button does, so it doesn't report a grid that has one. Check that the button
                 does what <code>OnRowClick</code> does.
             </li>
+            <li>
+                TB024 checks what a tooltip wraps as TB023 checks a grid, so it doesn't report one that holds a
+                component of yours. Nor does it report one with <code>Open</code>, which your app shows itself, or
+                one given a <code>tabindex</code> or attributes spread with <code>@@attributes</code>, and it takes
+                <code>Focusable</code> set from a variable as on.
+            </li>
         </ul>
 
         <DocsHeading Id="turning-a-rule-off" Text="Turning a rule off" Class="docs-section" />
@@ -528,8 +547,8 @@
             The rules are warnings, or errors in a project that treats warnings as errors. To turn one off for a whole
             project, list it in <code>NoWarn</code>. A <code>#pragma warning disable</code> in a page doesn't silence a
             warning on a component with no parameters set in its markup, because that warning is reported at the
-            component's tag. TB011, TB012, TB022 and TB023 are suggestions: they show in the editor and don't fail a
-            build, even one that treats warnings as errors. They are turned off the same way.
+            component's tag. TB011, TB012, TB022, TB023 and TB024 are suggestions: they show in the editor and don't
+            fail a build, even one that treats warnings as errors. They are turned off the same way.
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@NoWarn" />
         <TbText>

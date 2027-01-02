@@ -27,4 +27,4 @@ Nothing of its own. It isn't a control.
 
 ## Not applicable
 
-- A tooltip on hover: a [tooltip](tooltip.md) can wrap it where the app wants one.
+- A tooltip on hover: a [tooltip](tooltip.md) can wrap it where the app wants one, with `Focusable` so the keyboard can show it too.

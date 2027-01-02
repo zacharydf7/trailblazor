@@ -109,10 +109,11 @@ public static class ConformanceCatalog
                 + "Escape closes it. The tooltip of a [chart](components/chart) or a [pie "
                 + "chart](components/pie-chart) does the same once it has shown one place or slice for a moment."),
         new("2.1.1", "Keyboard", "A", Partially, [Axe, Tests],
-            "Every component works from the keyboard, with two exceptions. Only a pointer can widen the side panel "
-                + "of the [PDF viewer](components/pdf-viewer). Without `CellNavigation`, only a pointer can click a "
-                + "row of a [data grid](components/data-grid), so what `OnRowClick` does needs a button in a cell "
-                + "too. Analyzer rule [TB023](guides/analyzers#tb023) points out a grid whose markup has none."),
+            "Only a pointer can widen the side panel of the [PDF viewer](components/pdf-viewer). In two cases "
+                + "keyboard access is up to your app: a [data grid](components/data-grid) with `OnRowClick` needs "
+                + "`CellNavigation` or a button in each row, and a [tooltip](components/tooltip) around text or an "
+                + "icon needs `Focusable`. Analyzer rules [TB023](guides/analyzers#tb023) and "
+                + "[TB024](guides/analyzers#tb024) point these out. Everything else works from the keyboard."),
         new("2.1.2", "No Keyboard Trap", "A", Supports, [Tests],
             "Where Tab stays inside, Escape leads out: of an open dialog, a [tour](components/tour)'s step, a data "
                 + "grid row being edited or a cell whose controls have focus, and a list or table in a [rich text "

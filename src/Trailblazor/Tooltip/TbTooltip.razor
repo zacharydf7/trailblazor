@@ -6,18 +6,20 @@
 
 @* The bubble's width comes from the anchor, since the positioning script writes the bubble's own style. *@
 @* tooltip.js serves every tooltip from the settings on its bubble, and sets data-ready once it describes the
-   trigger. *@
-<span @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-tooltip-anchor", Class)"
-      style="@AnchorStyle" @ontbtooltipdismiss="DismissAsync" @ontbtooltipdismiss:stopPropagation>
+   trigger. A tabindex of the app's own wins over Focusable. *@
+<span tabindex="@(Focusable && Active ? "0" : null)" @attributes="AdditionalAttributes"
+      class="@ClassNames.Join("tb-tooltip-anchor", Class)" style="@AnchorStyle" @ontbtooltipdismiss="DismissAsync" @ontbtooltipdismiss:stopPropagation>
     @ChildContent
     @if (Active)
     {
         @* The arrow sits in the gap, so the tooltip moves out to make room for it. *@
         @* The script writes the side it used to data-side, so the requested side needs its own attribute. The
            script also hides a closed tooltip from screen readers while it fades, so data-describes says which
-           aria-hidden is the app's. *@
+           aria-hidden is the app's. A Focusable trigger holds the tooltip, so screen readers would hear it as the
+           trigger's content too, and it stays hidden while it describes the trigger. *@
         <span id="@Id" popover="manual" role="tooltip" data-part="tooltip"
-              aria-hidden="@(Describes ? null : "true")" data-describes="@(Describes ? null : "false")"
+              aria-hidden="@(Describes && !Focusable ? null : "true")"
+              data-describes="@(!Describes ? "false" : Focusable ? "true" : null)"
               data-placement="@Anchors.Side(Placement)" data-align="@Anchors.Align(Align)"
               data-offset="@(ShowArrow ? 9 : 6)" data-open="@(Open is { } open ? open ? "true" : "false" : null)"
               data-show-delay="@Milliseconds(ShowDelay ?? TrailblazorOptions.Value.Tooltips.ShowDelay)"
@@ -92,6 +94,12 @@
     /// </summary>
     [Parameter]
     public bool Describes { get; set; } = true;
+
+    /// <summary>Makes the trigger a tab stop while it has a tooltip, so the keyboard can show the tooltip of something
+    /// with no control in it, such as text, an icon or a status chip. Leave it off when the tooltip wraps a control or
+    /// sits inside one.</summary>
+    [Parameter]
+    public bool Focusable { get; set; }
 
     /// <summary>Extra CSS classes for the tooltip's bubble, rather than its trigger, which <c>Class</c> styles.
     /// </summary>

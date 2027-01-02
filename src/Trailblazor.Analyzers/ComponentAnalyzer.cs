@@ -16,7 +16,8 @@ namespace Trailblazor.Analyzers;
 /// keys that can't be used as written, forms given OnSubmit beside OnValidSubmit or OnInvalidSubmit, a TelemetryName
 /// built from data, parameters set under their names from before a rename, attributes that are neither a parameter
 /// nor HTML, and a PrerenderKey without PrerenderJson in a trimmed app. It also suggests a filterable select for an
-/// autocomplete that opens a known list on focus, and a way to click a data grid's rows from the keyboard.</summary>
+/// autocomplete that opens a known list on focus, and a way to click a data grid's rows or show a tooltip from the
+/// keyboard.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 {
@@ -124,7 +125,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
         Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection, Rules.QuotesEndEarly,
-        Rules.KeysKeptByTheBrowser, Rules.ClashingKeys, Rules.PointerOnlyRows);
+        Rules.KeysKeptByTheBrowser, Rules.ClashingKeys, Rules.PointerOnlyRows, Rules.PointerOnlyTooltip);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -153,10 +154,11 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 compilation.GetTypeByMetadataName("Trailblazor.TbAutocomplete`1"),
                 [.. KeyedTrees.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbDataGrid`1"),
-                [.. GridContent.DisplayOnly.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
+                [.. MarkupContent.DisplayOnly.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbHotkey"),
                 compilation.GetTypeByMetadataName("Trailblazor.TbForm"),
-                compilation.GetTypeByMetadataName("Trailblazor.TbScheduler`1"), Renamed(compilation));
+                compilation.GetTypeByMetadataName("Trailblazor.TbScheduler`1"),
+                compilation.GetTypeByMetadataName("Trailblazor.TbTooltip"), Renamed(compilation));
             // Razor passes each .razor file to analyzers too, which is where a component's tag is found.
             var razorFiles = start.Options.AdditionalFiles
                 .Where(file => file.Path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase))
@@ -233,6 +235,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckReferenceKeys(context, invocation, usage, types);
         CheckGridSetup(context, usage, types.DataGrid);
         CheckRowClick(context, usage, types, razorFiles);
+        CheckTooltipTrigger(context, usage, types, razorFiles);
         CheckHotkeyKeys(context, usage, types.Hotkey);
         CheckSubmitHandlers(context, usage, types.Form);
         CheckTelemetryName(context, usage);
@@ -527,10 +530,25 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         if (SymbolEqualityComparer.Default.Equals(usage.Component.OriginalDefinition, types.DataGrid)
             && IsGiven(usage, "OnRowClick") && !IsOn(usage, "CellNavigation") && !IsOn(usage, "CellSelection")
             && !OtherWaysToClickARow.Any(usage.Has) && !usage.HasSplattedAttributes
-            && GridContent.HoldsNoControl(usage, types.DisplayOnly, razorFiles, context.CancellationToken))
+            && MarkupContent.HoldsNoControl(usage, types.DisplayOnly, razorFiles, context.CancellationToken))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.PointerOnlyRows,
                 usage.Parameters["OnRowClick"].Location, usage.Component.Name));
+        }
+    }
+
+    // With Open, the app shows the tooltip itself. Splatted attributes may hold Open, Focusable or
+    // a tabindex.
+    private static void CheckTooltipTrigger(OperationAnalysisContext context, ComponentUsage usage, KnownTypes types,
+        ImmutableDictionary<string, AdditionalText> razorFiles)
+    {
+        if (SymbolEqualityComparer.Default.Equals(usage.Component, types.Tooltip) && usage.Has("ChildContent")
+            && !IsOn(usage, "Focusable") && !usage.Has("tabindex") && !usage.Has("Open")
+            && !usage.HasSplattedAttributes
+            && MarkupContent.HoldsNoControl(usage, types.DisplayOnly, razorFiles, context.CancellationToken))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.PointerOnlyTooltip, usage.Location,
+                usage.Component.Name));
         }
     }
 
@@ -1092,7 +1110,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         (INamedTypeSymbol Item, INamedTypeSymbol List)[] listed, INamedTypeSymbol[] sliders,
         INamedTypeSymbol? treeView, INamedTypeSymbol[] labeled, INamedTypeSymbol? autocomplete,
         INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol[] displayOnly,
-        INamedTypeSymbol? hotkey, INamedTypeSymbol? form, INamedTypeSymbol? scheduler,
+        INamedTypeSymbol? hotkey, INamedTypeSymbol? form, INamedTypeSymbol? scheduler, INamedTypeSymbol? tooltip,
         (INamedTypeSymbol Type, string Old, string New)[] renamed)
     {
         public (INamedTypeSymbol Type, string[] Names)[] Named { get; } = named;
@@ -1128,6 +1146,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         public INamedTypeSymbol? Form { get; } = form;
 
         public INamedTypeSymbol? Scheduler { get; } = scheduler;
+
+        public INamedTypeSymbol? Tooltip { get; } = tooltip;
 
         public (INamedTypeSymbol Type, string Old, string New)[] Renamed { get; } = renamed;
     }

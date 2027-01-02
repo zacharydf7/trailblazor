@@ -10,10 +10,16 @@
     <TbTooltip Text="A plain hint" ShowDelay="TimeSpan.Zero">
         <TbButton>Plain</TbButton>
     </TbTooltip>
+    <TbTooltip Text="Synced at 9:40" @bind-Open="_synced" Focusable>
+        <TbText>Synced</TbText>
+    </TbTooltip>
+    <TbButton OnClick="() => _synced = true">Hold</TbButton>
+    <TbButton OnClick="() => _synced = null">Let go</TbButton>
     <TbButton OnClick="() => _copied = null">Release</TbButton>
     <output data-testid="copied">@(_copied?.ToString() ?? "unset")</output>
 </div>
 
 @code {
     private bool? _copied;
+    private bool? _synced;
 }

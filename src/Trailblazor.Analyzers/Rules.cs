@@ -179,4 +179,12 @@ internal static class Rules
         "row. A grid is reported only when everything in it, apart from EmptyContent, LoadingContent and " +
         "FailedContent, is written in the page's markup, with no button, link, field, TbActionColumn or editable " +
         "column.", Guide + "tb023");
+
+    public static readonly DiagnosticDescriptor PointerOnlyTooltip = new("TB024", "The keyboard can't show a tooltip",
+        "The keyboard can't show this {0}, since nothing it wraps takes focus. Put it around a control, such as a " +
+        "button, or set Focusable.", Accessibility, DiagnosticSeverity.Info, isEnabledByDefault: true, "A tooltip shows when " +
+        "what it wraps takes keyboard focus. Text, an icon or a chip with nothing to click takes none, so people who " +
+        "use only the keyboard never see the tooltip (WCAG 2.1.1). Focusable makes its trigger a tab stop. A tooltip " +
+        "is reported only when everything it wraps is written in the page's markup, with no button, link or field.",
+        Guide + "tb024");
 }

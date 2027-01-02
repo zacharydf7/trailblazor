@@ -48,6 +48,8 @@ Trailblazor.TbRichTextEditor.MarkdownShortcuts.get -> bool
 Trailblazor.TbRichTextEditor.MarkdownShortcuts.set -> void
 Trailblazor.TbToggleItem<TValue>.DisabledReason.get -> string?
 Trailblazor.TbToggleItem<TValue>.DisabledReason.set -> void
+Trailblazor.TbTooltip.Focusable.get -> bool
+Trailblazor.TbTooltip.Focusable.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ReloadChildrenAsync(TKey key) -> System.Threading.Tasks.Task!
 Trailblazor.TbTreeView<TItem, TKey>.ReloadChildrenAsync(TKey key) -> System.Threading.Tasks.Task!
 const Trailblazor.TbStrings.LightboxLoadFailed = "Lightbox.LoadFailed" -> string!

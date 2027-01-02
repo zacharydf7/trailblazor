@@ -48,6 +48,7 @@ public class TimestampTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Tab");
 
         await Expect(time).ToBeFocusedAsync();
+        await Expect(time).ToHaveCSSAsync("outline-style", "solid");
         await Expect(time).ToHaveTextAsync("in 3 days");
         await Expect(time).ToHaveAccessibleDescriptionAsync(exact);
         await Expect(page.GetByRole(AriaRole.Tooltip)).ToHaveTextAsync(exact);

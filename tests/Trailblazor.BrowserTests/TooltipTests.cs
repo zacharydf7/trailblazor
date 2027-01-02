@@ -193,6 +193,25 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Focusable_ShouldLetTheKeyboardShowTheTooltip_WhenItsTriggerIsAnIcon(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tooltip/focusable");
+        var icon = page.Tb().Tooltip(page.GetByRole(AriaRole.Img, new() { Name = "Top rated" }));
+        var chip = page.Tb().Tooltip(page.GetByText("Synced", new() { Exact = true }));
+        await Expect(icon.Element).ToHaveAttributeAsync("data-ready", "");
+
+        await chip.Element.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(icon.Element).ToBeFocusedAsync();
+        await Expect(icon.Bubble).ToBeVisibleAsync();
+        await Expect(icon.Element).ToHaveAccessibleDescriptionAsync("Its last 20 reviews are all five stars");
+        // Screen readers hear the tooltip as the description, and not as the trigger's content too.
+        await Expect(icon.Element.GetByRole(AriaRole.Tooltip)).ToHaveCountAsync(0);
+        await Expect(icon.Element).ToHaveCSSAsync("outline-style", "solid");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldStayOpen_WhenThePointerMovesOntoIt(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tooltip");
@@ -878,4 +897,27 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("copied")).ToHaveTextAsync("unset");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldLeaveTheTooltipShowing_WhenReleasedWhileItsTriggerHasKeyboardFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip-open");
+        var synced = page.Tb().Tooltip(page.GetByText("Synced", new() { Exact = true }));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Plain" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(synced.Element).ToBeFocusedAsync();
+        // A click from a script leaves focus where it is, as a timer that holds or releases the tooltip does.
+        Task PressAsync(string name) =>
+            page.GetByRole(AriaRole.Button, new() { Name = name }).EvaluateAsync("button => button.click()");
+
+        await PressAsync("Hold");
+        await Expect(synced.Bubble).ToHaveAttributeAsync("data-open", "true");
+        await PressAsync("Let go");
+
+        await Expect(synced.Bubble).Not.ToHaveAttributeAsync("data-open", "true");
+        // Longer than it takes to fade out.
+        await page.WaitForTimeoutAsync(300);
+        await Expect(synced.Bubble).ToBeVisibleAsync();
+        await synced.Element.BlurAsync();
+        await Expect(synced.Bubble).ToBeHiddenAsync();
+    }
 }

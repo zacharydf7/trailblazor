@@ -98,6 +98,7 @@ public class TextTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Tb().Text(Eagle).Element).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
         await Expect(pine.Element).ToBeFocusedAsync();
+        await Expect(pine.Element).ToHaveCSSAsync("outline-style", "solid");
         await Expect(tooltip).ToBeVisibleAsync();
         // Screen readers hear each text once, with no description that repeats it.
         await Expect(pine.Element).ToMatchAriaSnapshotAsync($"- paragraph: {Pine}");
