@@ -34,6 +34,12 @@ public sealed class ToastReference
     /// action, or the app dismissed it.</summary>
     public Task<ToastCloseReason> Closed => _closed.Task;
 
+    // An urgent toast interrupts the screen reader, and waits to show only behind other urgent ones.
+    internal bool IsUrgent => Tone is Tone.Danger or Tone.Warning;
+
+    // Whether the toast has come on screen rather than waiting for others to close.
+    internal bool HasShown { get; set; }
+
     // Counts up with each toast shown, so the newest has the highest, whichever position it shows at.
     internal long Order { get; }
 

@@ -315,6 +315,93 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
+    public void Show_ShouldShowAnUrgentToastAtOnce_WhenTheMaximumOfOthersStaysOpen()
+    {
+        var host = RenderWithAtMostTwo();
+        Show(("Saved", Tone.Success), ("Copied", Tone.Neutral), ("Shared", Tone.Info));
+
+        Show(("Upload failed", Tone.Danger), ("Session ends soon", Tone.Warning), ("Sync failed", Tone.Danger));
+
+        host.WaitForAssertion(() =>
+            Assert.Equal(["Saved", "Copied", "Upload failed", "Session ends soon"], MessagesOn(host)));
+    }
+
+    [Fact]
+    public void Update_ShouldShowAWaitingToastAtOnce_WhenItTurnsUrgent()
+    {
+        var host = RenderWithAtMostTwo();
+        Show(("Saved", Tone.Success), ("Copied", Tone.Neutral));
+        var upload = Toasts.Show("Uploading", Tone.Info);
+
+        upload.Update("Upload failed", Tone.Danger);
+
+        host.WaitForAssertion(() => Assert.Equal(["Saved", "Copied", "Upload failed"], MessagesOn(host)));
+    }
+
+    [Fact]
+    public void Update_ShouldKeepTheToastsOnScreen_WhenAnUrgentOneTurnsPlain()
+    {
+        var host = RenderWithAtMostTwo();
+        Show(("Saved", Tone.Success), ("Copied", Tone.Neutral));
+        var upload = Toasts.Show("Upload failed", Tone.Danger);
+        host.WaitForAssertion(() => Assert.Equal(["Saved", "Copied", "Upload failed"], MessagesOn(host)));
+
+        upload.Update("Uploaded", Tone.Success);
+
+        host.WaitForAssertion(() => Assert.Equal(["Saved", "Copied", "Uploaded"], MessagesOn(host)));
+    }
+
+    [Fact]
+    public void Update_ShouldKeepTheToastsOnScreen_WhenAWaitingOneTurnsUrgent()
+    {
+        var host = RenderWithAtMostTwo();
+        Show(("Saved", Tone.Success), ("Copied", Tone.Neutral));
+        var upload = Toasts.Show("Uploading", Tone.Info);
+        Show(("Sync failed", Tone.Danger), ("Session ends soon", Tone.Warning));
+        host.WaitForAssertion(() =>
+            Assert.Equal(["Saved", "Copied", "Sync failed", "Session ends soon"], MessagesOn(host)));
+
+        upload.Update("Upload failed", Tone.Danger);
+        Show(("Shared", Tone.Info));
+
+        host.WaitForAssertion(() =>
+            Assert.Equal(["Saved", "Copied", "Sync failed", "Session ends soon"], MessagesOn(host)));
+    }
+
+    [Fact]
+    public async Task Modal_ShouldShowTheSameToasts_WhenItOpensAndClosesWithMoreThanTheMaximumOnScreen()
+    {
+        var host = RenderWithAtMostTwo();
+        var dialogs = Render<DialogHost>();
+        Show(("Saved", Tone.Success), ("Copied", Tone.Neutral));
+        var upload = Toasts.Show("Uploading", Tone.Info);
+        Show(("Sync failed", Tone.Danger), ("Session ends soon", Tone.Warning));
+        upload.Update("Upload failed", Tone.Danger);
+        string[] onScreen = ["Saved", "Copied", "Sync failed", "Session ends soon"];
+
+        var notes = Services.GetRequiredService<IDialogService>().Show<EmptyDialog, bool>("Notes");
+
+        dialogs.WaitForAssertion(() => Assert.Equal(onScreen, MessagesOn(dialogs)));
+        Assert.Empty(MessagesOn(host));
+
+        await dialogs.InvokeAsync(() => notes.CancelAsync());
+
+        host.WaitForAssertion(() => Assert.Equal(onScreen, MessagesOn(host)));
+    }
+
+    private IRenderedComponent<ToastHost> RenderWithAtMostTwo()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Toasts.MaxVisible = 2);
+        return Render<ToastHost>();
+    }
+
+    private void Show(params (string Message, Tone Tone)[] toasts) =>
+        Array.ForEach(toasts, toast => Toasts.Show(toast.Message, toast.Tone));
+
+    private static IEnumerable<string> MessagesOn<T>(IRenderedComponent<T> host) where T : IComponent =>
+        host.FindAll("[data-part=message]").Select(message => message.TextContent);
+
+    [Fact]
     public async Task Action_ShouldRunAndCloseTheToast_WhenClicked()
     {
         var host = Render<ToastHost>();

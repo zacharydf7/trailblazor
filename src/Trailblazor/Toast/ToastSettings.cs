@@ -15,8 +15,9 @@ public sealed class ToastSettings
     /// unless a toast's <see cref="ToastOptions.Filled"/> says otherwise.</summary>
     public bool Filled { get; set; }
 
-    /// <summary>How many toasts show at once at each position, at least 1. Later ones at that position wait until one
-    /// there closes. Defaults to 3.</summary>
+    /// <summary>How many toasts show at once at each position, at least 1. Later ones wait until fewer than this show
+    /// there. A <see cref="Tone.Danger"/> or <see cref="Tone.Warning"/> toast waits only while this many others of those
+    /// two tones show, so a position can show more than this in all. Defaults to 3.</summary>
     public int MaxVisible
     {
         get;

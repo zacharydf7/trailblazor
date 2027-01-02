@@ -245,6 +245,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In a `TbPagination` with `PageHref`, screen readers now hear "Changing this opens another page." with the page box and the list of page sizes. `Labels.ChangeOpensPage` or `TbStrings.PaginationChangeOpensPage` rewords it.
 - When an event's title or time doesn't fit in a `TbScheduler`, a tooltip (`data-part="tooltip"`) shows both whole on hover and keyboard focus. While the tooltip shows, Escape only hides it; the next Escape moves focus to the slot or day, as before.
 - In forced colors, three muted parts of a highlighted row take the highlight's text color: the description of a `TbMenu` item whose submenu is open, the arrow of a `TbCascader`'s open option, and the reason under the selected option of a single-choice `TbListBox`. They used to be hard to read there.
+- A `Danger` or `Warning` toast no longer waits behind toasts of other tones. It waits only while `ToastSettings.MaxVisible` others of those two tones show, so a position can now show more than `MaxVisible` toasts in all. The same goes for a waiting toast that an update makes `Danger` or `Warning`. No toast leaves the screen to make room for another.
 
 #### 2027-01-04
 

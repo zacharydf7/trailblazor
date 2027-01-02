@@ -86,7 +86,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
             telemetry.ToastShown(name);
         }
 
-        Announce(message, tone, options);
+        Announce(toast);
         Changed?.Invoke();
         return toast;
     }
@@ -104,7 +104,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
             toast.Set(message, tone, options, LifetimeOf(tone, options));
         }
 
-        Announce(message, tone, options);
+        Announce(toast);
         Changed?.Invoke();
     }
 
@@ -174,10 +174,10 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
 
     // The title comes first, as it shows, so "Upload failed. The file is too large." reads as one message. The names
     // of the actions follow, with the key that reaches them.
-    private void Announce(string message, Tone tone, ToastOptions options)
+    private void Announce(ToastReference toast)
     {
-        var text = Sentences(options.Title?.Trim(), message);
-        text = options.Actions switch
+        var text = Sentences(toast.Options.Title?.Trim(), toast.Message);
+        text = toast.Options.Actions switch
         {
             [var first, var second] => Sentences(text, string.Format(CultureInfo.CurrentCulture,
                 localizer[TbStrings.ToastActionsAvailable], first.Text, second.Text)),
@@ -186,7 +186,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
             _ => text,
         };
 
-        if (tone is Tone.Danger or Tone.Warning)
+        if (toast.IsUrgent)
         {
             announcer.Assertive(text);
         }

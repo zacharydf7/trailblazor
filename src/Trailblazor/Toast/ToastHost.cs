@@ -172,8 +172,7 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
     // A closed toast fades out where it was. One still open that moves to a modal's toaster goes at once.
     private void Reconcile()
     {
-        List<ToastReference> open = IsActive
-            ? [.. Toasts.Toasts.GroupBy(PositionOf).SelectMany(list => list.Take(Toasts.Settings.MaxVisible))] : [];
+        List<ToastReference> open = IsActive ? [.. Toasts.Toasts.GroupBy(PositionOf).SelectMany(Showing)] : [];
         foreach (var toast in _shown.Where(toast => !open.Contains(toast) && !_leaving.ContainsKey(toast)).ToList())
         {
             if (toast.IsOpen)
@@ -188,6 +187,23 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
         }
 
         _shown.AddRange(open.Except(_shown));
+    }
+
+    // The oldest toasts show, and later ones wait. An urgent one waits only for other urgent ones, and one already on
+    // screen stays, even when an update makes it less urgent or a modal's toaster takes over from the page's.
+    private List<ToastReference> Showing(IEnumerable<ToastReference> toasts)
+    {
+        var (showing, max) = (new List<ToastReference>(), Toasts.Settings.MaxVisible);
+        foreach (var toast in toasts.OrderByDescending(toast => toast.HasShown))
+        {
+            if (toast.HasShown || showing.Count < max || toast.IsUrgent && showing.Count(other => other.IsUrgent) < max)
+            {
+                toast.HasShown = true;
+                showing.Add(toast);
+            }
+        }
+
+        return showing;
     }
 
     private ToastPosition PositionOf(ToastReference toast) => toast.Options.Position ?? Toasts.Settings.Position;

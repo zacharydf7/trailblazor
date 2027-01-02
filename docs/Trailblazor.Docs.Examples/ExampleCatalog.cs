@@ -26683,8 +26683,9 @@ public static class ExampleCatalog
                 new("stay-open", "Keeping toasts open", "`IToastService.StayOpen` keeps every toast open until it's "
                     + "dismissed, whatever its `Duration`, for a user who needs more time to read. Turn the switch "
                     + "on, then save the route: this site's other toasts stay open too, until you turn it off or "
-                    + "reload the page. Toasts past `MaxVisible` wait until one is dismissed, so show an important "
-                    + "error on the page too.\n\n"
+                    + "reload the page.\n\nToasts past `MaxVisible` wait. A Danger or Warning toast waits only behind "
+                    + "that many others of those two tones, so an error isn't held up by other messages that stay open. "
+                    + "Show an important error on the page too.\n\n"
                     + "Put the switch in your app's settings. It lasts for one interactive session, so a reload or a "
                     + "new tab starts with it off: save the choice, and set `StayOpen` again from an interactive "
                     + "component. To keep toasts open for everyone, set `ToastSettings.Duration` to null and give no "
@@ -26698,7 +26699,7 @@ public static class ExampleCatalog
                     typeof(ToastFilledExample)),
                 new("position", "Position", "`Position` shows a toast somewhere other than the app's position, such "
                     + "as an upload's progress at the bottom while confirmations stay at the top. Each position in use "
-                    + "has its own list, which shows up to `MaxVisible` toasts, and F8 still goes to the newest toast, "
+                    + "has its own list and its own `MaxVisible` limit, and F8 still goes to the newest toast, "
                     + "wherever it is. An update, through `Key` or `Update`, replaces the options, so give `Position` "
                     + "again or the toast moves to the app's position.\n\n"
                     + "A toast at the bottom shows above an open dialog and can cover its buttons, so show toasts "
@@ -26765,6 +26766,10 @@ public static class ExampleCatalog
                     + "position (`MaxVisible`, 3 unless set) and how long they stay (`Duration`, 5 seconds unless "
                     + "set, or until dismissed when null). `NewestFirst` lists the newest toast at the top, where F8 "
                     + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
+                new("Toasts past `MaxVisible` wait, and the oldest shows next. A Danger or Warning toast waits only "
+                    + "behind `MaxVisible` others of those two tones, so a position can show more than `MaxVisible` "
+                    + "toasts. The same goes for a waiting toast that an update makes Danger or Warning. A toast on "
+                    + "screen is never taken away to make room."),
                 new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts show "
                     + "in the window the user is working in, the one their last key, press or focus was in. A toast "
                     + "keeps the time it has left as it moves, and F8 and Escape work in that window.\n\nThe timers "
