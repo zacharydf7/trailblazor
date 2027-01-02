@@ -6,7 +6,7 @@ namespace Trailblazor;
 public sealed record ToastOptions
 {
     /// <summary>How long the toast stays. Defaults to the app-wide duration, or until dismissed for an error or a
-    /// toast with an action button.</summary>
+    /// toast with an action button. <see cref="IToastService.StayOpen"/> overrides it.</summary>
     public TimeSpan? Duration { get; init; }
 
     /// <summary>Keeps the toast until it's dismissed or updated, for messages such as "Uploading…".</summary>

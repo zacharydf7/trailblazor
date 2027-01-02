@@ -1,0 +1,10 @@
+@inject IToastService Toasts
+
+<TbStack Gap="3" Align="Align.Start">
+    <TbSwitch Label="Keep messages open until I close them" @bind-Value="Toasts.StayOpen" />
+    <TbButton Variant="Variant.Outlined" OnClick="Save">Save the route</TbButton>
+</TbStack>
+
+@code {
+    private void Save() => Toasts.Show("Route saved", Tone.Success);
+}

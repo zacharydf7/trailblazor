@@ -26669,6 +26669,15 @@ public static class ExampleCatalog
                     + "until it's dismissed. Danger toasts and toasts with an action stay until they are dismissed "
                     + "unless given a `Duration`, so the action can't time out unseen. Every toast's timer pauses while "
                     + "the pointer or focus is on any toast, or the page is hidden.", typeof(ToastDurationExample)),
+                new("stay-open", "Keeping toasts open", "`IToastService.StayOpen` keeps every toast open until it's "
+                    + "dismissed, whatever its `Duration`, for a user who needs more time to read. Turn the switch "
+                    + "on, then save the route: this site's other toasts stay open too, until you turn it off or "
+                    + "reload the page. Toasts past `MaxVisible` wait until one is dismissed, so show an important "
+                    + "error on the page too.\n\n"
+                    + "Put the switch in your app's settings. It lasts for one interactive session, so a reload or a "
+                    + "new tab starts with it off: save the choice, and set `StayOpen` again from an interactive "
+                    + "component. To keep toasts open for everyone, set `ToastSettings.Duration` to null and give no "
+                    + "toast a `Duration` of its own.", typeof(ToastStayOpenExample)),
                 new("key", "Updating a toast", "`Key` identifies a toast's message. Showing a toast with the key of "
                     + "one that's still open updates that toast instead of adding another.", typeof(ToastKeyExample)),
                 new("icon", "Icon", "`Icon` replaces a toast's tone icon, and `ShowIcon = false` removes it. The "
@@ -26728,6 +26737,8 @@ public static class ExampleCatalog
                 "Don't let a critical error disappear on a timer: show it on the page too, or use a `Danger` toast, "
                     + "which stays until it's closed unless you give it a `Duration` (WCAG 2.2.1).",
                 "Put an action that matters somewhere else as well, since a toast can be closed before it's reached.",
+                "Let people [keep toasts open](components/toast#stay-open) until they dismiss them, with a switch that "
+                    + "sets `IToastService.StayOpen`, or keep them open for everyone (WCAG 2.2.1).",
             ],
             Notes =
             [

@@ -124,8 +124,10 @@ public static class ConformanceCatalog
                 + "it. When you allow one in a [hotkey](components/hotkeys), give people a way to turn it off."),
         new("2.2.1", "Timing Adjustable", "A", Partially, [Tests],
             "A [toast](components/toast) closes after 5 seconds unless it's an error or has an action. It waits "
-                + "while the pointer or focus is on it, but people can't turn the limit off. Your app can, with "
-                + "`Duration`. A [countdown](components/countdown) doesn't render without a way to stop or extend it."),
+                + "while the pointer or focus is on it, but people can turn the limit off only if your app gives "
+                + "them a switch for the toast service's [`StayOpen`](components/toast#stay-open). Your app can also "
+                + "set no limit, with `Duration`. A [countdown](components/countdown) doesn't render without a way "
+                + "to stop or extend it."),
         new("2.2.2", "Pause, Stop, Hide", "A", Supports, [Tests],
             "A [carousel](components/carousel) that turns by itself has a stop button, and so does an [AI "
                 + "prompt](components/ai-prompt) while it answers. A [chat](components/chat) has one while a reply "

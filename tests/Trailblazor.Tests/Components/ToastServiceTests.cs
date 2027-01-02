@@ -141,6 +141,45 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
+    public void StayOpen_ShouldKeepEveryToastUntilDismissed_WhenTurnedOn()
+    {
+        var host = Render<ToastHost>();
+        Toasts.StayOpen = true;
+        var saved = Toasts.Show("Saved");
+        var copied = Toasts.Show("Copied", options: new() { Duration = TimeSpan.FromSeconds(1) });
+        host.WaitForElements("[data-part=toast]", 2);
+
+        _time.Advance(TimeSpan.FromMinutes(10));
+        Assert.Equal([saved, copied], Toasts.Toasts);
+
+        saved.Dismiss();
+        Assert.Equal([copied], Toasts.Toasts);
+    }
+
+    [Fact]
+    public async Task StayOpen_ShouldStopAndRestartTheOpenToastsTimers_WhenSwitchedWhileTheyShow()
+    {
+        var host = Render<ToastHost>();
+        var announcer = Render<AnnouncerHost>();
+        Toasts.Show("Saved");
+        host.WaitForElement("[data-part=toast]");
+        _time.Advance(TimeSpan.FromSeconds(4));
+
+        Toasts.StayOpen = true;
+        await host.InvokeAsync(() => { });
+        Assert.Single(announcer.FindAll("[role=status] p"));
+        _time.Advance(TimeSpan.FromMinutes(10));
+        Assert.Single(Toasts.Toasts);
+
+        Toasts.StayOpen = false;
+        await host.InvokeAsync(() => { });
+        _time.Advance(TimeSpan.FromSeconds(4.9));
+        Assert.Single(Toasts.Toasts);
+        _time.Advance(TimeSpan.FromSeconds(0.2));
+        Assert.Empty(Toasts.Toasts);
+    }
+
+    [Fact]
     public void Toast_ShouldStayUntilDismissedAndBeAnnouncedAssertively_WhenGivenAnError()
     {
         var host = Render<ToastHost>();

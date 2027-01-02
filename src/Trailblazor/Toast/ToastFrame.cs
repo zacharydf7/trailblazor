@@ -36,7 +36,7 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
 
     protected override void OnParametersSet()
     {
-        // New content gets the full time again.
+        // New content or a new lifetime gets the full time again.
         if (Toast.Version != _version)
         {
             _version = Toast.Version;

@@ -4671,7 +4671,8 @@
                         <td>
                             Each closes after its <code>Duration</code>, 5 seconds by default, and then fades for 200
                             milliseconds. With no <code>Duration</code>, one with an action or a danger toast stays
-                            open, as does one with <code>StayOpen</code>. Toasts hold while
+                            open, as does one with <code>StayOpen</code>. While
+                            <code>IToastService.StayOpen</code> is on, they all do. Toasts hold while
                             the pointer or focus is on them, and resume 150 milliseconds after it leaves.
                         </td>
                         <td>Advance the clock past the duration, and 200 milliseconds more for the fade.</td>

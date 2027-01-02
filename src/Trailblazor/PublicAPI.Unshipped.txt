@@ -1,6 +1,8 @@
 #nullable enable
 Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
 Trailblazor.ChatLabels.Files.init -> void
+Trailblazor.IToastService.StayOpen.get -> bool
+Trailblazor.IToastService.StayOpen.set -> void
 Trailblazor.LightboxLabels.LoadFailed.get -> string?
 Trailblazor.LightboxLabels.LoadFailed.init -> void
 Trailblazor.LightboxLabels.Loading.get -> string?

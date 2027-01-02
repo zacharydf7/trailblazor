@@ -23,7 +23,28 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
 
     public ToastSettings Settings => trailblazorOptions.Value.Toasts;
 
-    // Raised when a toast opens, changes or closes, or an action finishes, so the hosts and the app re-render.
+    public bool StayOpen
+    {
+        get;
+        set
+        {
+            lock (_lock)
+            {
+                if (field == value)
+                {
+                    return;
+                }
+
+                field = value;
+                _toasts.ForEach(toast => toast.Restart(LifetimeOf(toast.Tone, toast.Options)));
+            }
+
+            Changed?.Invoke();
+        }
+    }
+
+    // Raised when a toast opens, changes or closes, an action finishes, or StayOpen changes, so the hosts and the app
+    // re-render.
     public event Action? Changed;
 
     // The toast actions that have finished running, which the hosts show as data-commits for tests to wait on. An
@@ -142,6 +163,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
 
     private TimeSpan? LifetimeOf(Tone tone, ToastOptions options) => options switch
     {
+        _ when StayOpen => null,
         { StayOpen: true } => null,
         { Duration: { } duration } => duration,
         // An action mustn't time out before the user reaches it (WCAG 2.2.1).

@@ -240,6 +240,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - The bar on a changed cell of a `TbDataGrid` that edits in batches is darker in light themes, for 3:1 contrast.
 - The analyzer has a new suggestion, TB023, for a `TbDataGrid` whose `OnRowClick` only a pointer can reach: one without `CellNavigation` and with no button, link or editable column in its markup. Like the other suggestions, it shows in the editor and never fails a build.
 - Once the tooltip of a `TbChart` or `TbPieChart` has shown one place or slice for about a third of a second, the pointer can go onto it without changing what it shows. The tooltip used to change to each place the pointer passed on the way. A test that hovers two places in a row may still find the first one's tooltip if it covers the second, so move the pointer off the chart in between. A click on the tooltip still goes to the mark under it. When the chart's data changes, the tooltip under the pointer shows the new values at once.
+- `IToastService.StayOpen` keeps every toast open until it's dismissed, whatever its `Duration`, for a user who needs more time to read. Set it from a switch in your app's settings; until then toasts close on time as before. A class of your own that implements `IToastService` needs the property too.
 
 #### 2027-01-04
 

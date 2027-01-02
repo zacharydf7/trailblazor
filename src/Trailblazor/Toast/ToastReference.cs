@@ -40,7 +40,7 @@ public sealed class ToastReference
     // How long the toast stays from when it shows; null keeps it until dismissed.
     internal TimeSpan? Lifetime { get; private set; }
 
-    // Changes whenever the content does, so the toast restarts its timer.
+    // Changes whenever the content or the lifetime does, so the toast restarts its timer.
     internal int Version { get; private set; }
 
     /// <summary>Replaces the message, tone and options, and restarts the timer, as if shown again. Does nothing
@@ -59,6 +59,11 @@ public sealed class ToastReference
         Message = message;
         Tone = tone;
         Options = options;
+        Restart(lifetime);
+    }
+
+    internal void Restart(TimeSpan? lifetime)
+    {
         Lifetime = lifetime;
         Version++;
     }
