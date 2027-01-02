@@ -2,8 +2,14 @@
 
 @* A panel that is there only while a task runs: Edit makes it, and its own Done button takes it away. With ?keep=N
    in the address, its browser window stays open for N seconds after the panel goes. Its Save and new button takes
-   it away and makes it again at once, and its draft isn't bound, so a panel made again starts with none. *@
+   it away and makes it again at once, and its draft isn't bound, so a panel made again starts with none. The plan
+   above the panels saves when focus leaves it. *@
 <TbButton OnClick="() => _editing = true">Edit</TbButton>
+<TbInPlaceEditor TValue="string" Label="Plan" @bind-Value="_plan" SaveOnBlur>
+    <Editor Context="edit">
+        <TbTextField AriaLabel="Plan" @bind-Value="edit.Draft" />
+    </Editor>
+</TbInPlaceEditor>
 <div style="inline-size: 40rem; block-size: 16rem">
     <TbDockManager @bind-Layout="_layout" AriaLabel="Trips" AllowPopOut>
         <TbDockPanel Id="list" Title="List">
@@ -30,6 +36,7 @@
 
     private DockLayout _layout = new(new DockSplit(new DockGroup("list"), new DockGroup("editor"), new DockGroup("map")));
     private bool _editing = true;
+    private string? _plan = "North loop";
 
     private async Task SaveAndStartAnewAsync()
     {

@@ -194,6 +194,21 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldStayOpen_WhenTheUserOnlySwitchesWindows(string browser)
+    {
+        var page = await OpenAsync(browser, "/in-place-editor-notes");
+        var notes = page.Tb().InPlaceEditor("Trail notes");
+        await notes.EditAsync();
+        await page.Keyboard.TypeAsync("Dry since ");
+
+        await SwitchWindowsAsync(notes.Element.Locator("textarea"));
+        await page.Keyboard.TypeAsync("Tuesday");
+        await notes.SaveAsync();
+
+        Assert.Equal("Dry since Tuesday", await notes.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task InPlaceEditor_ShouldStayNamedAndFoundByItsLabel_WhenTheLabelIsHiddenFromSight(string browser)
     {
         var page = await OpenAsync(browser, "/in-place-editor-hidden-label");

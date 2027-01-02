@@ -89,6 +89,139 @@ public class SlowSaveTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NewRow_ShouldLeaveFocusInTheFieldTheUserMovedTo_WhenTheRowsLoadAgainAfterIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var wells = await AddAWellAsync(page);
+
+        await page.GetByLabel("Notes").ClickAsync();
+        await FinishAsync(page);
+
+        await Expect(wells).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(wells.Locator("tr[data-key='3']")).ToContainTextAsync("Birch well");
+        await Expect(page.GetByLabel("Notes")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NewRow_ShouldLeaveFocusOnTheCellTheUserMovedTo_WhenTheRowsLoadAgainAfterIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var wells = await AddAWellAsync(page);
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        var moved = wells.Locator("tr[data-key='2'] td[data-column=Name]");
+        await Expect(moved).ToBeFocusedAsync();
+        await FinishAsync(page);
+
+        await Expect(wells).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(moved).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NewRow_ShouldTakeFocus_WhenTheRowsLoadAgainAndTheUserHasNotMovedOn(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var wells = await AddAWellAsync(page);
+
+        await SwitchWindowsAsync(wells.Locator("td:focus"));
+        await FinishAsync(page);
+
+        await Expect(wells.Locator("tr[data-key='3'] td[data-column=Name]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NewRow_ShouldLeaveFocusAndTheScrollWhereTheUserIs_WhenAScrolledDownVirtualGridLoadsAgain(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var rivers = page.Tb().Grid("Rivers");
+        var box = page.GetByRole(AriaRole.Grid, new() { Name = "Rivers" }).Locator("xpath=..");
+        await Expect(rivers.Element.Locator("tr[data-key='1']")).ToBeVisibleAsync();
+        await Expect(rivers.Element).ToHaveAttributeAsync("data-ready", "");
+        await box.EvaluateAsync("box => box.scrollTop = 3000");
+        await Expect(rivers.Element.Locator("tr[data-key='1']")).ToHaveCountAsync(0);
+        await rivers.AddRowAsync();
+        await Expect(rivers.NewRow.Locator("input")).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Birch river");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(rivers.NewRow).ToHaveCountAsync(0);
+        var scrolled = await box.EvaluateAsync<double>("box => box.scrollTop");
+
+        await page.GetByLabel("Notes").ClickAsync();
+        await FinishAsync(page);
+
+        await Expect(rivers.Element).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(page.GetByLabel("Notes")).ToBeFocusedAsync();
+        Assert.Equal(scrolled, await box.EvaluateAsync<double>("box => box.scrollTop"), 50.0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NewRow_ShouldLeaveFocusToAKeyStillOnItsWay_WhenTheRowsOfAVirtualizedGridLoadAgainAfterIt(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var rivers = page.Tb().Grid("Rivers");
+        await Expect(rivers.Element.Locator("tr[data-key='1']")).ToBeVisibleAsync();
+        await rivers.AddRowAsync();
+        await Expect(rivers.NewRow.Locator("input")).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Birch river");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(rivers.NewRow).ToHaveCountAsync(0);
+
+        await page.Keyboard.PressAsync("Control+End");
+        await Expect(rivers.Element.Locator("tr[data-key='1']")).ToHaveCountAsync(0);
+        await FinishAsync(page);
+
+        await Expect(rivers.Element).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(rivers.Element.Locator("tr[data-key='200'] td[data-column=Name]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldLeaveFocusInTheFieldTheUserMovedTo_WhenTheRowsLoadAgainAfterIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var ponds = await AddAPondAsync(page);
+
+        await page.GetByLabel("Notes").ClickAsync();
+        await FinishAsync(page);
+
+        await Expect(ponds).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(ponds.Locator("tr[data-key='3']")).ToContainTextAsync("Birch pond");
+        await Expect(page.GetByLabel("Notes")).ToBeFocusedAsync();
+    }
+
+    // A click that finishes the save would count as something the user did, so this one finishes by itself.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldGiveFocusToTheNewRow_WhenTheRowsLoadAgainAndTheUserHasDoneNothing(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save?finishes");
+        var ponds = await AddAPondAsync(page);
+
+        await Expect(ponds.Locator("tr[data-key='3'] td[data-column=Name]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Edit_ShouldStayOpen_WhenTheUserOnlySwitchesWindows(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-save");
+        var huts = page.Tb().Grid("Huts");
+        await huts.AddRowAsync();
+        var name = huts.NewRow.Locator("input");
+        await Expect(name).ToBeFocusedAsync();
+
+        await SwitchWindowsAsync(name);
+        await page.Keyboard.TypeAsync("Birch hut");
+        await SwitchWindowsAsync(name);
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(huts.Element).ToHaveAttributeAsync("data-saving", "");
+        await SwitchWindowsAsync(name);
+        await FinishAsync(page);
+
+        await Expect(huts.Element).ToHaveAttributeAsync("data-edits", "1");
+        await Expect(huts.Element.Locator("tr[data-key='3'] td[data-column=Name]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CellEdit_ShouldGiveFocusBackToItsCell_WhenItsSaveEndsWithFocusStillInTheEdit(string browser)
     {
         var page = await OpenAsync(browser, "/slow-save");
@@ -172,6 +305,29 @@ public class SlowSaveTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(field).ToBeFocusedAsync();
         await field.FillAsync(draft);
         return editor;
+    }
+
+    // Saves a new well and waits for its edit to end. The rows are still loading again then, until FinishAsync.
+    private static async Task<ILocator> AddAWellAsync(IPage page)
+    {
+        var wells = page.Tb().Grid("Wells");
+        await wells.AddRowAsync();
+        await Expect(wells.NewRow.Locator("input")).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Birch well");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(wells.NewRow).ToHaveCountAsync(0);
+        return wells.Element;
+    }
+
+    // Saves a new pond from the grid's form, whose rows then load again until FinishAsync.
+    private static async Task<ILocator> AddAPondAsync(IPage page)
+    {
+        await page.Tb().Grid("Ponds").AddRowAsync();
+        await Expect(page.GetByRole(AriaRole.Dialog).GetByLabel("Name")).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Birch pond");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+        return page.Tb().Grid("Ponds").Element;
     }
 
     // A click sent from script leaves focus where it is.

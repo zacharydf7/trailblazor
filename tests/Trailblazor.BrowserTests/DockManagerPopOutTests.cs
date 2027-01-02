@@ -294,6 +294,23 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Edit_ShouldSave_WhenTheUserSwitchesWindowsWhileAPanelHasOneOfItsOwn(string browser)
+    {
+        var page = await OpenAsync(browser, "/dock-short-lived");
+        await Expect(page.GetByRole(AriaRole.Group, new() { Name = "Trips" })).ToHaveAttributeAsync("data-ready", "");
+        await page.Tb().Dock("Trips").PopOutAsync("Editor");
+        var plan = page.Tb().InPlaceEditor("Plan");
+        await plan.EditAsync();
+        await page.Keyboard.TypeAsync("South loop");
+        var text = plan.Element.Locator("input");
+        await text.DispatchEventAsync("change");
+
+        await SwitchWindowsAsync(text);
+
+        await Expect(plan.Element.Locator("[data-part=display]")).ToContainTextAsync("South loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PopOut_ShouldPutThePanelBackAndSaySo_WhenTheBrowserRefusesTheWindow(string browser)
     {
         var page = await OpenDockAsync(browser);

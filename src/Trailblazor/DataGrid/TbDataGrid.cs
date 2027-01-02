@@ -728,7 +728,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// The edit's item is the new item, with each value set on it whose column's field the grid can set; add it, or
     /// save it, and the grid shows the rows again. With <see cref="Items"/>, saving with Enter or Save also takes the
     /// grid to the row's page and opens its group, or moves focus to the Add row button when the filters, the search or
-    /// the query hide the row. A handler that sets the edit's
+    /// the query hide the row, unless the user goes on to something else before the rows show again. A handler that
+    /// sets the edit's
     /// <see cref="GridRowEdit{TItem}.Error"/> keeps the new row open and shows why. A grid that shows no editable
     /// column offers no Add row button; one that virtualizes its rows keeps the new row in view under the header until
     /// it's saved.</summary>

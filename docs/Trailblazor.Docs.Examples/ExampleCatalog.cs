@@ -19340,7 +19340,8 @@ public static class ExampleCatalog
                     typeof(InPlaceEditorSaveExample)),
                 new("blur", "Saving when focus leaves", "`SaveOnBlur` saves when focus leaves the editor, such as when "
                     + "the user tabs or clicks away, with the same checks as the save button, and leaves focus where "
-                    + "the user moved it. Moving between the field and the editor's own buttons doesn't save.",
+                    + "the user moved it. Moving between the field and the editor's own buttons doesn't save, and "
+                    + "neither does switching to another browser tab or app.",
                     typeof(InPlaceEditorBlurExample)),
                 new("editing", "Editing from code", "`@bind-Editing` opens and closes the editor from code. Here, "
                     + "Rename in each hut's menu sets it to true, and a new hut has it set from the start, so its name "
@@ -23824,7 +23825,8 @@ public static class ExampleCatalog
                 new("edit-rows", "Edit rows", "With `EditMode` set to `Row`, an edit opens every editable cell of "
                     + "the row, and `OnRowEdit` gets all of its values at once.\n\n"
                     + "- Tab moves between the row's fields and its Save and Cancel buttons.\n"
-                    + "- Enter, or focus leaving the row, saves it, and Escape cancels it.\n"
+                    + "- Enter, or focus leaving the row, saves it, and Escape cancels it. Switching to another browser "
+                    + "tab or app keeps it open, so people can go and copy something.\n"
                     + "- When a value fails its check, the row stays open. Enter or Save moves focus to the first "
                     + "field to fix; when focus left the row, it stays where the user moved it.\n"
                     + "- While a field shows a message under it, the row's cells line up at the top, so the other "
@@ -23888,7 +23890,8 @@ public static class ExampleCatalog
                     + "the grid shows the rows again.\n"
                     + "- After Enter or Save, the grid goes to the new row's page and opens its group. If the filters, "
                     + "the search or `Query` hide the row, screen readers hear that and focus moves to Add row. When "
-                    + "focus leaving the row saves it, the grid stays on its page.\n"
+                    + "focus leaving the row saves it, or the user goes on to something else while the rows load, the "
+                    + "grid stays on its page.\n"
                     + "- A grid with a `DataProvider` stays on its page, since it can't tell which page has the row.\n"
                     + "- A handler that sets the edit's `Error` keeps the new row open and shows why: add a second "
                     + "Pine Hollow to see it.\n\n"

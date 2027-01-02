@@ -110,7 +110,8 @@
 
     /// <summary>Saves the draft when focus leaves the editor, such as when the user tabs or clicks away, with the same
     /// checks as the save button: a draft a field rejects, or one <see cref="OnSave"/> doesn't save, keeps the editor
-    /// open. Focus stays where the user moved it.</summary>
+    /// open. Focus stays where the user moved it. Switching to another browser tab or app keeps the editor open, unless
+    /// a dock panel has a browser window of its own.</summary>
     [Parameter]
     public bool SaveOnBlur { get; set; }
 

@@ -147,6 +147,26 @@ public class TbDataGridAddTests : BunitContext
     }
 
     [Fact]
+    public async Task AddRow_ShouldStayOnItsPage_WhenTheUserHasMovedOnSinceTheEditEnded()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        script.Setup<bool>("hasMovedOn", _ => true).SetResult(true);
+        var cut = RenderHikes();
+        cut.Render(parameters => parameters.Add(grid => grid.PageSize, 1));
+        var grid = cut.Tb().Grid("Hikes");
+        await grid.AddRowAsync();
+
+        await NameAsync(cut, "Fern Gully");
+        await EditorKeyAsync(cut, "Enter");
+
+        cut.WaitForAssertion(() => Assert.Single(script.Invocations["hasMovedOn"]));
+        Assert.Equal([["1", "Pine Hollow", "6"]], grid.Rows);
+        Assert.Empty(script.Invocations["focusCell"]);
+    }
+
+    [Fact]
     public async Task AddRow_ShouldOpenTheSavedRowsGroup_WhenItIsClosed()
     {
         var cut = RenderHikes(groupable: true);

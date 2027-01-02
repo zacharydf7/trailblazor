@@ -315,6 +315,14 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         return page;
     }
 
+    // What a browser sends a field when its window loses focus and gets it back: the field stays the active element.
+    // No browser run by Playwright loses its window's focus.
+    protected static async Task SwitchWindowsAsync(ILocator field)
+    {
+        await field.EvaluateAsync("field => field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))");
+        await field.EvaluateAsync("field => field.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))");
+    }
+
     protected static Task FillInAsTheBrowserDoesAsync(ILocator input, string text) => input.EvaluateAsync("""
         (input, text) => {
             input.value = text;

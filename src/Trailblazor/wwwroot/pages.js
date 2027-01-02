@@ -47,6 +47,9 @@ export function addPage(page) {
     };
 }
 
+// Whether the app shows in more browser windows than the page's own.
+export const hasOtherWindows = () => pages.size > 1;
+
 // Calls `changed` whenever an element may have to change windows: a window's document joined or left, or the user
 // went to work in another window, and then with the key, press or focus event that showed it. The returned function
 // stops the calls.

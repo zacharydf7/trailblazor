@@ -7,7 +7,7 @@ import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 import { isCutOff } from './tooltip.js';
 import { keepHandle } from './handles.js';
-import { pressedLast } from './pointer-origin.js';
+import { pressedLast, userActions } from './pointer-origin.js';
 
 const resizeShortcut = parseShortcut('Alt+R');
 
@@ -917,8 +917,8 @@ export function createDataGrid(table, waitForReorder) {
         },
         // A cell whose edit ended takes focus back once its field is gone, or its place does when the edit moved
         // its row away, such as by its sort.
-        focusCell(id, column, afterEdit = false) {
-            if (afterEdit && navigation.movedSinceReturn()) {
+        focusCell(id, column, afterEdit = false, actions = null) {
+            if (afterEdit && navigation.hasMovedOn(actions)) {
                 return;
             }
 
@@ -932,6 +932,8 @@ export function createDataGrid(table, waitForReorder) {
                 navigation.focusPlace();
             }
         },
+        hasMovedOn: actions => navigation.hasMovedOn(actions),
+        userActions,
         // A virtualized grid draws only the rows in view, so it scrolls near a row's place before the row is drawn.
         async scrollToRow(id, index) {
             const scrolling = ++scrolls;
@@ -1259,7 +1261,9 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
 
         const rows = linesOf(table);
         let refocus = false;
-        let returning = false;
+        // An edit's field, or the stop that took focus back from it, has gone.
+        const returning = editFocus?.isConnected === false
+            || returned?.isConnected === false && moves === returnedMoves;
         for (const row of rows) {
             if (row.dataset.part === 'detail') {
                 row.cells[0].tabIndex = -1;
@@ -1323,7 +1327,6 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             // The edit's field went as the edit ended. Focus comes back to its cell at once, not a round trip later,
             // so a key pressed meanwhile reaches the grid.
             refocus = true;
-            returning = true;
         }
 
         if (stop) {
@@ -1879,6 +1882,9 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             takeTyped(event.target);
         }
 
+        const isBack = event.target === keptFocus;
+        keptFocus = null;
+
         // A grid inside a row's details has edits of its own.
         const edit = event.target.closest?.('[data-part=editor], [data-part=row-actions]');
         editFocus = edit?.closest('table') === table ? event.target : null;
@@ -1895,7 +1901,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             holdsFocus = true;
             makeStop(stopOf(cell), cell);
             // Focus the grid didn't move itself, such as a click, wins over a row or column still on its way.
-            if (!steering) {
+            if (!steering && !isBack) {
                 ++moves;
                 lane = null;
                 place.column = startOf(cell);
@@ -1911,13 +1917,18 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         }
     };
 
+    // What loses focus with its window stays the active element, and the focus it gets back with the window is no move.
+    let keptFocus = null;
     // A focused element that is removed may report losing focus too, so what counts is focus that left a live element.
-    const onFocusOut = event => queueMicrotask(() => {
-        if (event.target.isConnected && !table.contains(table.ownerDocument.activeElement)) {
-            holdsFocus = false;
-            departures++;
-        }
-    });
+    const onFocusOut = event => {
+        keptFocus = event.target === table.ownerDocument.activeElement ? event.target : null;
+        queueMicrotask(() => {
+            if (event.target.isConnected && !table.contains(table.ownerDocument.activeElement)) {
+                holdsFocus = false;
+                departures++;
+            }
+        });
+    };
 
     table.addEventListener('keydown', onKeyDown);
     table.addEventListener('focusin', followFocus);
@@ -1929,11 +1940,16 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
     return {
         focusCell,
         // Whether focus moved on from the stop that took it back, and so the server's own focus would undo the move.
-        movedSinceReturn() {
-            const moved = returned !== null
-                && (returned.ownerDocument.activeElement !== returned || moves !== returnedMoves);
-            returned = null;
-            return moved;
+        // Focus that fell to the page because that stop scrolled out of a virtualized grid doesn't count. When no stop
+        // took it back, as after a form's edit, what counts is whether the user did anything since `actions`.
+        hasMovedOn(actions) {
+            if (returned === null) {
+                return actions !== null && userActions() !== actions;
+            }
+
+            const { activeElement, body } = table.ownerDocument;
+            return moves !== returnedMoves
+                || activeElement !== returned && (returned.isConnected || activeElement !== body);
         },
         revealColumn,
         // Reporting the box's columns while a column is being drawn for a key press would undo it before the column

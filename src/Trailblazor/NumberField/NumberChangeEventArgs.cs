@@ -41,7 +41,8 @@ public sealed class FieldFocusEventArgs : EventArgs
     public bool CrossesField { get; set; }
 
     /// <summary>Whether focus came from, or went to, somewhere outside the edit around the field: a data grid's cell or
-    /// row edit, or an in-place editor that saves on blur. True when the field isn't in one.</summary>
+    /// row edit, or an in-place editor that saves on blur. True when the field isn't in one. False, in an edit or not,
+    /// when the field lost focus only because its window did.</summary>
     public bool CrossesEdit { get; set; }
 }
 

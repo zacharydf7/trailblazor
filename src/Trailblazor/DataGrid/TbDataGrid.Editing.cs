@@ -283,6 +283,10 @@ public partial class TbDataGrid<TItem>
         {
             // The cell takes focus now rather than once the rows have loaded, so a move the user makes meanwhile stays.
             StateHasChanged();
+            if (_handle is not null && !_disposed && edit.MovesFocus)
+            {
+                edit.ActionsAtEnd = await _handle.InvokeAsync<int>("userActions");
+            }
         }
 
         await refresh;
@@ -709,6 +713,12 @@ public partial class TbDataGrid<TItem>
         await NextRenderAsync();
         if (_edit is null && IsNew(edit.Key))
         {
+            // If the user moved on while the rows loaded, focus and the grid's page both stay where they are.
+            if (_handle is not null && await _handle.InvokeAsync<bool>("hasMovedOn", edit.ActionsAtEnd))
+            {
+                return;
+            }
+
             if (IsFilteredOut(edit.Item) && _addButton is not null)
             {
                 await _addButton.FocusAsync();
@@ -726,7 +736,7 @@ public partial class TbDataGrid<TItem>
         {
             // A new row from a row edit is found by its item's key once saved; any other row keeps its own key.
             await _handle.InvokeVoidAsync("focusCell", IsNew(edit.Key) ? IdOf(edit.Item) : _ids.IdOf(edit.Key),
-                edit.Start.Key, true);
+                edit.Start.Key, true, edit.ActionsAtEnd);
         }
     }
 
@@ -849,6 +859,10 @@ public partial class TbDataGrid<TItem>
         // Whether focus goes to the cell once the edit is saved, or to a field that fails its check: yes after Enter or
         // Save, no once focus has left the edit or the user has canceled it.
         public bool MovesFocus { get; set; }
+
+        // How often the user had pressed or typed when it ended, if the rows were still loading again then. A higher
+        // count once they have loaded shows that the user went on meanwhile.
+        public int? ActionsAtEnd { get; set; }
 
         public List<object?> Submitted => [.. Cells.Select(cell => cell.Submitted)];
 

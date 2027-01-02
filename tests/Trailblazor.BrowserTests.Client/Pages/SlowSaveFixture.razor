@@ -1,7 +1,8 @@
 @page "/slow-save"
 
 @* Edits that wait for the page's button to save, or for the lake to check its value and for the springs to load the
-   rows again, and a field for the user to move on to. *@
+   rows again, and a field for the user to move on to. With ?finishes in the address, rows take a moment to load again
+   and wait for no button. *@
 <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" KeySelector="trail => trail.Id"
             OnCellEdit="(GridCellEdit<Trail> edit) => SaveAsync(() => edit.Item.Name = (string)edit.Value!)">
     <TbColumn Field="trail => trail.Name" Editable />
@@ -13,6 +14,21 @@
 <TbDataGrid TItem="Trail" DataProvider="LoadSpringsAsync" AriaLabel="Springs" KeySelector="spring => spring.Id"
             OnCellEdit="SaveSpringAsync">
     <TbColumn Field="spring => spring.Name" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Trail" DataProvider="(request, _) => LoadAsync(_wells, 2, request)" AriaLabel="Wells"
+            KeySelector="well => well.Id" EditMode="GridEditMode.Row" NewItem="() => new Trail { Id = 3 }"
+            OnRowAdd="(GridRowEdit<Trail> add) => AddAsync(_wells, add)">
+    <TbColumn Field="well => well.Name" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Trail" DataProvider="(request, _) => LoadAsync(_ponds, 2, request)" AriaLabel="Ponds"
+            KeySelector="pond => pond.Id" EditMode="GridEditMode.Form" NewItem="() => new Trail { Id = 3 }"
+            OnRowAdd="(GridRowEdit<Trail> add) => AddAsync(_ponds, add)">
+    <TbColumn Field="pond => pond.Name" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Trail" DataProvider="(request, _) => LoadAsync(_rivers, 200, request)" AriaLabel="Rivers"
+            KeySelector="river => river.Id" EditMode="GridEditMode.Row" NewItem="() => new Trail { Id = 201 }"
+            Virtualize Height="10rem" OnRowAdd="(GridRowEdit<Trail> add) => AddAsync(_rivers, add)">
+    <TbColumn Field="river => river.Name" Editable />
 </TbDataGrid>
 <TbInPlaceEditor TValue="string" Label="Camp" @bind-Value="_camp" OnSave="SaveCampAsync">
     <Editor Context="edit">
@@ -28,8 +44,15 @@
 <TbButton OnClick="() => _finish.SetResult()">Finish saving</TbButton>
 
 @code {
+    [SupplyParameterFromQuery]
+    public string? Finishes { get; set; }
+
     private readonly List<Trail> _trails = [new() { Id = 1, Name = "Pine Hollow" }, new() { Id = 2, Name = "Eagle Ridge" }];
     private readonly List<Trail> _huts = [new() { Id = 1, Name = "Alder hut" }];
+    private readonly List<Trail> _wells = [new() { Id = 1, Name = "Deep well" }, new() { Id = 2, Name = "Old well" }];
+    private readonly List<Trail> _ponds = [new() { Id = 1, Name = "Mill pond" }, new() { Id = 2, Name = "Duck pond" }];
+    private readonly List<Trail> _rivers =
+        [.. Enumerable.Range(1, 200).Select(id => new Trail { Id = id, Name = $"River {id}" })];
     private readonly Trail _spring = new() { Id = 1, Name = "Cold spring" };
     private readonly TaskCompletionSource _finish = new();
     private string? _camp = "North";
@@ -58,6 +81,22 @@
         }
 
         return new([_spring], 1);
+    }
+
+    private static async Task AddAsync(List<Trail> rows, GridRowEdit<Trail> add)
+    {
+        await Task.Delay(50);
+        rows.Add(add.Item);
+    }
+
+    private async Task<GridResult<Trail>> LoadAsync(List<Trail> rows, int atFirst, GridRequest request)
+    {
+        if (rows.Count > atFirst)
+        {
+            await (Finishes is null ? _finish.Task : Task.Delay(500));
+        }
+
+        return new([.. rows.Skip(request.StartIndex).Take(request.Count ?? rows.Count)], rows.Count);
     }
 
     private async Task<IEnumerable<string>> RefuseAsync(string? lake, CancellationToken cancellation)

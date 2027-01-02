@@ -431,6 +431,39 @@ public class TbDataGridEditTests : BunitContext
     }
 
     [Fact]
+    public async Task OnCellEdit_ShouldLeaveTheScriptAlone_WhenTheGridIsRemovedWhileItsHandlerRuns()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        var server = new TaskCompletionSource();
+        var reloading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.DataProvider, async (_, _) =>
+            {
+                if (server.Task.IsCompleted)
+                {
+                    reloading.SetResult();
+                    await Task.Delay(Timeout.Infinite, Xunit.TestContext.Current.CancellationToken);
+                }
+
+                return new(_hikes, _hikes.Count);
+            })
+            .Add(grid => grid.OnCellEdit, async (GridCellEdit<Hike> _) => await server.Task)
+            .AddChildContent<TbColumn<Hike, string>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .Add(name => name.Editable, true)));
+        await cut.InvokeAsync(() => cut.Instance.StartEditAsync(_hikes[0], "Name"));
+        _ = EditorKeyAsync(cut, "Enter");
+
+        await DisposeComponentsAsync();
+        server.SetResult();
+        await reloading.Task;
+        await Renderer.Dispatcher.InvokeAsync(() => { });
+
+        Assert.Empty(script.Invocations["userActions"]);
+    }
+
+    [Fact]
     public async Task EditTemplate_ShouldShowSaveAndCheckItsValue_WhenItSetsOne()
     {
         var cut = RenderHikes(template: true, validate: (_, value) => value is "" ? "Name it." : null);

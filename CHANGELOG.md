@@ -246,6 +246,8 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - When an event's title or time doesn't fit in a `TbScheduler`, a tooltip (`data-part="tooltip"`) shows both whole on hover and keyboard focus. While the tooltip shows, Escape only hides it; the next Escape moves focus to the slot or day, as before.
 - In forced colors, three muted parts of a highlighted row take the highlight's text color: the description of a `TbMenu` item whose submenu is open, the arrow of a `TbCascader`'s open option, and the reason under the selected option of a single-choice `TbListBox`. They used to be hard to read there.
 - A `Danger` or `Warning` toast no longer waits behind toasts of other tones. It waits only while `ToastSettings.MaxVisible` others of those two tones show, so a position can now show more than `MaxVisible` toasts in all. The same goes for a waiting toast that an update makes `Danger` or `Warning`. No toast leaves the screen to make room for another.
+- Switching to another browser tab or app no longer ends an edit in a `TbDataGrid`, or in a `TbInPlaceEditor` with `SaveOnBlur`. It used to save the edit, and to drop a new row with nothing typed in it. It still does while a `TbDockManager` panel has a browser window of its own.
+- When the user moves focus elsewhere while a `TbDataGrid` loads its rows again after saving a new row, focus stays there and the grid stays on its page. Both used to go to the new row. In a grid that edits in a form, focus stays there after any save.
 
 #### 2027-01-04
 

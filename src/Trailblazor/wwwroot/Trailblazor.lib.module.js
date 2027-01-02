@@ -33,6 +33,7 @@ import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
 import { keepStylesheets } from './component-stylesheets.js';
 import { isApple } from './platform.js';
+import { hasOtherWindows } from './pages.js';
 import { checkStylesheets, checkTokens } from './stylesheet-check.js';
 // Loaded late, it would leave a blocking focus scope that has already gone holding Tab.
 import './blocking-region.js';
@@ -198,6 +199,13 @@ function registerEvents(blazor) {
     };
     register('tbfocusenter',
         { browserEventName: 'focusin', createEventArgs: fieldFocusEventArgs });
+    // A field stays its document's active element when its window loses focus, as when the user looks something up in
+    // another app. The edit around it then waits for them, unless they may have gone to another window of this app.
+    const fieldLeaveEventArgs = event => {
+        const args = fieldFocusEventArgs(event);
+        const isWaiting = event.target === event.target.ownerDocument.activeElement && !hasOtherWindows();
+        return { ...args, crossesEdit: args.crossesEdit && !isWaiting };
+    };
     // A text field's OnEnter hears an Enter pressed and released in the same field, after the change it commits; the
     // server hears no other key. An Enter that ends an input method composition doesn't count, and Safari marks it only
     // with keyCode 229.
@@ -213,7 +221,7 @@ function registerEvents(blazor) {
     }, true);
     register('tbenter', { browserEventName: 'tb-enter' });
     register('tbfocusleave',
-        { browserEventName: 'focusout', createEventArgs: fieldFocusEventArgs });
+        { browserEventName: 'focusout', createEventArgs: fieldLeaveEventArgs });
     // field-leave.js sends this to a field that's checked as the user leaves it.
     register('tbleave', { browserEventName: 'tb-leave' });
     // A label can't take focus, so pressing one sends focus to the page, then back when its click focuses the box.
