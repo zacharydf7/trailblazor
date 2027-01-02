@@ -1,6 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { putIn, screenHolder } from './full-screen.js';
-import { currentPage, onPagesChange } from './pages.js';
+import { currentPage, frames, onPagesChange } from './pages.js';
 import { keepHandle } from './handles.js';
 import { pressForSwipe, watchDragOut } from './swipe.js';
 
@@ -115,7 +115,36 @@ export function attachToaster(toaster, events) {
         });
     };
 
+    // A toast wholly over a control that takes keyboard focus turns see-through until focus moves on (WCAG 2.4.11).
+    // One that opens later stays opaque, so its message can be read.
+    let control = toaster.ownerDocument.activeElement;
+    let toastsBefore = [];
+    const showThrough = frames(toaster, () => {
+        const focus = toaster.ownerDocument.activeElement;
+        const box = focus?.matches(':focus-visible') && !toaster.contains(focus) ? focus.getBoundingClientRect() : null;
+        for (const toast of toastsBefore) {
+            const over = toast.getBoundingClientRect();
+            toast.toggleAttribute('data-over-focus', box !== null && over.top <= box.top && over.bottom >= box.bottom
+                && over.left <= box.left && over.right >= box.right);
+        }
+    });
+    const onPageFocus = () => {
+        const focus = toaster.ownerDocument.activeElement;
+        // The same control has focus again when the user comes back to the window.
+        if (focus !== control) {
+            control = focus;
+            toastsBefore = [...toaster.querySelectorAll('[data-part="toast"]')];
+        }
+
+        showThrough.request();
+    };
+    // Focus comes before the scroll that brings its control into view, which can take a while.
+    const onScrollEnd = () => showThrough.request();
+
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusin', onPageFocus);
+    document.addEventListener('focusout', onPageFocus);
+    document.addEventListener('scrollend', onScrollEnd, true);
     toaster.addEventListener('pointerdown', onPointerDown);
     toaster.addEventListener('focusin', onFocusIn);
     toaster.addEventListener('focusout', onFocusOut);
@@ -192,6 +221,9 @@ export function attachToaster(toaster, events) {
                 return;
             }
 
+            // The toasts may have moved off the control in focus, or over it.
+            showThrough.request();
+
             // Showing it again moves it above a non-modal dialog opened since; a toaster holding focus stays put.
             const page = toaster.ownerDocument;
             if (open && page.querySelector('dialog[open]') && !toaster.contains(page.activeElement)) {
@@ -202,6 +234,10 @@ export function attachToaster(toaster, events) {
         },
         dispose() {
             document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('focusin', onPageFocus);
+            document.removeEventListener('focusout', onPageFocus);
+            document.removeEventListener('scrollend', onScrollEnd, true);
+            showThrough.cancel();
             toaster.removeEventListener('pointerdown', onPointerDown);
             toaster.removeEventListener('focusin', onFocusIn);
             toaster.removeEventListener('focusout', onFocusOut);

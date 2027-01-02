@@ -270,6 +270,100 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toast_ShouldShowTheControlUnderIt_WhenThatControlTakesKeyboardFocus(string browser)
+    {
+        // Without motion, the toast is in its place as soon as it shows.
+        var page = await OpenAsync(browser, "/toasts", new() { ReducedMotion = ReducedMotion.Reduce });
+        ILocator Button(string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        await Button("Fail").ClickAsync();
+        var toast = Toast(page, "Upload failed");
+        await Expect(toast).ToBeVisibleAsync();
+        var covered = Button("Delete");
+        await PutUnderAsync(covered, toast);
+
+        await Button("Fail").FocusAsync();
+        await Expect(toast).ToHaveCSSAsync("opacity", "1");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(covered).ToBeFocusedAsync();
+        await Expect(toast).ToHaveCSSAsync("opacity", "0.2");
+
+        // Focus can leave without going to another control, as when the one that has it is turned off.
+        await covered.BlurAsync();
+        await Expect(toast).ToHaveCSSAsync("opacity", "1");
+        await Button("Fail").FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(toast).ToHaveCSSAsync("opacity", "0.2");
+
+        // Hovering or focusing the toast, or focus moving on, brings it back.
+        await toast.HoverAsync(new() { Position = new() { X = 5, Y = 5 } });
+        await Expect(toast).ToHaveCSSAsync("opacity", "1");
+        await page.Mouse.MoveAsync(5, 300);
+        await Expect(toast).ToHaveCSSAsync("opacity", "0.2");
+        await page.Keyboard.PressAsync("F8");
+        await Expect(toast).ToHaveCSSAsync("opacity", "1");
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(toast).ToHaveCSSAsync("opacity", "0.2");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(toast).ToHaveCSSAsync("opacity", "1");
+    }
+
+    // The page comes to rest only a while after focus has moved.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toast_ShouldShowTheControlUnderIt_WhenThePageScrollsSmoothlyToIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts", new() { ReducedMotion = ReducedMotion.Reduce });
+        var fail = page.GetByRole(AriaRole.Button, new() { Name = "Fail" });
+        await fail.ClickAsync();
+        var toast = Toast(page, "Upload failed");
+        await Expect(toast).ToBeVisibleAsync();
+        var covered = page.GetByRole(AriaRole.Button, new() { Name = "Delete" });
+        await covered.EvaluateAsync("""
+            (button, toast) => {
+                document.documentElement.style.scrollBehavior = 'smooth';
+                document.body.style.minBlockSize = '6000px';
+                // Browsers bring the button to different places, all under this toast.
+                Object.assign(toast.style, { position: 'fixed', inset: '-10px' });
+                Object.assign(button.style, { position: 'absolute', top: '3000px' });
+            }
+            """, await toast.ElementHandleAsync());
+
+        await fail.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        // The pointer rests on a toast this large, so it stays opaque.
+        await Expect(covered).ToBeFocusedAsync();
+        await Expect(toast).ToHaveAttributeAsync("data-over-focus", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toast_ShouldStayOpaque_WhenItOpensOverTheControlThatHasFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts", new() { ReducedMotion = ReducedMotion.Reduce });
+        var upload = page.GetByRole(AriaRole.Button, new() { Name = "Upload" });
+        await upload.ClickAsync();
+        var toasts = Toast(page, "Uploading");
+        await Expect(toasts).ToHaveCountAsync(1);
+        await PutUnderAsync(upload, toasts);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Restore" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(toasts).ToHaveCSSAsync("opacity", "0.2");
+
+        await page.Keyboard.PressAsync("Enter");
+
+        // The newest toast takes the place at the window's edge, over the button, and the one before it moves up.
+        await Expect(toasts).ToHaveCountAsync(2);
+        await Expect(toasts.First).ToHaveCSSAsync("opacity", "1");
+        await Expect(toasts.Last).ToHaveCSSAsync("opacity", "1");
+    }
+
+    private static async Task PutUnderAsync(ILocator button, ILocator toast) => await button.EvaluateAsync("""
+        (button, toast) => {
+            const box = toast.getBoundingClientRect();
+            Object.assign(button.style, { position: 'fixed', left: `${box.left + 20}px`, top: `${box.top + 2}px` });
+        }
+        """, await toast.ElementHandleAsync());
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toaster_ShouldTakeFocusToTheNewestToastAtAnyPosition_WhenF8IsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/toasts");

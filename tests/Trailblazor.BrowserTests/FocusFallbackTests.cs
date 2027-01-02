@@ -1,6 +1,6 @@
 namespace Trailblazor.BrowserTests;
 
-// A menu or a dialog whose opener goes, as the popup closes or just after, leaves focus on what took its place.
+// A popup whose opener goes, while it's open, as it closes or just after, leaves focus on what took its place.
 public class FocusFallbackTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -47,6 +47,88 @@ public class FocusFallbackTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(alert).ToBeHiddenAsync();
         await Expect(Button(page, "Actions for Lone Pine")).ToBeFocusedAsync();
+    }
+
+    // Lone Pine is the row after Cedar Flats, and the one before Bear Lake, the last. Skip's row goes once its popup
+    // has closed.
+    public static TheoryData<string, string, string> RowPopups => new(
+        from browser in AllBrowsers.Names
+        from popup in new[]
+        {
+            (Opener: "Remove Cedar Flats", Answer: "Yes, remove"),
+            (Opener: "Remove Bear Lake", Answer: "Yes, remove"),
+            (Opener: "Retire Cedar Flats", Answer: "Retire now"),
+            (Opener: "Skip Cedar Flats", Answer: "Yes, skip"),
+        }
+        select (browser, popup.Opener, popup.Answer));
+
+    [Theory, MemberData(nameof(RowPopups))]
+    public async Task Popover_ShouldFocusTheNextRow_WhenAButtonInItRemovesTheRowItIsIn(string browser, string opener,
+        string answer)
+    {
+        var page = await OpenReadyAsync(browser);
+        var trigger = Button(page, opener);
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        // The popup takes focus as it opens, so a key pressed before that could go to another button.
+        await Expect(page.Locator(":popover-open :focus")).ToHaveCountAsync(1);
+        await Button(page, answer).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(trigger).ToHaveCountAsync(0);
+        await Expect(Button(page, "Actions for Lone Pine")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldFocusTheNextRow_WhenItsRowIsRemovedAfterScrollingOutOfView(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var list = page.GetByRole(AriaRole.List, new() { Name = "Trails" });
+        await list.EvaluateAsync("list => { list.style.blockSize = '6rem'; list.style.overflowY = 'auto'; }");
+        await Button(page, "Remove Pine Hollow").PressAsync("Enter");
+        await Expect(page.Locator(":popover-open :focus")).ToHaveCountAsync(1);
+        await Button(page, "Yes, remove").FocusAsync();
+        await list.EvaluateAsync("""
+            list => new Promise(done => {
+                list.scrollTop = list.scrollHeight;
+                requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)));
+            })
+            """);
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Button(page, "Actions for Eagle Ridge")).ToBeFocusedAsync();
+    }
+
+    // Focus is in the popup while it's open, and on its opener once it has closed.
+    public static TheoryData<string, string, bool> ScrolledPopups => new(
+        from browser in AllBrowsers.Names
+        from popup in new[] { ("Close hut 1", true), ("Close hut 1", false), ("Actions for hut 1", false) }
+        select (browser, popup.Item1, popup.Item2));
+
+    [Theory, MemberData(nameof(ScrolledPopups))]
+    public async Task Popover_ShouldLeaveFocusOnThePage_WhenItsRowScrollsOutOfAVirtualizedList(string browser,
+        string opener, bool open)
+    {
+        var page = await OpenReadyAsync(browser);
+        var trigger = Button(page, opener);
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator(":popover-open :focus")).ToHaveCountAsync(1);
+        if (!open)
+        {
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(trigger).ToBeFocusedAsync();
+        }
+
+        await page.GetByTestId("huts").EvaluateAsync("list => list.scrollTop = list.scrollHeight");
+
+        await Expect(Button(page, "Actions for hut 200")).ToBeVisibleAsync();
+        await Expect(trigger).ToHaveCountAsync(0);
+        Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement === document.body"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

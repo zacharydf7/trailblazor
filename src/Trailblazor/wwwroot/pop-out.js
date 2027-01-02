@@ -15,11 +15,11 @@ const bubbling = new Set(['click', 'dblclick', 'auxclick', 'contextmenu', 'mouse
 export const forwardToo = type => bubbling.add(type);
 // The ones that don't bubble, which are heard on their way down: a control's, a dialog's, and an audio or video
 // element's.
-const captured = ['focus', 'blur', 'scroll', 'mouseenter', 'mouseleave', 'pointerenter', 'pointerleave', 'toggle',
-    'beforetoggle', 'invalid', 'load', 'error', 'cancel', 'close', 'abort', 'canplay', 'canplaythrough', 'cuechange',
-    'durationchange', 'emptied', 'ended', 'loadeddata', 'loadedmetadata', 'loadend', 'loadstart', 'pause', 'play',
-    'playing', 'progress', 'ratechange', 'seeked', 'seeking', 'stalled', 'suspend', 'timeupdate', 'volumechange',
-    'waiting'];
+const captured = ['focus', 'blur', 'scroll', 'scrollend', 'mouseenter', 'mouseleave', 'pointerenter', 'pointerleave',
+    'toggle', 'beforetoggle', 'invalid', 'load', 'error', 'cancel', 'close', 'abort', 'canplay', 'canplaythrough',
+    'cuechange', 'durationchange', 'emptied', 'ended', 'loadeddata', 'loadedmetadata', 'loadend', 'loadstart', 'pause',
+    'play', 'playing', 'progress', 'ratechange', 'seeked', 'seeking', 'stalled', 'suspend', 'timeupdate',
+    'volumechange', 'waiting'];
 
 // Blazor listens on the page's document only, so each event in the other window is sent on to the page, with the
 // element it happened on and the path it took. An event on an element goes to the page's root element, so it passes

@@ -1,5 +1,8 @@
 import { createAnchoredPosition } from './anchored-position.js';
-import { firstTabbable, focusWentElsewhere, holdFocus, markedTarget, watchTab } from './focus-scope.js';
+import {
+    firstTabbable, focusWentElsewhere, giveFocusBack, holdFocus, keepFocusNear, markedTarget, pathOf,
+    stopKeepingFocusNear, watchTab,
+} from './focus-scope.js';
 import { createToggleReports } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
@@ -40,6 +43,8 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     };
 
     let position = null;
+    let triggerPath = [];
+    let openedAt = '';
     // A panel opened by hovering closes when the pointer leaves, until the user starts working in it.
     let openedByHover = false;
     let timer = 0;
@@ -83,18 +88,23 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
         // Not on toggle, which runs a task later: a hover timer firing in between would reopen what Escape closed.
         cancel();
         if (event.newState === 'closed') {
+            stopKeepingFocusNear(panel);
             // Focus inside the panel goes back to the trigger before the panel hides: the browser would return it to
             // what had it at opening, which after a hover isn't the trigger, and WebKit on Linux rings that even after
             // a click. Focus that has left the panel stays put. Without a trigger, the browser's own return, to what
             // had focus at opening, is the right one.
             if (panel.contains(panel.ownerDocument.activeElement)) {
                 ignoreHeldKey(panel.ownerDocument);
-                trigger?.focus();
+                if (trigger) {
+                    giveFocusBack(trigger, triggerPath, openedAt, element => element.focus());
+                }
             }
 
             return;
         }
 
+        triggerPath = trigger ? pathOf(trigger) : [];
+        openedAt = location.href;
         // Focus is held here as well as on toggle, so a Tab that comes before the toggle event starts from the
         // trigger.
         if (trigger && takesFocus && !openedByHover) {
@@ -146,8 +156,12 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             takeFocus();
         }
     };
-    const onPanelFocusIn = () => {
+    const onPanelFocusIn = event => {
         openedByHover = false;
+        // A button in the panel can remove the popover itself, such as a confirmed delete that removes its row.
+        if (!panel.contains(event.relatedTarget)) {
+            keepFocusNear(panel, 0, trigger ?? panel);
+        }
     };
     // Tabbing out of the panel closes it, so it doesn't cover what focus moves to (WCAG 2.4.11).
     const tab = watchTab(root);

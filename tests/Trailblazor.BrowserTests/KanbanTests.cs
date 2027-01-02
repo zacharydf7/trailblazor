@@ -89,6 +89,42 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
             await board.EvaluateAsync<string>("board => getComputedStyle(board).maskImage"));
     }
 
+    // At the widths below, the handle could stop under the lane titles if the board kept no room for them.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Lanes_ShouldKeepTheFocusedHandleClearOfTheLaneTitles_WhenFocusGoesBackAColumn(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/kanban/lanes");
+        await Expect(page.Locator(".tb-kanban .tb-sortable:not([data-ready])")).ToHaveCountAsync(0);
+        var board = page.Tb().Kanban("Crew board").Element;
+        var lanes = board.Locator("[data-part=lanes]");
+        var handle = page.GetByRole(AriaRole.Button, new() { Name = "Paint the signs" });
+        // A long title wraps rather than reaching over the handle.
+        await lanes.Locator(".tb-kanban__lane").First.EvaluateAsync(
+            "title => title.textContent = 'The crew that looks after the trails north of the river'");
+
+        async Task AssertHandleShowsAsync(int width)
+        {
+            await Expect(handle).ToBeFocusedAsync();
+            var (title, button) = ((await lanes.BoundingBoxAsync())!, (await handle.BoundingBoxAsync())!);
+            Assert.True(button.X >= title.X + title.Width,
+                $"At {width}px, the handle is at {button.X} and the lane titles end at {title.X + title.Width}.");
+        }
+
+        foreach (var width in new[] { 320, 600, 640, 680 })
+        {
+            await page.SetViewportSizeAsync(width, 800);
+            await board.GetByRole(AriaRole.Button, new() { Name = "Done" }).FocusAsync();
+            await page.Keyboard.PressAsync("Shift+Tab");
+            await AssertHandleShowsAsync(width);
+
+            await page.Keyboard.PressAsync("ArrowRight");
+            await Expect(board.Locator("[data-key=done]", new() { Has = handle })).ToHaveCountAsync(1);
+            await page.Keyboard.PressAsync("ArrowLeft");
+            await Expect(board.Locator("[data-key=doing]", new() { Has = handle })).ToHaveCountAsync(1);
+            await AssertHandleShowsAsync(width);
+        }
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Lanes_ShouldMoveACardToAnotherLane_WhenMovedThroughItsMenu(string browser)
     {

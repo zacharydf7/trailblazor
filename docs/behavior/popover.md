@@ -82,6 +82,8 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] A panel that closes and opens again before the browser has reported either, as two calls from code in one task do, takes focus again. `PopoverTests.Popover_ShouldTakeFocusAgain_WhenItClosesAndOpensBeforeTheBrowserReportsEither`
 - [x] Focus in a panel the pointer opened keeps it open after the pointer leaves. `PopoverTests.Popover_ShouldStayOpen_WhenTheUserWorksInAHoverOpenedPanelAndThePointerLeaves`
 - [x] A button click closing the panel from code returns focus to the trigger. `popover.js`
+- [x] When a button in the panel removes the popover, such as with its row, at once or just after the panel closes, focus moves to the first control in what took its place, such as the next row, instead of falling to the page. With no control left in the list, focus goes to the list if it has a `tabindex`, and to the page if not. `FocusFallbackTests.Popover_ShouldFocusTheNextRow_WhenAButtonInItRemovesTheRowItIsIn`, `focus-scope.js`
+- [x] When a virtualized list drops the popover's row as it scrolls out of view, focus falls to the page rather than pulling the list back. `FocusFallbackTests.Popover_ShouldLeaveFocusOnThePage_WhenItsRowScrollsOutOfAVirtualizedList`
 - [x] Opening puts focus on a radio group's checked radio, not its first. `RadioStopsTests.Popover_ShouldTakeFocusOnTheCheckedRadio_WhenItOpens`
 - [x] In forced colors, the popover has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] Its page says what it counts with a `TelemetryName`: shown, and each time the user opens its panel. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`

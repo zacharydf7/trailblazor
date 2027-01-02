@@ -10549,6 +10549,11 @@
         translate: var(--_tb-toast-out, none);
     }
 
+    /* The control that took keyboard focus under a toast shows through it. */
+    .tb-toast[data-over-focus]:not(:hover, [data-leaving]) {
+        opacity: 0.2;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .tb-toast[data-leaving] {
             display: none;
@@ -12885,9 +12890,11 @@
     }
 
     /* The lane titles stay in view as the board scrolls sideways, so the board doesn't snap a column under them or fade
-       them out at its start. */
+       them out at its start, and what takes focus comes to rest past the widest they can be. */
     .tb-kanban--lanes {
+        --_tb-kanban-lane-width: var(--tb-kanban-lane-width, min(10rem, 40vw));
         scroll-snap-type: none;
+        scroll-padding-inline-start: var(--_tb-kanban-lane-width);
     }
 
     .tb-kanban--lanes[data-more-left]:not(:focus-visible) {
@@ -12902,6 +12909,7 @@
         position: sticky;
         inset-inline-start: 0;
         z-index: 1;
+        max-inline-size: var(--_tb-kanban-lane-width);
         background: var(--tb-color-surface);
     }
 
@@ -12909,6 +12917,7 @@
         align-self: start;
         padding: var(--tb-space-2) var(--tb-space-1);
         font-weight: var(--tb-font-weight-semibold);
+        overflow-wrap: anywhere;
     }
 
     /* A collapsed column is a narrow strip with its title running down it. */

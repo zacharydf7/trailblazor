@@ -141,8 +141,8 @@ public static class ConformanceCatalog
             "A window that a [dock manager](components/dock-manager) opens has its panel's title. Your app must "
                 + "title its own pages, such as with Blazor's `PageTitle`."),
         new("2.4.3", "Focus Order", "A", Supports, [Tests],
-            "Tab goes through controls in an order that makes sense, and focus returns to what opened a dialog or a "
-                + "menu once it closes."),
+            "Tab goes through controls in an order that makes sense, and focus returns to what opened a dialog, menu "
+                + "or popover once it closes, or goes to what took its place."),
         new("2.4.4", "Link Purpose (In Context)", "A", Supports, [Axe], "Links are named by the text you give them."),
         NotApplicable("2.4.5", "Multiple Ways", "AA",
             "Your app decides how people find a page, such as with a menu and a search."),
@@ -152,8 +152,9 @@ public static class ConformanceCatalog
             "Whatever has focus shows a ring, an outline or a thicker line, in forced colors too. In the box of a "
                 + "[command palette](components/command-palette), the text cursor shows it."),
         new("2.4.11", "Focus Not Obscured (Minimum)", "AA", Supports, [Tests],
-            "App shell bars, the headings of grids and schedulers, and dialog buttons leave room for the control in "
-                + "focus."),
+            "App shell bars, dialog buttons, the headings of grids and schedulers, and the lane titles of a [Kanban "
+                + "board](components/kanban) leave room for the control in focus. A [toast](components/toast) that "
+                + "hides a control as it takes focus turns see-through."),
         new("2.5.1", "Pointer Gestures", "A", Supports, [Tests],
             "Whatever takes two fingers or a swipe also has buttons, such as zooming or turning a slide. If you hide "
                 + "a component's zoom buttons, supply your own."),

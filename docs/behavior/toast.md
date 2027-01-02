@@ -55,6 +55,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 ## Focus
 
 - [x] A toast never takes focus by appearing. `ToastTests.Toast_ShouldAppearAnnouncedWithoutTakingFocusAndCloseByItself_WhenShown`
+- [x] A toast that covers a control completely as it takes keyboard focus, or once the page has scrolled to it, turns see-through until focus moves on, and is opaque again while the pointer or the focus is on it. A toast that opens over a control already in focus stays opaque, so its message can be read. `ToastTests.Toast_ShouldShowTheControlUnderIt_WhenThatControlTakesKeyboardFocus`, `ToastTests.Toast_ShouldShowTheControlUnderIt_WhenThePageScrollsSmoothlyToIt`, `ToastTests.Toast_ShouldStayOpaque_WhenItOpensOverTheControlThatHasFocus`
 - [x] Focus in a toast pauses its timer. `ToastServiceTests.Toast_ShouldKeepItsRemainingTime_WhenTheToasterPausesOrFocusRestsOnIt`
 - [x] A toast's time doesn't run out while its tab is hidden. `ToastTests.Toast_ShouldStayOpen_WhileThePageIsHidden`
 - [x] While a dock panel is in a browser window of its own, the toasts show in the window the user is working in, with F8 and Escape working there, and go back to the page when the user works there again or that window closes. `DockManagerPopOutTests.Toast_ShouldShowInTheWindowTheUserIsWorkingIn_WhenAPanelIsInAWindowOfItsOwn`, `DockManagerPopOutTests.Toast_ShouldGoWhereTheUserWorks_WhenAPressAKeyOrTheFocusIsInAnotherWindow`, `DockManagerPopOutTests.Toast_ShouldComeBackToItsPlaceOnThePage_WhenTheWindowItShowsInCloses`

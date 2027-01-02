@@ -275,6 +275,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - A `TbCarouselSlide` added after the first render takes its place in the markup, and the slide that is showing stays. A late slide used to come last. An `ActiveIndex` set in the same render that adds or removes slides now shows the slide at that place; it could show the one beside it.
 - On Blazor Server, a `TbStep` added right after the first render, such as from data that loads fast, takes its place in the markup. It used to come last.
 - Switching to another browser tab or app no longer ends the rename of a `TbTreeView` row. It still does while a `TbDockManager` panel has a browser window of its own.
+- When a button in a `TbPopconfirm` or `TbPopover` removes the row the popup is in, keyboard focus moves to the first control in what took the row's place, such as the next row. It used to fall to the page.
+- Scrolling a virtualized list or grid no longer jumps back to the control that had focus when that control's row goes out of view soon after its menu or dialog closed.
+- On a `TbKanban` with `Lanes`, the lane titles no longer hide the card handle that has focus. They now take up to 10rem, or 40% of a narrow window, and wrap past that; `--tb-kanban-lane-width` sets another limit.
+- A toast that hides a control completely as it takes keyboard focus turns see-through until focus moves on, so the control shows. Resting the pointer on the toast, or F8, makes it opaque again.
 
 #### 2027-01-04
 

@@ -56,7 +56,7 @@ export const tokenNames = [
     '--tb-green-700', '--tb-green-800', '--tb-green-900', '--tb-green-950', '--tb-indigo-100', '--tb-indigo-200',
     '--tb-indigo-300', '--tb-indigo-400', '--tb-indigo-50', '--tb-indigo-500', '--tb-indigo-600', '--tb-indigo-700',
     '--tb-indigo-800', '--tb-indigo-900', '--tb-indigo-950', '--tb-item-height', '--tb-item-height-lg',
-    '--tb-item-height-sm', '--tb-kanban-column-width',
+    '--tb-item-height-sm', '--tb-kanban-column-width', '--tb-kanban-lane-width',
     '--tb-letter-spacing-normal', '--tb-letter-spacing-tight', '--tb-lightbox-background', '--tb-line-height-normal',
     '--tb-line-height-tight', '--tb-linear-gauge-height', '--tb-mauve-100', '--tb-mauve-200', '--tb-mauve-300',
     '--tb-mauve-400', '--tb-mauve-50', '--tb-mauve-500', '--tb-mauve-600', '--tb-mauve-700', '--tb-mauve-800',

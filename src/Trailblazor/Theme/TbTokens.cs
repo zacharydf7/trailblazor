@@ -100,7 +100,7 @@ public static class TbTokens
         "--tb-fab-radius", "--tb-fab-z-index", "--tb-field-background", "--tb-field-border-color",
         "--tb-field-border-width", "--tb-field-height", "--tb-field-label-width", "--tb-field-radius",
         "--tb-gauge-diameter", "--tb-item-height-lg", "--tb-item-height-sm",
-        "--tb-kanban-column-width", "--tb-lightbox-background", "--tb-linear-gauge-height",
+        "--tb-kanban-column-width", "--tb-kanban-lane-width", "--tb-lightbox-background", "--tb-linear-gauge-height",
         "--tb-menu-item-font-size", "--tb-menu-item-height", "--tb-menu-item-icon-size",
         "--tb-menu-radius", "--tb-nav-menu-current-background", "--tb-nav-menu-current-color",
         "--tb-nav-menu-item-height", "--tb-nav-menu-item-radius", "--tb-option-radius",

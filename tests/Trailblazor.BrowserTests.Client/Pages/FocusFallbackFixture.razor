@@ -1,8 +1,10 @@
 @page "/focus-fallback"
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 @inject IDialogService Dialogs
 
-@* Each row's menu, delete and archive buttons remove the row they were opened from: delete once its confirmation is
-   answered, archive while its alert is still open. *@
+@* Each row's menu, buttons and popups remove the row they were opened from: delete once its confirmation is answered,
+   archive while its alert is still open, remove and retire while their popup is open, and skip a moment after its popup
+   closes. *@
 <ul aria-label="Trails" style="display: grid; gap: 0.5rem; padding: 2rem">
     @foreach (var trail in _trails)
     {
@@ -13,9 +15,27 @@
             </TbMenu>
             <TbButton OnClick="() => ConfirmDeleteAsync(trail)">@($"Delete {trail}")</TbButton>
             <TbButton OnClick="() => ArchiveAsync(trail)">@($"Archive {trail}")</TbButton>
+            <TbPopconfirm Label="@($"Remove {trail}")" Title="@($"Remove {trail}?")" ConfirmText="Yes, remove"
+                          OnConfirm="() => _trails.Remove(trail)" />
+            <TbPopover Label="@($"Retire {trail}")" Title="Retire">
+                <TbButton OnClick="() => _trails.Remove(trail)">Retire now</TbButton>
+            </TbPopover>
+            <TbPopconfirm Label="@($"Skip {trail}")" Title="@($"Skip {trail}?")" ConfirmText="Yes, skip"
+                          OnConfirm="() => { _ = RemoveSoonAsync(trail); }" />
         </li>
     }
 </ul>
+@* Draws only the rows near the view. *@
+<div data-testid="huts" style="block-size: 10rem; overflow-y: auto">
+    <Virtualize Items="_huts" Context="hut" ItemSize="48">
+        <div @key="hut" style="block-size: 48px">
+            <TbPopconfirm Label="@($"Close {hut}")" Title="@($"Close {hut}?")" />
+            <TbMenu Label="@($"Actions for {hut}")">
+                <TbMenuItem>Rename</TbMenuItem>
+            </TbMenu>
+        </div>
+    </Virtualize>
+</div>
 @* Takes the first row away a moment after it's pressed, when the user has moved on. *@
 <TbButton OnClick="RemoveFirstLaterAsync">Remove the first trail soon</TbButton>
 <TbContextMenu AriaLabel="Camp actions">
@@ -35,6 +55,7 @@
 @code {
     private readonly List<string> _trails = ["Pine Hollow", "Eagle Ridge", "Cedar Flats", "Lone Pine", "Bear Lake"];
     private readonly List<string> _camps = ["North camp", "Middle camp", "South camp"];
+    private readonly List<string> _huts = [.. Enumerable.Range(1, 200).Select(number => $"hut {number}")];
 
     private async Task ConfirmDeleteAsync(string trail)
     {
@@ -52,6 +73,13 @@
         _trails.Remove(trail);
         StateHasChanged();
         await alert;
+    }
+
+    private async Task RemoveSoonAsync(string trail)
+    {
+        await Task.Delay(500);
+        _trails.Remove(trail);
+        StateHasChanged();
     }
 
     private async Task RemoveFirstLaterAsync()

@@ -421,21 +421,32 @@ export function nearestStop(path) {
 // Ends the watch of each element that keepFocusNear watches.
 const focusWatches = new WeakMap();
 
-// Focus given back to an element the app may remove next, such as a button in a row that a menu item or a
-// confirmation deletes: if it goes while it still has focus, focus moves to what took its place instead of falling to
-// the page. Watching ends once focus leaves it, after a navigation, which places focus itself, or after a while.
-export function keepFocusNear(element, wait = focusWatchLimit) {
+// Focus given to an element the app may remove next, or to something in it, such as a button in a row that a menu item
+// or a confirmation deletes: if the element goes while it still has focus, focus moves to what took its place instead
+// of falling to the page. Watching ends once focus leaves it, after a navigation, which places focus itself, or after
+// the wait, if there is one. `place` is what the element belongs to on the page, such as a panel's trigger.
+export function keepFocusNear(element, wait = focusWatchLimit, place = element) {
     if (!element?.isConnected) {
         return;
     }
 
+    stopKeepingFocusNear(element);
     const page = element.ownerDocument;
     const path = pathOf(element);
     const address = location.href;
+    // A virtualized list drops rows as they scroll out of view, and focus mustn't pull the list back to them.
+    let inView = true;
+    const noteView = entries => inView = entries.at(-1)?.isIntersecting ?? inView;
+    const view = new IntersectionObserver(noteView);
+    // After a press in the element, the app is what removes it, wherever the page has scrolled.
+    const onClick = () => inView = true;
     const observer = new MutationObserver(() => {
         if (!element.isConnected) {
+            noteView(view.takeRecords());
             stop();
-            const target = page.activeElement === page.body && location.href === address ? nearestStop(path) : null;
+            const target = inView && page.activeElement === page.body && location.href === address
+                ? nearestStop(path)
+                : null;
             if (target) {
                 focusForLastInput(target);
             }
@@ -443,15 +454,20 @@ export function keepFocusNear(element, wait = focusWatchLimit) {
     });
     // A browser that fires it as a focused element is removed leaves the element out of the page by then, and one
     // that fires it as the window loses focus leaves the element focused.
-    const onFocusOut = () => queueMicrotask(() => element.isConnected && page.activeElement !== element && stop());
-    const timer = setTimeout(() => stop(), wait);
+    const onFocusOut = event => element.contains(event.relatedTarget)
+        || queueMicrotask(() => element.isConnected && !element.contains(page.activeElement) && stop());
+    const timer = wait && setTimeout(() => stop(), wait);
     const stop = () => {
         observer.disconnect();
+        view.disconnect();
         clearTimeout(timer);
         element.removeEventListener('focusout', onFocusOut);
+        element.removeEventListener('click', onClick);
     };
     element.addEventListener('focusout', onFocusOut);
+    element.addEventListener('click', onClick);
     observer.observe(page.body, { childList: true, subtree: true });
+    view.observe(place);
     focusWatches.set(element, stop);
 }
 

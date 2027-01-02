@@ -362,6 +362,11 @@ public static class ExampleCatalog
         + "| A collection | How many items it holds, read-only |\n"
         + "| Any other type | Its text, read-only |\n\n";
 
+    private const string LastRowDuty = "When an action here can remove the last row of a list, put `tabindex=\"-1\"` "
+        + "on the element that directly holds the rows, or move focus yourself, as "
+        + "[Confirm and delete](recipes/confirm-and-delete) shows. Otherwise focus falls to the page once the list is "
+        + "empty.";
+
     // What a menu item's OnClick reports, wherever the item is.
     private const string MenuItemHandlerTelemetry = "How long a labeled item's `OnClick` took is recorded in "
         + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
@@ -10639,7 +10644,9 @@ public static class ExampleCatalog
                     + "- A column's `Limit` and `MinLimit` count every lane's cards in it: Doing starts full here, so a "
                     + "card that joins it is read out as over its limit, but one that moves between its lanes isn't.\n"
                     + "- The lane titles stay in view as the board scrolls sideways, so a board with lanes doesn't snap "
-                    + "to its columns.",
+                    + "to its columns.\n"
+                    + "- Lane titles take up to 10rem, or 40% of a narrow window, and wrap past that. "
+                    + "`--tb-kanban-lane-width`, a CSS length, sets another limit.",
                     typeof(KanbanLanesExample)),
                 new("long-columns", "Long columns", "`Virtualize` draws only the cards near the view in each column, "
                     + "or each lane's cell, so a column of thousands of cards stays quick, as Backlog's 2,000 do "
@@ -10789,6 +10796,8 @@ public static class ExampleCatalog
                     + "those words join the count in the column's description, so screen readers hear them with the "
                     + "column.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
+                "On a board with lanes, the lane titles stay in view without hiding the control in focus: the board "
+                    + "scrolls it out from under them (WCAG 2.4.11).",
                 "A card's body takes focus only with `OnCardActivate`, and its checkbox shows only with "
                     + "`SelectedCards`. Both sit beside the handle, so the keys pressed on one never reach another, "
                     + "and the checkbox selects a card by a tap or a screen reader's click as well as by Space. A "
@@ -19840,6 +19849,7 @@ public static class ExampleCatalog
             [
                 "Give the trigger a `Label`, or an `AriaLabel` for an icon trigger, and word each item as the action "
                     + "it takes.",
+                LastRowDuty,
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -20839,6 +20849,7 @@ public static class ExampleCatalog
                 "Keep a dialog short enough to read and answer; a long task belongs on a page of its own.",
                 "If you make the opener inert while the dialog is open, free it within 10 seconds of the result, or "
                     + "focus stays on the page.",
+                LastRowDuty,
                 "Keep a rich message to text and formatting: it's read as the dialog's description, so leave links, "
                     + "buttons and fields out of it.",
                 "While a dialog is `Busy`, show that it's working, and turn `Busy` off when the work ends or fails, "
@@ -21590,6 +21601,8 @@ public static class ExampleCatalog
             [
                 "A click elsewhere closes the panel. Escape works on a panel opened by `OpenOnHover` too, as WCAG "
                     + "1.4.13 asks.",
+                "When a button in the panel removes the row or card the popover is in, focus moves to the first "
+                    + "control in what took its place, such as the next row.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
                 "With `ShowArrow`, a panel with nothing to tab to gives focus to the body that scrolls its title and "
                     + "content.",
@@ -21600,6 +21613,7 @@ public static class ExampleCatalog
                 "Give the trigger a `Label`, or an `AriaLabel` for an icon trigger, that says what the panel holds.",
                 "Open a popover without a trigger from something a keyboard can reach too, such as a button, like the "
                     + "map in Opening at a point.",
+                LastRowDuty,
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -21694,7 +21708,8 @@ public static class ExampleCatalog
                     + "of the built-in one; put `@attributes=\"context.Attributes\"` on it. Content inside the "
                     + "popconfirm shows under the title in place of `Description`, and `CancelText` words the cancel "
                     + "button.", typeof(PopconfirmTriggerExample)),
-                new("list", "One on every row", "`AttachOnFirstUse` suits a long list with a popconfirm on every row: "
+                new("list", "One on every row", "Remove Lake hut from the keyboard, and focus moves to the next row's "
+                    + "button.\n\n`AttachOnFirstUse` suits a long list with a popconfirm on every row: "
                     + "it waits to set up each one's script until its trigger is first focused, pointed at or clicked, "
                     + "or it's opened from code. An `Icon` beside a `Label` shows before the text.\n\n`Disabled` turns "
                     + "a row's trigger off, as for the booked Ridge hut here. `DisabledReason` says why, in a tooltip "
@@ -21725,12 +21740,15 @@ public static class ExampleCatalog
                 "Focus lands on Cancel as the confirmation opens, so a stray Enter doesn't confirm. An Enter still "
                     + "held from opening it does nothing until it's let go. The confirm button stays "
                     + "focusable while it's busy, so focus isn't lost.",
+                "When confirming removes the row or card the trigger is in, focus moves to the first control in what "
+                    + "took its place, such as the next row.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
                 "Word the question and its confirm button by the action, such as \"Delete trail?\" and \"Delete\", so "
                     + "they make sense read out on their own.",
+                LastRowDuty,
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -26851,6 +26869,9 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Toasts never take focus themselves.",
+                "When keyboard focus moves to a control that a toast covers completely, the toast turns see-through "
+                    + "until focus moves on, so the control still shows (WCAG 2.4.11). Rest the pointer on the toast, "
+                    + "or press F8, to read it.",
                 "Each position in use has a list of its own, the top ones first, so Tab and screen readers go down "
                     + "the window.",
                 "Toasts fade in and out; with reduced motion they appear and go at once, and one slid too little to "
@@ -26863,6 +26884,9 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Keep each message short, since it is read out whole as soon as it's shown.",
+                "Show toasts where they don't cover controls people use, with `Position` or the "
+                    + "`--tb-toaster-offset-*` tokens. A toast that opens over the control in focus stays opaque, so "
+                    + "its message can be read.",
                 "Don't let a critical error disappear on a timer: show it on the page too, or use a `Danger` toast, "
                     + "which stays until it's closed unless you give it a `Duration` (WCAG 2.2.1).",
                 "Put an action that matters somewhere else as well, since a toast can be closed before it's reached.",
@@ -26911,7 +26935,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("toaster", "The region that holds the toasts."),
-                new("toast", "One toast."),
+                new("toast", "One toast, with `data-over-focus` while the control in focus shows through it."),
                 new("icon", "The icon that shows the toast's tone."),
                 new("title", "The toast's title."),
                 new("message", "The toast's text."),
