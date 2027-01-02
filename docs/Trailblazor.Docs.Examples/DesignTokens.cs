@@ -67,7 +67,7 @@ public static partial class DesignTokens
         "--tb-color-hover" => "The translucent layer under a hovered row",
         "--tb-color-pressed" => "The translucent layer under a pressed row",
         "--tb-color-scrim" => "Behind a modal dialog or overlay",
-        "--tb-focus-ring-color" => "The focus ring",
+        "--tb-focus-ring-color" => "The focus ring, which takes the text's color on a solid fill instead",
         "--tb-disabled-opacity" => "How faint a disabled control is",
         _ when Tones.FirstOrDefault(tone => name == $"--tb-color-on-{tone}") is { } tone =>
             $"Text and icons on the {tone} fill",

@@ -375,6 +375,12 @@
         color: var(--tb-color-on-primary);
     }
 
+    /* The usual ring is lost on a solid fill, so there it takes the fill's text color, with the fill on both sides. */
+    .tb-tabs--filled > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"]:focus-visible {
+        outline-color: currentColor;
+        outline-offset: calc(-2 * var(--tb-focus-ring-width));
+    }
+
     /* Without anchor positioning, the list can't draw the sliding line (further down), so the selected tab draws its
        own on the edge facing the panels. */
     @supports not ((position-anchor: --_tb-tabs-selected) and (inset: anchor(inside))) {

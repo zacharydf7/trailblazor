@@ -250,6 +250,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - Switching to another browser tab or app no longer ends an edit in a `TbDataGrid`, or in a `TbInPlaceEditor` with `SaveOnBlur`. It used to save the edit, and to drop a new row with nothing typed in it. It still does while a `TbDockManager` panel has a browser window of its own.
 - When the user moves focus elsewhere while a `TbDataGrid` loads its rows again after saving a new row, focus stays there and the grid stays on its page. Both used to go to the new row. In a grid that edits in a form, focus stays there after any save.
 - In a `TbTabs` with `Reorderable`, a right-click or a long press on a tab, or Shift+F10, opens a menu that moves it back, forward, to the start or to the end, for people who can't drag or use the keys. It takes the place of the browser's menu there, and of a `TbContextMenu` of yours around the tabs, even for a `data-context-key` inside a tab's `TextContent`; to keep yours, give the tabs the key in `HeaderAttributes`. `Labels` rewords the menu, and `ChooseFromTabMenuAsync` in both testing kits chooses from it.
+- The focus ring now shows on a calendar's chosen day, a date range's first and last day, the selected tab of a filled `TbTabs` and the remove button of a filled or selected chip. There it takes the color of the part's text and sits inside the fill. The usual ring was often the same color as the fill, or too close to it to see.
 
 #### 2027-01-04
 

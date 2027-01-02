@@ -1939,6 +1939,12 @@
         outline-offset: var(--tb-focus-ring-offset);
     }
 
+    /* The usual ring is lost on a solid fill, so there it takes the fill's text color and stays on the fill. */
+    :is(.tb-chip--filled, .tb-chip--selected) > .tb-chip__remove:focus-visible {
+        outline-color: currentColor;
+        outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
     .tb-chip__label .tb-icon {
         vertical-align: middle;
     }
@@ -12156,6 +12162,12 @@
         color: var(--tb-color-on-primary);
     }
 
+    /* The usual ring is lost on a solid fill, so there it takes the fill's text color, with the fill on both sides. */
+    :is(.tb-date-range__day--start, .tb-date-range__day--end, .tb-calendar__cell--selected):focus-visible {
+        outline-color: var(--tb-color-on-primary);
+        outline-offset: calc(-2 * var(--tb-focus-ring-width));
+    }
+
     /* A range's days between its ends, and those a picked start previews, form a band from end to end. */
     .tb-calendar__cell--in-range,
     .tb-calendar__cell[data-preview] {
@@ -12188,6 +12200,11 @@
     .tb-calendar__cell--selected:is([aria-disabled="true"], :disabled) {
         color: var(--tb-color-on-primary);
         opacity: var(--tb-disabled-opacity);
+    }
+
+    /* Dimmed, the focus ring would be too faint, so the day isn't dimmed while it has focus. */
+    .tb-calendar__cell--selected[aria-disabled="true"]:focus-visible {
+        opacity: 1;
     }
 
     .tb-calendar__cell[aria-disabled="true"] .tb-calendar__number {
@@ -12471,6 +12488,16 @@
 
         .tb-date-range__day[aria-disabled="true"] {
             color: GrayText;
+        }
+
+        /* With forced-color-adjust: none, a day would keep the palette's ring, here and in a calendar. */
+        :is(.tb-date-range__day, .tb-calendar__cell):focus-visible {
+            outline-color: CanvasText;
+        }
+
+        :is(.tb-date-range__day--selected, .tb-date-range__day--start, .tb-date-range__day--end,
+            .tb-calendar__cell--selected, .tb-calendar__cell--in-range):focus-visible {
+            outline-color: HighlightText;
         }
     }
 
