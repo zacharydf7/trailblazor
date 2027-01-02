@@ -122,6 +122,24 @@ public class CodeFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Field_ShouldPostCapitals_WhenLettersAreTypedAndPastedOnAStaticPage(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-code-field");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var booking = page.GetByLabel("Booking");
+
+        await booking.PressSequentiallyAsync("ab1");
+        // The caret stays where it was, so the next letter goes in there too.
+        await booking.PressAsync("ArrowLeft");
+        await booking.PressSequentiallyAsync("cd");
+        await Expect(booking).ToHaveValueAsync("ABCD1");
+        await PasteAsync(booking, "-e");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Verify" }).ClickAsync();
+
+        await Expect(page.GetByTestId("posted-booking")).ToHaveTextAsync("ABCDE1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Field_ShouldTakeOnlyTheCodesCharacters_WhenTyped(string browser)
     {
         var page = await OpenAsync(browser, "/examples/code-field");

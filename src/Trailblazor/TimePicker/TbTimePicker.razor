@@ -29,10 +29,12 @@
     }
     else
     {
-        @* Before the page is interactive the browser's own time box stands in, so a static form posts the time. *@
+        @* Before the page is interactive the browser's own time box stands in, so a static form posts the time. Its
+           step isn't the list's, or the browser would refuse the times between those in the list. *@
         <input @attributes="ControlAttributes" data-part="input" id="@InputId"
                data-static="@(AssignedRenderMode is null ? "" : null)" name="@InputNameAttribute" type="time"
-               value="@IsoOf(Value)" min="@IsoOf(Min)" max="@IsoOf(Max)" step="@StepSeconds" disabled="@Disabled"
+               value="@IsoOf(Value)" min="@IsoOf(Min)" max="@IsoOf(Max)" step="@(ShowsSeconds ? "1" : null)"
+               disabled="@Disabled"
                readonly="@ReadOnly" aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
                aria-describedby="@InputDescribedBy" class="@ClassNames.Join("tb-field__input", Classes?.Input)" />
     }

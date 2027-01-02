@@ -66,7 +66,8 @@ public class TbNumberFieldTests : BunitContext
         Assert.Equal("2.5", input.GetAttribute("value"));
         Assert.Equal("0", input.GetAttribute("min"));
         Assert.Equal("10", input.GetAttribute("max"));
-        Assert.Equal("0.25", input.GetAttribute("step"));
+        // A step of its own would make the browser refuse a number between two steps.
+        Assert.Equal(("any", "0.25"), (input.GetAttribute("step"), input.GetAttribute("data-step")));
     }
 
     [Fact]

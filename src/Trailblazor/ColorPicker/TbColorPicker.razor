@@ -31,7 +31,9 @@ else
     private string StaticPattern => LimitsToPalette
         ? string.Join("|", Palette!.Select(swatch => string.Concat(Read(swatch).ToHex(Alpha)
             .Select(digit => char.IsLetter(digit) ? $"[{digit}{char.ToUpperInvariant(digit)}]" : $"{digit}"))))
-        : Alpha ? "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?" : "#[0-9a-fA-F]{6}";
+        : HexPattern;
+
+    private string HexPattern => Alpha ? "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?" : "#[0-9a-fA-F]{6}";
 
     private bool LimitsToPalette => PaletteOnly && Palette is { Count: > 0 };
 

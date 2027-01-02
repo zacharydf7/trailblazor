@@ -18,6 +18,19 @@ document.addEventListener('keydown', event => {
     }
 }, { capture: true });
 
+// A plain number box has a step of "any", since a form with the browser's checks wouldn't submit a number off the step.
+// It gets the field's own step from data-step while an arrow key is down, for the browser to step by.
+const giveStep = (/** @type {KeyboardEvent | FocusEvent} */ event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (input.matches?.('input[type=number][data-step]')) {
+        const steps = event.type === 'keydown' && 'key' in event && /^Arrow(Up|Down)$/.test(event.key);
+        input.step = steps ? input.dataset.step : 'any';
+    }
+};
+for (const type of ['keydown', 'keyup', 'focusout']) {
+    document.addEventListener(type, giveStep, { capture: true });
+}
+
 // Chromium steps a focused number box when the wheel turns over it, which changes a value the user only scrolled
 // past. It leaves a read-only box alone and still scrolls the page, so the box is read-only for that one event.
 document.addEventListener('wheel', event => {

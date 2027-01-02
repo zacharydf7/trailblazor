@@ -154,8 +154,8 @@
     [Parameter]
     public int? MaxLines { get; set; }
 
-    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units), so typing
-    /// and pasting stop there. A mention that doesn't fit with the space after it isn't put in, and screen readers hear
+    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units, with a line
+    /// break as one), so typing and pasting stop there. A mention that doesn't fit with the space after it isn't put in, and screen readers hear
     /// how many characters are left. A longer value set from code shows an error.</summary>
     [Parameter]
     public int? MaxLength { get; set; }
@@ -269,7 +269,7 @@
     }
 
     private protected override RenderFragment? AfterMessages => ShowCount
-        ? FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text),
+        ? FieldCount.Render(CountId, FieldCount.LengthOf(Text), MaxLength, (Commits, Text),
             count => FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit))
         : null;
 
@@ -278,7 +278,7 @@
 
     // A value set from code can be longer than the browser lets anyone type.
     private protected override string? ValueError(string? value) =>
-        MaxLength is { } max && value?.Length > max
+        MaxLength is { } max && FieldCount.LengthOf(value) > max
             ? Labels.TooLong is { } template ? FormatMessage(template, max)
                 : CountedMessage(TbStrings.TextFieldTooLong, max)
             : null;

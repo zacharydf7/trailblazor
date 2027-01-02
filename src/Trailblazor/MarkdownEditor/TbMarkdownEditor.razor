@@ -115,7 +115,7 @@
     public int? MaxLines { get; set; }
 
     /// <summary>The most characters the markdown takes, marks included, counted as the browser counts them (UTF-16 code
-    /// units), so typing and pasting stop there. A format from the toolbar or a shortcut that doesn't fit isn't
+    /// units, with a line break as one), so typing and pasting stop there. A format from the toolbar or a shortcut that doesn't fit isn't
     /// applied, and screen readers hear how many characters are left. A longer value set from code shows an error.
     /// </summary>
     [Parameter]
@@ -201,7 +201,7 @@
     private string CountId => $"{FieldId}-count";
 
     private protected override RenderFragment? AfterMessages => ShowCount
-        ? FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text),
+        ? FieldCount.Render(CountId, FieldCount.LengthOf(Text), MaxLength, (Commits, Text),
             count => FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit))
         : null;
 
@@ -210,7 +210,7 @@
 
     // A value set from code can be longer than the browser lets anyone type.
     private protected override string? ValueError(string? value) =>
-        MaxLength is { } max && value?.Length > max
+        MaxLength is { } max && FieldCount.LengthOf(value) > max
             ? Labels.TooLong is { } template ? FormatMessage(template, max)
                 : CountedMessage(TbStrings.TextFieldTooLong, max)
             : null;

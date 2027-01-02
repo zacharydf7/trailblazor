@@ -85,8 +85,8 @@
     [Parameter]
     public TextFieldLabels Labels { get; set; } = new();
 
-    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units), so typing
-    /// and pasting stop there. A longer value set from code shows an error.</summary>
+    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units, with a line
+    /// break as one), so typing and pasting stop there. A longer value set from code shows an error.</summary>
     [Parameter]
     public int? MaxLength { get; set; }
 
@@ -281,7 +281,7 @@
         if (ShowCount)
         {
             builder.AddContent(0,
-                FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text), SaidTemplate));
+                FieldCount.Render(CountId, FieldCount.LengthOf(Text), MaxLength, (Commits, Text), SaidTemplate));
         }
 
         if (_mask is not null)
@@ -506,7 +506,7 @@
 
     // A value set from code can be longer than the browser lets anyone type.
     private protected override string? ValueError(TValue? value) =>
-        MaxLength is { } max && FormatValue(value)?.Length > max
+        MaxLength is { } max && FieldCount.LengthOf(FormatValue(value)) > max
             ? Labels.TooLong is { } template ? FormatMessage(template, max)
                 : CountedMessage(TbStrings.TextFieldTooLong, max)
             : null;

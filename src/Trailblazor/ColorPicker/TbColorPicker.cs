@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -47,7 +48,8 @@ public partial class TbColorPicker : IAsyncDisposable
     public Func<string, string>? SwatchName { get; set; }
 
     /// <summary>Offers only the swatches, without the custom picker or, unless <see cref="Eyedropper"/> is true, the
-    /// eyedropper. A color typed in the box must be one of <see cref="Palette"/>'s, on a static page too.</summary>
+    /// eyedropper. A color typed in the box must be one of <see cref="Palette"/>'s. So must the value when a form
+    /// validates, whether a static form posted it or code set it, unless <see cref="Eyedropper"/> is true.</summary>
     [Parameter]
     public bool PaletteOnly { get; set; }
 
@@ -304,6 +306,8 @@ public partial class TbColorPicker : IAsyncDisposable
 
     private bool IsChosen(string swatch) => Color == Read(swatch);
 
+    private bool IsAllowed(ColorValue color) => !LimitsToPalette || Palette!.Any(swatch => Read(swatch) == color);
+
     // Every palette color parses, since OnParametersSet checks them.
     private ColorValue Read(string swatch)
     {
@@ -336,7 +340,7 @@ public partial class TbColorPicker : IAsyncDisposable
         // The sliders follow a typed color at once, so they keep its hue rather than working it out again.
         if (ColorValue.TryParse(text, Alpha, out var color))
         {
-            if (LimitsToPalette && !Palette!.Any(swatch => Read(swatch) == color))
+            if (!IsAllowed(color))
             {
                 value = null;
                 error = NotInPaletteLabel;
@@ -353,6 +357,13 @@ public partial class TbColorPicker : IAsyncDisposable
         error = BadColorLabel;
         return false;
     }
+
+    // A static form posts the text as typed, so the server takes only what the box's pattern does. With an eyedropper, a
+    // color outside the palette may have come from the screen.
+    private protected override string? ValueError(string? value) => string.IsNullOrWhiteSpace(value) ? null
+        : !ColorValue.TryParse(value, Alpha, out var color)
+            || (PostsInvariant && !Regex.IsMatch(value, $"^(?:{HexPattern})\\z")) ? BadColorLabel
+        : Eyedropper == true || IsAllowed(color) ? null : NotInPaletteLabel;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

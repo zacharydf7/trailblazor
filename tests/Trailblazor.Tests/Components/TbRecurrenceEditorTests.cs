@@ -341,6 +341,33 @@ public class TbRecurrenceEditorTests : BunitContext
         Assert.Equal("The repeat rule can't be read.", cut.Find("fieldset > [data-part=error]").TextContent.Trim());
     }
 
+    // The series starts on March 2.
+    [Theory]
+    [InlineData("FREQ=DAILY;UNTIL=20270301T235959", null, false)]
+    [InlineData("FREQ=DAILY;UNTIL=20270302T000000", null, true)]
+    [InlineData("FREQ=DAILY;COUNT=3", null, true)]
+    // The end of March 1 in New York, and the end of March 2.
+    [InlineData("FREQ=DAILY;UNTIL=20270302T045959Z", "America/New_York", false)]
+    [InlineData("FREQ=DAILY;UNTIL=20270303T045959Z", "America/New_York", true)]
+    // Without a zone, March 1 in UTC can already be March 2 where the series is.
+    [InlineData("FREQ=DAILY;UNTIL=20270301T200000Z", null, true)]
+    [InlineData("FREQ=DAILY;UNTIL=20270228T235959Z", null, false)]
+    public void Submit_ShouldRefuseARuleThatEndsBeforeTheSeriesStarts_WhenTheAppGaveIt(string rule, string? zone,
+        bool submits)
+    {
+        var submitted = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .AddChildContent<TbRecurrenceEditor>(field => field.Add(editor => editor.Label, "Repeat")
+                .Add(editor => editor.Value, rule).Add(editor => editor.StartDate, new DateOnly(2027, 3, 2))
+                .Add(editor => editor.TimeZone, zone is null ? null : TimeZoneInfo.FindSystemTimeZoneById(zone))));
+
+        cut.Find("form").Submit();
+
+        Assert.Equal((submits, submits ? null : "The end date must be 3/2/2027 or later."),
+            (submitted, cut.FindAll("fieldset > [data-part=error]").FirstOrDefault()?.TextContent.Trim()));
+    }
+
     [Fact]
     public void Submit_ShouldAskForARule_WhenRequiredAndTheEventDoesNotRepeat()
     {

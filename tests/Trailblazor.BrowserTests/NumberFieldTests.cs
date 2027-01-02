@@ -463,6 +463,41 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
         select (browser, move.Field, move.Key, move.Button, move.Landed));
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldSubmitANumberOffTheStepAndStillStepIt_WhenItKeepsTheBrowsersChecks(string browser)
+    {
+        var page = await OpenAsync(browser, "/step-form");
+        var weight = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Weight" });
+        await Expect(weight).ToHaveAttributeAsync("data-ready", "");
+
+        await weight.FillAsync("1.6");
+        await weight.PressAsync("Enter");
+        await Expect(page.GetByTestId("submitted")).ToHaveTextAsync("1.6");
+
+        await weight.PressAsync("ArrowUp");
+        await Expect(weight).ToHaveValueAsync("1.75");
+        await weight.FillAsync("1.9");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+        await Expect(page.GetByTestId("submitted")).ToHaveTextAsync("1.9");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldPostValuesOffTheirSteps_WhenAStaticFormKeepsTheBrowsersChecks(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-step-form");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var weight = page.GetByLabel("Weight");
+
+        await weight.PressAsync("ArrowUp");
+        await Expect(weight).ToHaveValueAsync("1.75");
+        await weight.FillAsync("1.6");
+        await page.GetByLabel("Opens").FillAsync("08:40");
+        await page.GetByLabel("Starts").FillAsync("2026-06-03T14:35");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("1.6 | 08:40 | 2026-06-03 14:35");
+    }
+
     [Theory, MemberData(nameof(OffStepMoves))]
     public async Task StepButton_ShouldLandWhereTheArrowLands_WhenTheValueIsOffTheStep(string browser, string field,
         string key, string button, string landed)

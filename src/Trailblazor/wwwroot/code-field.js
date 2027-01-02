@@ -41,6 +41,18 @@ const onCompositionEnd = (/** @type {Event} */ event) => {
     }
 };
 
+// The box shows every letter as a capital. .NET makes it one in an interactive field, and this does in a static one,
+// whose form posts the text in the box.
+const capitalize = (/** @type {Event} */ event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const capitals = input.value.toUpperCase();
+    if (capitals !== input.value && !isComposing(event)) {
+        const { selectionStart, selectionEnd } = input;
+        input.value = capitals;
+        input.setSelectionRange(selectionStart, selectionEnd);
+    }
+};
+
 // A static page has no circuit to attach its code fields, so their typing and pasting are filtered from here.
 const onStaticField = filter => event => {
     if (/** @type {Element} */ (event.target).matches?.('input.tb-code-field__input[data-static]')) {
@@ -50,6 +62,8 @@ const onStaticField = filter => event => {
 document.addEventListener('beforeinput', onStaticField(onBeforeInput));
 document.addEventListener('paste', onStaticField(onPaste));
 document.addEventListener('compositionend', onStaticField(onCompositionEnd));
+document.addEventListener('compositionend', onStaticField(capitalize));
+document.addEventListener('input', onStaticField(capitalize));
 
 export function attachCodeField(input) {
     // Blazor passes null for an element that was removed before this call arrived.

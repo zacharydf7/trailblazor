@@ -3029,6 +3029,9 @@
   <data name="RecurrenceEditor.Until" xml:space="preserve">
     <value>終了日</value>
   </data>
+  <data name="RecurrenceEditor.UntilAtLeast" xml:space="preserve">
+    <value>終了日は{0}以降にしてください。</value>
+  </data>
   <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
     <value>繰り返しのルールを読み取れません。</value>
   </data>

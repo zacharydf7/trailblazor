@@ -179,17 +179,21 @@ public class TbTimePickerTests : BunitContext
         Assert.Equal(("Choose a time", "-1"), (toggle.GetAttribute("aria-label"), toggle.GetAttribute("tabindex")));
     }
 
-    [Fact]
-    public void Render_ShouldBeTheBrowsersTimeBoxWithItsLimitsAndStep_WhenTheFormIsStatic()
+    // A step of 15 minutes would make the browser refuse the times between those in the list.
+    [Theory]
+    [InlineData(900, "08:30", "06:00", "18:00", null)]
+    [InlineData(30, "08:30:00", "06:00:00", "18:00:00", "1")]
+    public void Render_ShouldBeTheBrowsersTimeBoxWithItsLimits_WhenTheFormIsStatic(int seconds, string value, string min,
+        string max, string? step)
     {
         SetRendererInfo(new RendererInfo("Static", false));
 
         var cut = RenderPicker(new TimeOnly(8, 30), parameters => parameters
             .Add(picker => picker.Min, new TimeOnly(6, 0)).Add(picker => picker.Max, new TimeOnly(18, 0))
-            .Add(picker => picker.Step, TimeSpan.FromMinutes(15)));
+            .Add(picker => picker.Step, TimeSpan.FromSeconds(seconds)));
 
         var input = cut.Find("input[type=time]");
-        Assert.Equal(("08:30", "06:00", "18:00", "900"), (input.GetAttribute("value"), input.GetAttribute("min"),
+        Assert.Equal((value, min, max, step), (input.GetAttribute("value"), input.GetAttribute("min"),
             input.GetAttribute("max"), input.GetAttribute("step")));
         Assert.Empty(cut.FindAll("[role=listbox], [data-part=toggle]"));
     }

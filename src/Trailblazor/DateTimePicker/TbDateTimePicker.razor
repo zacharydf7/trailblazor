@@ -94,11 +94,13 @@
     }
     else
     {
-        @* Without a circuit there is no calendar, so the browser's own date and time box stands in. *@
+        @* Without a circuit there is no calendar, so the browser's own date and time box stands in. Its step isn't the
+           list's, or the browser would refuse the times between those in the list. *@
         <input @attributes="ControlAttributes" data-part="input" data-static="@(AssignedRenderMode is null ? "" : null)"
                id="@InputId" name="@InputNameAttribute" type="datetime-local"
                value="@(Chosen is { } chosen ? Iso(chosen) : null)" min="@(Min is { } min ? Iso(WallClock(min)) : null)"
-               max="@(Max is { } max ? Iso(WallClock(max)) : null)" step="@StepSeconds" disabled="@Disabled"
+               max="@(Max is { } max ? Iso(WallClock(max)) : null)" step="@(ShowsSeconds ? "1" : null)"
+               disabled="@Disabled"
                readonly="@ReadOnly" aria-required="@AriaRequired"
                aria-invalid="@(ShowsInvalid ? "true" : null)" aria-describedby="@InputDescribedBy"
                class="@ClassNames.Join("tb-field__input", Classes?.Input)" />

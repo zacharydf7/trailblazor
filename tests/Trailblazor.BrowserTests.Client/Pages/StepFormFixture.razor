@@ -1,0 +1,13 @@
+@page "/step-form"
+
+@* A form that keeps the browser's own checks, with a number that needn't be on the field's step. *@
+<EditForm Model="this" OnSubmit="() => _submitted = _weight">
+    <TbNumberField TValue="decimal" Label="Weight" @bind-Value="_weight" Step="0.25m" />
+    <TbButton Type="ButtonType.Submit">Send</TbButton>
+</EditForm>
+<output data-testid="submitted">@_submitted</output>
+
+@code {
+    private decimal _weight = 1.5m;
+    private decimal? _submitted;
+}

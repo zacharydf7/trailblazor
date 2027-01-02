@@ -119,6 +119,22 @@ public class TbMarkdownEditorTests : BunitContext
     }
 
     [Fact]
+    public void Submit_ShouldCountALineBreakAsOneCharacter_WhenTheValueWritesItAsTwo()
+    {
+        var submitted = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .AddChildContent<TbMarkdownEditor>(field => field.Add(input => input.Label, "Trail notes")
+                .Add(input => input.Value, "Pine\r\nridge\r\n").Add(input => input.ShowCount, true)
+                .Add(input => input.MaxLength, 11)));
+
+        cut.Find("form").Submit();
+
+        Assert.True(submitted);
+        Assert.Equal("11 / 11", cut.Find("[data-part=count-shown]").TextContent);
+    }
+
+    [Fact]
     public void Render_ShouldThrow_WhenMaxLengthIsBelowOne()
     {
         var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbMarkdownEditor>(parameters =>

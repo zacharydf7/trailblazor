@@ -11,6 +11,8 @@ Trailblazor.LightboxLabels.Loading.get -> string?
 Trailblazor.LightboxLabels.Loading.init -> void
 Trailblazor.PaginationLabels.ChangeOpensPage.get -> string?
 Trailblazor.PaginationLabels.ChangeOpensPage.init -> void
+Trailblazor.RecurrenceEditorLabels.UntilAtLeast.get -> string?
+Trailblazor.RecurrenceEditorLabels.UntilAtLeast.init -> void
 Trailblazor.TabsLabels.MoveBack.get -> string?
 Trailblazor.TabsLabels.MoveBack.init -> void
 Trailblazor.TabsLabels.MoveForward.get -> string?
@@ -67,4 +69,5 @@ const Trailblazor.TbStrings.PdfViewerResetLayers = "PdfViewer.ResetLayers" -> st
 const Trailblazor.TbStrings.PdfViewerResults = "PdfViewer.Results" -> string!
 const Trailblazor.TbStrings.PdfViewerTwoPages = "PdfViewer.TwoPages" -> string!
 const Trailblazor.TbStrings.PdfViewerTwoPagesWithCover = "PdfViewer.TwoPagesWithCover" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorUntilAtLeast = "RecurrenceEditor.UntilAtLeast" -> string!
 override Trailblazor.TbContextMenu.OnAfterRender(bool firstRender) -> void

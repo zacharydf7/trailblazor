@@ -12655,6 +12655,9 @@ public static class ExampleCatalog
                 new("Each `Size` is set from the theme's density, as a button's is."),
                 new("`MaxLength` counts as the browser does, in UTF-16 code units, so an emoji can take two. On a "
                     + "static page the counter shows the length the page was sent with."),
+                new("A line break counts as one character toward `MaxLength`, though a static form posts it as two, "
+                    + "`\\r\\n`. The posted text's `Length` in .NET can then be over the limit, which `[StringLength]` "
+                    + "and a database column go by, so replace `\\r\\n` with `\\n` first if that matters."),
                 new("The counter's spoken words take their plural form from the limit. Without a limit, the browser "
                     + "picks the one-form when the count is 1 and the other form otherwise, so an `ITbLocalizer` with "
                     + "more plural forms is only asked for those two."),
@@ -13959,7 +13962,7 @@ public static class ExampleCatalog
                     + "- A number can be typed in [any script's digits](guides/right-to-left#numbers-and-dates), such "
                     + "as `٣`.\n"
                     + "- `Step` sets how far the arrow keys and buttons move the value, and `LargeStep` how far Page "
-                    + "Up and Page Down do, as on Weight.\n"
+                    + "Up and Page Down do, as on Weight. Any number between two steps can be typed.\n"
                     + "- Holding a step button repeats it, faster the longer it's held, and moving the pointer off the "
                     + "button pauses it. The value changes once, when the button is let go.\n"
                     + "- `Labels` rewords the error messages, with `{0}` for the label and `{1}` for the limit, or "
@@ -14043,6 +14046,8 @@ public static class ExampleCatalog
             [
                 "Before the page is interactive, a field with a `Format` is a plain number box, since a static form "
                     + "posts numbers in the invariant culture. The clear button shows once it is.",
+                "On a static page, the library's script makes the arrow keys step by `Step`. With JavaScript turned "
+                    + "off, they step by 1.",
                 "A static form's post is checked against `Min` and `Max` on the server, as a typed value is, unless "
                     + "the field is read-only; use `Validation` to check a read-only value.",
             ],
@@ -16480,9 +16485,10 @@ public static class ExampleCatalog
                     + "`#2da44e66`.", typeof(ColorPickerAlphaExample)),
                 new("palette-only", "Palette only", "`PaletteOnly` hides the custom picker and the eyedropper, "
                     + "leaving the swatches. A color typed in the box must be one of the palette's, or the field says "
-                    + "so and keeps its value; on a static page, the browser checks it. `Eyedropper=\"true\"` brings "
-                    + "the eyedropper back, as on the guyline color, and a color it takes from the screen can be "
-                    + "outside the palette.",
+                    + "so and keeps its value. `Eyedropper=\"true\"` brings the eyedropper back, as on the guyline "
+                    + "color, and a color it takes from the screen can be outside the palette.\n\n"
+                    + "A color your app sets, such as a saved one, is checked once the form validates. One outside the "
+                    + "palette shows the same message and the form doesn't submit, unless `Eyedropper` is true.",
                     typeof(ColorPickerPaletteOnlyExample)),
                 new("eyedropper", "Eyedropper", "A button takes a color from the screen, in browsers that have an "
                     + "eyedropper. `Eyedropper=\"false\"` leaves it out. While the eyedropper is open, the scrims of "
@@ -16498,7 +16504,9 @@ public static class ExampleCatalog
                     typeof(ColorPickerClearExample)),
                 new("invalid-text", "Invalid text", "The text box takes `#rgb`, `#rrggbb` or `rgb()`, and the `#` is "
                     + "optional. For other text, a message gives the format to use, the box is marked invalid and the "
-                    + "value stays as it was. Emptying the box makes the value `null`.",
+                    + "value stays as it was. Emptying the box makes the value `null`.\n\n"
+                    + "A value your code sets that isn't a color, or that has an opacity without `Alpha`, shows the "
+                    + "message once the form validates, and the form doesn't submit.",
                     typeof(ColorPickerInvalidExample)),
                 new("required", "Required", "`Required` shows a marker. Once the field is changed or its form "
                     + "validates, a message shows while there's no color. `RequiredMessage` replaces the default, which "
@@ -16572,6 +16580,9 @@ public static class ExampleCatalog
             [
                 "It is a plain text box that only takes `#rrggbb` (or `#rrggbbaa` with `Alpha`), so a static form posts "
                     + "a hex color, as typed.",
+                "The server checks a static form's post by the same rules, unless the field is read-only. "
+                    + "With `PaletteOnly` and `Eyedropper=\"true\"`, the server lets a color outside the palette "
+                    + "through, since it may have come from the screen.",
             ],
             Ready = new("[data-part=pad]", "the button that opens it and the color pad"),
             Target = new("textbox", "Trail marker"),
@@ -17398,8 +17409,8 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "Before the page is interactive it is the browser's own time box, shown in the browser's language, so "
-                    + "the time can still be chosen and a static form posts it. That box takes `Min`, `Max` and "
-                    + "`Step` but not `IsTimeDisabled`.",
+                    + "the time can still be chosen and a static form posts it. That box takes `Min` and `Max` but "
+                    + "not `IsTimeDisabled`. It has no list, so `Step` only sets whether it shows seconds.",
                 "A static form's post is checked against `Min`, `Max` and `IsTimeDisabled` on the server, as a typed "
                     + "time is, unless the field is read-only.",
             ],
@@ -17643,7 +17654,10 @@ public static class ExampleCatalog
                 new("in-a-form", "In a form", "In a [form](components/form) or an `EditForm`, the editor's value is "
                     + "validated with the form's other fields, and its own fields stay out of the form. `Required` "
                     + "asks for a rule, with `RequiredMessage` in place of the default. `HelperText` describes the "
-                    + "group.", typeof(RecurrenceEditorFormExample)),
+                    + "group.\n\n"
+                    + "A rule that ends before `StartDate`, such as one kept when the event moves to a later date, "
+                    + "shows a message such as \"The end date must be 9/7/2026 or later.\" and keeps the form from "
+                    + "submitting.", typeof(RecurrenceEditorFormExample)),
                 new("unreadable", "A rule it can't read", "A bound rule the editor can't read, such as "
                     + "`FREQ=HOURLY`, shows \"The repeat rule can't be read.\" and keeps the form from submitting. "
                     + "This form checks it on load, as a submit would.", typeof(RecurrenceEditorUnreadableExample)),
@@ -17965,7 +17979,8 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It shows the browser's own date and time box, so a static form still posts the value, with no "
-                    + "offset. That box takes `Min`, `Max` and `Step` but not `IsDateDisabled` or `IsTimeDisabled`.",
+                    + "offset. That box takes `Min` and `Max` but not `IsDateDisabled` or `IsTimeDisabled`, and "
+                    + "`Step` only sets whether it shows seconds.",
                 "On the server, a static form's post is checked against `Min`, `Max`, `IsDateDisabled` and "
                     + "`IsTimeDisabled`, unless the field is read-only.",
                 "`Presets`, `DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
@@ -18729,6 +18744,9 @@ public static class ExampleCatalog
                     + "prerendered page nothing filters until the page is interactive, and in a browser with "
                     + "JavaScript turned off nothing filters at all: a dash or space then counts toward the field's "
                     + "length and cuts off the code's last characters.",
+                "On a static page, the script also capitalizes letters, so the form posts them as the field shows "
+                    + "them. With JavaScript turned off, or on a prerendered page that isn't interactive yet, it "
+                    + "posts them as typed.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             Ready = new("[data-part=input]", "the input"),

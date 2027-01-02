@@ -341,6 +341,36 @@ public class TbColorPickerTests : BunitContext
         Assert.Equal("Choose one of the palette's colors.", input.GetAttribute("title"));
     }
 
+    [Theory]
+    [InlineData("blue", false, null, "Enter a color as #RRGGBB.")]
+    [InlineData("#33669980", false, null, "Enter a color as #RRGGBB.")]
+    [InlineData("#c33", false, null, "Enter a color as #RRGGBB.")]
+    [InlineData("123456", false, null, "Enter a color as #RRGGBB.")]
+    [InlineData("rgb(18, 52, 86)", false, null, "Enter a color as #RRGGBB.")]
+    [InlineData("#123456", false, null, null)]
+    [InlineData("#123456", true, null, "Choose one of the palette's colors.")]
+    [InlineData("#CC3333", true, null, null)]
+    [InlineData("", true, null, null)]
+    // The eyedropper may have taken it from the screen.
+    [InlineData("#123456", true, true, null)]
+    [InlineData("blue", true, true, "Enter a color as #RRGGBB.")]
+    public void Submit_ShouldRefuseAColorThatCantBeTyped_WhenAStaticFormPostsIt(string posted, bool paletteOnly,
+        bool? eyedropper, string? message)
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var submitted = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .AddChildContent<TbColorPicker>(field => field.Add(picker => picker.Label, "Accent")
+                .Add(picker => picker.Value, posted).Add(picker => picker.Palette, ["#336699", "#c33"])
+                .Add(picker => picker.PaletteOnly, paletteOnly).Add(picker => picker.Eyedropper, eyedropper)));
+
+        cut.Find("form").Submit();
+
+        Assert.Equal((message is null, message),
+            (submitted, cut.FindAll("[data-part=error]").FirstOrDefault()?.TextContent.Trim()));
+    }
+
     [Fact]
     public void Render_ShouldTurnOffItsButtonsAndLeaveOutClear_WhenReadOnlyAndClearable()
     {

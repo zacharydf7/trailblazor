@@ -70,10 +70,6 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private bool ShowsSeconds => Step is { } step && step.TotalSeconds % 60 != 0;
 
-    private string? StepSeconds => Step is { } step
-        ? step.TotalSeconds.ToString(CultureInfo.InvariantCulture)
-        : null;
-
     private CultureInfo TimeCulture => Culture ?? CultureInfo.CurrentCulture;
 
     private string TimePattern => ShowsSeconds ? "T" : "t";

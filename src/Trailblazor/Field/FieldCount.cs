@@ -34,6 +34,9 @@ internal static class FieldCount
         builder.CloseElement();
     };
 
+    // A text's length as the browser counts it: a line break is one character, even when a static form posts it as two.
+    public static int LengthOf(string? text) => text is null ? 0 : text.Length - text.AsSpan().Count("\r\n");
+
     // What screen readers hear for a count, with {0} left in for the count. With a limit, the plural form follows the
     // limit. The labels are the field's own words, or null for the app's text.
     public static string Said(ITbLocalizer localizer, int? limit, int count, string? countLabel, string? countOfLimitLabel)

@@ -61,7 +61,8 @@
     /// <summary>How much the step buttons and arrow keys change the value; must be greater than 0. Defaults to 1.
     /// From a value off the step, they land on a whole number of steps from <see cref="Min"/>, or from zero without
     /// one, as a number box's own arrows do: 1.5 with a step of 1 goes up to 2 or down to 1. They still stop at a
-    /// <see cref="Max"/> that is off the step, where a number box stops at the last step below it.</summary>
+    /// <see cref="Max"/> that is off the step, where a number box stops at the last step below it. Any number between
+    /// the steps can be typed.</summary>
     [Parameter]
     public decimal Step { get; set; } = 1;
 
@@ -134,8 +135,10 @@
         builder.AddAttribute(6, "value", ShownText);
         builder.AddAttribute(7, "min", Formatted ? null : Invariant(Min));
         builder.AddAttribute(8, "max", Formatted ? null : Invariant(Max));
-        // Before the page is interactive, a formatted field's number box takes any number, as the formatted field does.
-        builder.AddAttribute(9, "step", Formatted ? null : Format is not null ? "any" : Invariant(Step));
+        // The field takes a number off the step, but the browser would refuse to submit it, so number-field.js gives
+        // the box its step only while an arrow key is down.
+        builder.AddAttribute(9, "step", Formatted ? null : "any");
+        builder.AddAttribute(34, "data-step", Formatted ? null : Invariant(Step));
         builder.AddAttribute(10, "disabled", Disabled);
         builder.AddAttribute(11, "readonly", ReadOnly);
         builder.AddAttribute(12, "aria-required", AriaRequired);

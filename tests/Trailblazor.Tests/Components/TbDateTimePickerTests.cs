@@ -664,15 +664,18 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal(DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture).Offset, chosen?.Offset);
     }
 
-    [Fact]
-    public void Render_ShouldShowTheBrowsersDateAndTimeBox_WhenStatic()
+    [Theory]
+    [InlineData(900, "2026-06-03T14:30", null)]
+    [InlineData(30, "2026-06-03T14:30:00", "1")]
+    public void Render_ShouldShowTheBrowsersDateAndTimeBox_WhenStatic(int seconds, string value, string? step)
     {
         SetRendererInfo(new RendererInfo("Static", false));
-        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Min, June3At2));
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Min, June3At2)
+            .Add(picker => picker.Step, TimeSpan.FromSeconds(seconds)));
 
         var input = cut.Find("input[type=datetime-local]");
-        Assert.Equal(("2026-06-03T14:30", "2026-06-03T14:30"), (input.GetAttribute("value"),
-            input.GetAttribute("min")));
+        Assert.Equal((value, value, step), (input.GetAttribute("value"), input.GetAttribute("min"),
+            input.GetAttribute("step")));
         Assert.Equal(input.Id, cut.Find("label").GetAttribute("for"));
         Assert.Empty(cut.FindAll("[role=grid]"));
     }

@@ -217,8 +217,6 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private bool ShowsSeconds => Step is { } step && step.TotalSeconds % 60 != 0;
 
-    private string? StepSeconds => Step is { } step ? step.TotalSeconds.ToString(CultureInfo.InvariantCulture) : null;
-
     private DateTime? Chosen => Value is { } value ? WallClock(value) : null;
 
     private DateOnly? ChosenDate => Chosen is { } chosen ? DateOnly.FromDateTime(chosen) : null;

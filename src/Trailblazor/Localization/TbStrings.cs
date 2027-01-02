@@ -493,7 +493,7 @@ public static class TbStrings
     /// <summary>"Blue": names the blue channel field.</summary>
     public const string ColorPickerBlue = "ColorPicker.Blue";
 
-    /// <summary>"Enter a color as #RRGGBB.": shown when the typed color can't be read.</summary>
+    /// <summary>"Enter a color as #RRGGBB.": shown when the color can't be read.</summary>
     public const string ColorPickerBadColor = "ColorPicker.BadColor";
 
     /// <summary>"Choose one of the palette's colors.": shown when a palette-only field is given another color.
@@ -2597,6 +2597,10 @@ public static class TbStrings
     /// </summary>
     public const string RecurrenceEditorUntil = "RecurrenceEditor.Until";
 
+    /// <summary>"The end date must be {0} or later.": the recurrence editor's error for a rule that ends before the
+    /// series starts; {0} is the start date.</summary>
+    public const string RecurrenceEditorUntilAtLeast = "RecurrenceEditor.UntilAtLeast";
+
     /// <summary>"The repeat rule can't be read.": the recurrence editor's error for a value that isn't an RRULE it
     /// reads.</summary>
     public const string RecurrenceEditorUnreadable = "RecurrenceEditor.Unreadable";
@@ -4206,6 +4210,7 @@ public static class TbStrings
         [RecurrenceEditorOnDate] = "On a date",
         [RecurrenceEditorCount] = "Number of times",
         [RecurrenceEditorUntil] = "End date",
+        [RecurrenceEditorUntilAtLeast] = "The end date must be {0} or later.",
         [RecurrenceEditorUnreadable] = "The repeat rule can't be read.",
         [RecurrenceEditorUnsupported] = "This rule has parts the editor can't show. Changing it here removes them.",
         [ButtonCooldownLeft] = "({0})",

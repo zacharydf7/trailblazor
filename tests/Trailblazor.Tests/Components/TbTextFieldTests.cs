@@ -672,6 +672,22 @@ public class TbTextFieldTests : BunitContext
     }
 
     [Fact]
+    public void Submit_ShouldCountALineBreakAsOneCharacter_WhenTheValueWritesItAsTwo()
+    {
+        var submitted = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .AddChildContent<TbTextField<string>>(field => field.Add(input => input.Label, "Notes")
+                .Add(input => input.Value, "Pine\r\nridge\r\n").Add(input => input.ShowCount, true)
+                .Add(input => input.MaxLength, 11)));
+
+        cut.Find("form").Submit();
+
+        Assert.True(submitted);
+        Assert.Equal("11 / 11", cut.Find("[data-part=count-shown]").TextContent);
+    }
+
+    [Fact]
     public void Render_ShouldThrow_WhenMaxLengthIsBelowOne()
     {
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbTextField<string>>(parameters =>

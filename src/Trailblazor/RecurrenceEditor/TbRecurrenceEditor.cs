@@ -38,7 +38,7 @@ public partial class TbRecurrenceEditor
 
     /// <summary>The date the series starts on; today when not set. It sets the choices a new rule starts with: its
     /// weekday for a weekly rule, its day of the month for a monthly one, and an end date three months later. When
-    /// set, it's also the earliest end date allowed.</summary>
+    /// set, it's also the earliest end date allowed, and a form doesn't submit a rule that ends before it.</summary>
     [Parameter]
     public DateOnly? StartDate { get; set; }
 
@@ -162,8 +162,22 @@ public partial class TbRecurrenceEditor
         return Task.CompletedTask;
     }
 
-    private protected override string? ValueError(string? value) =>
-        TryParse(value, out _) ? null : Word(Labels.Unreadable, TbStrings.RecurrenceEditorUnreadable);
+    private protected override string? ValueError(string? value)
+    {
+        if (!TryParse(value, out var rule))
+        {
+            return Word(Labels.Unreadable, TbStrings.RecurrenceEditorUnreadable);
+        }
+
+        return StartDate is { } start && rule?.Until is { } until && EndsBefore(start, until)
+            ? string.Format(DateCulture, Word(Labels.UntilAtLeast, TbStrings.RecurrenceEditorUntilAtLeast),
+                start.ToString("d", DateCulture))
+            : null;
+    }
+
+    // Without the series' zone, an end in UTC may already be the next day where the series is, so it gets one more day.
+    private bool EndsBefore(DateOnly start, DateTime until) => UntilDate(until).DayNumber
+        + (until.Kind == DateTimeKind.Utc && TimeZone is null ? 1 : 0) < start.DayNumber;
 
     private static bool TryParse(string? value, out Recurrence? rule)
     {

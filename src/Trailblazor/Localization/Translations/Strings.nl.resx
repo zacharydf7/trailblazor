@@ -3035,6 +3035,9 @@
   <data name="RecurrenceEditor.Until" xml:space="preserve">
     <value>Einddatum</value>
   </data>
+  <data name="RecurrenceEditor.UntilAtLeast" xml:space="preserve">
+    <value>De einddatum moet {0} of later zijn.</value>
+  </data>
   <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
     <value>De herhaalregel kan niet worden gelezen.</value>
   </data>

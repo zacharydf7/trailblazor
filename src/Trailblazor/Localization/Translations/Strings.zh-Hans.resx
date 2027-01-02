@@ -3029,6 +3029,9 @@
   <data name="RecurrenceEditor.Until" xml:space="preserve">
     <value>结束日期</value>
   </data>
+  <data name="RecurrenceEditor.UntilAtLeast" xml:space="preserve">
+    <value>结束日期不能早于 {0}。</value>
+  </data>
   <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
     <value>无法读取重复规则。</value>
   </data>

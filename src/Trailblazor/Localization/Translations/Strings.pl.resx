@@ -3245,6 +3245,9 @@
   <data name="RecurrenceEditor.Until" xml:space="preserve">
     <value>Data końca</value>
   </data>
+  <data name="RecurrenceEditor.UntilAtLeast" xml:space="preserve">
+    <value>Data końca nie może być wcześniejsza niż {0}.</value>
+  </data>
   <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
     <value>Nie można odczytać reguły powtarzania.</value>
   </data>

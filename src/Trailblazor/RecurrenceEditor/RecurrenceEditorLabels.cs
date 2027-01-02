@@ -136,6 +136,10 @@ public sealed record RecurrenceEditorLabels
     /// for <see cref="TbStrings.RecurrenceEditorUntil"/>.</summary>
     public string? Until { get; init; }
 
+    /// <summary>The error for a rule that ends before the series starts, with <c>{0}</c> for the start date. Leave it
+    /// null for the app's text for <see cref="TbStrings.RecurrenceEditorUntilAtLeast"/>.</summary>
+    public string? UntilAtLeast { get; init; }
+
     /// <summary>The error for a value that isn't an RRULE the editor reads. Leave it null for the app's text for
     /// <see cref="TbStrings.RecurrenceEditorUnreadable"/>.</summary>
     public string? Unreadable { get; init; }

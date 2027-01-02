@@ -47,11 +47,11 @@ public sealed record ColorPickerLabels
     /// cref="TbStrings.ColorPickerBlue"/>.</summary>
     public string? Blue { get; init; }
 
-    /// <summary>The message for a typed color that can't be read. Leave it null for the app's text for <see
+    /// <summary>The message for a color that can't be read. Leave it null for the app's text for <see
     /// cref="TbStrings.ColorPickerBadColor"/>.</summary>
     public string? BadColor { get; init; }
 
-    /// <summary>The message for a typed color that isn't one of a palette-only field's swatches. Leave it null for the
+    /// <summary>The message for a color that isn't one of a palette-only field's swatches. Leave it null for the
     /// app's text for <see cref="TbStrings.ColorPickerNotInPalette"/>.</summary>
     public string? NotInPalette { get; init; }
 }

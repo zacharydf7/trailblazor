@@ -3035,6 +3035,9 @@
   <data name="RecurrenceEditor.Until" xml:space="preserve">
     <value>Enddatum</value>
   </data>
+  <data name="RecurrenceEditor.UntilAtLeast" xml:space="preserve">
+    <value>Das Enddatum darf nicht vor dem {0} liegen.</value>
+  </data>
   <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
     <value>Die Wiederholungsregel kann nicht gelesen werden.</value>
   </data>
