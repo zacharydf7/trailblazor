@@ -1,5 +1,6 @@
 using System.Globalization;
 using Trailblazor.Internal.Events;
+using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
@@ -13,10 +14,18 @@ public partial class TbDataGrid<TItem>
 
     private bool CanPasteInto(TItem row) => CanEditRow(row) && !IsDeleted(KeyOf(row));
 
-    private Task OnCellsPastedAsync(CellsPasteEventArgs args) => AnsweredAsync(() =>
+    private readonly TextParts _pasteParts = new();
+
+    private Task OnCellsPastedAsync(CellsPasteEventArgs args)
     {
-        return EditMode == GridEditMode.Cell ? PasteIntoCellAsync(args) : PasteAsync(args);
-    });
+        if (_pasteParts.Add(args.Text, args.Starts, args.Continues) is not { } text)
+        {
+            return Task.CompletedTask;
+        }
+
+        args.Text = text;
+        return AnsweredAsync(() => EditMode == GridEditMode.Cell ? PasteIntoCellAsync(args) : PasteAsync(args));
+    }
 
     // One value goes into the cell, which opens with it and saves as if it were typed there, so a value that fails a
     // check, or that OnCellEdit turns down, leaves the edit open showing why.

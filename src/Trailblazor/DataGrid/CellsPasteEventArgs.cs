@@ -13,6 +13,12 @@ public sealed class CellsPasteEventArgs : EventArgs
     /// <summary>The key of the column of the cell in focus.</summary>
     public string? Column { get; set; }
 
-    /// <summary>The text pasted, such as rows copied from a spreadsheet.</summary>
+    /// <summary>The text pasted, such as rows copied from a spreadsheet, or the next part of a long one.</summary>
     public string? Text { get; set; }
+
+    /// <summary>Whether this is the first of the parts a long text comes in.</summary>
+    public bool Starts { get; set; }
+
+    /// <summary>Whether another part of the text follows.</summary>
+    public bool Continues { get; set; }
 }

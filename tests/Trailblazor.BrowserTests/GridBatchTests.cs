@@ -44,6 +44,25 @@ public class GridBatchTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(name).ToBeFocusedAsync();
     }
 
+    // The host keeps Blazor Server's default limit of 32 KB for a message, and a longer one ends the connection.
+    [Theory]
+    [InlineData("chromium")]
+    public async Task Keys_ShouldPasteALongText_WhenItTakesSeveralMessages(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-batch",
+            new() { Permissions = ["clipboard-read", "clipboard-write"] });
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        var text = string.Concat(Enumerable.Repeat("Loop \U0001F97E 長い ", 5_000)).Trim();
+        await page.EvaluateAsync("text => navigator.clipboard.writeText(text)", text);
+        var name = page.Locator("tr[data-key='1'] td[data-column=Name]");
+        await name.FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+V");
+
+        await Expect(name).ToHaveAttributeAsync("data-changed", "");
+        Assert.Equal(text, (await name.TextContentAsync())!.Trim());
+    }
+
     // Forced colors drop the changed cell's tint, so its mark is a dashed outline, which sets it apart from the focus
     // ring's solid one.
     [Theory, ClassData(typeof(AllBrowsers))]

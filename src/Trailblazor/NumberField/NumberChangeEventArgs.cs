@@ -55,6 +55,9 @@ public sealed class RichTextChangeEventArgs : EventArgs
     /// long.</summary>
     public string Html { get; set; } = "";
 
+    /// <summary>Whether this is the first of the parts long HTML comes in.</summary>
+    public bool Starts { get; set; }
+
     /// <summary>Whether more of the HTML follows in the next event.</summary>
     public bool Continues { get; set; }
 }
@@ -131,6 +134,8 @@ public sealed class CharactersLeftEventArgs : EventArgs
 [EventHandler("ontbrichtextchange", typeof(RichTextChangeEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbrichtextpaste", typeof(RichTextChangeEventArgs), enableStopPropagation: true,
+    enablePreventDefault: true)]
+[EventHandler("ontbrichtextsource", typeof(RichTextChangeEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbrichtextlink", typeof(RichTextLinkEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]

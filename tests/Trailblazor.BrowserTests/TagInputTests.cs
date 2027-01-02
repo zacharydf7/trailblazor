@@ -185,6 +185,19 @@ public class TagInputTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(features.Input).ToHaveValueAsync("");
     }
 
+    // The host keeps Blazor Server's default limit of 32 KB for a message, and a longer one ends the connection.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldAddEachTag_WhenTheTextPastedTakesSeveralMessages(string browser)
+    {
+        var page = await OpenFeaturesAsync(browser);
+        var features = page.Tb().TagInput(Features);
+        var tag = string.Concat(Enumerable.Repeat("Loop \U0001F97E 長い ", 5_000)).Trim();
+
+        await PasteAsync(features.Input, $"{tag}, Views");
+
+        await Expect(features.Tags).ToHaveTextAsync(["Shade", "Water", tag, "Views"]);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TagInput_ShouldCheckEachPutBackPartAgain_WhenTheyAreAddedAgain(string browser)
     {

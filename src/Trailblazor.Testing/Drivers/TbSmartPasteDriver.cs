@@ -40,5 +40,5 @@ public sealed class TbSmartPasteDriver
     // A modal box opens one at a time, so the open one is this button's.
     private IElement Box() => _findAll("dialog.tb-smart-paste__box:not([data-leaving])").SingleOrDefault()
         ?? throw new InvalidOperationException("The paste box didn't open. It opens only when the clipboard can't be "
-            + "read, so a test that sets up the script's readClipboard to return text fills the form without it.");
+            + "read, so a test that sets up the script's readClipboard to return a stream fills the form without it.");
 }

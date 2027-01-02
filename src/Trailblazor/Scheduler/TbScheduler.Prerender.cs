@@ -21,7 +21,9 @@ public partial class TbScheduler<TEvent>
     /// they went in, as when a property has a private setter, aren't kept, and the scheduler logs a warning and asks
     /// the provider again. What is kept holds every public property of each event, and with WebAssembly or Auto
     /// rendering it is readable in the page. It does nothing for <see cref="Items"/>. The events go to JSON by
-    /// reflection unless <see cref="PrerenderJson"/> is set.</summary>
+    /// reflection unless <see cref="PrerenderJson"/> is set. On Blazor Server, everything the page keeps, under all its
+    /// keys together, has to fit in about 16 KB of JSON, or the page never turns interactive. To keep more, raise
+    /// <c>HubOptions.MaximumReceiveMessageSize</c>.</summary>
     [Parameter]
     public string? PrerenderKey { get; set; }
 

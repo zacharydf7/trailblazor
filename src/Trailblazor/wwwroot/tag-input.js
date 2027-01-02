@@ -1,15 +1,18 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { discard, flush } from './debounced-input.js';
 import { isComposing } from './composing.js';
-import { callDotNet } from './dotnet-call.js';
+import { callDotNet, textParts } from './dotnet-call.js';
 import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
 import { keepHandle } from './handles.js';
 // A tag input's keys. Enter or a separator adds what was typed, pasted text is split into tags, Backspace in an empty
 // input removes the last tag, and the arrow keys move between the tags' remove buttons. Each change reaches the server
 // as an event on the input, which a test can raise the same way.
-const add = (input, text) =>
-    input.dispatchEvent(new CustomEvent('tb-tag-add', { bubbles: true, detail: { text } }));
+const add = (input, text) => {
+    for (const part of textParts(text)) {
+        input.dispatchEvent(new CustomEvent('tb-tag-add', { bubbles: true, detail: part }));
+    }
+};
 // A removal names its tag by key, as a click does, since an earlier removal not yet rendered can shift its position.
 const remove = (input, button, focus) =>
     input.dispatchEvent(new CustomEvent('tb-tag-remove',

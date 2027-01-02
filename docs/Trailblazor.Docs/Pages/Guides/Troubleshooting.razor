@@ -260,6 +260,49 @@
             <a href="components/tree-view#prerendered-children">Open rows on a prerendered page</a> and the scheduler's
             <a href="components/scheduler#prerendered-events">Events from a prerendered page</a> explain.
         </TbText>
+        <DocsHeading Id="long-text" Text="On Blazor Server, the connection drops when someone pastes or types long text"
+                     Level="TextElement.H3" TextStyle="TextStyle.Subtitle" />
+        <TbText>
+            Blazor Server closes the connection on a message from the browser over 32 KB, and Blazor sends a text box's
+            whole text twice with each change. A box therefore takes at most about 16,000 characters, 8,000 if they're
+            all accented, or 5,000 in Chinese or Japanese. Past that, the connection drops each time the box sends its
+            text: with each key, or as focus leaves a <code>TbTextField</code> without <code>UpdateOnInput</code>. The
+            app keeps the text it had before.
+        </TbText>
+        <TbText>
+            The browser's console says <code>Connection closed with an error</code>. The server logs that the maximum
+            message size was exceeded, but only with <code>Microsoft.AspNetCore.SignalR</code> at the
+            <code>Debug</code> level.
+        </TbText>
+        <TbText>
+            Give the field a <code>MaxLength</code>, such as 5,000, which fits in any language, or raise
+            <code>MaximumReceiveMessageSize</code> in <code>Program.cs</code>, straight after
+            <code>AddInteractiveServerComponents</code>. Each open page can then make the server hold a message that
+            large, so raise it no further than you need.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@MessageLimit" />
+        <TbText>
+            These have no such limit, since they send long text in parts of up to 24,000 bytes: the
+            <a href="components/rich-text-editor">rich text editor</a>, a paste into a
+            <a href="components/tag-input">tag input</a> or into the cells of a
+            <a href="components/data-grid">data grid</a> that edits in batches, and
+            <a href="components/smart-paste">smart paste</a> as it reads the clipboard. Lower the server's limit below
+            32 KB, and the parts no longer fit. The editor's HTML source can still reach the limit in a few setups,
+            which the editor's page lists under
+            <a href="components/rich-text-editor#app-duties">What your app must do</a>.
+        </TbText>
+        <DocsHeading Id="kept-data" Text="On Blazor Server, a prerendered page shows, but nothing on it works"
+                     Level="TextElement.H3" TextStyle="TextStyle.Subtitle" />
+        <TbText>
+            What the page keeps with a <code>PrerenderKey</code>, or in your own <code>[PersistentState]</code>, goes
+            back to the server in one message as the page turns interactive. Blazor encrypts and encodes it, which
+            nearly doubles its size. Over about 16 KB of JSON in all, the message passes the same 32 KB limit, and the
+            page never turns interactive. The browser's console and the server's log say the same as for long text.
+        </TbText>
+        <TbText>
+            Keep less, with a smaller <code>PageSize</code> or rows of a type that holds only what shows, or raise the
+            limit as above. A page can pass in development, with little data, and fail with more.
+        </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             After a long break, an open dialog has closed or a data grid is back on its first page
         </TbText>
@@ -317,3 +360,10 @@
     </ChildContent>
 </DocsArticle>
 
+@code {
+    private const string MessageLimit = """
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents()
+            .AddHubOptions(options => options.MaximumReceiveMessageSize = 128 * 1024);
+        """;
+}

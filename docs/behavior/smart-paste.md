@@ -12,6 +12,7 @@ Familiar apps: paste-to-fill buttons on contact and address forms that read a si
 ## Pointer
 
 - [x] Pressing it fills the form from the clipboard, without a box, where the browser shares the clipboard. `SmartPasteTests.SmartPaste_ShouldFillTheFormFromTheClipboard_WhenTheBrowserSharesIt`, `TbSmartPasteTests.Click_ShouldFillFromTheClipboardWithoutTheBox_WhenTheBrowserSharesIt`
+- [x] Long text on the clipboard is read whole, past Blazor Server's 32 KB message limit. Over 10 MB, the box asks for the text. `SmartPasteTests.SmartPaste_ShouldReadTheWholeClipboard_WhenItsTextTakesSeveralMessages`, `TbSmartPasteTests.Click_ShouldOpenTheBoxAndLogWhy_WhenTheClipboardHoldsTooMuch`
 - [x] Where the browser won't share it, or it's empty, a box asks for the text; Fill fills the form and Cancel closes the box. `TbSmartPasteTests.PasteAsync_ShouldFillEachFieldTheModelFound_WhenGivenText`, `TbSmartPasteTests.Cancel_ShouldCloseTheBoxWithoutFillingOrKeepingTheText_WhenPressed`
 - [x] Each value fills its field as typing would: the field's own limits, the binding, validation and the form's dirty state follow. `TbSmartPasteTests.PasteAsync_ShouldFillEachFieldTheModelFound_WhenGivenText`, `TbSmartPasteTests.PasteAsync_ShouldKeepToEachFieldsOwnLimits_WhenAValueGoesPastThem`
 - [x] A value no field takes, such as text for a number, is skipped, and names match whatever their case. `TbSmartPasteTests.PasteAsync_ShouldSkipAValueNoFieldTakes_WhenTheModelReturnsOne`

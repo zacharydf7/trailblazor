@@ -338,14 +338,9 @@ function registerEvents(blazor) {
         browserEventName: 'tb-tree-filter-down',
         createEventArgs: () => ({}),
     });
-    register('tbrichtextchange', {
-        browserEventName: 'tb-rich-text-change',
-        createEventArgs: event => ({ html: event.detail.html, continues: event.detail.continues }),
-    });
-    register('tbrichtextpaste', {
-        browserEventName: 'tb-rich-text-paste',
-        createEventArgs: event => ({ html: event.detail.html, continues: event.detail.continues }),
-    });
+    register('tbrichtextchange', { browserEventName: 'tb-rich-text-change', createEventArgs: event => event.detail });
+    register('tbrichtextpaste', { browserEventName: 'tb-rich-text-paste', createEventArgs: event => event.detail });
+    register('tbrichtextsource', { browserEventName: 'tb-rich-text-source', createEventArgs: event => event.detail });
     register('tbrichtextlink', {
         browserEventName: 'tb-rich-text-link',
         createEventArgs: event => ({ link: event.detail.link, insert: event.detail.insert }),
@@ -359,10 +354,7 @@ function registerEvents(blazor) {
         browserEventName: 'tb-rich-text-format',
         createEventArgs: event => ({ name: event.detail.name, on: event.detail.on }),
     });
-    register('tbtagadd', {
-        browserEventName: 'tb-tag-add',
-        createEventArgs: event => ({ text: event.detail.text }),
-    });
+    register('tbtagadd', { browserEventName: 'tb-tag-add', createEventArgs: event => event.detail });
     register('tbtagremove', {
         browserEventName: 'tb-tag-remove',
         createEventArgs: event => ({ key: event.detail.key, focus: event.detail.focus }),

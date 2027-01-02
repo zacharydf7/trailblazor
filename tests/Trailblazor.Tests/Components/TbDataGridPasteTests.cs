@@ -2,6 +2,7 @@ using System.Diagnostics.Metrics;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Trailblazor.Internal.Events;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -68,6 +69,22 @@ public class TbDataGridPasteTests : BunitContext
         await cut.Tb().Grid("Hikes").PasteAsync("Pine Hollow", "Name", "Pine Top\tSouth\t7\nEagle Bend\tEast\t15\r\n");
 
         Assert.Equal(["1 Name Pine Top", "1 LengthKm 7", "2 Name Eagle Bend", "2 LengthKm 15"], await SavedAsync(cut));
+    }
+
+    [Fact]
+    public async Task Paste_ShouldReadTheTextAsOne_WhenItComesInParts()
+    {
+        var cut = RenderHikes();
+        Task SendAsync(string text, bool continues) => cut.Find("table").TriggerEventAsync("ontbcellspaste",
+            new CellsPasteEventArgs { Row = "1", Column = "Name", Text = text, Continues = continues });
+
+        await SendAsync("Pine T", continues: true);
+        await SendAsync("op\tSouth\t1", continues: true);
+        await SendAsync("7\nEagle Bend", continues: false);
+        // The next paste starts afresh.
+        await SendAsync("Pine End", continues: false);
+
+        Assert.Equal(["1 Name Pine End", "1 LengthKm 17", "2 Name Eagle Bend"], await SavedAsync(cut));
     }
 
     [Fact]

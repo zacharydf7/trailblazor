@@ -20,7 +20,8 @@ public partial class TbTreeView<TItem, TKey>
     /// again. What is kept holds every public property of each parent that was open and of its children, and with
     /// WebAssembly or Auto rendering it is readable in the page. It does nothing without
     /// <see cref="LoadChildren"/>. The items go to JSON by reflection unless <see cref="PrerenderJson"/> is set.
-    /// </summary>
+    /// On Blazor Server, everything the page keeps, under all its keys together, has to fit in about 16 KB of JSON, or
+    /// the page never turns interactive. To keep more, raise <c>HubOptions.MaximumReceiveMessageSize</c>.</summary>
     [Parameter]
     public string? PrerenderKey { get; set; }
 

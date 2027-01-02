@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
+using Trailblazor.Tests.Primitives;
 
 namespace Trailblazor.Tests.Components;
 
@@ -292,7 +293,8 @@ public class TbAiPromptInlineTests : BunitContext
     {
         var editor = JSInterop.SetupModule("./_content/Trailblazor/rich-text-editor.js")
             .SetupModule("attachRichTextEditor", _ => true);
-        editor.Setup<string?>("holdSelection", _ => true).SetResult("long and steep");
+        editor.Setup<IJSStreamReference>("holdSelection", _ => true)
+            .SetResult(new BlobReference("\uFEFFlong and steep"u8.ToArray()));
         editor.SetupVoid("replaceHeld", _ => true).SetVoidResult();
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(text => text.Label, "Trail report")
             .Add<TbAiPrompt>(text => text.End, inline => inline.Add(rewrite => rewrite.Label, "Rewrite with AI")

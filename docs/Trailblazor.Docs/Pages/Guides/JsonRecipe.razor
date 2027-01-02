@@ -57,6 +57,11 @@
                 before it. That way the column is still right on a line with text such as "café".
             </li>
             <li>
+                On Blazor Server, the field takes at most about 12,000 characters of JSON, since each quotation mark and
+                line break counts twice. For longer JSON, raise the server's limit, as
+                <a href="guides/troubleshooting#long-text">Troubleshooting</a> shows.
+            </li>
+            <li>
                 <code>AllowDuplicateProperties = false</code> makes a repeated key an error rather than a value that
                 silently wins. That error comes without a place, so the message says what's wrong instead.
             </li>

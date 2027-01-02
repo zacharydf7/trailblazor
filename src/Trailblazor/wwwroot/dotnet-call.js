@@ -36,5 +36,34 @@ export function createToggleReports(target) {
     };
 }
 
+// Keeps each part's text, in JSON, under Blazor Server's default 32 KB message limit, with room for the rest of the
+// message.
+const mostBytes = 24000;
+// The most bytes a UTF-16 unit can take in UTF-8 JSON. A quote mark or backslash takes 2, a control character 6, and so
+// does a surrogate half, which JSON escapes when it stands alone.
+const jsonBytes = code => code < 0x20 || (code >= 0xd800 && code <= 0xdfff) ? 6 : code === 0x22 || code === 0x5c ? 2
+    : code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+
+// A text in parts that each fit in a message, as { text, starts, continues }, with starts true on the first and
+// continues on all but the last. A part never ends between the two halves of a surrogate pair, which JSON can't carry
+// apart.
+export function* textParts(text) {
+    for (let start = 0, continues = true; continues;) {
+        let end = start;
+        for (let bytes = 0; end < text.length && bytes + jsonBytes(text.charCodeAt(end)) <= mostBytes; end++) {
+            bytes += jsonBytes(text.charCodeAt(end));
+        }
+
+        continues = end < text.length;
+        end -= continues && /[\ud800-\udbff]/.test(text[end - 1]) ? 1 : 0;
+        yield { text: text.slice(start, end), starts: start === 0, continues };
+        start = end;
+    }
+}
+
+// A text of any length for .NET to read with InvokeTextAsync. Blazor can't stream an empty Blob, or null, so this one
+// starts with a byte order mark.
+export const textBlob = text => new Blob(['\uFEFF', text]);
+
 const circuitGone = error =>
     /The circuit associated with this dispatcher is no longer available/.test(error?.message ?? '');

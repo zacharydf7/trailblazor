@@ -108,6 +108,24 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Tool(notes, "Indent")).ToHaveAttributeAsync("aria-disabled", "true");
     }
 
+    // The host keeps Blazor Server's default limit of 32 KB for a message, and a longer one ends the connection.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Source_ShouldReachTheApp_WhenItsTextTakesSeveralMessages(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-source");
+        var notes = page.GetByRole(AriaRole.Textbox, new() { Name = "Trail notes" });
+        await Expect(notes).ToHaveAttributeAsync("data-ready", "");
+        var toggle = page.GetByRole(AriaRole.Button, new() { Name = "HTML source" });
+        await toggle.ClickAsync();
+        var html = $"<p>{string.Concat(Enumerable.Repeat("Loop \U0001F97E 長い ", 5_000))}end</p>";
+
+        await page.Locator("[data-part=source]").FillAsync(html);
+        await toggle.ClickAsync();
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(html);
+        await Expect(notes).ToBeVisibleAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Source_ShouldShowWhatWasKept_WhenItsHtmlReadsBackAsTheValueItHad(string browser)
     {

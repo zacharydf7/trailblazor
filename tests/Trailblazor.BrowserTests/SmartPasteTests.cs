@@ -46,6 +46,19 @@ public class SmartPasteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("dialog.tb-smart-paste__box")).ToHaveCountAsync(0);
     }
 
+    // The host keeps Blazor Server's default limit of 32 KB for a message, and a longer one ends the connection.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SmartPaste_ShouldReadTheWholeClipboard_WhenItsTextTakesSeveralMessages(string browser)
+    {
+        var page = await OpenAsync(browser, "/smart-paste");
+        var text = string.Concat(Enumerable.Repeat("Loop \U0001F97E 長い ", 5_000)).Trim();
+        await page.EvaluateAsync(Sharing(text));
+
+        await page.Tb().SmartPaste().Button.ClickAsync();
+
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Name" })).ToHaveValueAsync(text);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SmartPaste_ShouldAskForTheTextAndGiveFocusBack_WhenTheBrowserRefusesTheClipboard(string browser)
     {

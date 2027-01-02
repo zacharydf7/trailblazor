@@ -13,6 +13,9 @@ namespace Trailblazor;
 /// <see cref="TbForm"/>.</summary>
 public partial class TbSmartPaste
 {
+    // On Blazor Server the browser could send anything, so the server caps the text well above what a form takes.
+    private const long MaxTextSize = 10_000_000;
+
     private string TextId => field ??= $"tb-smart-paste-{ElementIds.For(Services).Next()}";
     private readonly CancellationTokenSource _gone = new();
     private string _draft = "";
@@ -114,24 +117,24 @@ public partial class TbSmartPaste
         await FillAsync(text);
     }
 
-    // Null where the browser won't share the clipboard, as when the user refuses, so the box asks for the text. A
+    // Empty where the browser won't share the clipboard, as when the user refuses, so the box asks for the text. A
     // prompt left unanswered waits until the button goes away, rather than timing out.
-    private async Task<string?> ReadClipboardAsync()
+    private async Task<string> ReadClipboardAsync()
     {
         try
         {
             var module = await Modules.ImportOnceAsync("./_content/Trailblazor/smart-paste.js");
-            return await module.InvokeAsync<string?>("readClipboard", _gone.Token);
+            return await module.InvokeTextAsync("readClipboard", MaxTextSize, _gone.Token);
         }
-        catch (JSException exception)
+        catch (Exception exception) when (exception is JSException or ArgumentOutOfRangeException)
         {
-            // The script itself failed, such as when it wasn't served; the box still works.
+            // The script itself failed, such as when it wasn't served, or the text is over the cap; the box still works.
             Services.GetService<ILogger<TbSmartPaste>>()?.SmartPasteClipboardUnreadable(exception, TelemetryName);
-            return null;
+            return "";
         }
         catch (Exception exception) when (exception is JSDisconnectedException or OperationCanceledException)
         {
-            return null;
+            return "";
         }
     }
 

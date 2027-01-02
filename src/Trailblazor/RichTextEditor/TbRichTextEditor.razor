@@ -1,5 +1,4 @@
 @namespace Trailblazor
-@using System.Text
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using Trailblazor.Primitives
@@ -235,6 +234,7 @@
            attaches would be lost, so the area becomes editable only then, together with data-ready, which tests
            wait for. *@
         <div @attributes="ControlAttributes" @ref="_content" @ontbrichtextchange="OnChangedAsync"
+             @ontbrichtextsource="OnSourcePartAsync"
              @ontbrichtextlink="OnLinkAsync" @ontbrichtextpaste="OnPasteAsync" @ontbrichtextused="OnUsed"
              @ontbrichtextimage="OnImageFileAsync" @ontbrichtextformat="OnFormatSet" data-part="input"
              id="@InputId" role="textbox" aria-autocomplete="@(Suggests ? "list" : null)"
@@ -284,7 +284,8 @@
                       aria-describedby="@(ShowCount ? ClassNames.Join(InputDescribedBy, CountId) : InputDescribedBy)"
                       aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
                       readonly="@ReadOnly" disabled="@Disabled" spellcheck="false" rows="@Lines" value="@_sent"
-                      @onchange="OnSourceChangedAsync" class="tb-field__input tb-rich-text-editor__source"></textarea>
+                      @onchange="change => TakeSourceAsync(change.Value as string)"
+                      class="tb-field__input tb-rich-text-editor__source"></textarea>
         }
     </div>
 </text>, null, HasToolbar ? null : EndForPrompt)
@@ -316,9 +317,12 @@
     private RichTextSchema? _sentSchema;
     // The document _sent reads as, so its count, whether it's empty and its mentions don't take reading it again.
     private RichTextDocument? _sentDocument;
-    // A long value or paste comes in parts, one event each.
-    private readonly StringBuilder _parts = new();
-    private readonly StringBuilder _pasteParts = new();
+    // On Blazor Server the browser could send anything, so the server caps the text it reads for an AI prompt.
+    private const long MaxSelectionSize = 10_000_000;
+
+    private readonly TextParts _parts = new();
+    private readonly TextParts _pasteParts = new();
+    private readonly TextParts _sourceParts = new();
     // Values given to the parent while its handler runs. A parent that stores each one late passes older ones back
     // while typing goes on, and those must not replace what the script now holds.
     private readonly List<string> _echoes = [];
@@ -651,7 +655,7 @@
 
     // The script keeps the selection, which Accept replaces, while the focus is in the prompt.
     async Task<(string Text, IJSObjectReference? Editor)> IAiPromptTarget.BeginRevisionAsync() =>
-        (await _handle!.InvokeAsync<string>("holdSelection"), _handle);
+        (await _handle!.InvokeTextAsync("holdSelection", MaxSelectionSize, CancellationToken.None), _handle);
 
     async Task IAiPromptTarget.AcceptRevisionAsync(string text)
     {
@@ -946,9 +950,13 @@
     }
 
     // The source is parsed the same way as anything the editor sends, so the value holds only what the editor allows.
-    private Task OnSourceChangedAsync(ChangeEventArgs change)
+    // The script sends the source this way, except in WebAssembly, where a change event of any length arrives.
+    private Task OnSourcePartAsync(RichTextChangeEventArgs change) =>
+        _sourceParts.Add(change.Html, change.Starts, change.Continues) is { } html
+            ? TakeSourceAsync(html) : Task.CompletedTask;
+
+    private Task TakeSourceAsync(string? html)
     {
-        var html = change.Value as string;
         var canonical = RichTextCanonical.Read(html, Schema);
         if (canonical.Html != html)
         {
@@ -1253,14 +1261,11 @@
     // browser sent.
     private async Task OnChangedAsync(RichTextChangeEventArgs change)
     {
-        _parts.Append(change.Html);
-        if (change.Continues)
+        if (_parts.Add(change.Html, change.Starts, change.Continues) is not { } html)
         {
             return;
         }
 
-        var html = _parts.ToString();
-        _parts.Clear();
         _sendsReceived++;
         var schema = Schema;
         var held = schema == _sentSchema && _sent is not null && _sentDocument is not null
@@ -1301,15 +1306,7 @@
     // With a paste transform, the script hands over the cleaned paste and puts in what the app returns.
     private async Task OnPasteAsync(RichTextChangeEventArgs paste)
     {
-        _pasteParts.Append(paste.Html);
-        if (paste.Continues)
-        {
-            return;
-        }
-
-        var html = _pasteParts.ToString();
-        _pasteParts.Clear();
-        if (_handle is null || _disposed)
+        if (_pasteParts.Add(paste.Html, paste.Starts, paste.Continues) is not { } html || _handle is null || _disposed)
         {
             return;
         }

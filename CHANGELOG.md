@@ -279,6 +279,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - Scrolling a virtualized list or grid no longer jumps back to the control that had focus when that control's row goes out of view soon after its menu or dialog closed.
 - On a `TbKanban` with `Lanes`, the lane titles no longer hide the card handle that has focus. They now take up to 10rem, or 40% of a narrow window, and wrap past that; `--tb-kanban-lane-width` sets another limit.
 - A toast that hides a control completely as it takes keyboard focus turns see-through until focus moves on, so the control shows. Resting the pointer on the toast, or F8, makes it opaque again.
+- On Blazor Server, long text no longer drops the connection when it's pasted into a `TbTagInput` or the cells of a `TbDataGrid` that edits in batches, read from the clipboard by `TbSmartPaste`, edited as the HTML source of a `TbRichTextEditor`, or selected there for an inline `TbAiPrompt`. It now goes in parts, as the editor's value does. A text box, including the one `TbSmartPaste` opens, still takes only what fits the server's message limit.
 
 #### 2027-01-04
 

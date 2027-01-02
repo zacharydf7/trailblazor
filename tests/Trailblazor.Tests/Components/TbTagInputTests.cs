@@ -152,6 +152,18 @@ public class TbTagInputTests : BunitContext
     }
 
     [Fact]
+    public async Task AddEvent_ShouldReadTheTextAsOne_WhenItComesInParts()
+    {
+        var cut = RenderTags(["Shade"]);
+
+        await cut.Find("input").TriggerEventAsync("ontbtagadd",
+            new TagAddEventArgs { Text = "Water, Vi", Starts = true, Continues = true });
+        await cut.Find("input").TriggerEventAsync("ontbtagadd", new TagAddEventArgs { Text = "ews" });
+
+        Assert.Equal(["Shade", "Water", "Views"], Changes.Single());
+    }
+
+    [Fact]
     public async Task AddEvent_ShouldTakeBackTheMessage_WhenNothingIsLeftToAdd()
     {
         var cut = RenderTags(["Shade"]);

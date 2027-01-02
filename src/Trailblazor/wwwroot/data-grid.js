@@ -1,6 +1,7 @@
 import { createPointerDrag } from './pointer-drag.js';
 import { isComposing } from './composing.js';
 import { asciiNumber } from './digits.js';
+import { textParts } from './dotnet-call.js';
 import { firstTabbable } from './focus-scope.js';
 import { frames, viewOf, watchSizes } from './pages.js';
 import { markScrollEdges } from './scroll-edges.js';
@@ -1146,9 +1147,9 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             event.preventDefault();
             const text = event.clipboardData?.getData('text/plain') ?? '';
             leave();
-            if (text) {
-                table.dispatchEvent(new CustomEvent('tb-cells-paste', { bubbles: true,
-                    detail: { ...spotOf(cell), text } }));
+            const spot = spotOf(cell);
+            for (const part of text ? textParts(text) : []) {
+                table.dispatchEvent(new CustomEvent('tb-cells-paste', { bubbles: true, detail: { ...spot, ...part } }));
             }
         }, { once: true });
         box.addEventListener('blur', leave, { once: true });

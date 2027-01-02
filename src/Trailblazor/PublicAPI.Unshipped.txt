@@ -5,6 +5,16 @@ Trailblazor.ChatLabels.Files.get -> Trailblazor.FileUploadLabels!
 Trailblazor.ChatLabels.Files.init -> void
 Trailblazor.IToastService.StayOpen.get -> bool
 Trailblazor.IToastService.StayOpen.set -> void
+Trailblazor.Internal.Events.CellsPasteEventArgs.Continues.get -> bool
+Trailblazor.Internal.Events.CellsPasteEventArgs.Continues.set -> void
+Trailblazor.Internal.Events.CellsPasteEventArgs.Starts.get -> bool
+Trailblazor.Internal.Events.CellsPasteEventArgs.Starts.set -> void
+Trailblazor.Internal.Events.RichTextChangeEventArgs.Starts.get -> bool
+Trailblazor.Internal.Events.RichTextChangeEventArgs.Starts.set -> void
+Trailblazor.Internal.Events.TagAddEventArgs.Continues.get -> bool
+Trailblazor.Internal.Events.TagAddEventArgs.Continues.set -> void
+Trailblazor.Internal.Events.TagAddEventArgs.Starts.get -> bool
+Trailblazor.Internal.Events.TagAddEventArgs.Starts.set -> void
 Trailblazor.LightboxLabels.LoadFailed.get -> string?
 Trailblazor.LightboxLabels.LoadFailed.init -> void
 Trailblazor.LightboxLabels.Loading.get -> string?

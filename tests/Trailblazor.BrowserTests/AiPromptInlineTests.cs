@@ -114,6 +114,39 @@ public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(text).ToBeFocusedAsync();
     }
 
+    // The host keeps Blazor Server's default limit of 32 KB for a message, and a longer one ends the connection.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldGetTheWholeSelection_WhenItTakesSeveralMessages(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        var text = string.Concat(Enumerable.Repeat("長いridge", 10_000));
+        await Editor(page, "Report").ClickAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
+        await page.Keyboard.InsertTextAsync(text);
+        await Expect(Editor(page, "Report")).ToHaveTextAsync(text);
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
+        var prompt = page.Tb().AiPrompt("Rewrite the selection");
+
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Shout");
+
+        Assert.Equal(text, await prompt.OriginalAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Accept_ShouldPutTheTextAtTheCaret_WhenNothingIsSelectedInTheEditor(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await SelectAsync(Editor(page, "Report"), 0, 0, 0, 0);
+        var prompt = page.Tb().AiPrompt("Rewrite the selection");
+
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Note:");
+        await prompt.AcceptAsync();
+
+        await Expect(Editor(page, "Report")).ToHaveTextAsync("Note:The trail was muddy after the rain.");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Accept_ShouldReplaceTheSelectionAsOneStepToUndo_WhenInARichTextEditor(string browser)
     {

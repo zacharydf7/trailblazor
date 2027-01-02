@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.JSInterop;
 
 namespace Trailblazor.Primitives;
@@ -37,4 +38,9 @@ internal static class JSObjectReferenceExtensions
         await stream.ReadExactlyAsync(bytes, token);
         return bytes;
     }
+
+    // The text of a Blob made by textBlob in dotnet-call.js, which starts with a byte order mark.
+    public static async Task<string> InvokeTextAsync(this IJSObjectReference module, string identifier,
+        long maxAllowedSize, CancellationToken token) =>
+        Encoding.UTF8.GetString(await module.InvokeBlobAsync(identifier, maxAllowedSize, token)).TrimStart('\uFEFF');
 }

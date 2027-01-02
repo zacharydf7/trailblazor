@@ -1,5 +1,5 @@
 import { isComposing } from './composing.js';
-import { callDotNet } from './dotnet-call.js';
+import { callDotNet, textBlob, textParts } from './dotnet-call.js';
 import { viewOf } from './pages.js';
 import { isApple } from './platform.js';
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
@@ -100,23 +100,6 @@ const LISTS = new Set(['ul', 'ol', 'menu', 'dir']);
 // The elements that hold one paragraph's own text in the editor, and rules and images, which hold none.
 const BLOCK_ELEMENTS = 'p, h1, h2, h3, li, pre, hr, img, td, th';
 const TYPING_PAUSE = 1000;
-// Keeps each part's text, in the event's JSON, under Blazor Server's default 32 KB message limit, with room for the rest
-// of the message.
-const MAX_PART_BYTES = 24000;
-// The most bytes a UTF-16 unit can take in UTF-8 JSON. A quote mark or backslash takes 2, a control character 6, and so
-// does a surrogate half, which JSON escapes when it stands alone.
-const jsonBytes = code => code < 0x20 || (code >= 0xd800 && code <= 0xdfff) ? 6 : code === 0x22 || code === 0x5c ? 2
-    : code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
-
-// Where the part of a value that begins at start ends. It never ends between the two halves of a surrogate pair, which
-// JSON can't carry apart.
-function partEnd(html, start) {
-    let end = start;
-    for (let bytes = 0; end < html.length && bytes + jsonBytes(html.charCodeAt(end)) <= MAX_PART_BYTES; end++) {
-        bytes += jsonBytes(html.charCodeAt(end));
-    }
-    return end < html.length && /[\ud800-\udbff]/.test(html[end - 1]) ? end - 1 : end;
-}
 
 // options: { formats, blocks, links, images, mentions, align, direction, language, pageBreak, print, counts, slash,
 // markdown, uploads, transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark
@@ -242,6 +225,16 @@ class Editor {
             this.readBack();
         });
         this.scope = root.closest('.tb-rich-text-editor');
+        // The HTML source is a text box, and Blazor sends a text box's whole text with each of its events, so the parts
+        // go through the editing area. Blazor hears a change on its way down through the document, and one in another
+        // window on its way up, so this hears both before it.
+        const onSourceChange = event => {
+            if (!this.splitsValue || event.target.dataset?.part !== 'source' || !this.scope.contains(event.target)) return;
+            event.stopPropagation();
+            this.dispatchInParts('tb-rich-text-source', event.target.value);
+        };
+        on(window, 'change', onSourceChange, true);
+        on(this.scope, 'change', onSourceChange);
         on(root, 'focusout', () => this.tabLeaves = false);
         // Moving to either toolbar isn't leaving the editor, but the app's own content there may read the value.
         on(this.scope, 'focusout', event => {
@@ -657,8 +650,8 @@ class Editor {
     holdSelection() {
         this.readBack();
         this.held = this.range();
-        return this.paragraphsIn(this.held.from, this.held.to)
-            .map(target => isAtom(target) ? '' : textOf(target.runs)).join('\n');
+        return textBlob(this.paragraphsIn(this.held.from, this.held.to)
+            .map(target => isAtom(target) ? '' : textOf(target.runs)).join('\n'));
     }
 
     heldBox() {
@@ -2543,13 +2536,8 @@ class Editor {
     }
 
     dispatchInParts(name, html) {
-        for (let start = 0; ;) {
-            const end = this.splitsValue ? partEnd(html, start) : html.length;
-            const continues = end < html.length;
-            this.root.dispatchEvent(new CustomEvent(name,
-                { bubbles: true, detail: { html: html.slice(start, end), continues } }));
-            if (!continues) return;
-            start = end;
+        for (const { text, ...place } of this.splitsValue ? textParts(html) : [{ text: html }]) {
+            this.root.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { html: text, ...place } }));
         }
     }
 }

@@ -390,6 +390,18 @@ public static class ExampleCatalog
         + "`Value=\"@(\"week\")\"`. `Value=\"week\"` stops the build with error CS0103, or uses whatever variable, "
         + "field or property named `week` is in scope.") { Pitfall = true };
 
+    // Blazor sends a text box's whole text twice with each change, and Blazor Server drops the connection on a message
+    // over 32 KB.
+    private static ExampleNote LongTextNote(string box, string fix) => new($"On Blazor Server, {box} takes at most about "
+        + "16,000 characters, or 5,000 in Chinese or Japanese. Longer text drops the connection and never reaches the "
+        + $"app. {fix}, as [Troubleshooting](guides/troubleshooting#long-text) shows.") { Pitfall = true };
+
+    private const string LimitLength = "Set a `MaxLength`, or raise the server's limit";
+
+    private static ExampleNote KeptDataNote(string fix) => new("On Blazor Server, everything the page keeps, under all "
+        + "its keys together, has to fit in about 16 KB of JSON, or [the page never turns "
+        + $"interactive](guides/troubleshooting#kept-data). {fix}, or raise the server's limit.") { Pitfall = true };
+
     // What a checkbox reports, which a switch shares.
     private static readonly string[] CheckboxTelemetry =
     [
@@ -3489,6 +3501,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("the message box", "If people may paste more, raise the server's limit"),
                 new("`@ref` the chat and call `FocusAsync()` to move focus to its box, such as when a support chat "
                     + "opens from a button. A disabled box doesn't take focus, and it throws while `ShowComposer` "
                     + "is off."),
@@ -3701,6 +3714,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("the prompt box", "If people may paste more, raise the server's limit"),
                 new("An inline prompt goes in the `End` of a `TbTextField`, a `TbRichTextEditor` or a "
                     + "`TbMarkdownEditor`, and throws anywhere else. Its button is off while the field is disabled "
                     + "or read-only, and while a rich text editor shows its HTML source, or a markdown editor "
@@ -6275,6 +6289,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("the box that asks for the text", "Text read from the clipboard has no such limit. If "
+                    + "people may paste more into the box, raise the server's limit"),
                 new("It fills text fields, number fields, date, time and date-time pickers, checkboxes, tag inputs, "
                     + "autocompletes with `FreeText`, and the fields that pick from options: selects and list boxes "
                     + "(single or multiple), radio groups, including segmented ones, and checkbox groups."),
@@ -11505,6 +11521,7 @@ public static class ExampleCatalog
                 new("With a `PrerenderKey`, the page carries every public property of each event the provider gave. "
                     + "With WebAssembly or Auto rendering, anyone can read them there, so give the scheduler events "
                     + "of a type made for showing, with nothing a user shouldn't see.") { Pitfall = true },
+                KeptDataNote("Keep fewer or smaller events"),
                 new("Events that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: the "
                     + "scheduler logs a warning as it prerenders and asks the provider again. A property with a private "
                     + "setter is lost that way, and so is one with no setter that no constructor takes, unless it is "
@@ -12645,6 +12662,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("a field with `Lines`", LimitLength),
                 new("A press anywhere in the box outside its controls, such as its padding or a start "
                     + "icon, focuses the input."),
                 new("An [AI prompt](components/ai-prompt) with `Inline` in `End` is a button that opens a prompt "
@@ -13414,6 +13432,10 @@ public static class ExampleCatalog
                     + "limits schemes, not hosts; check or copy the sources on the server before storing the value.",
                 "On Blazor Server, keep `HubOptions.MaximumReceiveMessageSize` at 32 KB or more: the editor sends a "
                     + "long value in parts of up to 24,000 bytes, and raising the limit doesn't make the parts bigger.",
+                "On Blazor Server with `ShowSource`, raise that limit if the HTML can be longer than about 30,000 "
+                    + "characters and .NET hears of the source's focus: with `OnFocus` or `OnBlur`, with "
+                    + "`UpdateOnInput` and a `TelemetryName`, or inside an edit that saves as the focus leaves it. "
+                    + "Blazor sends the source's whole text with each of those.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -13735,6 +13757,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("the editor", LimitLength),
                 new("`Schema` sets what the preview keeps, as for `RichTextDocument.FromMarkdown`, and the toolbar "
                     + "and shortcuts offer only what it keeps. Enter continues only the lists and quotes it keeps. The "
                     + "default is `RichTextSchema.Default` with `RichTextBlocks.CodeBlocks` added, so it leaves out images and tables. A `Schema` of your own "
@@ -13887,6 +13910,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                LongTextNote("the field", LimitLength),
                 new("When the field opens with saved text, pass its saved mentions in `Mentions` too, so they're kept "
                     + "until their text is deleted."),
                 new("`Lines=\"1\"` makes it a one-line input, such as for a chat message."),
@@ -16757,7 +16781,8 @@ public static class ExampleCatalog
                     + "- On a phone the picker may choose files instead, named without a folder. Whether a dropped "
                     + "folder is read depends on the browser.\n"
                     + "- On Blazor Server a choice sends every file's name in one message, so for big folders raise "
-                    + "`HubOptions.MaximumReceiveMessageSize`.", typeof(FileUploadFolderExample)),
+                    + "`HubOptions.MaximumReceiveMessageSize`, as "
+                    + "[Troubleshooting](guides/troubleshooting#long-text) shows.", typeof(FileUploadFolderExample)),
                 new("uploading", "Uploading", "`Upload` sends each chosen file: read it with `OpenReadStream`, report "
                     + "the bytes sent to the `IProgress<long>`, and stop when the token is canceled. The field then "
                     + "shows each file's progress and a button that cancels it while it runs, then \"Uploaded\", or a "
@@ -23138,6 +23163,7 @@ public static class ExampleCatalog
                     + "while it prerendered and of all that parent's children. With WebAssembly or Auto that "
                     + "text is in the page for anyone to read. Give the tree items of a type made for showing, "
                     + "with nothing a user shouldn't see.") { Pitfall = true },
+                KeptDataNote("Open fewer rows while it prerenders"),
                 new("Items that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: "
                     + "the tree logs a warning as it prerenders and loads the children again, as it does without "
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
@@ -24722,8 +24748,8 @@ public static class ExampleCatalog
                 new("With a `PrerenderKey`, the page carries every public property of each row the grid shows, "
                     + "not only the columns. Without a `PageSize` that is every row the provider gives, so set "
                     + "one on a long grid. With WebAssembly or Auto that text is in the page for anyone to "
-                    + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.")
-                    { Pitfall = true },
+                    + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.") { Pitfall = true },
+                KeptDataNote("Set a smaller `PageSize`"),
                 new("Some setups throw as the grid renders, and build warning [TB013](guides/analyzers#rules) reports "
                     + "them in markup:\n\n"
                     + "- `Items` with a `DataProvider` or with `AllMatching`.\n"

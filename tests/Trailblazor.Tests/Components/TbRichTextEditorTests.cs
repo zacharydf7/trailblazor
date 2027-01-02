@@ -1491,6 +1491,24 @@ public class TbRichTextEditorTests : BunitContext
     }
 
     [Fact]
+    public async Task Source_ShouldReadItsPartsAsOne_WhenTheyComeOneByOne()
+    {
+        _handle.SetupVoid("flush", _ => true).SetVoidResult();
+        List<string> changes = [];
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.ShowSource, true)
+            .Add(editor => editor.ValueChanged, (string html) => changes.Add(html)));
+        await cut.Find("[data-part=source-toggle]").ClickAsync(new());
+        var area = cut.Find("[data-part=input]");
+
+        await area.TriggerEventAsync("ontbrichtextsource",
+            new RichTextChangeEventArgs { Html = "<p><b>Pi", Starts = true, Continues = true });
+        await area.TriggerEventAsync("ontbrichtextsource", new RichTextChangeEventArgs { Html = "ne</b></p>" });
+
+        Assert.Equal(["<p><strong>Pine</strong></p>"], changes);
+    }
+
+    [Fact]
     public async Task ShowSource_ShouldBringBackTheEditingArea_WhenTheParentTakesTheSourceButtonAway()
     {
         _handle.SetupVoid("flush", _ => true).SetVoidResult();

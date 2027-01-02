@@ -24,6 +24,7 @@ public partial class TbTagInput : IAsyncDisposable
     // Whether the script was attached with the suggestions' list. A change to that attaches it again.
     private bool _attachedWithList;
     private SearchRunner<string>? _runner;
+    private readonly TextParts _addParts = new();
     private string _typed = "";
     private bool _listOpen;
     private int? _focusAfter;
@@ -304,9 +305,9 @@ public partial class TbTagInput : IAsyncDisposable
 
     private async Task OnAddAsync(TagAddEventArgs e)
     {
-        if (Editable)
+        if (_addParts.Add(e.Text, e.Starts, e.Continues) is { } text && Editable)
         {
-            await AddAsync(Parts(e.Text));
+            await AddAsync(Parts(text));
         }
     }
 

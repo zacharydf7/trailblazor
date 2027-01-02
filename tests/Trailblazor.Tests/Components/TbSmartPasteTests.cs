@@ -1,5 +1,6 @@
 using System.Diagnostics.Metrics;
 using System.Globalization;
+using System.Text;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -7,7 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.JSInterop;
 using Trailblazor.Testing;
+using Trailblazor.Tests.Primitives;
 
 namespace Trailblazor.Tests.Components;
 
@@ -188,13 +191,29 @@ public class TbSmartPasteTests : BunitContext
         Assert.Equal("Filled 6 fields", cut.Tb().SmartPaste().Status);
     }
 
+    private JSRuntimeInvocationHandler<IJSStreamReference> Clipboard =>
+        field ??= JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<IJSStreamReference>("readClipboard");
+
     [Fact]
     public async Task Click_ShouldOpenTheBoxAndLogWhy_WhenReadingTheClipboardFails()
     {
+        Clipboard.SetException(new JSException("The module didn't load."));
+
+        await ClickAndCheckTheBoxAsync();
+    }
+
+    [Fact]
+    public async Task Click_ShouldOpenTheBoxAndLogWhy_WhenTheClipboardHoldsTooMuch()
+    {
+        Clipboard.SetResult(new BlobReference(new byte[10_000_001]));
+
+        await ClickAndCheckTheBoxAsync();
+    }
+
+    private async Task ClickAndCheckTheBoxAsync()
+    {
         var logs = new FakeLogCollector();
         Services.AddSingleton<ILogger<TbSmartPaste>>(new FakeLogger<TbSmartPaste>(logs));
-        JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<string?>("readClipboard")
-            .SetException(new Microsoft.JSInterop.JSException("The module didn't load."));
         var cut = RenderForm();
 
         await cut.Find(".tb-smart-paste [data-part=button]").ClickAsync(new());
@@ -206,14 +225,14 @@ public class TbSmartPasteTests : BunitContext
     [Fact]
     public async Task Click_ShouldIgnoreAnotherPress_WhenPressedWhileTheClipboardIsRead()
     {
-        var reading = JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<string?>("readClipboard");
+        var reading = Clipboard;
         var cut = RenderForm();
         var button = () => cut.Find(".tb-smart-paste [data-part=button]");
 
         var pasting = button().ClickAsync(new());
         Assert.NotNull(button().QuerySelector("[data-part=spinner]"));
         await button().ClickAsync(new());
-        await cut.InvokeAsync(() => reading.SetResult(null));
+        await cut.InvokeAsync(() => reading.SetResult(new BlobReference("\uFEFF"u8.ToArray())));
         await pasting;
 
         Assert.Single(reading.Invocations);
@@ -749,8 +768,7 @@ public class TbSmartPasteTests : BunitContext
     [Fact]
     public async Task Click_ShouldFillFromTheClipboardWithoutTheBox_WhenTheBrowserSharesIt()
     {
-        JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<string?>("readClipboard")
-            .SetResult(Signature);
+        Clipboard.SetResult(new BlobReference(Encoding.UTF8.GetBytes(Signature)));
         Finds(new() { ["Name"] = "Robin Vale" });
         var cut = RenderForm();
 
@@ -785,8 +803,7 @@ public class TbSmartPasteTests : BunitContext
     {
         var reading = new TaskCompletionSource<IReadOnlyDictionary<string, string>>();
         _model = (_, _) => reading.Task;
-        JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<string?>("readClipboard")
-            .SetResult(Signature);
+        Clipboard.SetResult(new BlobReference(Encoding.UTF8.GetBytes(Signature)));
         var cut = RenderForm();
         var button = () => cut.Find(".tb-smart-paste [data-part=button]");
 
@@ -812,8 +829,7 @@ public class TbSmartPasteTests : BunitContext
             await Task.Delay(Timeout.Infinite, given);
             return new Dictionary<string, string>();
         };
-        JSInterop.SetupModule("./_content/Trailblazor/smart-paste.js").Setup<string?>("readClipboard")
-            .SetResult(Signature);
+        Clipboard.SetResult(new BlobReference(Encoding.UTF8.GetBytes(Signature)));
         var cut = RenderForm();
         var pasting = cut.Find(".tb-smart-paste [data-part=button]").ClickAsync(new());
 
