@@ -44,7 +44,7 @@
     {
         @* Its name is Edit, the label and the value it shows, so speech control users can say what's on screen. *@
         <span id="@EditId" hidden>@(Labels.Edit ?? Localizer[TbStrings.InPlaceEditorEdit])</span>
-        <button @ref="_display" type="button" data-part="display" class="tb-in-place-editor__display"
+        <button type="button" data-part="display" class="tb-in-place-editor__display"
                 disabled="@Disabled" aria-labelledby="@($"{EditId} {LabelId} {ValueId}")" @onclick="EditAsync">
             <span id="@ValueId" data-part="value"
                   class="@ClassNames.Join("tb-in-place-editor__value",
@@ -69,7 +69,6 @@
 @code {
     private string Id => field ??= $"tb-in-place-editor-{ElementIds.For(Services).Next()}";
     private ElementReference _root;
-    private ElementReference _display;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<InPlaceEditorEvents>? _events;
     // The draft while editing, null while the value shows.
@@ -388,21 +387,25 @@
                 _focusEditor = false;
                 await _handle.InvokeVoidAsync("focusEditor");
             }
-            else if (_focusDisplay && _draft is null)
+            else if (_focusDisplay && _draft is null && _handle is not null)
             {
                 _focusDisplay = false;
-                await _display.FocusAsync();
+                await _handle.InvokeVoidAsync("focusDisplay");
             }
             else if (_focusDisplayIfLost && _draft is null && _handle is not null)
             {
                 _focusDisplayIfLost = false;
                 await _handle.InvokeVoidAsync("focusDisplayIfLost");
             }
-            else if (_focusError && _draft is not null)
+            else if (_focusError && _draft is not null && _handle is not null)
             {
                 _focusError = false;
-                var form = await Modules.ImportAsync("./_content/Trailblazor/form.js");
-                await form.InvokeVoidAsync("focusFirstError", EditorId);
+                // During a slow check the user may have moved on.
+                if (!await _handle.InvokeAsync<bool>("movedOn"))
+                {
+                    var form = await Modules.ImportAsync("./_content/Trailblazor/form.js");
+                    await form.InvokeVoidAsync("focusFirstError", EditorId);
+                }
             }
         }
         catch (JSDisconnectedException)

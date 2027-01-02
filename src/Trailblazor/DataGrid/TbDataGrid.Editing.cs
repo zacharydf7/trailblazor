@@ -153,6 +153,12 @@ public partial class TbDataGrid<TItem>
     // A field removed as the next edit opens reports focus leaving too, and that mustn't save the new edit.
     private Func<FieldFocusEventArgs, Task> LeftHandler(GridEdit edit) => args => OnEditLeftAsync(edit, args);
 
+    private static Func<FieldFocusEventArgs, Task> FocusHandler(GridEdit edit, CellEdit cell) => _ =>
+    {
+        edit.Focused = cell.Column;
+        return Task.CompletedTask;
+    };
+
     // A new row left untouched is dropped, so a click elsewhere doesn't add a row the user never filled in. One the
     // user has already pressed Save on is saved.
     private async Task OnEditLeftAsync(GridEdit edit, FieldFocusEventArgs args)
@@ -179,7 +185,7 @@ public partial class TbDataGrid<TItem>
             return Task.FromResult(true);
         }
 
-        edit.FocusesError = refocus;
+        edit.MovesFocus = refocus;
         foreach (var cell in edit.Cells)
         {
             cell.Submitted = cell.Value;
@@ -190,7 +196,7 @@ public partial class TbDataGrid<TItem>
             return saving;
         }
 
-        return edit.Saving = EndedAsync(SaveAsync(edit, refocus));
+        return edit.Saving = EndedAsync(SaveAsync(edit));
     }
 
     private async Task<bool> EndedAsync(Task<bool> save)
@@ -209,7 +215,7 @@ public partial class TbDataGrid<TItem>
     }
 
     // A row is saved only when every one of its cells passes its checks.
-    private async Task<bool> SaveAsync(GridEdit edit, bool refocus)
+    private async Task<bool> SaveAsync(GridEdit edit)
     {
         edit.Error = null;
         if (await CheckAsync(edit) is not { } values)
@@ -232,7 +238,7 @@ public partial class TbDataGrid<TItem>
         {
             KeepChanges(edit, values);
             Telemetry.Used(TelemetryName, "edit");
-            if (refocus)
+            if (edit.MovesFocus)
             {
                 await FocusCellAsync(edit);
             }
@@ -265,9 +271,21 @@ public partial class TbDataGrid<TItem>
             }
         }
 
-        EndEdit();
+        // The user may have canceled this edit while it was being saved, and opened another.
+        if (_edit == edit)
+        {
+            EndEdit();
+        }
+
         Telemetry.Used(TelemetryName, adding ? "add" : "edit");
-        await RefreshAsync();
+        var refresh = RefreshAsync();
+        if (!refresh.IsCompleted)
+        {
+            // The cell takes focus now rather than once the rows have loaded, so a move the user makes meanwhile stays.
+            StateHasChanged();
+        }
+
+        await refresh;
         if (adding)
         {
             // An app that adds the row to a new list passes it with its next render, which a removed grid never gets.
@@ -281,7 +299,7 @@ public partial class TbDataGrid<TItem>
                 : Text(Labels.RowAdded, TbStrings.DataGridRowAdded));
         }
 
-        if (refocus)
+        if (edit.MovesFocus)
         {
             await FocusCellAsync(edit);
         }
@@ -660,6 +678,7 @@ public partial class TbDataGrid<TItem>
         }
 
         EndEdit();
+        edit.MovesFocus = false;
         _editsEnded++;
         if (!IsNew(edit.Key))
         {
@@ -715,7 +734,7 @@ public partial class TbDataGrid<TItem>
     private async Task FocusErrorAsync(GridEdit edit, CellEdit cell)
     {
         await NextRenderAsync();
-        if (edit.FocusesError)
+        if (edit.MovesFocus)
         {
             var form = await Modules.ImportAsync("./_content/Trailblazor/form.js");
             await form.InvokeVoidAsync("focusFirstError", EditorId(cell));
@@ -818,14 +837,18 @@ public partial class TbDataGrid<TItem>
 
         public TbColumnBase<TItem> Start { get; } = start;
 
+        // The column of the field that last had focus, which a grid that draws only the columns in view keeps drawn.
+        public TbColumnBase<TItem> Focused { get; set; } = start;
+
         public IReadOnlyList<CellEdit> Cells { get; } = cells;
 
         public CellEdit StartCell => Cells.First(cell => cell.Column == Start);
 
         public Task<bool>? Saving { get; set; }
 
-        // Whether the last Enter, Save or focus leaving moves focus to a field that fails its check.
-        public bool FocusesError { get; set; }
+        // Whether focus goes to the cell once the edit is saved, or to a field that fails its check: yes after Enter or
+        // Save, no once focus has left the edit or the user has canceled it.
+        public bool MovesFocus { get; set; }
 
         public List<object?> Submitted => [.. Cells.Select(cell => cell.Submitted)];
 

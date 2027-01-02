@@ -24,6 +24,9 @@ document.addEventListener('click', () => {
 // Counts presses, keys and clicks, so a caller that compares two counts knows whether the user did anything in between.
 export const userActions = () => actions;
 
+// Whether the user last acted with a press rather than a key.
+export const pressedLast = () => pointerLast;
+
 // Controls that take text.
 export const typedInSelector = 'textarea, [contenteditable]:not([contenteditable="false"]), '
     + 'input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], '

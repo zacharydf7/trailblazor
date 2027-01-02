@@ -1,0 +1,81 @@
+@page "/slow-save"
+
+@* Edits that wait for the page's button to save, or for the lake to check its value and for the springs to load the
+   rows again, and a field for the user to move on to. *@
+<TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" KeySelector="trail => trail.Id"
+            OnCellEdit="(GridCellEdit<Trail> edit) => SaveAsync(() => edit.Item.Name = (string)edit.Value!)">
+    <TbColumn Field="trail => trail.Name" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Trail" Items="_huts" AriaLabel="Huts" KeySelector="hut => hut.Id" EditMode="GridEditMode.Row"
+            NewItem="() => new Trail { Id = 3 }" OnRowAdd="(GridRowEdit<Trail> add) => SaveAsync(() => _huts.Add(add.Item))">
+    <TbColumn Field="hut => hut.Name" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Trail" DataProvider="LoadSpringsAsync" AriaLabel="Springs" KeySelector="spring => spring.Id"
+            OnCellEdit="SaveSpringAsync">
+    <TbColumn Field="spring => spring.Name" Editable />
+</TbDataGrid>
+<TbInPlaceEditor TValue="string" Label="Camp" @bind-Value="_camp" OnSave="SaveCampAsync">
+    <Editor Context="edit">
+        <TbTextField AriaLabel="Camp" @bind-Value="edit.Draft" />
+    </Editor>
+</TbInPlaceEditor>
+<TbInPlaceEditor TValue="string" Label="Lake" @bind-Value="_lake">
+    <Editor Context="edit">
+        <TbTextField AriaLabel="Lake" @bind-Value="edit.Draft" ValidationAsync="RefuseAsync" />
+    </Editor>
+</TbInPlaceEditor>
+<TbTextField Label="Notes" @bind-Value="_notes" />
+<TbButton OnClick="() => _finish.SetResult()">Finish saving</TbButton>
+
+@code {
+    private readonly List<Trail> _trails = [new() { Id = 1, Name = "Pine Hollow" }, new() { Id = 2, Name = "Eagle Ridge" }];
+    private readonly List<Trail> _huts = [new() { Id = 1, Name = "Alder hut" }];
+    private readonly Trail _spring = new() { Id = 1, Name = "Cold spring" };
+    private readonly TaskCompletionSource _finish = new();
+    private string? _camp = "North";
+    private string? _lake = "Mirror";
+    private string? _notes = "";
+    private bool _springSaved;
+
+    private async Task SaveAsync(Action save)
+    {
+        await _finish.Task;
+        save();
+    }
+
+    private async Task SaveSpringAsync(GridCellEdit<Trail> edit)
+    {
+        await Task.Delay(50);
+        _spring.Name = (string)edit.Value!;
+        _springSaved = true;
+    }
+
+    private async Task<GridResult<Trail>> LoadSpringsAsync(GridRequest request, CancellationToken cancellation)
+    {
+        if (_springSaved)
+        {
+            await _finish.Task;
+        }
+
+        return new([_spring], 1);
+    }
+
+    private async Task<IEnumerable<string>> RefuseAsync(string? lake, CancellationToken cancellation)
+    {
+        await _finish.Task;
+        return ["No such lake."];
+    }
+
+    private async Task<bool> SaveCampAsync(string? camp)
+    {
+        await _finish.Task;
+        return true;
+    }
+
+    private sealed class Trail
+    {
+        public int Id { get; init; }
+
+        public string Name { get; set; } = "";
+    }
+}

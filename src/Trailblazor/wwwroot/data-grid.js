@@ -7,6 +7,7 @@ import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 import { isCutOff } from './tooltip.js';
 import { keepHandle } from './handles.js';
+import { pressedLast } from './pointer-origin.js';
 
 const resizeShortcut = parseShortcut('Alt+R');
 
@@ -925,6 +926,8 @@ export function createDataGrid(table, waitForReorder) {
             const cell = row && cellIn(row, column);
             if (cell) {
                 navigation.focusCell(cell, row);
+            } else if (row && drawsColumnsInView(table) && unpinnedKeys(table).includes(column)) {
+                navigation.revealColumn(row, column);
             } else {
                 navigation.focusPlace();
             }
@@ -1881,6 +1884,10 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         editFocus = edit?.closest('table') === table ? event.target : null;
         if (editFocus) {
             returned = null;
+            // Safari scrolls only to a text field's caret, leaving most of a field past the edge out of view.
+            if (!pressedLast()) {
+                editFocus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
         }
 
         const cell = event.target.closest?.('td, th');
@@ -1928,6 +1935,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             returned = null;
             return moved;
         },
+        revealColumn,
         // Reporting the box's columns while a column is being drawn for a key press would undo it before the column
         // takes focus.
         revealing: () => revealing,

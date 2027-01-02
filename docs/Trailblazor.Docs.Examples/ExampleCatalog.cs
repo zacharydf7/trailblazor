@@ -19325,8 +19325,9 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Pressing the value moves focus to the editor's first control, and saving or canceling moves it back "
-                    + "to the value. A save on blur leaves focus where the user moved it, and so does one a field "
-                    + "refuses; a failed save leaves focus where it was.",
+                    + "to the value, unless the user has moved on during a slow save. A save on blur leaves focus "
+                    + "where the user moved it, and so does one a field refuses; a failed save leaves focus where it "
+                    + "was.",
                 "Opening it with `Editing` moves focus the same way, from a menu too. When your app closes the editor, "
                     + "the value takes focus only if focus was in the editor.",
                 "Focus goes into the editor even where a tree row or grid cell keeps its controls out of the tab "
@@ -23684,7 +23685,9 @@ public static class ExampleCatalog
                     + "- Each column takes the width the user resized it to, or else its `Width` in px or rem, or else "
                     + "160px, so the grid knows where every column sits before drawing it.\n"
                     + "- The arrow keys, Home and End reach columns not drawn yet, and screen readers hear each cell's "
-                    + "place among all the columns.",
+                    + "place among all the columns.\n"
+                    + "- During an edit, Tab reaches every field, even in a column out of view. If a value fails "
+                    + "its check, Enter or Save moves focus to the first field to fix, wherever its column is.",
                     typeof(DataGridColumnVirtualExample)),
                 new("cell-navigation", "Cell navigation", "With `CellNavigation`, the grid is one stop for Tab, and "
                     + "the arrow keys move between its cells. A cell holding just a button, link, checkbox or radio "

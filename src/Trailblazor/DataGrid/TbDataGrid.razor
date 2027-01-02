@@ -795,6 +795,8 @@
     private RenderFragment Editor(GridEdit edit, CellEdit cell) =>
         @<div id="@EditorId(cell)" data-part="editor" data-tb-focus-root="@(!EditsRows ? "edit" : null)"
               class="tb-data-grid__editor" @ontbeditkey="OnEditKeyAsync" @onkeydown:stopPropagation
+              @ontbfocusenter="@(Handler<FieldFocusEventArgs>(
+                                  VirtualizeColumns && EditMode == GridEditMode.Row ? FocusHandler(edit, cell) : null))"
               @ontbfocusleave="@(Handler<FieldFocusEventArgs>(
                                   !EditsRows ? LeftHandler(edit) : null))">
             <CascadingValue TValue="EditContext" Value="null">

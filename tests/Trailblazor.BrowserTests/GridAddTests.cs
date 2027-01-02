@@ -102,6 +102,21 @@ public class GridAddTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldFocusTheSavedRow_WhenItLandsFarFromTheTopOfAVirtualizedGrid(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-virtual-add");
+        var grid = page.Tb().Grid("Hikes");
+        await grid.AddRowAsync();
+        await Expect(grid.NewRow.Locator("td[data-column=Name] input")).ToBeFocusedAsync();
+
+        await page.Keyboard.TypeAsync("Fern Gully");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(grid.NewRow).ToHaveCountAsync(0);
+        await Expect(page.Locator("tr[data-key='501'] td[data-column=Name]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldMoveBetweenTheAddedRowAndTheRowsBelow_WhenABatchGridVirtualizes(string browser)
     {
         var page = await OpenAsync(browser, "/grid-virtual-add");

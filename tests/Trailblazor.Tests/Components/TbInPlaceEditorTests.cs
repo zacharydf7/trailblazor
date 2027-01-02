@@ -20,7 +20,9 @@ public class TbInPlaceEditorTests : BunitContext
         _handle = JSInterop.SetupModule("./_content/Trailblazor/in-place-editor.js")
             .SetupModule("attachInPlaceEditor", _ => true);
         _handle.SetupVoid("focusEditor").SetVoidResult();
+        _handle.SetupVoid("focusDisplay").SetVoidResult();
         _handle.SetupVoid("focusDisplayIfLost").SetVoidResult();
+        _handle.Setup<bool>("movedOn").SetResult(false);
         _handle.SetupVoid("dispose").SetVoidResult();
     }
 
@@ -551,7 +553,7 @@ public class TbInPlaceEditorTests : BunitContext
 
         Assert.Equal(["Ridge loop"], _saved);
         Assert.False(editor.IsEditing);
-        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "Blazor._internal.domWrapper.focus");
+        Assert.Empty(_handle.Invocations["focusDisplay"]);
     }
 
     [Fact]

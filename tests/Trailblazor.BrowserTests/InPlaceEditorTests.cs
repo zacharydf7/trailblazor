@@ -166,6 +166,21 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldGiveFocusToItsValue_WhenSaveIsPressedWhereButtonsTakeNoFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor");
+        var name = page.Tb().InPlaceEditor("Trail name");
+        await MakePressesFocusAroundButtonsAsync(page);
+
+        await name.EditAsync();
+        await page.Keyboard.TypeAsync("Cedar Flats loop");
+        await name.SaveAsync();
+
+        Assert.Equal("Cedar Flats loop", await name.TextAsync());
+        await Expect(name.Element.Locator("[data-part=display]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task InPlaceEditor_ShouldSaveTheTypedText_WhenSaveIsPressedInAMultiLineFieldThatSavesOnBlur(string browser)
     {
         var page = await OpenAsync(browser, "/in-place-editor-notes");

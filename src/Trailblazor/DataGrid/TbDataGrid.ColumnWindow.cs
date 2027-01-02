@@ -24,13 +24,17 @@ public partial class TbDataGrid<TItem>
     /// <see cref="Virtualize"/> does for rows. Pinned columns are always drawn. Each column needs a width the grid knows
     /// before it's drawn: the width the user resized it to, or else its <see cref="TbColumnBase{TItem}.Width"/> in px
     /// or rem, or else 160px; a width in rem follows the page's font size from the next scroll or resize. The arrow
-    /// keys, Home and End reach columns not yet drawn. Not available with column groups.</summary>
+    /// keys, Home and End reach columns not yet drawn. The fields an open edit needs stay drawn wherever the
+    /// grid scrolls, so Tab reaches every field. Not available with column groups.</summary>
     [Parameter]
     public bool VirtualizeColumns { get; set; }
 
     // Keys for the spacers among keyed cells, which no column key can equal.
     private readonly object _spacerBefore = new();
     private readonly object _spacerAfter = new();
+
+    // The columns the open edit kept drawn in the last render.
+    private HashSet<TbColumnBase<TItem>> _editColumns = [];
 
     // A column a row draws, or a spacer that holds the width of the unpinned columns it skips.
     private readonly record struct DrawnColumn(TbColumnBase<TItem>? Column, double SpacerWidth = 0,
@@ -54,14 +58,71 @@ public partial class TbDataGrid<TItem>
 
         var first = Math.Clamp(_columnWindow.First - ColumnOverscan, 0, middle.Count - 1);
         var last = Math.Clamp(_columnWindow.Last + ColumnOverscan, first, middle.Count - 1);
+        var edited = ColumnsForEdit();
+        if (!edited.SetEquals(_editColumns))
+        {
+            _editColumns = edited;
+            _rowVersion++;
+        }
+
+        List<DrawnColumn> drawn = [];
+        // Each spacer but the first and last is keyed by the column before it. Those two are always drawn, even with no
+        // width to hold; the script uses the first to find where the unpinned columns start.
+        var (skipped, spacerKey) = (0d, _spacerBefore);
+        for (var at = 0; at < middle.Count; at++)
+        {
+            var column = middle[at];
+            if ((at < first || at > last) && !edited.Contains(column))
+            {
+                skipped += PixelsOf(column);
+                continue;
+            }
+
+            if (skipped > 0 || spacerKey == _spacerBefore)
+            {
+                drawn.Add(new(null, skipped, spacerKey));
+            }
+
+            drawn.Add(new(column));
+            (skipped, spacerKey) = (0, (_spacerBefore, column.Key));
+        }
+
         _drawnColumns =
         [
             .. _shownColumns.Where(column => PinOf(column) == ColumnPin.Start).Select(column => new DrawnColumn(column)),
-            new(null, middle.Take(first).Sum(PixelsOf), _spacerBefore),
-            .. middle.GetRange(first, last - first + 1).Select(column => new DrawnColumn(column)),
-            new(null, middle.Skip(last + 1).Sum(PixelsOf), _spacerAfter),
+            .. drawn,
+            new(null, skipped, _spacerAfter),
             .. _shownColumns.Where(column => PinOf(column) == ColumnPin.End).Select(column => new DrawnColumn(column)),
         ];
+    }
+
+    // What an open edit needs drawn wherever the box has scrolled: the field in focus, since removing it would lose the
+    // focus; the fields a few Tabs away; the first and last fields, which Tab reaches by wrapping around from the other
+    // end; the first field to fix; the field the edit started at, whose autofocus would take focus if it were drawn
+    // again; and a row's last column, which holds its Save and Cancel buttons.
+    private HashSet<TbColumnBase<TItem>> ColumnsForEdit()
+    {
+        if (_edit is not { } edit || EditMode == GridEditMode.Form)
+        {
+            return [];
+        }
+
+        // In a cell's edit, Tab opens the next editable cell; in a row's edit, it moves to the row's next field.
+        var fields = (EditsRows ? edit.Cells.Select(cell => cell.Column) : _shownColumns.Where(CanEdit)).ToList();
+        var focused = fields.IndexOf(edit.Focused);
+        HashSet<TbColumnBase<TItem>> columns = [edit.Focused, edit.Start,
+            .. fields.Where((_, at) => at == 0 || at == fields.Count - 1 || Math.Abs(at - focused) <= ColumnOverscan)];
+        if (edit.Cells.FirstOrDefault(cell => cell.Error is not null) is { } wrong)
+        {
+            columns.Add(wrong.Column);
+        }
+
+        if (EditsRows)
+        {
+            columns.Add(_shownColumns[^1]);
+        }
+
+        return columns;
     }
 
     // The column's place among all the grid's columns, counted from 1, as aria-colindex gives it. Rows a merged cell

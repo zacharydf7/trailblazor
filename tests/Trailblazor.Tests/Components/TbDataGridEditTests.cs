@@ -413,6 +413,24 @@ public class TbDataGridEditTests : BunitContext
     }
 
     [Fact]
+    public async Task OnCellEdit_ShouldLeaveAnotherEditOpen_WhenItsOwnWasCanceledWhileItsHandlerRan()
+    {
+        var server = new TaskCompletionSource();
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.OnCellEdit, async (GridCellEdit<Hike> _) =>
+            await server.Task));
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        var save = EditorKeyAsync(cut, "Enter");
+        await EditorKeyAsync(cut, "Escape");
+        await Cell(cut, 2, "Name").DoubleClickAsync(new());
+        await cut.Find("[data-part=editor] input").InputAsync(new ChangeEventArgs { Value = "Fir Gap" });
+
+        await cut.InvokeAsync(server.SetResult);
+        await save;
+
+        Assert.Equal("Fir Gap", Cell(cut, 2, "Name").QuerySelector("input")!.GetAttribute("value"));
+    }
+
+    [Fact]
     public async Task EditTemplate_ShouldShowSaveAndCheckItsValue_WhenItSetsOne()
     {
         var cut = RenderHikes(template: true, validate: (_, value) => value is "" ? "Name it." : null);

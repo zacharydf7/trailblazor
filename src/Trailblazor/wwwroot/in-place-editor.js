@@ -2,6 +2,7 @@ import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { firstFocusable, firstTabbable, followFocus } from './focus-scope.js';
 import { keepHandle } from './handles.js';
+import { focusIsAround } from './pointer-origin.js';
 
 const textEntry = 'input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -35,6 +36,7 @@ export function attachInPlaceEditor(root, events) {
     };
     root.addEventListener('keydown', onKeyDown);
     const focus = followFocus(root);
+    const movedOn = () => !root.contains(root.ownerDocument.activeElement) && !focusIsAround(root);
     root.dataset.ready = '';
 
     return keepHandle(root, {
@@ -46,6 +48,15 @@ export function attachInPlaceEditor(root, events) {
                 && (firstTabbable(editor) ?? firstFocusable(editor, textEntry) ?? firstFocusable(editor));
             first?.focus();
             first?.select?.();
+        },
+        // Whether the user has moved focus on to another control, such as during a slow save.
+        movedOn,
+        // The value takes focus after a save or a cancel. In Safari, pressing either button has already taken focus out
+        // of the editor.
+        focusDisplay() {
+            if (!movedOn()) {
+                root.querySelector('[data-part="display"]')?.focus();
+            }
         },
         // When the app closes the editor, focus inside it is lost, so the value takes it. Focus elsewhere stays there.
         focusDisplayIfLost() {

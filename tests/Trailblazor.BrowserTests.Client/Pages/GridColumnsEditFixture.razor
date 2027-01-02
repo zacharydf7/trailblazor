@@ -1,0 +1,45 @@
+@page "/grid-columns-edit"
+
+@* A grid that draws only the columns in view and edits a row, or with ?cells=true a cell, at a time. Twenty sensor
+   columns stand between each two of its three editable ones, so an edit's other fields are out of view. *@
+<TbDataGrid TItem="Station" Items="_stations" AriaLabel="Stations" KeySelector="station => station.Id"
+            VirtualizeColumns CellNavigation EditMode="@(Cells ? GridEditMode.Cell : GridEditMode.Row)"
+            NewItem="@(Cells ? null : () => new Station { Id = _stations.Count + 1 })"
+            OnRowAdd="(GridRowEdit<Station> add) => _stations.Add(add.Item)">
+    <TbColumn Field="station => station.Name" Editable />
+    @Sensors("a")
+    <TbColumn Field="station => station.Crew" Editable
+              Validate="@((_, crew) => string.IsNullOrEmpty(crew) ? "Name the crew." : null)" />
+    @Sensors("b")
+    <TbColumn Field="station => station.Camp" Editable />
+</TbDataGrid>
+
+@code {
+    [SupplyParameterFromQuery]
+    public bool Cells { get; set; }
+
+    private readonly List<Station> _stations =
+        [new() { Id = 1, Name = "Ridge", Camp = "North" }, new() { Id = 2, Name = "Creek", Crew = "Ana", Camp = "South" }];
+
+    private static RenderFragment Sensors(string group) =>
+        @<text>
+            @for (var at = 0; at < 20; at++)
+            {
+                var id = $"{group}{at}";
+                <TbTemplateColumn @key="id" TItem="Station" Id="@id" Title="@id">
+                    <CellTemplate>@context.Id</CellTemplate>
+                </TbTemplateColumn>
+            }
+        </text>;
+
+    public sealed class Station
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public string Crew { get; set; } = "";
+
+        public string Camp { get; set; } = "";
+    }
+}

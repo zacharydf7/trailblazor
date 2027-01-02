@@ -222,6 +222,10 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In a `TbTreeView` with `Checkable`, `SelectionMode.None` and no `OnActivate`, a click on a row without children, or Enter on it, now checks or unchecks it, as a checkbox's label does. It used to do nothing. The PDF viewer's Layers tab works this way too.
 - In both testing kits, the tree view's `UncheckAsync(path)` unchecks a row, and `CheckAsync(path)` leaves a checked row as it is. In bUnit, `CheckAsync` used to uncheck a checked row, so a test that relied on that needs `UncheckAsync`. Both helpers throw when the row doesn't end up as asked, such as a disabled one.
 - In the PDF viewer, a region with `Hidden` stays hidden even when the app's CSS sets `display` on it, such as through its `CssClass`. It used to show.
+- In a `TbDataGrid` with `VirtualizeColumns`, the fields an open edit needs now stay drawn wherever the grid scrolls. Tab used to skip fields in columns out of view, a field there that failed its check showed no message, and scrolling the field in focus out of view ended the edit. A row can hold more than two `column-spacer` cells while an edit is open.
+- When a `TbDataGrid` edit or a `TbInPlaceEditor` takes a while to save and the user moves focus elsewhere meanwhile, focus stays there. The end of the save used to pull it back.
+- When the user cancels a `TbDataGrid` edit during a slow save and starts another, the other edit stays open once the save ends. It used to close, losing what was typed.
+- In Safari, a `TbDataGrid` field that takes focus from the keyboard scrolls fully into view. Safari itself scrolls only to the text cursor, which left most of an empty field past the grid's edge.
 
 #### 2027-01-04
 
