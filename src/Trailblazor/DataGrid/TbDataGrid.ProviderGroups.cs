@@ -118,7 +118,7 @@ public partial class TbDataGrid<TItem>
     private async Task LoadGroupsAsync(bool force)
     {
         var request = GroupRequest(null);
-        _aggregatesAsked = AggregatesKey;
+        _columnsAsked = ColumnsKey;
         var asked = $"{GroupsLoad}{string.Join(",", request.Groups)}|{string.Join(",", _sorts)}|{FiltersKey}|"
             + AggregatesKey;
         if (!force && asked == _loaded)

@@ -34,6 +34,7 @@ public class GridColumnsEditTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenReadyAsync(browser);
         await StartEditAsync(page, "Name");
+        await Field(page, "Name").FillAsync("Ridge camp");
 
         await page.Keyboard.PressAsync("Enter");
 

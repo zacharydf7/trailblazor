@@ -100,7 +100,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<string> _hidden = [];
     private Dictionary<string, ColumnPin> _pins = [];
     private Dictionary<string, object?> _totals = [];
-    private string _aggregatesAsked = "";
+    // Null until the provider has been asked.
+    private string? _columnsAsked;
     private string? _focusColumnMenu;
     private bool _focusColumnChooser;
     private string? _measureColumn;
@@ -249,8 +250,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// while the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
     /// checkbox and Ctrl+A select every matching row this way, in a virtualized grid too, and
     /// <see cref="SelectedItems"/> stays empty until that selection is cleared. A new filter, search or query clears it
-    /// too. Set it only to a selection made under the grid's current filters, search and query, such as one the grid
-    /// gave. Setting
+    /// too, as does hiding or showing a <see cref="TbColumnBase{TItem}.Filterable"/> column during a search. Set it only
+    /// to a selection made under the grid's current filters, search and query, such as one the grid gave. Setting
     /// it replaces <see cref="SelectedItems"/>, and setting a <see cref="SelectedItems"/> that isn't empty replaces it;
     /// either way the grid raises the replaced one's callback, <see cref="SelectedItemsChanged"/> with no items or
     /// <see cref="AllMatchingChanged"/> with null. A tree grid doesn't use it. With <see cref="Items"/>, set
@@ -259,7 +260,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public GridSelection? AllMatching { get; set; }
 
     /// <summary>Raised when the user selects every matching row, unchecks or checks a row while they're selected, or
-    /// clears them, and with null when a new filter, search or query clears them.</summary>
+    /// clears them, and with null when a new filter, search or query, or a column hidden or shown during a search,
+    /// clears them.</summary>
     [Parameter]
     public EventCallback<GridSelection?> AllMatchingChanged { get; set; }
 
@@ -656,8 +658,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public bool CellNavigation { get; set; }
 
     /// <summary>Raised with each edit the user saves in a <see cref="TbColumn{TItem, TValue}.Editable"/> column, once
-    /// its checks pass; apply it to the item, or save it, and the grid shows the rows again. Without it, an edit is set
-    /// on the item when the column's field is a property or field the grid can set.</summary>
+    /// its checks pass; apply it to the item, or save it, and the grid shows the rows again. An edit that changed
+    /// nothing closes without checks and doesn't raise this. Without a handler, an edit is set on the item when the
+    /// column's field is a property or field the grid can set.</summary>
     [Parameter]
     public EventCallback<GridCellEdit<TItem>> OnCellEdit { get; set; }
 
@@ -681,8 +684,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Raised with each row the user saves when <see cref="EditMode"/> is <see cref="GridEditMode.Row"/> or
     /// <see cref="GridEditMode.Form"/>, once every cell's checks pass; apply it to the item, or save it, and the grid
-    /// shows the rows again. Without it, each value is set on the item when its column's field is a property or field
-    /// the grid can set.</summary>
+    /// shows the rows again. A row with nothing changed closes without checks and doesn't raise this. Without a
+    /// handler, each value is set on the item when its column's field is a property or field the grid can set.</summary>
     [Parameter]
     public EventCallback<GridRowEdit<TItem>> OnRowEdit { get; set; }
 
@@ -1045,6 +1048,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string AggregatesKey => string.Join(",", Aggregates.Select(asked => $"{asked.Column}:{asked.Aggregate}"));
 
+    // What the columns add to a provider's request, which can change without the user sorting, filtering or paging.
+    private string ColumnsKey => $"{AggregatesKey}|{SearchedIn}";
+
     private string VirtualLoadKey => $"{string.Join(",", _sorts)}|{FiltersKey}|{AggregatesKey}";
 
     private string AggregateLabel(ColumnAggregate aggregate) => aggregate switch
@@ -1365,8 +1371,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 StateHasChanged();
             }
         }
-        // Ask the provider again when a column with an Aggregate joins after the first load, such as one shown later.
-        else if (DataProvider is not null && AggregatesKey != _aggregatesAsked)
+        // Ask the provider again when a column with an Aggregate, or one a search looks in, joins or leaves after the
+        // first load.
+        else if (DataProvider is not null && _columnsAsked is not null && ColumnsKey != _columnsAsked)
         {
             await ShowAsync(force: false);
             StateHasChanged();
@@ -1702,7 +1709,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             Query = _query,
             Aggregates = Aggregates,
         };
-        _aggregatesAsked = AggregatesKey;
+        _columnsAsked = ColumnsKey;
         _loaded = VirtualLoadKey;
         _loading = true;
         _failed = false;
@@ -2103,9 +2110,17 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             _measureColumn = column.Key;
         }
 
-        // Rows draw again only when told, and their cells follow the shown columns.
+        // Rows draw again only when told, and both their cells and what a search finds follow the shown columns.
         _rowVersion++;
+        ArrangeColumns();
+        var rows = RowCount;
+        var show = ShowAsync(force: false);
         await StateChangedAsync();
+        await show;
+        if (RowCount != rows)
+        {
+            AnnounceRowsShown();
+        }
     }
 
     private async Task HideFromMenuAsync(TbColumnBase<TItem> column, MouseEventArgs args)
@@ -2454,7 +2469,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             Query = _query,
             Aggregates = Aggregates,
         };
-        _aggregatesAsked = AggregatesKey;
+        _columnsAsked = ColumnsKey;
         var asked = $"{request.StartIndex}|{request.Count}|{string.Join(",", _sorts)}|{FiltersKey}|{AggregatesKey}";
         if (!force && asked == _loaded)
         {
@@ -2584,11 +2599,17 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await OnLoadFailed.InvokeAsync(exception);
     }
 
-    // Virtualize asks a provider for the rows it draws, so a new sort or filter only tells it to ask again. Before it
-    // first renders, it asks of its own accord.
+    // Virtualize asks a provider for the rows it draws, so a new sort or filter only tells it to ask again. The first
+    // time, it asks of its own accord, once it has measured how many rows it shows.
     private async Task ReloadVirtualRowsAsync(bool force)
     {
-        _aggregatesAsked = AggregatesKey;
+        if (!force && _columnsAsked is null)
+        {
+            _loading = true;
+            return;
+        }
+
+        _columnsAsked = ColumnsKey;
         var asked = VirtualLoadKey;
         if (!force && asked == _loaded)
         {
@@ -2702,7 +2723,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             + $"check the items and what {nameof(ChildrenSelector)} or {nameof(LoadChildren)} returns. Otherwise, give "
             + $"the grid a {nameof(KeySelector)} that gives each item a different key.", among);
 
-    private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched, _query),
+    private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched, SearchedIn, _query),
         (_groups, ExpandedGroupLevels), _page, _pageSize, _columnVersion,
         (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
 
@@ -2742,9 +2763,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         // A provider filtered its rows itself, and the children under them show as they loaded.
         var filtering = providerRows is null && Filtering;
-        if (!Equals(_closedWhileFilteredFor, (_filters, Searched, _query)))
+        if (!Equals(_closedWhileFilteredFor, (_filters, Searched, SearchedIn, _query)))
         {
-            _closedWhileFilteredFor = (_filters, Searched, _query);
+            _closedWhileFilteredFor = (_filters, Searched, SearchedIn, _query);
             _closedWhileFiltered.Clear();
         }
 
@@ -3648,6 +3669,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             var shownAgain = _hidden.Except(state.HiddenColumns).ToList();
             _hidden = [.. state.HiddenColumns];
             _rowVersion++;
+            ArrangeColumns();
             var unmeasured = shownAgain.FirstOrDefault(key => !_widths.ContainsKey(key)
                 && _columns.Any(column => column.Key == key));
             if (ResizableColumns && _widths.Count > 0 && unmeasured is not null)
@@ -3672,6 +3694,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private IEnumerable<TbColumnBase<TItem>> SearchedColumns => _shownColumns.Where(column => column.CanFilter);
 
     private List<string> SearchedKeys => [.. SearchedColumns.Select(column => column.Key)];
+
+    // The same however the columns are ordered, so moving one doesn't search again.
+    private string SearchedIn => Searched.Length == 0 ? ""
+        : string.Join(",", SearchedKeys.Order(StringComparer.Ordinal));
 
     private void TakeFilters(IReadOnlyList<GridFilter> filters)
     {
@@ -3795,10 +3821,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool HasSelection => _selection.Count > 0 || _allMatching is not null;
 
-    // A new filter, search or query clears every matching row, since its request no longer describes the rows shown.
+    // A new filter, search or query, or other columns to search, clears every matching row, since its request no longer
+    // describes the rows shown. Before the columns have joined, there is nothing to compare yet.
     private async Task ClearAllMatchingForNewFiltersAsync()
     {
-        if (_allMatching is null)
+        if (_allMatching is null || _shownColumns.Count == 0)
         {
             return;
         }

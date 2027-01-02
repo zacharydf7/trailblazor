@@ -4172,9 +4172,10 @@
                         <td>
                             <code>data-edits</code> to change on the grid's root; it counts each finished save of an
                             edit, whether taken or refused, once the app's handler, such as <code>OnCellEdit</code> or
-                            <code>OnRowEdit</code>, has finished, and each cancel. <code>EditCellAsync</code>,
-                            <code>CancelCellEditAsync</code>, and the <code>SaveAsync</code> and
-                            <code>CancelAsync</code> of an edit from <code>EditRowAsync</code> wait this way.
+                            <code>OnRowEdit</code>, has finished, each edit closed with nothing changed, and each
+                            cancel. <code>EditCellAsync</code>, <code>CancelCellEditAsync</code>, and the
+                            <code>SaveAsync</code> and <code>CancelAsync</code> of an edit from
+                            <code>EditRowAsync</code> wait this way.
                         </td>
                     </tr>
                     <tr>

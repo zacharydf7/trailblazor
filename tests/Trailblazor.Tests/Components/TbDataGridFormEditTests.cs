@@ -167,6 +167,7 @@ public class TbDataGridFormEditTests : BunitContext
         _refusal = "The server is down.";
         var cut = RenderHikes();
         await OpenAsync(cut);
+        await cut.Find("[data-part=form] input").InputAsync(new ChangeEventArgs { Value = "Pine Loop" });
 
         await cut.Find("[data-part=form] [data-part=editor]").TriggerEventAsync("ontbeditkey",
             new GridEditKeyEventArgs { Key = "Enter" });

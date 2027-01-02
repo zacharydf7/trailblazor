@@ -98,6 +98,7 @@ public class TbDataGridColumnsEditTests : BunitContext
         var cut = RenderStations();
         await cut.InvokeAsync(() => cut.Instance.StartEditAsync(_stations[0], "A"));
         Assert.DoesNotContain("E", Keys(cut, "tr[data-key='1']"));
+        await Editor(cut, "A").QuerySelector("input")!.InputAsync("Changed");
 
         await cut.Find("[data-part=row-save]").ClickAsync(new());
 

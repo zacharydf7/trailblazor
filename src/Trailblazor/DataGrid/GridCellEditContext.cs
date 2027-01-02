@@ -31,7 +31,8 @@ public sealed class GridCellEditContext<TItem, TValue>
     /// form.</summary>
     public string? Error { get; }
 
-    /// <summary>Changes the value being edited.</summary>
+    /// <summary>Changes the value being edited. Call it after changing a list in place too, since an edit that changed
+    /// nothing closes without saving.</summary>
     public void SetValue(TValue? value) => _setValue(value);
 
     /// <summary>Checks and saves the value, as Enter does, ending the edit unless a check fails.</summary>

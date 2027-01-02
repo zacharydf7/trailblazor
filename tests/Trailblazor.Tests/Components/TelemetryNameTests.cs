@@ -719,6 +719,7 @@ public class TelemetryNameTests : BunitContext
         await cut.Tb().Grid("Trails").FilterAsync("Name", "a");
         await cut.InvokeAsync(() => cut.Instance.ScrollToAsync(trails[1]));
         cut.Find("tbody td[data-column=Name]").DoubleClick();
+        cut.Find("[data-part=editor] input").Input("Eagle Gap");
         cut.Find("[data-part=editor]").TriggerEvent("ontbeditkey", new GridEditKeyEventArgs { Key = "Enter" });
         await cut.Tb().Select("Group by").ChooseAsync("Name");
         cut.Find("[data-part=group-toggle]").Click();

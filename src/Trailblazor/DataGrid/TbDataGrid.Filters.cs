@@ -31,10 +31,10 @@ public partial class TbDataGrid<TItem>
             .Where(text => text.Length > 0))
         : null;
 
-    // The current filters, search and query as text for the request key, with each filter's values as invariant text.
+    // The current filters, search, searched columns and query as text for the request key. Filter values are invariant.
     private string FiltersKey => string.Join(",", _filters.Select(filter =>
         $"{filter.Column}|{filter.Join}|{filter.Operator}|{string.Join(";", filter.Values.Select(ChoiceKey))}"))
-        + $"|{Searched}|{QueryKey}";
+        + $"|{Searched}|{SearchedIn}|{QueryKey}";
 
     private string FilterLabel(TbColumnBase<TItem> column) =>
         Format(Labels.Filter, TbStrings.DataGridFilter, column.Heading);

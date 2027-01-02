@@ -214,10 +214,21 @@ public partial class TbDataGrid<TItem>
         }
     }
 
-    // A row is saved only when every one of its cells passes its checks.
+    // A row is saved only when every one of its cells passes its checks. One the user only looked at just closes.
     private async Task<bool> SaveAsync(GridEdit edit)
     {
         edit.Error = null;
+        if (edit.Untouched && !IsNew(edit.Key) && !IsAdded(edit.Key))
+        {
+            EndEdit();
+            if (edit.MovesFocus)
+            {
+                await FocusCellAsync(edit);
+            }
+
+            return true;
+        }
+
         if (await CheckAsync(edit) is not { } values)
         {
             return false;
@@ -795,6 +806,7 @@ public partial class TbDataGrid<TItem>
         cell.Value, cell.Error, value =>
         {
             cell.Value = value;
+            cell.SetByTemplate = true;
             _editVersion++;
             StateHasChanged();
         }, () => SaveEditAsync(refocus: true), CancelEditAsync);
@@ -893,7 +905,18 @@ public partial class TbDataGrid<TItem>
 
         private object? Initial { get; set; } = value;
 
-        public bool Untouched => Equals(Value, Initial);
+        public bool Untouched => !SetByTemplate && HoldsInitial && Field is not { HasParseError: true };
+
+        // A number or choice comes back from its field in the field's own type, so one put back is compared as shown.
+        private bool HoldsInitial => Equals(Value, Initial) || Column.Editor switch
+        {
+            ColumnEditor.Number => NumberOf(Value) is { } number && number == NumberOf(Initial),
+            ColumnEditor.Choice => Value?.ToString() == Initial?.ToString(),
+            _ => false,
+        };
+
+        // A template may change a list in place and set the same one, which would compare as equal.
+        public bool SetByTemplate { get; set; }
 
         // The value the last Enter, Save or focus leaving asked to save.
         public object? Submitted { get; set; }

@@ -268,6 +268,8 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - `MaxLength` and the counter of a `TbTextField`, `TbMentionInput` or `TbMarkdownEditor` count a line break as one character, as the browser does. A static form posts each line break as two, `\r\n`, so text that fit the limit in the browser used to be refused as too long on the server. The posted text's `Length` in .NET can now be over `MaxLength`.
 - On a static page, a `TbCodeField` that takes letters posts them in capitals, as it shows them. It used to post them as typed.
 - A form no longer submits a `TbRecurrenceEditor` rule that ends before `StartDate`, such as after the event moved. The editor shows "The end date must be … or later.", which `Labels.UntilAtLeast` or `TbStrings.RecurrenceEditorUntilAtLeast` rewords.
+- An edit in a `TbDataGrid` that changed nothing just closes, such as when Tab goes across a row's cells. It used to raise `OnCellEdit` or `OnRowEdit` with the values the item already had, count `edit` with a `TelemetryName`, and load the rows again, and a stored value that failed its check kept the edit open. A new row is still saved. A test that saves an edit without changing anything needs to change a value first.
+- When a column of a `TbDataGrid` is hidden or shown during a search, the grid now searches again. A row whose only match was in the hidden column used to stay, and a `DataProvider` could be asked for its next page with different `SearchColumns` than for the page before.
 
 #### 2027-01-04
 

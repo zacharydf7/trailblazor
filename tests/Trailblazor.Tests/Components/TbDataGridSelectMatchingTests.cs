@@ -16,6 +16,7 @@ public class TbDataGridSelectMatchingTests : BunitContext
     private readonly List<GridRequest> _requests = [];
     private GridSelection? _allMatching;
     private IReadOnlyCollection<Trail> _selected = [];
+    private bool _showsIds;
 
     public TbDataGridSelectMatchingTests()
     {
@@ -334,6 +335,36 @@ public class TbDataGridSelectMatchingTests : BunitContext
         Assert.True(cut.Find("[data-part=select-all]").HasAttribute("data-mixed"));
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void AllMatching_ShouldStaySelected_WhenTheGridStartsWithItsSearch(bool virtualize)
+    {
+        _allMatching = new GridSelection(new GridRequest(0, null, []) { Search = "ridge" }, []);
+
+        var cut = RenderGrid(virtualize, configure: parameters => parameters.Add(grid => grid.SearchText, "ridge")
+            .Add(grid => grid.AllMatching, _allMatching));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("tr[data-part=row]")));
+        Assert.All(cut.FindAll("tr[data-part=row]"), row => Assert.True(row.HasAttribute("data-selected")));
+        Assert.NotNull(_allMatching);
+    }
+
+    [Fact]
+    public async Task State_ShouldClearEveryMatchingRow_WhenItHidesASearchedColumn()
+    {
+        _showsIds = true;
+        var cut = RenderGrid(configure: parameters => parameters.Add(grid => grid.HideableColumns, true)
+            .Add(grid => grid.State, new GridState { Search = "ridge" }));
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAllAsync();
+        Assert.NotNull(_allMatching);
+
+        cut.Render(parameters => parameters.Add(component => component.AllMatching, _allMatching)
+            .Add(component => component.State, new GridState { Search = "ridge", HiddenColumns = ["Id"] }));
+
+        Assert.Null(_allMatching);
+    }
+
     [Fact]
     public async Task AllMatching_ShouldGiveWayToTheItems_WhenTheParentSetsSelectedItems()
     {
@@ -411,7 +442,7 @@ public class TbDataGridSelectMatchingTests : BunitContext
     }
 
     private IRenderedComponent<TbDataGrid<Trail>> RenderGrid(bool virtualize = false, bool counted = true,
-        bool search = false) =>
+        bool search = false, Action<ComponentParameterCollectionBuilder<TbDataGrid<Trail>>>? configure = null) =>
         Render<TbDataGrid<Trail>>(parameters =>
         {
             parameters.Add(grid => grid.AriaLabel, "Trails")
@@ -429,6 +460,8 @@ public class TbDataGridSelectMatchingTests : BunitContext
             {
                 parameters.Add(grid => grid.PageSize, 4);
             }
+
+            configure?.Invoke(parameters);
         });
 
     private Task<GridResult<Trail>> LoadAsync(GridRequest request, CancellationToken cancel) =>
@@ -456,7 +489,7 @@ public class TbDataGridSelectMatchingTests : BunitContext
             : new GridResult<Trail>(page, null) { HasMore = request.StartIndex + page.Count < matched.Count });
     }
 
-    private static void Columns(RenderTreeBuilder builder)
+    private void Columns(RenderTreeBuilder builder)
     {
         builder.OpenComponent<TbColumn<Trail, object?>>(0);
         builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
@@ -464,5 +497,13 @@ public class TbDataGridSelectMatchingTests : BunitContext
         builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Sortable), true);
         builder.AddAttribute(3, nameof(TbColumn<Trail, object?>.Filterable), true);
         builder.CloseComponent();
+        if (_showsIds)
+        {
+            builder.OpenComponent<TbColumn<Trail, object?>>(4);
+            builder.AddAttribute(5, nameof(TbColumn<Trail, object?>.Field),
+                (Expression<Func<Trail, object?>>)(trail => trail.Id));
+            builder.AddAttribute(6, nameof(TbColumn<Trail, object?>.Filterable), true);
+            builder.CloseComponent();
+        }
     }
 }

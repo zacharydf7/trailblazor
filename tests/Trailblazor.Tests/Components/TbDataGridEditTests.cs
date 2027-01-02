@@ -183,6 +183,7 @@ public class TbDataGridEditTests : BunitContext
         }));
         var length = Cell(cut, 1, "LengthKm");
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        await TypeAsync(cut, "Pine loop");
 
         await length.TriggerEventAsync("ontbeditstart", EventArgs.Empty);
 
@@ -197,6 +198,7 @@ public class TbDataGridEditTests : BunitContext
     {
         var cut = RenderHikes(validate: (_, _) => "Not today.");
         await Cell(cut, 1, "LengthKm").DoubleClickAsync(new());
+        await cut.Tb().NumberField("Length km").EnterAsync("8");
 
         await Cell(cut, 2, "LengthKm").TriggerEventAsync("ontbeditstart", EventArgs.Empty);
 
@@ -272,6 +274,87 @@ public class TbDataGridEditTests : BunitContext
             new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
 
         Assert.Equal("Pine Hollow loop", _hikes[0].Name);
+    }
+
+    // The value isn't checked either: this name is too short, and the user who only looked can't be asked to fix it.
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Edit_ShouldCloseWithoutSaving_WhenNothingInTheCellChanged(bool enter)
+    {
+        _hikes[0].Name = "P";
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        var saved = 0;
+        var loads = 0;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.ChildContent, (RenderFragment)(builder => Columns(builder, null, template: false)))
+            .Add(grid => grid.OnCellEdit, (GridCellEdit<Hike> _) => { saved++; })
+            .Add(grid => grid.DataProvider, (GridRequest _, CancellationToken _) =>
+            {
+                loads++;
+                return Task.FromResult(new GridResult<Hike>(_hikes, _hikes.Count));
+            }));
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+
+        await (enter ? EditorKeyAsync(cut, "Enter") : cut.Find("[data-part=editor]").TriggerEventAsync(
+            "ontbfocusleave", new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true }));
+
+        Assert.Empty(cut.FindAll("[data-part=editor]"));
+        Assert.Equal((0, 1), (saved, loads));
+        Assert.Equal("1", cut.Find(".tb-data-grid").GetAttribute("data-edits"));
+        // Enter gives focus back to the cell, and leaving the edit lets it go.
+        cut.WaitForAssertion(() => Assert.Equal(enter ? 1 : 0, script.Invocations["focusCell"].Count));
+    }
+
+    // The number field gives a decimal and the select a string, for the item's int and enum.
+    [Fact]
+    public async Task RowEdit_ShouldCloseWithoutSaving_WhenANumberAndAChoiceArePutBack()
+    {
+        var saved = 0;
+        var cut = RenderRows(parameters => parameters.Add(grid => grid.OnRowEdit,
+            (GridRowEdit<Hike> _) => { saved++; }));
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        foreach (var (length, difficulty) in new[] { ("9", "Hard"), ("6", "Easy") })
+        {
+            await cut.Tb().NumberField("Length km").EnterAsync(length);
+            await cut.Tb().Select("Difficulty").ChooseAsync(difficulty);
+        }
+
+        await EditorKeyAsync(cut, "Enter");
+
+        Assert.Empty(cut.FindAll("[data-part=editor]"));
+        Assert.Equal(0, saved);
+    }
+
+    [Fact]
+    public async Task RowEdit_ShouldCloseWithoutSaving_WhenNothingInTheRowChanged()
+    {
+        var saved = 0;
+        var cut = RenderRows(parameters => parameters.Add(grid => grid.OnRowEdit,
+            (GridRowEdit<Hike> _) => { saved++; }));
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+
+        await cut.FindAll("[data-part=row-actions] button")[0].ClickAsync(new());
+
+        Assert.Empty(cut.FindAll("[data-part=editor]"));
+        Assert.Equal(0, saved);
+    }
+
+    // A template may change a list it was given and set the same one.
+    [Fact]
+    public async Task EditTemplate_ShouldSaveTheEdit_WhenItSetsAValueEqualToTheItems()
+    {
+        _hikes[0].Name = "Pine loop";
+        GridCellEdit<Hike>? saved = null;
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.OnCellEdit,
+            (GridCellEdit<Hike> edit) => saved = edit), template: true);
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+
+        await cut.Find("[data-value='Pine loop']").ClickAsync(new());
+        await cut.Find("[data-part=save]").ClickAsync(new());
+
+        Assert.Equal(new GridCellEdit<Hike>(_hikes[0], "Name", "Pine loop"), saved);
     }
 
     [Fact]
@@ -400,6 +483,7 @@ public class TbDataGridEditTests : BunitContext
             await server.Task;
         }));
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        await TypeAsync(cut, "Pine loop");
 
         // Both saves wait on the handler, so they are awaited once it has finished.
         var enter = EditorKeyAsync(cut, "Enter");
@@ -419,6 +503,7 @@ public class TbDataGridEditTests : BunitContext
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.OnCellEdit, async (GridCellEdit<Hike> _) =>
             await server.Task));
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        await TypeAsync(cut, "Pine loop");
         var save = EditorKeyAsync(cut, "Enter");
         await EditorKeyAsync(cut, "Escape");
         await Cell(cut, 2, "Name").DoubleClickAsync(new());
@@ -453,6 +538,7 @@ public class TbDataGridEditTests : BunitContext
             .AddChildContent<TbColumn<Hike, string>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true)));
         await cut.InvokeAsync(() => cut.Instance.StartEditAsync(_hikes[0], "Name"));
+        await TypeAsync(cut, "Pine loop");
         _ = EditorKeyAsync(cut, "Enter");
 
         await DisposeComponentsAsync();
@@ -551,6 +637,7 @@ public class TbDataGridEditTests : BunitContext
         var cut = RenderRows(parameters => parameters.Add(grid => grid.OnRowEdit,
             (GridRowEdit<Hike> edit) => edit.Error = "Someone else changed this hike."));
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        await TypeAsync(cut, "Pine loop");
 
         await EditorKeyAsync(cut, "Enter");
 
@@ -566,6 +653,7 @@ public class TbDataGridEditTests : BunitContext
         var cut = RenderRows(parameters => parameters.Add(grid => grid.OnRowEdit,
             (GridRowEdit<Hike> edit) => edit.Error = "Someone else changed this hike."));
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
+        await TypeAsync(cut, "Pine loop");
         await EditorKeyAsync(cut, "Enter");
 
         await cut.Tb().NumberField("Length km").EnterAsync("500");
@@ -613,6 +701,9 @@ public class TbDataGridEditTests : BunitContext
     private static Task EditorKeyAsync(IRenderedComponent<TbDataGrid<Hike>> cut, string key, bool handled = false,
         bool composing = false) => cut.Find("[data-part=editor]").TriggerEventAsync("ontbeditkey",
             new GridEditKeyEventArgs { Key = key, Handled = handled, IsComposing = composing });
+
+    private static Task TypeAsync(IRenderedComponent<TbDataGrid<Hike>> cut, string text) =>
+        cut.Find("[data-part=editor] input").InputAsync(new ChangeEventArgs { Value = text });
 
     private static IElement Cell(IRenderedComponent<TbDataGrid<Hike>> cut, int id, string column) =>
         cut.Find($"tr[data-key='{id}'] td[data-column={column}]");

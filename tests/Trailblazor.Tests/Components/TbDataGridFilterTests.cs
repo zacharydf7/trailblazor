@@ -330,6 +330,91 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
+    public async Task Search_ShouldLookAgainAndReadOutTheRows_WhenAColumnIsHiddenOrShown()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true)
+            .Add(grid => grid.HideableColumns, true));
+        await cut.Tb().Grid("Hikes").SearchAsync("hard");
+        Assert.Equal(["Eagle Ridge"], Names(cut));
+
+        await cut.Tb().Menu("Columns").ChooseAsync("Difficulty");
+        Assert.Empty(Names(cut));
+        Assert.Equal("Rows shown: 0.", Services.GetRequiredService<FakeAnnouncer>().Polite[^1]);
+
+        await cut.Tb().Menu("Columns").ChooseAsync("Difficulty");
+        Assert.Equal(["Eagle Ridge"], Names(cut));
+    }
+
+    [Fact]
+    public void Search_ShouldLookAgain_WhenAStateHidesAColumn()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.HideableColumns, true)
+            .Add(grid => grid.State, new GridState { Search = "hard" }));
+        Assert.Equal(["Eagle Ridge"], Names(cut));
+
+        cut.Render(parameters => parameters.Add(grid => grid.State,
+            new GridState { Search = "hard", HiddenColumns = ["Difficulty"] }));
+
+        Assert.Empty(Names(cut));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task DataProvider_ShouldBeAskedAgainOnlyForASearch_WhenAColumnIsHidden(bool virtualize)
+    {
+        var requests = new List<GridRequest>();
+        var cut = Render<TbDataGrid<Hike>>(parameters =>
+        {
+            parameters.Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ShowSearch, true)
+                .Add(grid => grid.HideableColumns, true).Add(grid => grid.ChildContent, Columns(_ => true))
+                .Add(grid => grid.DataProvider, (GridRequest request, CancellationToken _) =>
+                {
+                    requests.Add(request);
+                    return Task.FromResult(new GridResult<Hike>(Hikes, Hikes.Count));
+                });
+            if (virtualize)
+            {
+                parameters.Add(grid => grid.Virtualize, true).Add(grid => grid.Height, "10rem");
+            }
+        });
+        var asked = requests.Count;
+        await cut.Tb().Menu("Columns").ChooseAsync("Loop");
+        Assert.Equal(asked, requests.Count);
+
+        await cut.Tb().Grid("Hikes").SearchAsync("ridge");
+        asked = requests.Count;
+        await cut.Tb().Menu("Columns").ChooseAsync("Date");
+        Assert.Equal(asked + 1, requests.Count);
+        Assert.Equal(["Name", "LengthKm", "Difficulty"], requests[^1].SearchColumns);
+
+        cut.Render(parameters => parameters.Add(grid => grid.State,
+            new GridState { Search = "ridge", HiddenColumns = ["Name"] }));
+        Assert.Equal(asked + 2, requests.Count);
+        Assert.Equal(["LengthKm", "Date", "Difficulty", "Loop"], requests[^1].SearchColumns);
+
+        cut.Render(parameters => parameters.Add(grid => grid.State,
+            new GridState { Search = "ridge", HiddenColumns = ["Name"], ColumnOrder = ["Loop"] }));
+        Assert.Equal(asked + 2, requests.Count);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void DataProvider_ShouldBeAskedOnce_WhenAGridStartsWithASearch(bool virtualize)
+    {
+        var requests = new List<GridRequest>();
+
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.SearchText, "ridge").Add(grid => grid.ChildContent, Columns(_ => true))
+            .Add(grid => grid.Virtualize, virtualize).Add(grid => grid.Height, "10rem")
+            .Add(grid => grid.DataProvider, (GridRequest request, CancellationToken _) =>
+            {
+                requests.Add(request);
+                return Task.FromResult(new GridResult<Hike>(Hikes, Hikes.Count));
+            }));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("tr[data-part=row]")));
+        Assert.Equal(["Name", "LengthKm", "Date", "Difficulty", "Loop"], Assert.Single(requests).SearchColumns);
+    }
+
+    [Fact]
     public void SearchText_ShouldSearchFromCodeWithoutAField_WhenSet()
     {
         var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.SearchText, "cedar"));

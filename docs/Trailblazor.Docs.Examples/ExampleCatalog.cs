@@ -23583,7 +23583,9 @@ public static class ExampleCatalog
                 new("search", "Search", "`ShowSearch` adds a search field to the bar above the rows. It shows the rows "
                     + "whose shown text in any shown `Filterable` column holds the text, ignoring case and accents, on "
                     + "top of the filters. It searches once typing pauses, or at once on Enter, and goes back to the "
-                    + "first page. Use `@bind-SearchText` to search from code or keep the text; a `DataProvider` "
+                    + "first page. When a column is hidden or shown during a search, the grid searches again in the "
+                    + "columns now shown.\n\n"
+                    + "Use `@bind-SearchText` to search from code or keep the text; a `DataProvider` "
                     + "gets it as `GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` "
                     + "writes as `q` in the address.",
                     typeof(DataGridSearchExample)),
@@ -23845,7 +23847,8 @@ public static class ExampleCatalog
                     + "[A custom cell editor](components/data-grid#custom-editor), only the Scenery cells can start an "
                     + "edit, so only they show the hint. A touch screen has no hover, so there the cells show no "
                     + "hint.\n\n"
-                    + "- Enter saves, Escape cancels, and leaving the field saves too.\n"
+                    + "- Enter saves, Escape cancels, and leaving the field saves too. An edit that changed nothing "
+                    + "just closes: it isn't checked, and the app isn't told.\n"
                     + "- Tab moves through the field's controls and then saves and opens the next editable cell.\n"
                     + "- Each value is checked by its field's data annotations and the column's `Validate`, and "
                     + "`OnCellEdit` gets each saved edit. Of the annotations, only `[Required]` refuses emptied "
@@ -23886,7 +23889,8 @@ public static class ExampleCatalog
                 new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
                     + "here a rating for Scenery. Give the field an `AriaLabel` that names the row, since the cell has "
                     + "no visible label. The template's context holds:\n\n"
-                    + "- The row's `Item`, and the `Value` being edited, which `SetValue` changes. The value is in the "
+                    + "- The row's `Item`, and the `Value` being edited, which `SetValue` changes. Call `SetValue` "
+                    + "after changing a list in place too, or the edit closes without saving. The value is in the "
                     + "field's own type, here an `int`, so it needs no cast.\n"
                     + "- `SaveAsync` and `CancelAsync`, which end the edit as Enter and Escape do.\n"
                     + "- `Error`, which says why the last save failed, for the field to show. Here the column's "
@@ -23904,6 +23908,7 @@ public static class ExampleCatalog
                     + "- Tab moves between the row's fields and its Save and Cancel buttons.\n"
                     + "- Enter, or focus leaving the row, saves it, and Escape cancels it. Switching to another browser "
                     + "tab or app keeps it open, so people can go and copy something.\n"
+                    + "- A row with nothing changed just closes: it isn't checked, and `OnRowEdit` isn't raised.\n"
                     + "- When a value fails its check, the row stays open. Enter or Save moves focus to the first "
                     + "field to fix; when focus left the row, it stays where the user moved it.\n"
                     + "- While a field shows a message under it, the row's cells line up at the top, so the other "
@@ -23913,7 +23918,7 @@ public static class ExampleCatalog
                     + "titled for it, such as \"Edit Pine Hollow\", with a field for each editable column, labeled "
                     + "with its heading and checked as the column's cells are.\n\n"
                     + "- Enter or Save saves the row, and Escape, Cancel or any other way of closing the dialog "
-                    + "cancels it.\n"
+                    + "cancels it. With nothing changed, Enter or Save just closes the form.\n"
                     + "- When a value fails its check, the form stays open and focus moves to the first field to "
                     + "fix.\n"
                     + "- `OnRowEdit` gets all of the row's values at once, as in row mode.\n"
@@ -24118,8 +24123,8 @@ public static class ExampleCatalog
                     + "- Unchecking it clears the selection.\n"
                     + "- `Request` and `Count` ignore `RowSelectable`, so leave the rows it returns false for out of "
                     + "the query yourself. An export of the selected rows already does.\n"
-                    + "- A new filter, search or query clears `AllMatching`, since it no longer says which rows are "
-                    + "shown.\n"
+                    + "- A new filter, search or query clears `AllMatching`, and so does hiding or showing a "
+                    + "`Filterable` column during a search, since it no longer says which rows are shown.\n"
                     + "- Without `AllMatching`, the box selects only the page's rows, and a virtualized grid with a "
                     + "`DataProvider` has none, unless it's a tree grid, whose box selects the rows shown.",
                     typeof(DataGridSelectMatchingExample)),
@@ -24176,7 +24181,7 @@ public static class ExampleCatalog
                     + "metadata your `JsonSerializerContext` generates for the row type, so they go to JSON without "
                     + "reflection.\n"
                     + "- Totals aren't kept, so a grid with an `Aggregate` column asks once more for them, with the "
-                    + "rows in view.\n"
+                    + "rows in view. So does a grid that starts with a search, once it knows its columns.\n"
                     + "- [Groups from a server](components/data-grid#server-groups) aren't kept, so the grid asks "
                     + "for them as it turns interactive.",
                     typeof(DataGridPrerenderedExample)),
@@ -24477,7 +24482,9 @@ public static class ExampleCatalog
                     + "`Labels.RangeOfMany` when the `DataProvider` doesn't count its rows), since focus stays on the "
                     + "pager.",
                 "After a filter or the search changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
-                    + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
+                    + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow. "
+                    + "Hiding or showing a column from the menus during a search reads it out too, if the count "
+                    + "changed.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "
                     + "`Labels.Empty` to what should be read out.",
                 "A failed load is read out with `Labels.LoadFailed`, \"Couldn't load the rows.\" by default, even "
@@ -25034,10 +25041,12 @@ public static class ExampleCatalog
                     + "opens the row; `edit.Tb()` finds its fields by their columns' headings, and `edit.SaveAsync()` "
                     + "or `edit.CancelAsync()` presses its Save or Cancel button; saving returns once `OnRowEdit` has "
                     + "finished.",
+                "Change a value before saving, in a cell or a row: an edit that changes nothing isn't saved, so "
+                    + "`OnCellEdit` and `OnRowEdit` aren't raised.",
                 "In Playwright, the text, number and time field helpers commit inside a cell or row edit without "
                     + "leaving the field, since leaving would save the edit before the test is done with it.",
                 "In Playwright, the edit helpers wait on `data-edits`, the grid's count of each finished save, whether "
-                    + "taken or refused, and each cancel.",
+                    + "taken or refused, each edit closed with nothing changed, and each cancel.",
                 "In a virtualized grid, the row helpers scroll from the top until the row they look for is drawn, in "
                     + "bUnit and in Playwright, and only the rows drawn then are checked for a second match.",
                 "`Row`, `RowByKey` and bUnit's `Cell` find only a row already drawn, and bUnit doesn't walk a grid "
