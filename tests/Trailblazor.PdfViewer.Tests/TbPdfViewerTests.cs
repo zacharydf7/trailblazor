@@ -1396,8 +1396,8 @@ public class TbPdfViewerTests : BunitContext
     {
         var options = new PdfViewerOptions
         {
-            InitialZoom = PdfZoomMode.FitPage, KeepZoom = true, CanvasBudget = 50_000_000, HideFormFields = true,
-            KeyboardEditing = false, KeyboardStep = 0.5, KeyboardLargeStep = 25,
+            InitialZoom = PdfZoomMode.FitPage, KeepZoom = true, KeepRotation = true, CanvasBudget = 50_000_000,
+            HideFormFields = true, KeyboardEditing = false, KeyboardStep = 0.5, KeyboardLargeStep = 25,
             KeyboardMoveModifier = PdfKeyModifier.Meta,
             KeyboardLargeStepModifier = PdfKeyModifier.Alt, SelectOnFocus = true, RoundCoordinates = true,
             SelectOnCreate = true, DrawOverRegions = true, ClickEditing = false, ClearSelectionOnOutsidePress = true,
@@ -1408,7 +1408,7 @@ public class TbPdfViewerTests : BunitContext
         var json = System.Text.Json.JsonSerializer.Serialize(options, InteropJson);
 
         const string expected = """
-            {"initialZoom":"fit-page","keepZoom":true,"canvasBudget":50000000,"hideFormFields":true,
+            {"initialZoom":"fit-page","keepZoom":true,"keepRotation":true,"canvasBudget":50000000,"hideFormFields":true,
             "keyboardEditing":false,"keyboardStep":0.5,"keyboardLargeStep":25,"keyboardMoveModifier":"meta",
             "keyboardLargeStepModifier":"alt",
             "selectOnFocus":true,"roundCoordinates":true,

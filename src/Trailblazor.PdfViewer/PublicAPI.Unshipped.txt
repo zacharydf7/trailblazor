@@ -131,6 +131,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPagesWithCover.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPagesWithCover.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeepRotation.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.KeepRotation.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.FullScreen.init -> void
 Trailblazor.PdfViewer.TbPdfViewer.OnFullScreenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>

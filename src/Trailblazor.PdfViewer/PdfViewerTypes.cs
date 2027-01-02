@@ -462,6 +462,12 @@ public sealed record PdfViewerOptions
     public bool KeepZoom { get; init; }
 
     /// <summary>
+    /// Whether a document that opens keeps the viewing rotation the last one had, instead of opening with none. The
+    /// toolbar's Rotate button and <see cref="PdfViewerController.SetRotationAsync"/> set that rotation.
+    /// </summary>
+    public bool KeepRotation { get; init; }
+
+    /// <summary>
     /// How many bytes the pages' canvases may hold together, at four bytes a pixel. In the continuous layout, pages
     /// out of view keep their canvases only while they fit, and the farthest are unmounted first. In the single-page
     /// layout, the pages before and after the one shown are painted ahead only while they fit. Pages in view always

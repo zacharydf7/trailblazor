@@ -328,6 +328,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, or a two-finger pinch that zoomed has ended, with the zoom it ended at |
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |
+| `tb-pdf-pixel-ratio-change` | None, when the window's pixel ratio changes, as when the browser zooms or the window moves to a sharper monitor. The pages are drawn again after it. Call `thumbnail` again for an image at the new ratio |
 | `tb-pdf-layers-change` | None, when layers are shown or hidden, or go back to how the document has them. The pages are drawn again after it |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. When a page failed because a part of the document wouldn't load, the viewer fetches or paints it again once that part loads. In the single-page layout, a turn that failed with `page` isn't repeated: the page shown before it stays. A page of a pair that failed stays missing until the next turn to it. For a URL source, `network` also covers any error that the other codes don't |
 

@@ -5,7 +5,7 @@ import type { PageDisplay } from "../../src/page-view.js";
 import { PagesAhead } from "../../src/pages-ahead.js";
 
 const display: PageDisplay = { scale: 1, viewRotation: 0, geometry: { width: 10, height: 20, rotation: 0 },
-  hideFormFields: false };
+  pixelRatio: 1, hideFormFields: false };
 
 /** Just enough of a canvas for a painting: its size, which a painting sets, and remove. */
 function fakeDocument(): Document {

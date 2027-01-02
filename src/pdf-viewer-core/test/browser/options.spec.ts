@@ -192,6 +192,17 @@ test.describe("zoom and scroll for a new document or page", () => {
     await expect(viewer.host).toHaveAttribute("data-zoom", "2.5");
   });
 
+  test("open_ShouldForgetTheViewingRotationUnlessKeepRotationIsOn_WhenAnotherDocumentOpens", async ({ page }) => {
+    for (const [keepRotation, rotation] of [[false, "0"], [true, "90"]] as const) {
+      const viewer = await openViewer(page, { keepRotation });
+      await viewer.setRotation(90);
+
+      await viewer.open("a4");
+
+      await expect(viewer.pageElement()).toHaveAttribute("data-rotation", rotation);
+    }
+  });
+
   test("goToPage_ShouldShowNewPageFromTop_WhenPreviousPageWasScrolled", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 3, layout: "single-page" });
     const viewport = page.locator(".tb-pdf-viewport");

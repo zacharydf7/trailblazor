@@ -111,6 +111,21 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
     }
 
     [Fact]
+    public async Task Thumbnail_ShouldBeDrawnAgainAndTheAppTold_WhenTheScreensPixelRatioChanges()
+    {
+        var controller = new PdfViewerController();
+        var recolored = 0;
+        controller.PagesRecolored += () => recolored++;
+        var viewer = await OpenPanelAsync(parameters => parameters.Add(component => component.Controller, controller));
+        viewer.WaitForAssertion(() => Assert.Single(ThumbnailsDrawn(1)));
+
+        await viewer.InvokeAsync(viewer.Instance.HandlePixelRatioChanged);
+
+        viewer.WaitForAssertion(() => Assert.Equal(2, ThumbnailsDrawn(1).Count()));
+        Assert.Equal(1, recolored);
+    }
+
+    [Fact]
     public async Task PageRotations_ShouldBeForgotten_WhenAnotherDocumentOpens()
     {
         var controller = new PdfViewerController();

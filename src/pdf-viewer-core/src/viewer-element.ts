@@ -154,6 +154,8 @@ export class PdfViewerElement extends HTMLElement {
   /** Whether the viewer had no size when it was last resized, as in a tab that isn't shown. */
   #hidden = false;
   #rotation: Rotation = 0;
+  /** The pixel ratio of the window the viewer shows in, which pages are drawn at. */
+  #pixelRatio: number | undefined;
   #tool: ViewerTool = "select";
   #drawDefaults: DrawDefaults = {};
   #readOnly = false;
@@ -174,6 +176,8 @@ export class PdfViewerElement extends HTMLElement {
   #outsidePressListener: AbortController | undefined;
   /** What removes the window's listener for the device turning dark or light. */
   #deviceSchemeListener: AbortController | undefined;
+  /** What removes the window's listener for a change of its pixel ratio. */
+  #pixelRatioListener: AbortController | undefined;
   /** The latest search, once it has found its matches. */
   #search: DocumentSearch | undefined;
   /** Stops the latest search from reading further pages. */
@@ -195,6 +199,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#controller!.keyboardScope = this.#keyboardScope;
       this.#listenForOutsidePresses();
       this.#followWindow();
+      this.#followPixelRatio();
       this.#updateColors();
       this.#moved?.();
       return;
@@ -235,6 +240,7 @@ export class PdfViewerElement extends HTMLElement {
     this.append(this.#viewport, this.#announcer, this.#colorProbe);
     this.dataset.pageColors = "original";
     this.#followWindow();
+    this.#followPixelRatio();
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
     // Not passive either, so that a pinch can stop the browser from scrolling or zooming the page.
@@ -296,6 +302,7 @@ export class PdfViewerElement extends HTMLElement {
         this.#controller?.dispose();
         this.#outsidePressListener?.abort();
         this.#deviceSchemeListener?.abort();
+        this.#pixelRatioListener?.abort();
         void this.close();
       }
     });
@@ -399,9 +406,12 @@ export class PdfViewerElement extends HTMLElement {
     const attempt = this.#openAttempt = {};
     // Set first, so a test waiting for "ready" can't be satisfied by the previous document.
     this.#setDocumentState("loading");
-    // Before anything is awaited, so a zoom set while this document loads applies to it.
+    // Before anything is awaited, so a zoom or rotation set while this document loads applies to it.
     if (!this.#options.keepZoom) {
       this.#zoom = this.#options.initialZoom;
+    }
+    if (!this.#options.keepRotation) {
+      this.#rotation = 0;
     }
     let opened: EngineDocument;
     try {
@@ -706,7 +716,10 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
-  /** Sets the viewing rotation, which is added to any rotation the page already has. */
+  /**
+   * Sets the viewing rotation, which is added to any rotation the page already has. It lasts until another document
+   * opens, unless keepRotation is on.
+   */
   async setRotation(degrees: number): Promise<void> {
     this.#rotation = normalizeRotation(degrees);
     await this.#relayout();
@@ -797,7 +810,7 @@ export class PdfViewerElement extends HTMLElement {
    * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
    * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. It
    * keeps the document's own colors and layers unless `asShown` gives it those the viewer draws pages with now. Each
-   * page is drawn once at each width and rotation with each of its colors and choices of layers.
+   * page is drawn once at each width, rotation and pixel ratio with each of its colors and choices of layers.
    */
   async thumbnail(pageNumber: number, width: number, asShown = false): Promise<string> {
     const session = await this.#requireSession();
@@ -810,8 +823,8 @@ export class PdfViewerElement extends HTMLElement {
     const rotation = session.rotationSetFor(pageNumber);
     const colors = asShown ? this.#colors : undefined;
     const layers = asShown ? session.layerChanges : undefined;
-    const key = [pageNumber, width, rotation ?? "own", colors?.paper, colors?.text, ...[...layers ?? []].sort()]
-      .join(" ");
+    const key = [pageNumber, width, this.#pixelRatio, rotation ?? "own", colors?.paper, colors?.text,
+      ...[...layers ?? []].sort()].join(" ");
     let thumbnail = this.#thumbnails.get(key);
     if (thumbnail === undefined) {
       thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, rotation,
@@ -1296,6 +1309,26 @@ export class PdfViewerElement extends HTMLElement {
     darkScheme.addEventListener("change", () => this.#updateColors(), { signal: this.#deviceSchemeListener.signal });
   }
 
+  /**
+   * Draws the pages again when the window's pixel ratio changes, as when the window moves to a sharper monitor or the
+   * browser zooms, and when the viewer moves to a window with a different ratio. A media query matches only one ratio,
+   * so each change needs a new query.
+   */
+  #followPixelRatio(): void {
+    const view = windowOf(this);
+    const ratio = view.devicePixelRatio || 1;
+    this.#pixelRatioListener?.abort();
+    this.#pixelRatioListener = new AbortController();
+    const sameRatio = view.matchMedia(`(resolution: ${ratio}dppx)`);
+    sameRatio.addEventListener("change", () => this.#followPixelRatio(), { signal: this.#pixelRatioListener.signal });
+    const changed = this.#pixelRatio !== undefined && ratio !== this.#pixelRatio;
+    this.#pixelRatio = ratio;
+    if (changed) {
+      void this.#relayout();
+      this.#emit("tb-pdf-pixel-ratio-change", null);
+    }
+  }
+
   /** Works out the colors to draw pages in, and draws the pages again if they've changed. */
   #updateColors(): void {
     const probe = this.#colorProbe;
@@ -1588,8 +1621,8 @@ export class PdfViewerElement extends HTMLElement {
     const session = this.#session!;
     const viewRotation = session.viewRotation(page, pageNumber, this.#rotation);
     const geometry = this.#regionGeometry(page, viewRotation);
-    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields, colors: this.#colors,
-      layers: session.layerChanges };
+    return { scale, viewRotation, geometry, pixelRatio: this.#pixelRatio!, hideFormFields: this.#options.hideFormFields,
+      colors: this.#colors, layers: session.layerChanges };
   }
 
   /** The space regions on a page are measured in, whether or not the page is mounted. */

@@ -48,6 +48,13 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Ta
         Run(() => viewer.HandlePageColorsChangedAsync(notification.Dark));
 
     [JSInvokable]
+    public Task NotifyPixelRatioChanged() => Run(() =>
+    {
+        viewer.HandlePixelRatioChanged();
+        return Task.CompletedTask;
+    });
+
+    [JSInvokable]
     public Task NotifyLayersChanged() => Run(() => viewer.HandleLayersChangedAsync());
 
     /// <summary>A part of the document that wouldn't load has loaded after all.</summary>

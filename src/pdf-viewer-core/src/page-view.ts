@@ -50,6 +50,8 @@ export interface PageDisplay {
   /** The space the page's regions are measured in. */
   geometry: PageGeometry;
   hideFormFields: boolean;
+  /** The pixel ratio of the window the page shows in, which its canvas is drawn at. */
+  pixelRatio: number;
   /** The colors the page is drawn in, or undefined for the document's own. */
   colors?: PageColors | undefined;
   /** The layers the user showed or hid. Each change makes another map. */
@@ -861,6 +863,7 @@ function sameGeometry(first: PageGeometry, second: PageGeometry): boolean {
 /** Whether a canvas painted for one display shows the page as the other displays it. */
 export function sameDisplay(first: PageDisplay, second: PageDisplay): boolean {
   return first.scale === second.scale && first.viewRotation === second.viewRotation
+    && first.pixelRatio === second.pixelRatio
     && first.hideFormFields === second.hideFormFields && samePageColors(first.colors, second.colors)
     && first.layers === second.layers
     && sameGeometry(first.geometry, second.geometry);

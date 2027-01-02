@@ -789,6 +789,12 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, loading: <T>(work: Promise<T
       }));
     },
     renderText(container, scale, viewRotation) {
+      // A copy goes to the element the selection starts in, so one that ends on a region or another page comes here too.
+      container.addEventListener("copy", (event) => {
+        const selected = container.ownerDocument.getSelection()!.toString();
+        event.clipboardData!.setData("text/plain", pdfJs.normalizeUnicode(selected).replaceAll("\0", ""));
+        event.preventDefault();
+      });
       let layer: InstanceType<PdfJs["TextLayer"]> | undefined;
       let canceled = false;
       const render = async () => {

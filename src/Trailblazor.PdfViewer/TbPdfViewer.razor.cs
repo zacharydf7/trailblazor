@@ -957,6 +957,14 @@ public partial class TbPdfViewer
         return Task.CompletedTask;
     }
 
+    // The thumbnails are drawn at the screen's pixel ratio, as the pages are.
+    internal void HandlePixelRatioChanged()
+    {
+        _pageLookChanges++;
+        _attachedController?.RecolorPages(_pagesDark);
+        StateHasChanged();
+    }
+
     private Task ToggleFullScreenAsync(MouseEventArgs click)
     {
         var on = !ActiveController.IsFullScreen;

@@ -297,6 +297,8 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In Playwright, more helpers work inside an iframe: those for mentions, slash commands, `TbSmartPaste`, the question about a repeating event in `TbScheduler`, dragging its events, a dialog that `CanChange` opens in `TbTabs` or `TbStepper`, answering a dialog, a ribbon's key tips, a validation summary's `FollowAsync` and a grid's `CopyAsync`. They used to look for some things in the page around the iframe.
 - `TbPdfViewer` opens documents in every browser Trailblazor supports. In Chrome and Edge before 145, Firefox before 144 and Safari before 26.2, none opened, since pdf.js calls JavaScript methods those browsers lack. The package now ships pdf.js's own build for older browsers, which adds them with core-js (MIT) and is about 37 KB larger compressed. `THIRD-PARTY-NOTICES.md` covers core-js, and the Brotli decoder (MIT) that pdf.js's worker already held.
 - Slides, steps and splitter panes work inside components of your own, such as an `<AccountStep />` that renders a `TbStep`. A `TbCarousel` didn't turn to or from such a slide, a `TbSplitter` kept such a pane at its old size, and one of them that came before plain steps or slides counted as the last.
+- `TbPdfViewer` no longer opens a document with the viewing rotation of the one before. To keep it, as before, turn on the new `PdfViewerOptions.KeepRotation`.
+- `TbPdfViewer`'s Pages tab opens at the current page and follows it. Text copied from a page has ligatures such as "ﬁ" written out as separate letters. Pages and thumbnails are drawn again, sharp, when the browser zooms or the window moves to a monitor with a different pixel ratio.
 
 #### 2027-01-04
 

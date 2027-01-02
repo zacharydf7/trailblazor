@@ -44,6 +44,11 @@ export interface ViewerOptions {
    * false.
    */
   keepZoom?: boolean;
+  /**
+   * Whether a document that opens keeps the viewing rotation the last one had, instead of opening with none. Defaults
+   * to false.
+   */
+  keepRotation?: boolean;
   /** Leaves form fields unpainted, while other annotations still appear. Defaults to false. */
   hideFormFields?: boolean;
   /**
@@ -122,6 +127,7 @@ export const defaultOptions: ResolvedOptions = Object.freeze({
   canvasBudget: 192 * 1024 * 1024,
   initialZoom: "fit-width",
   keepZoom: false,
+  keepRotation: false,
   hideFormFields: false,
   keyboardEditing: true,
   keyboardStep: 1,
@@ -154,6 +160,7 @@ export function mergeOptions(current: ResolvedOptions, options: ViewerOptions): 
     canvasBudget: positive(options.canvasBudget) ?? current.canvasBudget,
     initialZoom: zoom ?? current.initialZoom,
     keepZoom: options.keepZoom ?? current.keepZoom,
+    keepRotation: options.keepRotation ?? current.keepRotation,
     hideFormFields: options.hideFormFields ?? current.hideFormFields,
     keyboardEditing: options.keyboardEditing ?? current.keyboardEditing,
     keyboardStep: positive(options.keyboardStep) ?? current.keyboardStep,

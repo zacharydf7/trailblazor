@@ -245,7 +245,8 @@
                 <TbTabs AriaLabel="@panel" ActiveKey="@SideTab" ActiveKeyChanged="key => _sideTab = key ?? PagesTab">
                     <TbTab Key="@PagesTab" Text="@pages">
                         <TbVirtualList TItem="int" Items="Pages" ItemSize="ThumbnailRowHeight" Height="100%"
-                                       AriaLabel="@pages" ItemLabel="PageName">
+                                       AriaLabel="@pages" ItemLabel="PageName"
+                                       InitialIndex="ActiveController.CurrentPage - 1">
                             @Thumbnail(context)
                         </TbVirtualList>
                     </TbTab>

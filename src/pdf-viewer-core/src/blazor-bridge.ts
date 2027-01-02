@@ -94,10 +94,12 @@ export class ViewerBridge {
     host.addEventListener("tb-pdf-document-loaded", ({ detail: { pageCount, loadedWholeSize } }) =>
       this.#notify("NotifyDocumentLoaded", { pageCount, page: host.currentPage, loadedWholeSize }), { signal });
     forward("tb-pdf-page-change", "NotifyPageChanged");
+    host.addEventListener("tb-pdf-page-change", ({ detail: { page } }) => this.#showInPagesTab(page), { signal });
     forward("tb-pdf-error", "NotifyError");
     forward("tb-pdf-search-change", "NotifySearchChanged");
     forward("tb-pdf-zoom-change", "NotifyZoomChanged");
     forward("tb-pdf-page-colors-change", "NotifyPageColorsChanged");
+    host.addEventListener("tb-pdf-pixel-ratio-change", () => this.#notify("NotifyPixelRatioChanged"), { signal });
     host.addEventListener("tb-pdf-layers-change", () => this.#notify("NotifyLayersChanged"), { signal });
     host.dataset.fullScreen = "false";
     this.#root.addEventListener("fullscreenchange", (event) => {
@@ -148,6 +150,27 @@ export class ViewerBridge {
         this.#pendingChanges(sequence).selection = { origin, primaryId, count: ids.length };
       }
     }, { signal });
+  }
+
+  /**
+   * Scrolls the Pages tab's list until a page's thumbnail is fully in view, unless the pointer or keyboard focus is on
+   * the list. The list draws only the rows near its view, but every row is the same height, so the position of any row
+   * can be worked out from one of them.
+   */
+  #showInPagesTab(page: number): void {
+    const thumbnail = this.#root.querySelector<HTMLElement>("[data-part=side-panel] [data-part=thumbnail]");
+    const list = thumbnail?.closest("[role=feed]");
+    if (thumbnail === null || list == null || list.matches(":hover, :has(:focus-visible)")) {
+      return;
+    }
+    const view = list.getBoundingClientRect();
+    const row = thumbnail.closest("[data-part=item]")!.getBoundingClientRect();
+    const top = row.top + (page - Number(thumbnail.dataset.pageNumber)) * row.height;
+    if (top < view.top) {
+      list.scrollTop += top - view.top;
+    } else if (top + row.height > view.bottom) {
+      list.scrollTop += top + row.height - view.bottom;
+    }
   }
 
   subscribe = (subscriptions: ViewerSubscriptions): void => {

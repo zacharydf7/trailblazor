@@ -54,8 +54,9 @@ public sealed class PdfViewerController
 
     /// <summary>
     /// Raised each time the pages change colors (to dark or back, or from one dark color to another, as when the app
-    /// changes <c>--tb-pdf-dark-paper</c>) and each time layers are shown or hidden. Images from
-    /// <see cref="GetShownThumbnailUrlAsync"/> are out of date then, so ask for them again.
+    /// changes <c>--tb-pdf-dark-paper</c>), each time layers are shown or hidden, and each time the browser zooms or the
+    /// window moves to a screen with a different pixel ratio. Images from <see cref="GetShownThumbnailUrlAsync"/> are out
+    /// of date then, so ask for them again.
     /// </summary>
     public event Action? PagesRecolored;
 
@@ -170,7 +171,7 @@ public sealed class PdfViewerController
     /// <summary>
     /// Sets the viewing rotation, <see cref="PageRotation.None"/>, <see cref="PageRotation.Clockwise90"/>,
     /// <see cref="PageRotation.Rotate180"/> or <see cref="PageRotation.Clockwise270"/>, which is added to any rotation the
-    /// page already has.
+    /// page already has. It lasts until another document opens, unless <see cref="PdfViewerOptions.KeepRotation"/> is on.
     /// </summary>
     public Task SetRotationAsync(PageRotation rotation)
     {
@@ -548,7 +549,8 @@ public sealed class PdfViewerController
         StateChanged?.Invoke();
     }
 
-    /// <summary>Records that the pages changed colors or layers, raising <see cref="PagesRecolored"/> too.</summary>
+    /// <summary>Records that the pages changed colors, layers or pixel ratio, raising <see cref="PagesRecolored"/> too.
+    /// </summary>
     internal void RecolorPages(bool dark)
     {
         SetPagesAreDark(dark);

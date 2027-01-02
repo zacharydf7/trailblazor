@@ -77,6 +77,8 @@ export interface TbPdfEventMap {
   "tb-pdf-zoom-change": { zoom: number; mode: "fit-width" | "fit-page" | null };
   /** The colors pages are drawn in changed. `dark` is whether they're the dark ones now. */
   "tb-pdf-page-colors-change": { dark: boolean };
+  /** The screen's pixel ratio changed, so the pages are drawn again and a thumbnail has to be asked for again. */
+  "tb-pdf-pixel-ratio-change": null;
   /** Layers were shown or hidden, or went back to how the document has them. */
   "tb-pdf-layers-change": null;
   "tb-pdf-error": ViewerErrorDetail;

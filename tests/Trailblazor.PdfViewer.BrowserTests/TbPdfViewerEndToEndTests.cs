@@ -399,6 +399,45 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanel_ShouldShowTheCurrentPagesThumbnail_WhenItOpensAndUntilTheUserIsOnTheList(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/range-large.pdf");
+        await GoToAsync(20);
+
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+        await Expect(Thumbnail(20)).ToBeInViewportAsync(new() { Ratio = 1 });
+        foreach (var page in new[] { 30, 10 })
+        {
+            await GoToAsync(page);
+            await Expect(Thumbnail(page)).ToBeInViewportAsync(new() { Ratio = 1 });
+        }
+
+        await Thumbnail(10).HoverAsync();
+        await GoToAsync(40);
+        await ExpectToolbarPageAsync(40, 40);
+        await Expect(Thumbnail(10)).ToBeInViewportAsync();
+
+        // Choosing a thumbnail can leave the focus on it, which mustn't hold the list once the pointer has gone.
+        await Thumbnail(10).ClickAsync();
+        await _viewer.WaitForReadyAsync(10);
+        await _page.Mouse.MoveAsync(0, 0);
+        await _viewer.ScrollToPageAsync(30);
+        await Expect(Thumbnail(30)).ToBeInViewportAsync(new() { Ratio = 1 });
+
+        ILocator Thumbnail(int page) =>
+            _page.GetByRole(AriaRole.Button, new() { Name = $"Page {page} of 40", Exact = true });
+
+        // With the keyboard, so the pointer stays where it is.
+        async Task GoToAsync(int page)
+        {
+            await _page.GetByRole(AriaRole.Spinbutton, new() { Name = "Page", Exact = true }).FillAsync($"{page}");
+            await _page.Keyboard.PressAsync("Enter");
+            await _viewer.WaitForReadyAsync(page);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SidePanel_ShouldDrawTheThumbnailsThatFailed_WhenTheConnectionIsBack(string browser)
     {
         await StartAsync(browser);
