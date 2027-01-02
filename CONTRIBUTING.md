@@ -625,7 +625,8 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   --project=chromium-dpr2 --project=forced-colors --project=firefox --project=webkit`. A bare `npx playwright test`
   also ends with the performance project, whose budgets CI leaves out; `npm run test:performance` runs it alone.
 - pdf.js is pinned to one exact version in `package.json`, and `package-lock.json` holds its hash. The build refuses
-  any other version, and fails if a file it ships isn't in the notices or its license looks copyleft. pdf.js's
+  any other version, and fails if a file it ships isn't in the notices or its license looks copyleft. It ships pdf.js's
+  legacy build, since the other one calls methods newer than the oldest browsers Trailblazor supports. pdf.js's
   sandbox and QuickJS never ship, nor do its standard fonts other than Symbol and ZapfDingbats. The build also takes
   the names of the Liberation Sans fonts out of the worker, and fails when it doesn't find all four.
 - The browser suite has render goldens for the fixtures' pages, one per browser. They must come from CI's Ubuntu 24.04

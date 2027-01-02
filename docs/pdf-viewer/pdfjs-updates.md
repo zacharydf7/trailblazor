@@ -144,6 +144,10 @@ patch, so take nothing in the summary on trust, and read the patch's file list b
    `scripts/build.mjs` with its license, or leave it out of what ships. A copyleft license means the release can't ship
    as it is, which is the owner's call. If the build says the worker names a different number of Liberation Sans files,
    look at `substitutionMap` in the new `pdf.worker.mjs` and update `withoutLiberationSans` in `scripts/build.mjs`.
+   If it says pdf.js bundles something whose license the notices don't have, add the license to `licenses/`, list it
+   under pdf.js in `parts`, and add the name to `covered` in `checkBundled`. Check too that the copyright years in
+   `licenses/LICENSE_CORE_JS` still match those in the new `legacy/build/pdf.mjs`. A run whose build failed skipped the
+   checks after it, so push the fix to a branch and run the workflow there, with `-f version=<version>`.
 4. Fix what the type check and the suites found. `src/engine.ts` is the only file that uses pdf.js's API.
 5. Look through each changed golden in the run's Playwright report. An improvement or a harmless change stays in the
    patch. A regression holds the update back until pdf.js fixes it; report it upstream.

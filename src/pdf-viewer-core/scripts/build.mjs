@@ -12,6 +12,8 @@ const dist = join(root, "dist");
 const project = join(root, "..", "Trailblazor.PdfViewer");
 const webAssets = join(project, "wwwroot");
 const pdfJs = join(root, "node_modules", "pdfjs-dist");
+// pdf.js's build for older browsers. Its other build calls methods newer than the oldest browsers Trailblazor supports.
+const pdfJsBuild = join(pdfJs, "legacy", "build");
 
 const { version } = JSON.parse(await readFile(join(pdfJs, "package.json"), "utf8"));
 if (version !== pdfJsVersion) {
@@ -35,10 +37,12 @@ await cp(join(root, "src", "tb-pdf-viewer.css"), join(dist, "tb-pdf-viewer.css")
 // pdf.js files ship byte for byte, except the worker. Scripting stays off, so its sandbox and QuickJS are left out. Of
 // its standard fonts, only Symbol and ZapfDingbats ship: a PDF that doesn't embed one of the others uses the system's
 // fonts.
-await cp(join(pdfJs, "build", "pdf.min.mjs"), join(dist, "pdfjs", "pdf.min.mjs"));
+await checkBundled();
+await cp(join(pdfJsBuild, "pdf.min.mjs"), join(dist, "pdfjs", "pdf.min.mjs"));
 await writeFile(join(dist, "pdfjs", "pdf.worker.min.mjs"), withoutLiberationSans(
-  await readFile(join(pdfJs, "build", "pdf.worker.min.mjs"), "utf8")));
+  await readFile(join(pdfJsBuild, "pdf.worker.min.mjs"), "utf8")));
 await cp(join(pdfJs, "LICENSE"), join(dist, "pdfjs", "LICENSE"));
+await cp(join(root, "licenses"), join(dist, "pdfjs"), { recursive: true });
 for (const folder of ["cmaps", "iccs"]) {
   await cp(join(pdfJs, folder), join(dist, "pdfjs", folder), { recursive: true });
 }
@@ -53,6 +57,26 @@ for (const file of await readdir(join(pdfJs, "wasm"))) {
 
 await rm(webAssets, { recursive: true, force: true });
 await cp(dist, webAssets, { recursive: true });
+
+/**
+ * pdf.js's package doesn't say what its scripts bundle from other projects, so this reads the paths webpack leaves in
+ * the scripts that aren't minified. It fails on a project whose license the notices don't have.
+ */
+async function checkBundled() {
+  const covered = ["brotli", "core-js", "jbig2", "openjpeg", "qcms"];
+  for (const file of ["pdf.mjs", "pdf.worker.mjs"]) {
+    const source = await readFile(join(pdfJsBuild, file), "utf8");
+    const bundled = new Set(Array.from(
+      source.matchAll(/\.\/(?:node_modules|external)\/((?:@[^/\s]+\/)?[^/\s]+)\//g), ([, name]) => name));
+    if (bundled.size === 0) {
+      throw new Error(`pdf.js's ${file} no longer names what it bundles, so the notices can't be checked.`);
+    }
+    const missing = [...bundled].filter((name) => !covered.includes(name));
+    if (missing.length > 0) {
+      throw new Error(`pdf.js's ${file} bundles ${missing.join(", ")}, whose license the notices don't have.`);
+    }
+  }
+}
 
 /**
  * For text in Helvetica or Arial on a device with neither, pdf.js's worker names its own Liberation Sans files. Those
@@ -76,10 +100,11 @@ function withoutLiberationSans(worker) {
 const parts = [
   {
     name: "pdf.js",
-    description: "Mozilla's PDF library: its display layer and its worker.",
+    description: "Mozilla's PDF library: its display layer and its worker, in the build for older browsers. They " +
+      "include core-js, and the worker Google's Brotli decoder.",
     source: "https://github.com/mozilla/pdf.js",
-    files: ["pdf.min.mjs", "pdf.worker.min.mjs", "LICENSE"],
-    licenses: ["LICENSE"],
+    files: ["pdf.min.mjs", "pdf.worker.min.mjs", "LICENSE", "LICENSE_CORE_JS", "LICENSE_BROTLI"],
+    licenses: ["LICENSE", "LICENSE_CORE_JS", "LICENSE_BROTLI"],
   },
   {
     name: "JBIG2 decoder",
