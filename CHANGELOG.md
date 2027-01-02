@@ -17,6 +17,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 
 - Firefox 128 to 133 → Firefox 134 or later: up to Firefox 132, the hover, pressed, subtle and text forms of the primary, secondary and status colors fall back to the text color, and 133 hasn't been checked
 - TbContextMenu.DisposeAsync() → Nothing to call: Blazor disposes the component. A subclass that overrides OnAfterRender now has to call base.OnAfterRender, which counts the menu as shown in telemetry; one that overrides OnAfterRenderAsync needs no change
+- The text argument of TbSchedulerDriver's and TbSchedulerLocator's OpenEventAsync, MoveAsync, DragAsync, ResizeAsync, MoveToResourceAsync and DragToResourceAsync, a string → match, a SchedulerEventMatch, which a plain string still becomes; only a call that names the argument changes, from text: to match:
 
 #### 2027-01-01
 
@@ -303,6 +304,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In Playwright, these mistakes now fail within five seconds, with a message that says what's wrong, instead of waiting 30: a grid's column, a tab, a board's column or lane, a sortable list's item, or a checkbox or radio group's option that isn't there; selecting a row of a grid without a `SelectionMode`; sorting a column that isn't `Sortable` or filtering one that isn't `Filterable`; expanding a row without children; and selecting a disabled tab, closing one that can't be closed, or adding one to tabs with no add button.
 - In `TbPdfViewer`, a page that couldn't be loaded or painted now says "Page 3 couldn't be shown." in its place, with a Retry button (`data-part="page-failed"` and `"retry"`), instead of staying blank. With `PdfLayout.SinglePage`, a turn to such a page now goes there instead of staying on the page before, so Next moves past a damaged page. To change the message and the button's text, set `Labels.PageFailed` and `Labels.Retry`.
 - When a document can't open, `TbPdfViewer` shows a Retry button in the box of its message (`data-part="open-failed"`), and logs a warning (event 49903) with the error code and the URL without its password or query. With a `TelemetryName`, each press of the button counts `retry`. The new `PdfViewerController.ReloadAsync` opens the source again from code.
+- In both testing kits, the `TbScheduler` helpers that act on an event take a `SchedulerEventMatch`. A plain string still finds the first event shown with that text. `SchedulerEventMatch.On(text, date)` and `SchedulerEventMatch.At(text, start)` find the one that starts then, such as one occurrence of a repeating event, and when none does, the error says when the events with that text start. `EventDetailsAsync()`, or `EventDetails` in bUnit, gives each event's start and end, which the event's button now has in `data-when`.
 
 #### 2027-01-04
 

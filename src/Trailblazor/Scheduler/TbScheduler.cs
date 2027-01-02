@@ -425,7 +425,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
             _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
                 date => ShowDateAsync(date, "keyboard"), () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack,
-                Hold, DropAsync, WindowAsync, FindEvent));
+                Hold, DropAsync, WindowAsync, FindEvents));
             var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
             if (script is null)
             {
@@ -628,6 +628,20 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         }
 
         return attributes;
+    }
+
+    // When an event starts and ends in the scheduler's zone, as the ISO 8601 interval its data-when shows. One that
+    // lasts all day has its dates alone: its first, and the one after its last, unless that's the calendar's last.
+    private string When(TEvent item)
+    {
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        if (!IsAllDay(item))
+        {
+            return $"{TimeZoneInfo.ConvertTime(start, Zone):s}/{TimeZoneInfo.ConvertTime(end, Zone):s}";
+        }
+
+        var (first, last) = SchedulerLayout.Dates(start.DateTime, end.DateTime);
+        return $"{CalendarDates.Iso(first)}/{CalendarDates.Iso(last < DateOnly.MaxValue ? last.AddDays(1) : last)}";
     }
 
     private bool TryFind(string id, out TEvent item)

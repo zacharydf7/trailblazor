@@ -468,6 +468,48 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldScrollToTheEventOnTheDate_WhenARowAboveHasTheTextOnAnotherDay(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+
+        await page.Tb().Scheduler("Fleet bookings").MoveAsync(SchedulerEventMatch.On("Inspection", new(2026, 7, 20)),
+            new DateTime(2026, 7, 20, 10, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Inspection to Vehicle 600, Jul 20 10:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldLoadRowsUntilTheEventAtTheTime_WhenARowAboveHasTheTextOnAnotherDay(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync(
+            SchedulerEventMatch.At("Inspection", new(2026, 7, 20, 8, 0, 0)), new DateTime(2026, 7, 20, 10, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Inspection to Vehicle 600, Jul 20 10:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldSayWhenTheEventsWithTheTextStart_WhenNoneInTheTimelineStartsOnTheDate(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var provided = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        var match = SchedulerEventMatch.On("Inspection", new(2026, 7, 6));
+        const string Starts = "Events with that text start 2026-07-05 08:00, 2026-07-20 08:00.";
+
+        var held = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            page.Tb().Scheduler("Fleet bookings").OpenEventAsync(match));
+        var loaded = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            provided.Tb().Scheduler("Fleet bookings").OpenEventAsync(match));
+
+        Assert.Equal($"No event shown reads \"Inspection\" and starts on 2026-07-06. {Starts}", held.Message);
+        Assert.Equal("No event reads \"Inspection\" and starts on 2026-07-06 in any of the timeline's 1000 rows, with "
+            + $"each row's events loaded from its DataProvider. {Starts}", loaded.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OpenEventAsync_ShouldThrow_WhenNoEventInTheTimelineHasTheText(string browser)
     {
         var page = await ReadyAsync(await OpenAsync(browser, Fleet));

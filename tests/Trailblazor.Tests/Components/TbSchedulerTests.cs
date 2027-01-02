@@ -638,6 +638,71 @@ public sealed class TbSchedulerTests : BunitContext
         Assert.Equal(SchedulerView.Week, scheduler.View);
         Assert.Equal(new DateOnly(2026, 3, 8), scheduler.Days[0]);
         Assert.Equal(["Offsite", "Standup", "Review"], scheduler.Events);
+        // In the scheduler's zone, and the midnight after the last day for the one that lasts all day.
+        Assert.Equal([new("Offsite", new(2026, 3, 9), new(2026, 3, 10), true),
+            new("Standup", new(2026, 3, 10, 9, 0, 0), new(2026, 3, 10, 9, 30, 0), false),
+            new("Review", new(2026, 3, 11, 22, 0, 0), new(2026, 3, 12, 1, 0, 0), false)], scheduler.EventDetails);
+    }
+
+    [Fact]
+    public void EventDetails_ShouldEndADayAfterTheLastDayDrawn_WhenAnAllDayEventDoesNotEndAtTheNextMidnight()
+    {
+        var cut = RenderScheduler([new("Inside", At(9, 0), At(10, 23, 59), AllDay: true),
+            new("Same", At(11, 0), At(11, 0), AllDay: true),
+            new("Open-ended", At(12, 0), DateTimeOffset.MaxValue, AllDay: true)]);
+
+        Assert.Equal([new("Inside", new(2026, 3, 9), new(2026, 3, 11), true),
+            new("Same", new(2026, 3, 11), new(2026, 3, 12), true),
+            new("Open-ended", new(2026, 3, 12), DateTime.MaxValue.Date, true)], cut.Tb().Scheduler().EventDetails);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldFindAnAllDayEventByItsDateOnly_WhenTheMatchNamesAStart()
+    {
+        var opened = new List<string>();
+        var scheduler = RenderScheduler([new("Offsite", At(9, 0), At(10, 0), AllDay: true)], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking.Title))).Tb().Scheduler();
+
+        await scheduler.OpenEventAsync(SchedulerEventMatch.On("Offsite", new(2026, 3, 9)));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.OpenEventAsync(SchedulerEventMatch.At("Offsite", new(2026, 3, 9))));
+
+        Assert.Equal(["Offsite"], opened);
+        Assert.Equal("No event shown reads \"Offsite\" and starts at 2026-03-09 00:00. Events with that text start "
+            + "2026-03-09 (all day).", error.Message);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldListTenStartsToTheSecond_WhenMoreEventsHaveTheText()
+    {
+        var scheduler = RenderScheduler(Enumerable.Range(8, 12).Select(hour =>
+            new Booking("Review", At(10, hour).AddSeconds(hour == 8 ? 30 : 0), At(10, hour, 45)))).Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.OpenEventAsync(SchedulerEventMatch.At("Review", new(2026, 3, 10, 8, 0, 0))));
+
+        Assert.Equal("No event shown reads \"Review\" and starts at 2026-03-10 08:00. Events with that text start "
+            + "2026-03-10 08:00:30, 2026-03-10 09:00, 2026-03-10 10:00, 2026-03-10 11:00, 2026-03-10 12:00, "
+            + "2026-03-10 13:00, 2026-03-10 14:00, 2026-03-10 15:00, 2026-03-10 16:00, 2026-03-10 17:00 and 2 more.",
+            error.Message);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldSayWhenAnEventStarts_WhenItBeganBeforeTheDayShown()
+    {
+        var scheduler = RenderScheduler([new("Night watch", At(10, 22), At(11, 6))], parameters => parameters
+            .Add(scheduler => scheduler.View, SchedulerView.Day)
+            .Add(scheduler => scheduler.Date, new DateOnly(2026, 3, 11))
+            .Add(scheduler => scheduler.OnMove, (SchedulerMove<Booking> _) => { })).Tb().Scheduler();
+
+        var opened = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.OpenEventAsync(SchedulerEventMatch.On("Night watch", new(2026, 3, 11))));
+        var moved = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.MoveAsync(
+            SchedulerEventMatch.On("Night watch", new(2026, 3, 10)), new DateTime(2026, 3, 11, 20, 0, 0)));
+
+        Assert.Equal("No event shown reads \"Night watch\" and starts on 2026-03-11. Events with that text start "
+            + "2026-03-10 22:00.", opened.Message);
+        Assert.StartsWith("\"Night watch\" starts before the days shown", moved.Message);
     }
 
     [Fact]

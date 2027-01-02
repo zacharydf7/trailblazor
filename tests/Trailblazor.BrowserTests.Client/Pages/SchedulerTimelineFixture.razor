@@ -19,10 +19,12 @@
     private static readonly IReadOnlyList<SchedulerResource> Vehicles =
         [.. Enumerable.Range(0, VehicleCount).Select(vehicle => new SchedulerResource(vehicle, $"Vehicle {vehicle}"))];
 
-    // Vehicle 6 also has a 30-hour booking from the month's first midnight, which starts before the columns first drawn.
+    // Vehicle 6 also has a 30-hour booking from the month's first midnight, which starts before the columns first drawn,
+    // and vehicles 300 and 600 have bookings of the same name on July 5 and 20.
     private List<Booking> Bookings { get; } = [.. Enumerable.Range(0, VehicleCount).SelectMany(vehicle =>
         Enumerable.Range(0, BookingsEach).Select(each => Book(vehicle, each))), new("Long haul", 6, Midnight,
-        Midnight.AddHours(30))];
+        Midnight.AddHours(30)), new("Inspection", 300, Midnight.AddHours(104), Midnight.AddHours(106)),
+        new("Inspection", 600, Midnight.AddHours(464), Midnight.AddHours(466))];
 
     private string _said = "";
     private int _loads;

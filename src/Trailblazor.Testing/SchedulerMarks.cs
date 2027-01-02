@@ -44,17 +44,31 @@ internal static class SchedulerMarks
     public static string NoResource(string name) => $"No resource drawn is named \"{name}\". The timeline draws only "
         + "the rows near the view; scroll the row into view first.";
 
-    // No event with this text in the timeline. With a data provider, the helpers searched this many rows from the top,
-    // loading their events, fewer than all of them when a load didn't finish.
-    public static string NotDrawn(string text, int rows, int? searched) => searched switch
+    // No event matches. When the match names a start, the message says when the events with its text do start.
+    public static string NotFound(SchedulerEventMatch match, IEnumerable<SchedulerEventInfo> sameText) =>
+        $"No event shown {match}.{StartTimes(sameText)}";
+
+    // No event matches in the timeline. With a data provider, the helpers searched this many rows from the top, loading
+    // their events, fewer than all of them when a load didn't finish.
+    public static string NotDrawn(SchedulerEventMatch match, IEnumerable<SchedulerEventInfo> sameText, int rows,
+        int? searched) => searched switch
+        {
+            null => NotFound(match, sameText),
+            var count when count >= rows => $"No event {match} in any of the timeline's {rows} rows, with each row's "
+                + $"events loaded from its DataProvider.{StartTimes(sameText)}",
+            0 => $"No event {match}: the DataProvider didn't load the timeline's first rows within 5 seconds.",
+            var count => $"No event {match} in the first {count} of the timeline's {rows} rows; the DataProvider "
+                + $"didn't load the next rows within 5 seconds.{StartTimes(sameText)}",
+        };
+
+    // The first ten starts, in order.
+    private static string StartTimes(IEnumerable<SchedulerEventInfo> events)
     {
-        null => $"No event shown reads \"{text}\".",
-        var count when count >= rows => $"No event reads \"{text}\" in any of the timeline's {rows} rows, with each "
-            + "row's events loaded from its DataProvider.",
-        0 => $"No event reads \"{text}\": the DataProvider didn't load the timeline's first rows within 5 seconds.",
-        var count => $"No event reads \"{text}\" in the first {count} of the timeline's {rows} rows; the DataProvider "
-            + "didn't load the next rows within 5 seconds.",
-    };
+        var starts = events.OrderBy(item => item.Start).Select(item => item.AllDay
+            ? $"{Iso(DateOnly.FromDateTime(item.Start))} (all day)" : Iso(item.Start)).Distinct().ToList();
+        return starts.Count == 0 ? "" : $" Events with that text start {string.Join(", ", starts.Take(10))}"
+            + (starts.Count > 10 ? $" and {starts.Count - 10} more." : ".");
+    }
 
     public static string CantMove(string text) =>
         $"\"{text}\" can't move: the scheduler has no OnMove, or its ItemMovable leaves this event out.";
@@ -111,6 +125,19 @@ internal static class SchedulerMarks
         SchedulerView.Timeline => "timeline",
         _ => "week",
     };
+
+    public static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // With its seconds only when there are any, so a match that misses by seconds shows why.
+    public static string Iso(DateTime time) =>
+        time.ToString(time.Second == 0 ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+
+    // An event by its text and its data-when: its start and end, as dates alone when it lasts all day.
+    public static SchedulerEventInfo Info(string text, string when)
+    {
+        var times = when.Split('/').Select(time => DateTime.Parse(time, CultureInfo.InvariantCulture)).ToArray();
+        return new(text, times[0], times[1], !when.Contains('T'));
+    }
 
     public static DateOnly Date(string? iso) => DateOnly.ParseExact(iso!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 

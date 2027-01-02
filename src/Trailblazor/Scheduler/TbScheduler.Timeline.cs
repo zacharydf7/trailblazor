@@ -161,12 +161,12 @@ public partial class TbScheduler<TEvent>
         StateHasChanged();
     }
 
-    // The first event with this text, the earliest in the top row that has one, as its row and the column it starts in,
+    // The events with this text, row by row from the top and by start within a row. Each has the column it starts in,
     // or the first column when it starts before the timeline. With a data provider, only the rows drawn have their
     // events.
-    private int[]? FindEvent(string text) => IsTimeline ? _timeline.Rows.OrderBy(row => row.Key)
+    private EventPlace[] FindEvents(string text) => IsTimeline ? [.. _timeline.Rows.OrderBy(row => row.Key)
         .SelectMany(row => row.OrderBy(bar => bar.From)).Where(bar => ItemText(bar.Item) == text)
-        .Select(bar => new[] { bar.Row, (int)Math.Floor(bar.From) }).FirstOrDefault() : null;
+        .Select(bar => new EventPlace(bar.Row, (int)Math.Floor(bar.From), When(bar.Item)))] : [];
 
     // The bars drawn in a row, each in the cell where it starts, or in the first drawn cell when it starts before them,
     // leaving out those past the rows of events a resource shows. A held event stays in the cell it was drawn in.

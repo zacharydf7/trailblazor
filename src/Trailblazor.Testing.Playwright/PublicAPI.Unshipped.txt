@@ -1,4 +1,33 @@
 #nullable enable
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.DragToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.OpenEventAsync(string! text) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(string! text, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.SchedulerEventInfo
+Trailblazor.Testing.Playwright.SchedulerEventInfo.<Clone>$() -> Trailblazor.Testing.Playwright.SchedulerEventInfo!
+Trailblazor.Testing.Playwright.SchedulerEventInfo.AllDay.get -> bool
+Trailblazor.Testing.Playwright.SchedulerEventInfo.AllDay.init -> void
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Deconstruct(out string! Text, out System.DateTime Start, out System.DateTime End, out bool AllDay) -> void
+Trailblazor.Testing.Playwright.SchedulerEventInfo.End.get -> System.DateTime
+Trailblazor.Testing.Playwright.SchedulerEventInfo.End.init -> void
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Equals(Trailblazor.Testing.Playwright.SchedulerEventInfo? other) -> bool
+Trailblazor.Testing.Playwright.SchedulerEventInfo.SchedulerEventInfo(string! Text, System.DateTime Start, System.DateTime End, bool AllDay) -> void
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Start.get -> System.DateTime
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Start.init -> void
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Text.get -> string!
+Trailblazor.Testing.Playwright.SchedulerEventInfo.Text.init -> void
+Trailblazor.Testing.Playwright.SchedulerEventMatch
 Trailblazor.Testing.Playwright.TbChatLocator.AttachmentsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbChatLocator.RejectedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbCheckboxGroupLocator.DisabledReasonAsync(string! option) -> System.Threading.Tasks.Task<string?>!
@@ -9,6 +38,31 @@ Trailblazor.Testing.Playwright.TbGridLocator.ExpandDetailsAsync(Trailblazor.Test
 Trailblazor.Testing.Playwright.TbGridLocator.IsShowingDetailsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbLightboxLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbRadioGroupLocator.DisabledReasonAsync(string! option) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragToResourceAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragToResourceAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.EventDetailsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.SchedulerEventInfo!>!>!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.OpenEventAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(Trailblazor.Testing.Playwright.SchedulerEventMatch! match, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTabsLocator.ChooseFromTabMenuAsync(string! tab, string! item) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbToggleGroupLocator.DisabledReasonAsync(string! item) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTreeLocator.UncheckAsync(params string![]! path) -> System.Threading.Tasks.Task!
+override Trailblazor.Testing.Playwright.SchedulerEventInfo.Equals(object? obj) -> bool
+override Trailblazor.Testing.Playwright.SchedulerEventInfo.GetHashCode() -> int
+override Trailblazor.Testing.Playwright.SchedulerEventInfo.ToString() -> string!
+override Trailblazor.Testing.Playwright.SchedulerEventMatch.ToString() -> string!
+static Trailblazor.Testing.Playwright.SchedulerEventInfo.operator !=(Trailblazor.Testing.Playwright.SchedulerEventInfo? left, Trailblazor.Testing.Playwright.SchedulerEventInfo? right) -> bool
+static Trailblazor.Testing.Playwright.SchedulerEventInfo.operator ==(Trailblazor.Testing.Playwright.SchedulerEventInfo? left, Trailblazor.Testing.Playwright.SchedulerEventInfo? right) -> bool
+static Trailblazor.Testing.Playwright.SchedulerEventMatch.At(string! text, System.DateTime start) -> Trailblazor.Testing.Playwright.SchedulerEventMatch!
+static Trailblazor.Testing.Playwright.SchedulerEventMatch.On(string! text, System.DateOnly date) -> Trailblazor.Testing.Playwright.SchedulerEventMatch!
+static Trailblazor.Testing.Playwright.SchedulerEventMatch.implicit operator Trailblazor.Testing.Playwright.SchedulerEventMatch!(string! text) -> Trailblazor.Testing.Playwright.SchedulerEventMatch!

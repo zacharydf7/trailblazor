@@ -1,4 +1,33 @@
 #nullable enable
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.OpenEventAsync(string! text) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(string! text, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.SchedulerEventInfo
+Trailblazor.Testing.SchedulerEventInfo.<Clone>$() -> Trailblazor.Testing.SchedulerEventInfo!
+Trailblazor.Testing.SchedulerEventInfo.AllDay.get -> bool
+Trailblazor.Testing.SchedulerEventInfo.AllDay.init -> void
+Trailblazor.Testing.SchedulerEventInfo.Deconstruct(out string! Text, out System.DateTime Start, out System.DateTime End, out bool AllDay) -> void
+Trailblazor.Testing.SchedulerEventInfo.End.get -> System.DateTime
+Trailblazor.Testing.SchedulerEventInfo.End.init -> void
+Trailblazor.Testing.SchedulerEventInfo.Equals(Trailblazor.Testing.SchedulerEventInfo? other) -> bool
+Trailblazor.Testing.SchedulerEventInfo.SchedulerEventInfo(string! Text, System.DateTime Start, System.DateTime End, bool AllDay) -> void
+Trailblazor.Testing.SchedulerEventInfo.Start.get -> System.DateTime
+Trailblazor.Testing.SchedulerEventInfo.Start.init -> void
+Trailblazor.Testing.SchedulerEventInfo.Text.get -> string!
+Trailblazor.Testing.SchedulerEventInfo.Text.init -> void
+Trailblazor.Testing.SchedulerEventMatch
 Trailblazor.Testing.TbChatDriver.Attachments.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbChatDriver.Rejected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbCheckboxGroupDriver.DisabledReason(string! option) -> string?
@@ -9,6 +38,31 @@ Trailblazor.Testing.TbGridDriver.ExpandDetailsAsync(Trailblazor.Testing.GridRowM
 Trailblazor.Testing.TbGridDriver.IsShowingDetails(Trailblazor.Testing.GridRowMatch! row) -> bool
 Trailblazor.Testing.TbLightboxDriver.Error.get -> string?
 Trailblazor.Testing.TbRadioGroupDriver.DisabledReason(string! option) -> string?
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(Trailblazor.Testing.SchedulerEventMatch! match, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(Trailblazor.Testing.SchedulerEventMatch! match, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.EventDetails.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.SchedulerEventInfo!>!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(Trailblazor.Testing.SchedulerEventMatch! match, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(Trailblazor.Testing.SchedulerEventMatch! match, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.OpenEventAsync(Trailblazor.Testing.SchedulerEventMatch! match) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(Trailblazor.Testing.SchedulerEventMatch! match, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTabsDriver.ChooseFromTabMenuAsync(string! tab, string! item) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToggleGroupDriver.DisabledReason(string! item) -> string?
 Trailblazor.Testing.TbTreeDriver.UncheckAsync(params string![]! path) -> System.Threading.Tasks.Task!
+override Trailblazor.Testing.SchedulerEventInfo.Equals(object? obj) -> bool
+override Trailblazor.Testing.SchedulerEventInfo.GetHashCode() -> int
+override Trailblazor.Testing.SchedulerEventInfo.ToString() -> string!
+override Trailblazor.Testing.SchedulerEventMatch.ToString() -> string!
+static Trailblazor.Testing.SchedulerEventInfo.operator !=(Trailblazor.Testing.SchedulerEventInfo? left, Trailblazor.Testing.SchedulerEventInfo? right) -> bool
+static Trailblazor.Testing.SchedulerEventInfo.operator ==(Trailblazor.Testing.SchedulerEventInfo? left, Trailblazor.Testing.SchedulerEventInfo? right) -> bool
+static Trailblazor.Testing.SchedulerEventMatch.At(string! text, System.DateTime start) -> Trailblazor.Testing.SchedulerEventMatch!
+static Trailblazor.Testing.SchedulerEventMatch.On(string! text, System.DateOnly date) -> Trailblazor.Testing.SchedulerEventMatch!
+static Trailblazor.Testing.SchedulerEventMatch.implicit operator Trailblazor.Testing.SchedulerEventMatch!(string! text) -> Trailblazor.Testing.SchedulerEventMatch!

@@ -613,6 +613,19 @@ public sealed class TbSchedulerResourceTests : BunitContext
         Assert.Equal([upper], opened);
     }
 
+    [Fact]
+    public async Task OpenEventAsync_ShouldDrawTheEventThatStartsOnTheDate_WhenARowAboveHasTheTextOnAnotherDay()
+    {
+        var opened = new List<Booking>();
+        var tuesday = new Booking("Planning", "r20", At(10, 22), At(10, 23));
+        var cut = RenderScheduler([Far, tuesday], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)), rooms: NamedRooms(100));
+
+        await cut.Tb().Scheduler().OpenEventAsync(SchedulerEventMatch.On("Planning", new(2026, 3, 11)));
+
+        Assert.Equal([Far], opened);
+    }
+
     // A scheduler over 300 rooms whose events load through a data provider, for the rooms drawn only.
     private IRenderedComponent<TbScheduler<Booking>> RenderProvided(params Booking[] bookings) =>
         RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
@@ -680,6 +693,33 @@ public sealed class TbSchedulerResourceTests : BunitContext
 
         var move = Assert.Single(_moves);
         Assert.Equal(("r251", At(11, 13), At(11, 14)), (move.ResourceKey, move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldWalkPastTheTextOnAnotherDay_WhenTheMatchNamesADateADataProviderHasNotLoaded()
+    {
+        var cut = RenderProvided(Unloaded, new Booking("Planning", "r20", At(10, 22), At(10, 23)),
+            new Booking("Planning", "r180", At(10, 17), At(10, 18)));
+
+        await cut.Tb().Scheduler().MoveAsync(SchedulerEventMatch.On("Planning", new(2026, 3, 11)),
+            new DateTime(2026, 3, 11, 15, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal(("r250", At(11, 15)), (move.ResourceKey, move.Start));
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldSayWhenTheEventsWithTheTextStart_WhenNoRowADataProviderLoadsHasTheMatch()
+    {
+        var scheduler = RenderProvided(Unloaded, new Booking("Planning", "r180", At(10, 17), At(10, 18))).Tb()
+            .Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.OpenEventAsync(SchedulerEventMatch.At("Planning", new(2026, 3, 11, 17, 0, 0))));
+
+        Assert.Equal("No event reads \"Planning\" and starts at 2026-03-11 17:00 in any of the timeline's 300 rows, "
+            + "with each row's events loaded from its DataProvider. Events with that text start 2026-03-10 17:00, "
+            + "2026-03-11 13:00.", error.Message);
     }
 
     [Fact]

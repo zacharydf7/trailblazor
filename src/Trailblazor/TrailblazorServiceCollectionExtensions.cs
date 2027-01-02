@@ -41,6 +41,7 @@ public static class TrailblazorServiceCollectionExtensions
     [DynamicDependency(Kept, typeof(TreeDropEventArgs))]
     [DynamicDependency(Kept, typeof(ContextMenuOpenEventArgs))]
     [DynamicDependency(Kept, typeof(MoveCheck))]
+    [DynamicDependency(Kept, typeof(EventPlace))]
     [DynamicDependency(Kept, typeof(Viewport))]
     [DynamicDependency(Kept, typeof(InteractionTime))]
     [DynamicDependency(Kept, typeof(PopoverAnchor))]

@@ -162,6 +162,64 @@ public sealed class TbSchedulerRecurrenceTests : BunitContext
     }
 
     [Fact]
+    public async Task OpenEventAsync_ShouldOpenTheOccurrenceOnTheDate_WhenTheMatchNamesADate()
+    {
+        var opened = new List<Booking>();
+        var cut = RenderScheduler([Standup()], configure: parameters => Expanding(parameters)
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)));
+
+        await cut.Tb().Scheduler("Team").OpenEventAsync(SchedulerEventMatch.On("Standup", new(2026, 3, 11)));
+
+        Assert.Equal([At(11, 9)], opened.Select(booking => booking.Start));
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldMoveTheOccurrenceOnTheDate_WhenTheMatchNamesADate()
+    {
+        Render<DialogHost>();
+        var cut = RenderScheduler([Standup()]);
+
+        await cut.Tb().Scheduler("Team").MoveAsync(SchedulerEventMatch.On("Standup", new(2026, 3, 11)),
+            new DateTime(2026, 3, 12, 15, 0, 0), RecurrenceScope.ThisEvent);
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((RecurrenceScope.ThisEvent, At(11, 9), At(12, 15)), (move.Scope, move.OriginalStart, move.Start));
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldOpenTheEventThatStartsThen_WhenADayHasTwoWithTheText()
+    {
+        var opened = new List<Booking>();
+        var cut = RenderScheduler([new("Review", At(10, 9), At(10, 10)), new("Review", At(10, 13, 30), At(10, 14))],
+            configure: parameters => parameters
+                .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)));
+
+        await cut.Tb().Scheduler("Team").OpenEventAsync(
+            SchedulerEventMatch.At("Review", new(2026, 3, 10, 13, 30, 0)));
+
+        Assert.Equal([At(10, 13, 30)], opened.Select(booking => booking.Start));
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldSayWhenTheEventsWithTheTextStart_WhenNoneStartsThen()
+    {
+        var scheduler = RenderScheduler([Standup(), new Booking("Review", At(10, 13), At(10, 14))]).Tb()
+            .Scheduler("Team");
+
+        var date = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.OpenEventAsync(SchedulerEventMatch.On("Review", new(2026, 3, 11))));
+        var time = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.MoveAsync(
+            SchedulerEventMatch.At("Review", new(2026, 3, 10, 14, 0, 0)), new DateOnly(2026, 3, 12)));
+        var text = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Retro"));
+
+        Assert.Equal("No event shown reads \"Review\" and starts on 2026-03-11. Events with that text start "
+            + "2026-03-10 13:00.", date.Message);
+        Assert.Equal("No event shown reads \"Review\" and starts at 2026-03-10 14:00. Events with that text start "
+            + "2026-03-10 13:00.", time.Message);
+        Assert.Equal("No event shown reads \"Retro\".", text.Message);
+    }
+
+    [Fact]
     public async Task MoveAsync_ShouldThrowAskingForAScope_WhenTheEventRepeatsAndNoneIsGiven()
     {
         var cut = RenderScheduler([Standup(), new Booking("Review", At(10, 13), At(10, 14))]);

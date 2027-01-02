@@ -11647,12 +11647,12 @@ public static class ExampleCatalog
                     + "and in the timeline, titled with the resource and the slot's date and times, that resource's "
                     + "events over the slot. Each is marked `data-copy` except a hidden event's entry on its first "
                     + "day, or first drawn slot, so each event has one button without it."),
-                new("event", "An event's button, with `data-text` for its `ItemText`, and `data-context-key` when it "
-                    + "has a menu, or an empty one when only the slots do. One that can move in the grid has "
-                    + "`data-movable` and `data-key`, and `data-resizable` when its end can be dragged; while it moves "
-                    + "it has `data-picked` (picked up from the keyboard), `data-moving`, `data-resizing` while its "
-                    + "end is dragged, `data-drop-time` and, on a refused place, `data-drop-refused`. A recurring "
-                    + "event has `data-recurring`."),
+                new("event", "An event's button, with `data-text` for its `ItemText`, `data-when` for its start and "
+                    + "end, and `data-context-key` when it has a menu, or an empty one when only the slots do. One "
+                    + "that can move in the grid has `data-movable` and `data-key`, and `data-resizable` when its end "
+                    + "can be dragged; while it moves it has `data-picked` (picked up from the keyboard), "
+                    + "`data-moving`, `data-resizing` while its end is dragged, `data-drop-time` and, on a refused "
+                    + "place, `data-drop-refused`. A recurring event has `data-recurring`."),
                 new("tooltip", "The tooltip with an event's whole title and time when either is cut off, added when "
                     + "the pointer reaches one of them or focus reaches the event, and removed once it hides."),
                 new("repeat", "The repeat mark in a recurring event's corner."),
@@ -11694,6 +11694,10 @@ public static class ExampleCatalog
                 "`ViewAsync()`, `DaysAsync()` and `EventsAsync()`, or `View`, `Days` and `Events` in bUnit, read the "
                     + "view, the dates and the events' texts shown. In the month view, the events include those "
                     + "behind \"+N more\", once each.",
+                "`EventDetailsAsync()`, or `EventDetails` in bUnit, gives each of those events as a "
+                    + "`SchedulerEventInfo`, with its start and end, so a test can check a move. They come from its "
+                    + "`data-when`: wall times in the scheduler's zone, or dates alone for an all-day event, ending "
+                    + "the day after its last.",
                 "`GoToAsync(date)` presses Previous or Next until the date shows, and `ShowViewAsync(view)` presses a "
                     + "view's button.",
                 "In the agenda view, `Days` holds all seven days, those without events too, `Events` lists each "
@@ -11705,13 +11709,16 @@ public static class ExampleCatalog
                     + "boundaries, and `SelectAllDayAsync(date)` a whole day; both raise `OnSlotSelect`. In "
                     + "Playwright they use the keys, in bUnit the grid's script.",
                 "`SelectAllDayAsync` throws in the timeline, which has no all-day cells.",
-                "`OpenEventAsync(text)` clicks the first event with that text, raising `OnItemClick`; in the month "
-                    + "view or the timeline, one that shows only behind \"+N more\" is clicked in that list. In the "
-                    + "timeline, a drawn one is used first. In Playwright, every action waits until the app has "
-                    + "handled it.",
-                "`MoveAsync(text, start)` moves an event so it starts in the slot that holds a time, keeping how far "
-                    + "into its slot it starts, and `MoveAsync(text, date)` moves it to another day at the same time "
-                    + "of day; `ResizeAsync(text, end)` moves its end. All of them ask `CanMove` and raise `OnMove`.",
+                "The helpers that act on an event take its text, for the first event shown with it. For another, such "
+                    + "as one occurrence of a repeating event, pass "
+                    + "`SchedulerEventMatch.On(\"Youth team\", new(2026, 6, 18))`, or `SchedulerEventMatch.At` with a "
+                    + "`DateTime` in the scheduler's zone when a day has two.",
+                "`OpenEventAsync(match)` clicks an event, raising `OnItemClick`; in the month view or the timeline, "
+                    + "one that shows only behind \"+N more\" is clicked in that list. In the timeline, a drawn one is "
+                    + "used first. In Playwright, every action waits until the app has handled it.",
+                "`MoveAsync(match, start)` moves an event so it starts in the slot that holds a time, keeping how far "
+                    + "into its slot it starts, and `MoveAsync(match, date)` moves it to another day at the same time "
+                    + "of day; `ResizeAsync(match, end)` moves its end. All of them ask `CanMove` and raise `OnMove`.",
                 "In Playwright, `MoveAsync` and `ResizeAsync` press Space and the arrow keys; in bUnit they report "
                     + "the drop as the grid's script would. `DragAsync` takes `MoveAsync`'s arguments and drags with "
                     + "the mouse, recorded as `pointer`; in Playwright it throws unless the event and target are in "
@@ -11725,6 +11732,8 @@ public static class ExampleCatalog
                 "Open \"Change time…\" with `ContextMenu(\"Event actions\").On(key)`, where the key is the event's "
                     + "`data-context-key`, such as `cut.Find(\"[data-text='Youth team']\").GetAttribute("
                     + "\"data-context-key\")`, then fill its Start and End fields with `DateTimePicker(label)`.",
+                "For one occurrence of a repeating event, add its date to that selector, as in "
+                    + "`[data-text='Youth team'][data-when^='2026-06-18']`.",
                 "In bUnit, render a `TbRoot` and find the dialog and its fields in its markup, and start the menu "
                     + "choice without awaiting it, since it waits for the dialog's answer.",
                 "Choose an `ItemMenuTemplate`'s item by the event's key too, as in `ContextMenu(\"Event actions\")"
@@ -11740,10 +11749,11 @@ public static class ExampleCatalog
                     + "doesn't run there.",
                 "`ResourcesAsync()`, or `Resources` in bUnit, reads the names of the resources drawn. In the timeline, "
                     + "`DaysAsync()` returns all its days, drawn or not.",
-                "In the timeline, `EventsAsync()` and `Events` list only the events drawn, near the view. Without "
-                    + "the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and slots "
-                    + "in view are drawn. With a `DataProvider`, after a scroll also wait until the grid's `aria-busy` "
-                    + "clears.",
+                "In the timeline, `EventsAsync()` and `EventDetailsAsync()`, or `Events` and `EventDetails` in bUnit, "
+                    + "list only the events drawn, near the view.",
+                "Without the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and "
+                    + "slots in view are drawn. With a `DataProvider`, after a scroll also wait until the grid's "
+                    + "`aria-busy` clears.",
                 "After a failed load, find the message in `[data-part=\"failed\"]` and press its Retry button, or "
                     + "the button of your own `FailedContent`, by its name inside the scheduler.",
                 "In the timeline, `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` "
@@ -11758,7 +11768,7 @@ public static class ExampleCatalog
                 "`SelectAllDayAsync(date, resource)` selects a whole day in a resource's column; with resource "
                     + "columns, `SelectAllDayAsync(date)` throws, as both drivers pick the same cell only when the "
                     + "resource is named.",
-                "`MoveToResourceAsync(text, resource)` moves an event to another resource at the same times, with "
+                "`MoveToResourceAsync(match, resource)` moves an event to another resource at the same times, with "
                     + "Up or Down Arrow in the timeline and Left or Right Arrow between resource columns, and "
                     + "`DragToResourceAsync` drags it there with the mouse. `MoveAsync` and `DragAsync` keep its "
                     + "resource.",

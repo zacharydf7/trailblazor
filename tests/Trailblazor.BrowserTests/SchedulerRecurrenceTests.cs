@@ -59,6 +59,34 @@ public class SchedulerRecurrenceTests(BrowserFixture fixture) : BrowserTest(fixt
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldMoveTheSessionOnTheDate_WhenTheMatchNamesADate(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var scheduler = page.Tb().Scheduler("Climbing wall classes");
+
+        await scheduler.MoveAsync(SchedulerEventMatch.On("Youth team", new(2026, 6, 18)),
+            new DateTime(2026, 6, 18, 17, 0, 0), RecurrenceScope.ThisAndFollowing);
+
+        await Expect(page.Locator("output")).ToHaveTextAsync(
+            "Moved this and following Youth team to Thu Jun 18, 5:00 PM");
+        Assert.Equal([new(2026, 6, 16, 16, 0, 0), new(2026, 6, 18, 17, 0, 0)],
+            (await scheduler.EventDetailsAsync()).Where(item => item.Text == "Youth team").Select(item => item.Start));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldSayWhenTheSessionsStart_WhenNoneStartsOnTheDate(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb()
+            .Scheduler("Climbing wall classes")
+            .OpenEventAsync(SchedulerEventMatch.On("Youth team", new(2026, 6, 17))));
+
+        Assert.Equal("No event shown reads \"Youth team\" and starts on 2026-06-17. Events with that text start "
+            + "2026-06-16 16:00, 2026-06-18 16:00.", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldAskWithFocusOnThisEventAndMoveThoseChosen_WhenARepeatingEventIsDropped(string browser)
     {
         var page = await ReadyAsync(await OpenAsync(browser, Example));

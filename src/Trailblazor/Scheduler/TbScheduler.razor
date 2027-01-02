@@ -160,6 +160,7 @@
                                 {
                                     <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
                                             data-part="event" data-text="@ItemText(bar.Item)"
+                                            data-when="@When(bar.Item)"
                                             tabindex="-1" style="@BarStyle(bar.Days, bar.Lane)"
                                             aria-label="@EventLabel(bar.Item, allDay: true)"
                                             data-context-key="@MenuKey(bar.Item)"
@@ -211,6 +212,7 @@
                                     {
                                         <button @attributes="EventAttributes(piece.Item, moves: true)" type="button"
                                                 data-part="event" data-text="@ItemText(piece.Item)"
+                                                data-when="@When(piece.Item)"
                                                 tabindex="-1"
                                                 style="@EventStyle(piece)"
                                                 aria-label="@EventLabel(piece.Item, allDay: false)"
@@ -295,7 +297,7 @@
                     {
                         <li>
                             <button @attributes="EventAttributes(entry.Item, moves: false)" type="button"
-                                    data-part="event" data-text="@ItemText(entry.Item)"
+                                    data-part="event" data-text="@ItemText(entry.Item)" data-when="@When(entry.Item)"
                                     data-copy="@(entry.Repeat ? "" : null)" aria-label="@ListedEventLabel(entry.Item)"
                                     data-context-key="@MenuKey(entry.Item)" data-recurring="@Recurring(entry.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--agenda",
@@ -354,7 +356,8 @@
                         @foreach (var bar in _monthBars[column])
                         {
                             <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
-                                    data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                                    data-part="event" data-text="@ItemText(bar.Item)"
+                                    data-when="@When(bar.Item)" tabindex="-1"
                                     style="@BarStyle(bar.Days, bar.Lane)" aria-label="@ListedEventLabel(bar.Item)"
                                     data-context-key="@MenuKey(bar.Item)" data-recurring="@Recurring(bar.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--bar",
@@ -383,7 +386,7 @@
                                             <li>
                                                 <button @attributes="EventAttributes(entry.Item, moves: false)"
                                                         type="button" data-part="event"
-                                                        data-text="@ItemText(entry.Item)"
+                                                        data-text="@ItemText(entry.Item)" data-when="@When(entry.Item)"
                                                         data-copy="@(entry.Starts ? null : "")"
                                                         aria-label="@ListedEventLabel(entry.Item)"
                                                         data-context-key="@MenuKey(entry.Item)"
@@ -476,7 +479,8 @@
                         @foreach (var bar in bars[column])
                         {
                             <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
-                                    data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                                    data-part="event" data-text="@ItemText(bar.Item)"
+                                    data-when="@When(bar.Item)" tabindex="-1"
                                     data-held="@(IsHeldEvent(bar.Item) ? "" : null)"
                                     style="@TimelineEventStyle(bar, column)"
                                     aria-label="@EventLabel(bar.Item, IsAllDay(bar.Item))"
@@ -517,6 +521,7 @@
                                                 <button @attributes="EventAttributes(listed.Item, moves: false)"
                                                         type="button" data-part="event"
                                                         data-text="@ItemText(listed.Item)"
+                                                        data-when="@When(listed.Item)"
                                                         data-copy="@(first ? null : "")"
                                                         aria-label="@ListedEventLabel(listed.Item)"
                                                         data-context-key="@MenuKey(listed.Item)"

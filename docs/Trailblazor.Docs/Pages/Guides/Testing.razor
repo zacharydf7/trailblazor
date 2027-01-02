@@ -1676,6 +1676,21 @@
 
         <DocsHeading Id="bunit-scheduler" Text="The scheduler's bUnit helper" Level="TextElement.H3"
                      TextStyle="TextStyle.Subtitle" />
+        <TbText>
+            The helpers that take a <code>match</code> find the event with a <code>SchedulerEventMatch</code>:
+        </TbText>
+        <ul>
+            <li>A plain string finds the first event shown with exactly that text.</li>
+            <li>
+                <code>SchedulerEventMatch.On(text, date)</code> finds the one that starts on that date, such as one
+                occurrence of a repeating event.
+            </li>
+            <li>
+                <code>SchedulerEventMatch.At(text, start)</code> finds the one that starts at a wall time in the
+                scheduler's zone, for a day with more than one. Find an all-day event with <code>On</code>.
+            </li>
+        </ul>
+        <TbText>When no event matches, the error says when the events with that text start.</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Tasks of the scheduler's bUnit helper">
             <table>
                 <thead>
@@ -1701,22 +1716,22 @@
                     </tr>
                     <tr>
                         <th scope="row">Open an event</th>
-                        <td><code>OpenEventAsync(text)</code></td>
+                        <td><code>OpenEventAsync(match)</code></td>
                         <td>Clicks the event</td>
                     </tr>
                     <tr>
                         <th scope="row">Move or resize an event</th>
                         <td>
-                            <code>MoveAsync(text, start)</code>, <code>DragAsync(text, start)</code>,
-                            <code>ResizeAsync(text, end)</code>
+                            <code>MoveAsync(match, start)</code>, <code>DragAsync(match, start)</code>,
+                            <code>ResizeAsync(match, end)</code>
                         </td>
                         <td>A repeating event also needs a <code>RecurrenceScope</code></td>
                     </tr>
                     <tr>
                         <th scope="row">Move an event to another resource</th>
                         <td>
-                            <code>MoveToResourceAsync(text, resource)</code>,
-                            <code>DragToResourceAsync(text, resource)</code>
+                            <code>MoveToResourceAsync(match, resource)</code>,
+                            <code>DragToResourceAsync(match, resource)</code>
                         </td>
                         <td>A repeating event also needs a <code>RecurrenceScope</code></td>
                     </tr>
@@ -1732,8 +1747,10 @@
                     </tr>
                     <tr>
                         <th scope="row">Read what it shows</th>
-                        <td><code>View</code>, <code>Days</code>, <code>Events</code></td>
-                        <td></td>
+                        <td>
+                            <code>View</code>, <code>Days</code>, <code>Events</code>, <code>EventDetails</code>
+                        </td>
+                        <td><code>EventDetails</code> also gives each event's start and end</td>
                     </tr>
                 </tbody>
             </table>
@@ -1747,8 +1764,8 @@
                 doesn't.
             </li>
             <li>
-                In the timeline, <code>Events</code> lists only the events drawn, and the helpers that act on an event
-                draw it first by reporting its row and day as the grid's script would.
+                In the timeline, <code>Events</code> and <code>EventDetails</code> list only the events drawn, and the
+                helpers that act on an event draw it first by reporting its row and day as the grid's script would.
             </li>
             <li>
                 In a timeline with a <code>DataProvider</code>, those helpers report views of a hundred rows from the
@@ -3775,6 +3792,21 @@
 
         <DocsHeading Id="playwright-scheduler" Text="The scheduler's Playwright helper" Level="TextElement.H3"
                      TextStyle="TextStyle.Subtitle" />
+        <TbText>
+            The helpers that take a <code>match</code> find the event with a <code>SchedulerEventMatch</code>:
+        </TbText>
+        <ul>
+            <li>A plain string finds the first event shown with exactly that text.</li>
+            <li>
+                <code>SchedulerEventMatch.On(text, date)</code> finds the one that starts on that date, such as one
+                occurrence of a repeating event.
+            </li>
+            <li>
+                <code>SchedulerEventMatch.At(text, start)</code> finds the one that starts at a wall time in the
+                scheduler's zone, for a day with more than one. Find an all-day event with <code>On</code>.
+            </li>
+        </ul>
+        <TbText>When no event matches, the error says when the events with that text start.</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Tasks of the scheduler's Playwright helper">
             <table>
                 <thead>
@@ -3800,22 +3832,22 @@
                     </tr>
                     <tr>
                         <th scope="row">Open an event</th>
-                        <td><code>OpenEventAsync(text)</code></td>
+                        <td><code>OpenEventAsync(match)</code></td>
                         <td>Clicks the event, and waits until the app has handled it</td>
                     </tr>
                     <tr>
                         <th scope="row">Move or resize an event</th>
                         <td>
-                            <code>MoveAsync(text, start)</code>, <code>DragAsync(text, start)</code>,
-                            <code>ResizeAsync(text, end)</code>
+                            <code>MoveAsync(match, start)</code>, <code>DragAsync(match, start)</code>,
+                            <code>ResizeAsync(match, end)</code>
                         </td>
                         <td>A repeating event also needs a <code>RecurrenceScope</code></td>
                     </tr>
                     <tr>
                         <th scope="row">Move an event to another resource</th>
                         <td>
-                            <code>MoveToResourceAsync(text, resource)</code>,
-                            <code>DragToResourceAsync(text, resource)</code>
+                            <code>MoveToResourceAsync(match, resource)</code>,
+                            <code>DragToResourceAsync(match, resource)</code>
                         </td>
                         <td>A repeating event also needs a <code>RecurrenceScope</code></td>
                     </tr>
@@ -3831,8 +3863,11 @@
                     </tr>
                     <tr>
                         <th scope="row">Read what it shows</th>
-                        <td><code>ViewAsync()</code>, <code>DaysAsync()</code>, <code>EventsAsync()</code></td>
-                        <td></td>
+                        <td>
+                            <code>ViewAsync()</code>, <code>DaysAsync()</code>, <code>EventsAsync()</code>,
+                            <code>EventDetailsAsync()</code>
+                        </td>
+                        <td><code>EventDetailsAsync()</code> also gives each event's start and end</td>
                     </tr>
                 </tbody>
             </table>
@@ -3846,8 +3881,8 @@
                 doesn't.
             </li>
             <li>
-                In the timeline, <code>EventsAsync()</code> lists only the events drawn, and the helpers that act on an
-                event scroll its row and day into view first.
+                In the timeline, <code>EventsAsync()</code> and <code>EventDetailsAsync()</code> list only the events
+                drawn, and the helpers that act on an event scroll its row and day into view first.
             </li>
             <li>
                 In a timeline with a <code>DataProvider</code>, those helpers walk the rows from the top until a loaded
