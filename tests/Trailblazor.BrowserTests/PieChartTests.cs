@@ -164,10 +164,84 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         var shown = await tooltip.BoundingBoxAsync();
         Assert.InRange(shown!.Y + shown.Height / 2 - week.Y, -2, 2);
 
+        // Once it has shown for a moment, the tooltip stays while the pointer crosses the next slice to reach it.
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        await page.Mouse.MoveAsync(shown.X + shown.Width / 2, shown.Y + shown.Height / 2, new() { Steps = 5 });
+        await Task.Delay(700, TestContext.Current.CancellationToken);
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Week");
+
         // The plot's corner is outside the circle, where there is no slice.
         var box = await plot.BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 4, box.Y + 4);
         await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldLetAPressGoToTheSliceUnderIt_WhenThePointerIsOnIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/click");
+        var chart = Pie(page, "Rescues by cause");
+        var tooltip = chart.Locator("[data-part=tooltip]");
+        await Expect(chart.Locator("[data-part=plot]")).ToHaveAttributeAsync("data-ready", "");
+        var injury = await MiddleAsync(chart, 1);
+        await page.Mouse.MoveAsync(injury.X, injury.Y);
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Injury");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+
+        // The tooltip's text starts over its own slice. A person's press lasts for several frames.
+        var text = await tooltip.Locator(".tb-chart__tooltip-place").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(injury.X < text!.X ? text.X + 2 : text.X + text.Width - 2, text.Y + text.Height / 2,
+            new() { Steps = 5 });
+        await Expect(tooltip).ToHaveAttributeAsync("data-held", "");
+        await page.Mouse.DownAsync();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByText("Injury: 9 rescues. Wear boots that hold your ankles.")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Slice_ShouldTakeAPress_WhenItsTooltipCameUpUnderARestingPointer(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/click");
+        var chart = Pie(page, "Rescues by cause");
+        var tooltip = chart.Locator("[data-part=tooltip]");
+        await Expect(chart.Locator("[data-part=plot]")).ToHaveAttributeAsync("data-ready", "");
+        var injury = await MiddleAsync(chart, 1);
+        await page.Mouse.MoveAsync(injury.X, injury.Y);
+        var place = tooltip.Locator(".tb-chart__tooltip-place");
+        await Expect(place).ToHaveTextAsync("Injury");
+        var text = await place.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(0, 0);
+        await Expect(tooltip).ToBeHiddenAsync();
+
+        // One move to a spot the tooltip then covers, a moment to read it, and a press.
+        await page.Mouse.MoveAsync(injury.X < text!.X ? text.X + 2 : text.X + text.Width - 2,
+            text.Y + text.Height / 2);
+        await Expect(place).ToHaveTextAsync("Injury");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        await page.Mouse.DownAsync();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByText("Injury: 9 rescues. Wear boots that hold your ankles.")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldShowTheSliceNowUnderThePointer_WhenTheSliceItWasOnGoes(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-click");
+        var chart = Pie(page, "Halves");
+        var place = chart.Locator(".tb-chart__tooltip-place");
+        await Expect(chart.Locator("[data-part=plot]")).ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "One half" }).FocusAsync();
+        var left = await MiddleAsync(chart, 1);
+        await page.Mouse.MoveAsync(left.X, left.Y);
+        await Expect(place).ToHaveTextAsync("Left");
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(place).ToHaveTextAsync("Right");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -342,6 +416,9 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         var booked = await MiddleAsync(chart, 0);
         await page.Mouse.MoveAsync(booked.X, booked.Y);
         await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Booked");
+        // Off the chart in between, since the tooltip stays while the pointer goes onto it.
+        await page.Mouse.MoveAsync(0, 0);
+        await Expect(tooltip).ToBeHiddenAsync();
         await page.Mouse.MoveAsync(middleX, middleY);
         await Expect(tooltip).ToBeHiddenAsync();
     }

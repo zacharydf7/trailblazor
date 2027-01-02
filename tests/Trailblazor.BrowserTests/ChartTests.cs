@@ -496,6 +496,159 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldKeepItsPlace_WhenThePointerRestsAndThenGoesOntoIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/gaps");
+        var chart = Chart(page, "Snow depth at the hut");
+        var plot = chart.Locator("[data-part=plot]");
+        var tooltip = chart.Locator("[data-part=tooltip]");
+        var place = tooltip.Locator(".tb-chart__tooltip-place");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        var box = await plot.BoundingBoxAsync();
+        async Task MoveAsync(float x, float y, int steps) => await page.Mouse.MoveAsync(x, y, new() { Steps = steps });
+        float At(double day) => box!.X + box.Width * (float)day / 7;
+        var low = box!.Y + box.Height * 0.9f;
+
+        // A pointer that has rested on a day and then goes on along the days changes the tooltip at each.
+        await MoveAsync(At(0.5), low, 1);
+        await Expect(place).ToHaveTextAsync("Mon");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        await MoveAsync(At(1.5), low, 5);
+        await Expect(place).ToHaveTextAsync("Tue", new() { Timeout = 400 });
+
+        // Once Monday has shown for a moment, the pointer passes over another day on its way to the tooltip, which
+        // stays as it is for as long as the pointer is on it.
+        await MoveAsync(At(0.5), low, 5);
+        await Expect(place).ToHaveTextAsync("Mon");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        var shown = await tooltip.BoundingBoxAsync();
+        await MoveAsync(shown!.X + shown.Width - 4, shown.Y + shown.Height / 2, 10);
+        await Task.Delay(700, TestContext.Current.CancellationToken);
+        Assert.Equal("Mon", await place.TextContentAsync());
+        Assert.InRange(shown.X + shown.Width - 4, At(1), At(7));
+
+        // Off the tooltip, the pointer shows the day it is at again, here the one right below.
+        var tuesday = At(1) + 10;
+        Assert.InRange(tuesday, shown.X, shown.X + shown.Width);
+        await MoveAsync(tuesday, shown.Y + shown.Height / 2, 5);
+        await MoveAsync(tuesday, shown.Y + shown.Height + 30, 5);
+        await Expect(place).ToHaveTextAsync("Tue", new() { Timeout = 400 });
+
+        // A short move onto the next day shows that day, though it could also be the start of a way to the tooltip.
+        await MoveAsync(At(1) - 1, low, 5);
+        await Expect(place).ToHaveTextAsync("Mon");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        await MoveAsync(At(1) + 2, low, 1);
+        await Expect(place).ToHaveTextAsync("Tue", new() { Timeout = 400 });
+
+        // A pointer that stops short of the tooltip goes back to showing the day it is at.
+        await MoveAsync(At(0.5), low, 5);
+        await Expect(place).ToHaveTextAsync("Mon");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        shown = await tooltip.BoundingBoxAsync();
+        var (endX, endY) = (At(2.5), shown!.Y + shown.Height);
+        await MoveAsync(At(0.5) + (endX - At(0.5)) * 0.6f, low + (endY - low) * 0.6f, 5);
+        await Expect(place).ToHaveTextAsync("Tue");
+
+        // The pointer can also go onto a tooltip that the keys show, coming from outside the chart.
+        await MoveAsync(box.X + box.Width / 2, box.Y + box.Height + 80, 1);
+        await Expect(tooltip).ToBeHiddenAsync();
+        await plot.Locator("[tabindex='0']").FocusAsync();
+        await Expect(place).ToHaveTextAsync("Mon");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        shown = await tooltip.BoundingBoxAsync();
+        await MoveAsync(shown!.X + shown.Width - 4, shown.Y + shown.Height / 2, 10);
+        await Task.Delay(700, TestContext.Current.CancellationToken);
+        Assert.Equal("Mon", await place.TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldLetAPressGoToTheBarUnderIt_WhenThePointerIsOnIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/click");
+        var plot = Chart(page, "Rescues by month").Locator("[data-part=plot]");
+        var tooltip = plot.Locator("[data-part=tooltip]");
+        var place = tooltip.Locator(".tb-chart__tooltip-place");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        // Narrow enough for June's tooltip to reach over July's place.
+        await page.SetViewportSizeAsync(480, 800);
+        var box = await plot.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width * 1.5f / 5, box.Y + box.Height - 10);
+        await Expect(place).ToHaveTextAsync("Jun");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        var value = await tooltip.Locator(".tb-chart__tooltip-value").BoundingBoxAsync();
+        var x = value!.X + value.Width - 1;
+        Assert.InRange(x, box.X + box.Width * 2 / 5, box.X + box.Width * 3 / 5);
+        await page.Mouse.MoveAsync(x, value.Y + value.Height / 2, new() { Steps = 5 });
+        await Expect(tooltip).ToHaveAttributeAsync("data-held", "");
+
+        // A person's press lasts for several frames.
+        await page.Mouse.DownAsync();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByText("Jul: 9 rescues, most of them on July 4.")).ToBeVisibleAsync();
+        await Expect(place).ToHaveTextAsync("Jul");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldFollowNewData_WhenThePointerStaysOnTheChart(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-click");
+        var plot = Chart(page, "Visits").Locator("[data-part=plot]");
+        var tooltip = plot.Locator("[data-part=tooltip]");
+        var place = tooltip.Locator(".tb-chart__tooltip-place");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        var box = await plot.BoundingBoxAsync();
+
+        // Monday goes, and the pointer is then on Sunday.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Two days" }).FocusAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width * 0.83f, box.Y + box.Height / 2);
+        await Expect(place).ToHaveTextAsync("Mon");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(place).ToHaveTextAsync("Sun");
+
+        // A tooltip the pointer is on keeps its place, and shows the new value.
+        await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height + 80);
+        await Expect(tooltip).ToBeHiddenAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Quiet Saturday" }).FocusAsync();
+        await page.Mouse.MoveAsync(box.X + box.Width * 0.25f, box.Y + box.Height - 10);
+        await Expect(place).ToHaveTextAsync("Sat");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        var shown = await tooltip.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(shown!.X + shown.Width / 2, shown.Y + shown.Height / 2, new() { Steps = 5 });
+        await Expect(tooltip).ToHaveAttributeAsync("data-held", "");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(tooltip.Locator(".tb-chart__tooltip-value")).ToHaveTextAsync(["2", "4"]);
+        await Expect(place).ToHaveTextAsync("Sat");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldGoAlongWithItsPlace_WhenTheDataMovesOnWhileThePointerIsOnIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-click");
+        var plot = Chart(page, "Visits").Locator("[data-part=plot]");
+        var tooltip = plot.Locator("[data-part=tooltip]");
+        var place = tooltip.Locator(".tb-chart__tooltip-place");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        var box = await plot.BoundingBoxAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Next day" }).FocusAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width * 0.6f, box.Y + box.Height - 10);
+        await Expect(place).ToHaveTextAsync("Sun");
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        var shown = await tooltip.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(shown!.X + shown.Width / 2, shown.Y + shown.Height / 2, new() { Steps = 5 });
+        await Expect(tooltip).ToHaveAttributeAsync("data-held", "");
+
+        await page.Keyboard.PressAsync("Enter");
+
+        // Sunday was the second of three days and is now the first.
+        await Expect(plot.Locator("[data-series]").First).ToHaveAttributeAsync("data-values", "8\n0\n3");
+        await Expect(place).ToHaveTextAsync("Sun");
+        await Expect(tooltip).ToHaveAttributeAsync("data-held", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Point_ShouldTellTheApp_WhenClickedOrChosenWithTheKeys(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/click");
@@ -923,6 +1076,9 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         (float Share, string Place)[] spots = [(0.05f, "Spring"), (0.45f, "Summer"), (0.55f, "Fall"), (0.95f, "Winter")];
         foreach (var (share, place) in spots)
         {
+            // Off the chart in between, since the tooltip stays while the pointer goes onto it.
+            await page.Mouse.MoveAsync(0, 0);
+            await Expect(tooltip).ToBeHiddenAsync();
             await page.Mouse.MoveAsync(box!.X + box.Width * share, box.Y + 10);
             await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync(place);
             var shown = await tooltip.BoundingBoxAsync();

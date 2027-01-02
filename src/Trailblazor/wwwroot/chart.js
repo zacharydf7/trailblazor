@@ -27,6 +27,12 @@ export function attachChart(plot, events, point, noValue, activates) {
     let model = null;
     let active = null;
     let pointer = null;
+    // The place the tooltip shows, its name and since when.
+    let shown = { place: -1, name: null, since: 0 };
+    // Where the pointer was before it set out for the tooltip, and the timer that lets the tooltip go if it stops on
+    // the way.
+    let start = null;
+    let stopped = null;
 
     // What the chart shows now: its places, and each series' values and points as shares of the plot. The bars are
     // drawn before the lines, and the series are read in the order the legend and the table list them.
@@ -125,13 +131,27 @@ export function attachChart(plot, events, point, noValue, activates) {
             tooltip.style.top = `${middle.y * 100}%`;
         }
 
+        if (tooltip.hidden || place !== shown.place) {
+            shown.since = performance.now();
+        }
+
+        Object.assign(shown, { place, name: places[place] });
+
         tooltip.hidden = false;
     }
 
     function hide() {
+        clearTimeout(stopped);
         crosshair.hidden = true;
         tooltip.hidden = true;
     }
+
+    // What is drawn at an event's spot now, under the tooltip if that is there.
+    const drawnAt = event => plot.getRootNode().elementsFromPoint(event.clientX, event.clientY)
+        .find(one => !tooltip.contains(one));
+
+    // The element an event is on. A press that the tooltip came or went under ends as a click on the plot.
+    const under = event => (event.target === plot || tooltip.contains(event.target) ? drawnAt(event) : event.target);
 
     const placeAt = event => {
         const box = plot.getBoundingClientRect();
@@ -149,8 +169,8 @@ export function attachChart(plot, events, point, noValue, activates) {
 
     // The place a press or the pointer is for: that of the scatter mark under it, since two marks may share a spot
     // along the chart, or else the nearest place along the chart.
-    const placeOf = event => {
-        const mark = event.target.closest?.('.tb-chart__marks [data-place]');
+    const placeOf = (event, on = under(event)) => {
+        const mark = on?.closest?.('.tb-chart__marks [data-place]');
         return mark ? Number(mark.dataset.place) : round ? -1 : placeAt(event);
     };
 
@@ -164,8 +184,8 @@ export function attachChart(plot, events, point, noValue, activates) {
     const seriesAt = (place, event) => {
         const { series } = read();
         const numbered = selector => {
-            const under = event.target.closest?.(selector);
-            const found = series.findIndex(one => under && one.number === Number(under.dataset.number));
+            const hit = under(event)?.closest?.(selector);
+            const found = series.findIndex(one => hit && one.number === Number(hit.dataset.number));
             return found >= 0 && series[found].points[place] ? found : -1;
         };
         const mark = numbered('.tb-chart__marks [data-series]');
@@ -187,16 +207,65 @@ export function attachChart(plot, events, point, noValue, activates) {
         return band >= 0 && away(series[nearest].points[place]) > onPoint ? band : nearest;
     };
 
-    // One update a frame, for the last place the pointer was at. Off a pie's slices the pointer is at no place, and
-    // the tooltip goes back to the slice that has focus, if one does.
+    // Shows the place the pointer is at. Off a pie's slices it is at no place, and the tooltip goes back to the slice
+    // that has focus, if one does.
+    const follow = () => {
+        tooltip.removeAttribute('data-held');
+        start = { x: pointer.clientX, y: pointer.clientY };
+        const place = placeOf(pointer, drawnAt(pointer));
+        if (place < 0 && active && plot.contains(page.activeElement)) {
+            show(active.place, active.series);
+        } else {
+            show(place, null);
+        }
+    };
+
+    // The pointer can go onto the tooltip without changing it, as someone who enlarges the screen does to read it
+    // (WCAG 1.4.13). Once the tooltip has shown one place for `readable` milliseconds, it keeps that place while the
+    // pointer is on it or heading for it, unless the pointer stops on the way for `pause` milliseconds. Someone moving
+    // along the points reaches the next one before `readable` is up. A move of under `tooShortToTell` pixels may be
+    // headed anywhere, so after one the pointer only has to stop for `shortPause`.
+    const readable = 300;
+    const pause = 500;
+    const shortPause = 100;
+    const near = 12;
+    const tooShortToTell = 5;
+
+    // Whether the pointer, going on in a straight line from where it set out, would reach the tooltip or come within
+    // `near` pixels of it.
+    const headsForTooltip = (box, { clientX: x, clientY: y }) => {
+        const between = (at, step, low, high) =>
+            [(low - near - at) / step, (high + near - at) / step].sort((one, other) => one - other);
+        const [acrossFrom, acrossTo] = between(x, x - start.x, box.left, box.right);
+        const [downFrom, downTo] = between(y, y - start.y, box.top, box.bottom);
+        return Math.max(0, acrossFrom, downFrom) <= Math.min(acrossTo, downTo);
+    };
+
+    // One update a frame, for the last place the pointer was at.
     const frame = frames(plot, () => {
-        if (pointer && read().places.length) {
-            const place = placeOf(pointer);
-            if (place < 0 && active && plot.contains(page.activeElement)) {
-                show(active.place, active.series);
-            } else {
-                show(place, null);
-            }
+        if (!pointer || !read().places.length) {
+            return;
+        }
+
+        clearTimeout(stopped);
+        // A press doesn't start the hold, since it would then end on another element than the mark it started on.
+        const keeps = pointer.pointerType !== 'touch' && !tooltip.hidden
+            && performance.now() - shown.since >= readable && (!pointer.buttons || 'held' in tooltip.dataset);
+        const box = tooltip.getBoundingClientRect();
+        const { clientX: x, clientY: y } = pointer;
+        start ??= { x, y };
+        const isShort = Math.hypot(x - start.x, y - start.y) < tooShortToTell;
+        const on = x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+        if (!keeps || !(on || isShort || headsForTooltip(box, pointer))) {
+            follow();
+            return;
+        }
+
+        tooltip.toggleAttribute('data-held', true);
+        if (on) {
+            start = { x, y };
+        } else {
+            stopped = setTimeout(() => pointer && follow(), isShort ? shortPause : pause);
         }
     });
 
@@ -294,6 +363,7 @@ export function attachChart(plot, events, point, noValue, activates) {
         }
 
         pointer = null;
+        start = null;
         if (!plot.contains(page.activeElement)) {
             hide();
         }
@@ -324,6 +394,13 @@ export function attachChart(plot, events, point, noValue, activates) {
             }
 
             return;
+        }
+
+        // A click on the tooltip is for the mark under it, so the tooltip goes there too. That waits for the click,
+        // since a browser may send none once what was pressed is gone.
+        if (tooltip.contains(event.target)) {
+            shown.since = performance.now();
+            onPointerMove(event);
         }
 
         const place = placeOf(event);
@@ -559,6 +636,20 @@ export function attachChart(plot, events, point, noValue, activates) {
 
             settle();
             keepNamesApart();
+            // The tooltip the pointer shows gets its place's new values, or goes to where the pointer is once another
+            // place, or none, is there. One the pointer is reading goes along with its place.
+            if (pointer && !tooltip.hidden && !plot.contains(page.activeElement)) {
+                const { places } = read();
+                if (places[shown.place] !== shown.name) {
+                    shown.place = 'held' in tooltip.dataset ? places.indexOf(shown.name) : -1;
+                }
+
+                if (shown.place >= 0) {
+                    show(shown.place, null);
+                } else {
+                    follow();
+                }
+            }
         }
     });
     observer.observe(plot, {

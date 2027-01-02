@@ -11,6 +11,8 @@
     </TbChart>
 </div>
 <TbButton OnClick="() => _days = Days[..2]">Two days</TbButton>
+<TbButton OnClick="() => _days = [Days[0] with { Evening = 4 }, Days[1]]">Quiet Saturday</TbButton>
+<TbButton OnClick="@(() => _days = [Days[1], Days[2], new("Tue", 3, 6)])">Next day</TbButton>
 <TbButton OnClick="() => _days = []">No days</TbButton>
 <output data-testid="picked">@_picked</output>
 
@@ -30,6 +32,12 @@
         <TbAreaSeries Name="Evening" Value="day => day.Evening" Markers="false" />
     </TbChart>
 </div>
+
+@* Two even slices, of which the second, on the left, can go. *@
+<div style="width: 24rem">
+    <TbPieChart TItem="Day" Items="_halves" Label="half => half.Name" Value="half => half.Morning" Title="Halves" />
+</div>
+<TbButton OnClick="() => _halves = Halves[..1]">One half</TbButton>
 
 @* A chart whose line is given before its bars, in a dialog that Escape closes, beside a field whose edit Escape
    cancels. *@
@@ -51,7 +59,10 @@
 @code {
     private static readonly Day[] Days = [new("Sat", 2, 10), new("Sun", 8, 3), new("Mon", 0, 5)];
 
+    private static readonly Day[] Halves = [new("Right", 5, 0), new("Left", 5, 0)];
+
     private Day[] _days = Days;
+    private Day[] _halves = Halves;
     private string? _picked;
     private bool _open;
     private int _noted;

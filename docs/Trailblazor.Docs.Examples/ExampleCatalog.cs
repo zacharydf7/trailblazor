@@ -1566,10 +1566,13 @@ public static class ExampleCatalog
                 "On an interactive page the plot is one tab stop, on the point last visited or else the first. The "
                     + "focus ring is drawn around the point, and the tooltip shows the values at its place.",
                 "The tooltip shows on hover and on focus, stays for as long as the pointer is over the plot or a "
-                    + "point has focus, and never times out. After a tap it stays until a tap elsewhere. Escape "
-                    + "hides it wherever focus is, and a dialog around the chart stays open for that press, unless "
-                    + "a field being edited in the dialog takes the key first. Without `TooltipText`, everything it "
-                    + "shows is in the data table too.",
+                    + "point has focus, and never times out. After a tap it stays until a tap elsewhere.",
+                "Once the tooltip has shown a place for a moment, it stays as it is while the pointer goes onto it, so "
+                    + "people who enlarge the screen can read all of it (WCAG 1.4.13). A pointer that stops on the way "
+                    + "for half a second gets the place it is at.",
+                "Escape hides the tooltip wherever focus is, and a dialog around the chart stays open for that press, "
+                    + "unless a field being edited in the dialog takes the key first. Without `TooltipText`, "
+                    + "everything it shows is in the data table too.",
                 "A click or a tap anywhere over a place picks a point there, so on an even scale no target is smaller "
                     + "than the place is wide, or tall on a horizontal chart. In a stack of areas, it picks the point "
                     + "of the band it is inside.",
@@ -1878,6 +1881,8 @@ public static class ExampleCatalog
                 "`ClickPointAsync(series, place)` clicks a point and returns once the app's `OnPointClick` has "
                     + "run. It throws for a chart with no `OnPointClick`, for a hidden series, and for a place "
                     + "where the series has no value.",
+                "To hover two places in one test, move the pointer off the chart in between. A tooltip that has "
+                    + "shown one place for a moment stays while the pointer is on it, and it may cover the next one.",
                 "`HideSeriesAsync(series)` and `ShowSeriesAsync(series)` press the series' legend button unless it "
                     + "is already hidden or shown, and return once the app's `HiddenChanged` has run. They throw "
                     + "for a legend with no buttons.",
@@ -2065,8 +2070,11 @@ public static class ExampleCatalog
                 "On an interactive page the pie is one tab stop, on the slice last visited or else the first. The "
                     + "focus ring is drawn in the middle of the slice, and the tooltip shows its value and share.",
                 "The tooltip shows on hover and on focus, stays for as long as the pointer is over a slice or a "
-                    + "slice has focus, and never times out. After a tap it stays until a tap elsewhere. Escape "
-                    + "hides it wherever focus is, and a dialog around the chart stays open for that press. "
+                    + "slice has focus, and never times out. After a tap it stays until a tap elsewhere.",
+                "Once the tooltip has shown a slice for a moment, it stays as it is while the pointer goes onto it, so "
+                    + "people who enlarge the screen can read all of it (WCAG 1.4.13). A pointer that stops on the way "
+                    + "for half a second gets the slice it is at, if any.",
+                "Escape hides the tooltip wherever focus is, and a dialog around the chart stays open for that press. "
                     + "Without `TooltipText`, everything it shows is in the data table too.",
                 "A thin slice is a small target for a pointer, since only the slice itself takes a click. The arrow "
                     + "keys reach every slice, and the legend and the data table give every share.",
@@ -2177,6 +2185,8 @@ public static class ExampleCatalog
                     + "`ValueAsync(slice)` and `ShareAsync(slice)` in Playwright).",
                 "`ClickSliceAsync(slice)` clicks a slice and returns once the app's `OnSliceClick` has run. It "
                     + "throws for a chart with no `OnSliceClick` and for an item that has no slice.",
+                "To hover two slices in one test, move the pointer off the chart in between. A tooltip that has "
+                    + "shown one slice for a moment stays while the pointer is on it, and it may cover the next one.",
                 "Without the helpers, find a chart with `GetByRole(AriaRole.Figure, new() { Name = \"Passes sold "
                     + "this season\" })` and its drawing with `GetByRole(AriaRole.Img, new() { Name = \"Pie chart: "
                     + "Day, Week, Season\" })`; the slice that has the tab stop is an image too.",

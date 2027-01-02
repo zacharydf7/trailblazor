@@ -580,8 +580,9 @@
         cursor: pointer;
     }
 
-    /* The line at the place the pointer or the keys are on, and the values there. The script shows and moves them,
-       and neither takes the pointer, so it stays on the plot under them. */
+    /* The line at the place the pointer or the keys are on, and the values there. The script shows and moves them.
+       Neither takes the pointer, so it stays on the plot under them, except while the script holds the tooltip in
+       place (data-held) for the pointer to go onto. */
     .tb-chart__crosshair {
         position: absolute;
         inset-block: 0;
@@ -616,6 +617,10 @@
         box-shadow: var(--tb-shadow-md);
         color: var(--tb-color-text);
         pointer-events: none;
+    }
+
+    .tb-chart__tooltip[data-held] {
+        pointer-events: auto;
     }
 
     .tb-chart__tooltip[hidden] {

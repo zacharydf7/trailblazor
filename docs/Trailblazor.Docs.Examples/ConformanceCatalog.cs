@@ -104,11 +104,10 @@ public static class ConformanceCatalog
             "With the spacing the criterion asks for, no text in the examples is cut off, except an event's title in "
                 + "a [scheduler](components/scheduler), whose box is sized by the event's times. The agenda view "
                 + "shows whole titles."),
-        new("1.4.13", "Content on Hover or Focus", "AA", Partially, [Tests],
-            "A [tooltip](components/tooltip) or a popover stays open while the pointer is on it, and Escape closes "
-                + "it. The tooltip of a [chart](components/chart) or a [pie chart](components/pie-chart) goes away "
-                + "as the pointer moves toward it. The chart's data table holds the same values, unless you write "
-                + "the tooltip with `TooltipText`."),
+        new("1.4.13", "Content on Hover or Focus", "AA", Supports, [Tests],
+            "A [tooltip](components/tooltip) or a popover that opens on hover stays while the pointer is on it, and "
+                + "Escape closes it. The tooltip of a [chart](components/chart) or a [pie "
+                + "chart](components/pie-chart) does the same once it has shown one place or slice for a moment."),
         new("2.1.1", "Keyboard", "A", Partially, [Axe, Tests],
             "Every component works from the keyboard, with two exceptions. Only a pointer can widen the side panel "
                 + "of the [PDF viewer](components/pdf-viewer). Without `CellNavigation`, only a pointer can click a "
@@ -218,8 +217,8 @@ public static class ConformanceCatalog
         },
         new("4.1.3", "Status Messages", "AA", Supports, [Tests],
             "Toasts, search results and errors are read out without focus moving, and loading is read out or is a "
-                + "named progress bar. Your app must announce its own changes, such as a banner that appears, with the "
-                + "[announcer](guides/announcements).")
+                + "named progress bar. Your app must announce its own changes, such as a banner that appears, with "
+                + "the [announcer](guides/announcements).")
         {
             DependsOnScreenReader = true,
         },
