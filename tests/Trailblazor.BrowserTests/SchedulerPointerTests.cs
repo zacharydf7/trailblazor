@@ -16,7 +16,8 @@ public class SchedulerPointerTests(BrowserFixture fixture) : BrowserTest(fixture
         Assert.True(await cut.EvaluateAsync<bool>("text => text.scrollWidth > text.clientWidth"));
 
         await cut.HoverAsync();
-        await Expect(tooltip).ToHaveTextAsync("Ranger meet-and-greet, 9:30 AM to 10:00 AM");
+        await Expect(tooltip)
+            .ToHaveTextAsync($"Ranger meet-and-greet, {new TimeOnly(9, 30):t} to {new TimeOnly(10, 0):t}");
         await Expect(tooltip).ToBeVisibleAsync();
 
         // The event's time has the same tooltip, so it stays as the pointer goes there.
@@ -50,19 +51,19 @@ public class SchedulerPointerTests(BrowserFixture fixture) : BrowserTest(fixture
         await Expect(page.Locator("[role=grid][data-ready]")).ToHaveCountAsync(1);
         var talk = page.Locator("[data-part=event][data-text='Night sky talk']");
         var time = talk.Locator("> .tb-scheduler__event-time");
-        await time.EvaluateAsync("time => time.style.letterSpacing = '0.3em'");
+        await time.EvaluateAsync("time => time.style.letterSpacing = '1em'");
         Assert.True(await time.EvaluateAsync<bool>("time => time.scrollWidth > time.clientWidth"));
         var tooltip = talk.Locator("[data-part=tooltip]:popover-open");
 
         await time.HoverAsync();
-        await Expect(tooltip).ToHaveTextAsync("Night sky talk, 8:00 PM to 9:30 PM");
+        await Expect(tooltip).ToHaveTextAsync($"Night sky talk, {new TimeOnly(20, 0):t} to {new TimeOnly(21, 30):t}");
 
         await page.Mouse.MoveAsync(0, 0);
         await Expect(tooltip).ToHaveCountAsync(0);
         await Cell(page, "2026-06-17", 40).FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await Expect(talk).ToBeFocusedAsync();
-        await Expect(tooltip).ToHaveTextAsync("Night sky talk, 8:00 PM to 9:30 PM");
+        await Expect(tooltip).ToHaveTextAsync($"Night sky talk, {new TimeOnly(20, 0):t} to {new TimeOnly(21, 30):t}");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
