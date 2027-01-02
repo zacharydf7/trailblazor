@@ -967,6 +967,12 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await Expect(_viewer.Host).ToHaveAttributeAsync("data-document-state", "error");
         await Expect(_viewer.Host).ToHaveAttributeAsync("data-error-code", "network");
         await Expect(TestId("last-error")).ToHaveTextAsync("Network");
+        await Expect(_page.Locator(".tb-pdf-announcer")).ToHaveTextAsync("Couldn't open the document");
+        // The message is in the middle of where the pages would be.
+        var (pages, message) = (await _viewer.Host.BoundingBoxAsync(),
+            await _page.Locator("[data-part=open-failed]").BoundingBoxAsync());
+        Assert.Equal(pages!.X + pages.Width / 2, message!.X + message.Width / 2, 1.0);
+        Assert.Equal(pages.Y + pages.Height / 2, message.Y + message.Height / 2, 1.0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

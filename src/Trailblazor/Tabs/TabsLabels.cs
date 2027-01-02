@@ -20,8 +20,9 @@ public sealed record TabsLabels
     /// </summary>
     public string? MoveHint { get; init; }
 
-    /// <summary>Describes a tab with <see cref="TbTab.Invalid"/> set and no <see cref="TbTab.Error"/>. Leave it null
-    /// for the app's text for <see cref="TbStrings.HasErrors"/>.</summary>
+    /// <summary>Describes a tab with <see cref="TbTab.Invalid"/> set and no <see cref="TbTab.Error"/>, and is read out
+    /// after the tab's text when the mark appears. Leave it null for the app's text for
+    /// <see cref="TbStrings.HasErrors"/>.</summary>
     public string? HasErrors { get; init; }
 
     /// <summary>Read out after the user moves a tab, with <c>{0}</c> for the tab's name, <c>{1}</c> for its new

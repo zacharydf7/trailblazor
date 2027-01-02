@@ -1186,7 +1186,7 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.InvokeAsync(() => Notifications.NotifyError(
             new PdfError(PdfErrorCode.Network, "Missing", DocumentClosed: true)));
-        AssertStands("Couldn't open the document", loading: false);
+        AssertStands("Couldn't open the document", loading: false, failed: true);
 
         viewer.Render(parameters => parameters.Add(component => component.Source, "/c.pdf"));
         AssertStands("Loading…", loading: true);
@@ -1194,9 +1194,12 @@ public class TbPdfViewerTests : BunitContext
         viewer.Render(parameters => parameters.Add(component => component.Source, (string?)null));
         AssertStands("No document", loading: false);
 
-        void AssertStands(string status, bool loading)
+        // The message is over the pages too, since an app can hide the toolbar.
+        void AssertStands(string status, bool loading, bool failed = false)
         {
             Assert.Equal(status, viewer.Find(".tb-pdf-page-status").TextContent);
+            Assert.Equal(failed ? [status] : [],
+                viewer.FindAll(".tb-pdf-body > [data-part=open-failed]").Select(message => message.TextContent));
             Assert.Equal(loading ? ["Loading…"] : [],
                 viewer.FindAll("[data-part=loading]").Select(progress => progress.GetAttribute("aria-label")));
         }

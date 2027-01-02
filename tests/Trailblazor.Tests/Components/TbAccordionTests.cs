@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor.Tests.Components;
 
@@ -52,6 +53,7 @@ public class TbAccordionTests : BunitContext
 
         cut.Render(parameters => parameters.Add(item => item.Invalid, true));
         Assert.Equal("Has errors", cut.Tb().AccordionItem("Shipping").Error);
+        Assert.Equal(["Shipping: Has errors"], Services.GetRequiredService<FakeAnnouncer>().Polite);
 
         cut.Render(parameters => parameters.Add(item => item.Invalid, false));
         var trigger = cut.Find("[data-part=trigger]");

@@ -463,7 +463,8 @@ public class RecipeTests : DocsTest
         cut.WaitForAssertion(() => Assert.Contains("Summit hut has only 4 beds left that night.",
             cut.Tb().Alert("wasn't booked").Text));
         Assert.Equal("Review", booking.Current);
-        Assert.Equal("Summit hut has only 4 beds left that night.", cut.Find("[data-part=error]").TextContent);
+        Assert.Equal(["Choose another hut or night.", "Book fewer hikers."],
+            cut.FindAll("[data-part=error]").Select(error => error.TextContent));
 
         await booking.GoToAsync("Group");
         await cut.Tb().NumberField("Hikers").EnterAsync("4");

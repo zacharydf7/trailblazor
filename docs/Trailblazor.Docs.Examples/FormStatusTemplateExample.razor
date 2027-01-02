@@ -4,7 +4,8 @@
                  ShowValidationStatus CheckingMessage="Looking up the permit…" ValidMessage="The permit is valid."
                  StatusIcons="TrailIcons" />
     <TbTextField Label="Campsite code" @bind-Value="_campsite" ValidationAsync="CampsiteIsFreeAsync"
-                 ShowValidationStatus>
+                 ShowValidationStatus CheckingMessage="Asking the ranger station…"
+                 ValidMessage="Booked for you until noon tomorrow.">
         <StatusTemplate>
             @if (context == FieldValidationStatus.Checking)
             {

@@ -1085,8 +1085,10 @@ public partial class TbPdfViewer
         && !(_openFailed && shown.Equals(_openedSource));
 
     private string DocumentStatus => IsOpening ? Text(Labels.Loading, TbStrings.PdfViewerLoading)
-        : _openFailed ? Text(Labels.OpenFailed, TbStrings.PdfViewerOpenFailed)
+        : _openFailed ? OpenFailedText
         : Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument);
+
+    private string OpenFailedText => Text(Labels.OpenFailed, TbStrings.PdfViewerOpenFailed);
 
     private bool SidePanelShows => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen;
 
@@ -1529,6 +1531,7 @@ public partial class TbPdfViewer
             _load?.FailedWithCode(code);
             _load = null;
             Telemetry.FailedWithCode(TelemetryName, "load", code);
+            await ActiveController.AnnounceAsync(OpenFailedText);
         }
         await OnError.InvokeAsync(error);
         StateHasChanged();

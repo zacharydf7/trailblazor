@@ -220,13 +220,10 @@ public static class ConformanceCatalog
         {
             DependsOnScreenReader = true,
         },
-        new("4.1.3", "Status Messages", "AA", Partially, [Tests],
-            "Toasts, search results, loading and errors are read out without focus moving. These aren't: a PDF that "
-                + "fails to open; how many options match in a filtered [select](components/select) with "
-                + "`Virtualize`; who is typing in a [chat](components/chat); the error mark of a "
-                + "[tab](components/tabs) or [accordion](components/accordion) item as it appears; and, on .NET 11, "
-                + "\"Checking…\" in a data grid or property grid. Your app must announce its own changes, such as a "
-                + "banner that appears, with the [announcer](guides/announcements).")
+        new("4.1.3", "Status Messages", "AA", Supports, [Tests],
+            "Toasts, search results and errors are read out without focus moving, and loading is read out or is a "
+                + "named progress bar. Your app must announce its own changes, such as a banner that appears, with the "
+                + "[announcer](guides/announcements).")
         {
             DependsOnScreenReader = true,
         },

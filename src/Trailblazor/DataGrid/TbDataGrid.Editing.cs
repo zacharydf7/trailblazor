@@ -569,7 +569,7 @@ public partial class TbDataGrid<TItem>
         Dictionary<CellEdit, object?> values)
     {
         Dictionary<CellEdit, string?> answers = [];
-        edit.Checking = true;
+        edit.Check = new();
         RenderEdit();
         foreach (var cell in edit.Cells.Where(cell => cell.Column.Waits))
         {
@@ -580,7 +580,7 @@ public partial class TbDataGrid<TItem>
             }
         }
 
-        edit.Checking = false;
+        edit.Check = null;
         RenderEdit();
         return answers;
     }
@@ -853,7 +853,7 @@ public partial class TbDataGrid<TItem>
         public List<object?> Submitted => [.. Cells.Select(cell => cell.Submitted)];
 
         // Whether .NET 11's async annotations are checking its cells. Ending the edit stops them.
-        public bool Checking { get; set; }
+        public EditCheck? Check { get; set; }
 
         public CancellationTokenSource Ended { get; } = new();
 

@@ -86,10 +86,14 @@ export function createSelect(combobox, listbox, toggle) {
 
         // With NewItem the server hears the text, and says "No matches" itself along with the offer to add it.
         const hears = 'resultsFor' in listbox.dataset;
-        filterOptions(listbox, filter.value.trim(), hears ? null : status, ruleFor, () => virtual() && count() > 0);
-        // A virtualized list's count comes from the server a moment later, so it isn't read.
-        announceMatches(listbox, results, filter.value.trim() && !virtual()
-            ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0);
+        const text = filter.value.trim();
+        filterOptions(listbox, text, hears ? null : status, ruleFor, () => virtual() && count() > 0);
+        // A virtualized list's count comes from the server a moment later, and is read then.
+        if (!text || !virtual()) {
+            announceMatches(listbox, results,
+                text ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0);
+        }
+
         if (active?.hidden) {
             setActive(null);
         }
@@ -390,8 +394,16 @@ export function createSelect(combobox, listbox, toggle) {
         applyFilter();
         if (virtual()) {
             const ticket = newTicket();
-            callDotNet(toggle, 'OnFilter', filter.value.trim())
-                .then(() => isLatest(ticket) && reachThen(0, 1, setActive, isEnabled));
+            const text = filter.value.trim();
+            callDotNet(toggle, 'OnFilter', text).then(() => {
+                if (text && text === filter.value.trim()) {
+                    announceMatches(listbox, results, count());
+                }
+
+                if (isLatest(ticket)) {
+                    reachThen(0, 1, setActive, isEnabled);
+                }
+            });
         }
 
         setActive(enabled()[0]);

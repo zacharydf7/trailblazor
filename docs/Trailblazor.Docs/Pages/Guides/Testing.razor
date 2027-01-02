@@ -4775,6 +4775,18 @@
                         <td>Move the clock, or set the <code>Busy</code> times to zero in the app under test.</td>
                     </tr>
                     <tr>
+                        <th scope="row">A field's slow check</th>
+                        <td>
+                            With <code>ShowValidationStatus</code>, or in a data grid or property grid on .NET 11,
+                            "Checking…" shows at once, and is read out if the check of an edit still runs after
+                            <code>Busy.ShowDelay</code>.
+                        </td>
+                        <td>
+                            Advance the clock while the check runs. With the delay set to zero, every check is read out.
+                        </td>
+                        <td>Move the clock while the check runs.</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Lightbox</th>
                         <td>
                             An image that takes longer than <code>Busy.ShowDelay</code> shows a spinner until it loads;

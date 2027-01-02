@@ -194,11 +194,12 @@ public static class TbStrings
     /// <summary>"Suggestions": names a chat's group of quick replies.</summary>
     public const string ChatSuggestions = "Chat.Suggestions";
 
-    /// <summary>"{0} is typing…": shown under a chat's messages while one person types; {0} is their name.</summary>
+    /// <summary>"{0} is typing…": shown under a chat's messages while one person types, and read out when they start;
+    /// {0} is their name.</summary>
     public const string ChatTyping = "Chat.Typing";
 
-    /// <summary>"{0} and {1} are typing…": shown while several people type; {0} is the list of all but the last
-    /// name, and {1} the last name.</summary>
+    /// <summary>"{0} and {1} are typing…": shown while several people type, and read out when another one starts; {0}
+    /// is the list of all but the last name, and {1} the last name.</summary>
     public const string ChatTypingMany = "Chat.TypingMany";
 
     /// <summary>"Newest messages": the button that goes back to the newest message after scrolling up.</summary>
@@ -865,8 +866,8 @@ public static class TbStrings
     /// <c>aria-required</c>.</summary>
     public const string FieldRequiredMark = "Field.RequiredMark";
 
-    /// <summary>"Checking…": shown under a field that shows its validation status while a check of its value runs.
-    /// </summary>
+    /// <summary>"Checking…": shown under a field that shows its validation status while a check of its value runs, and
+    /// read out when the check of an edit takes a while.</summary>
     public const string FieldChecking = "Field.Checking";
 
     /// <summary>"Couldn't check {0}. Try again.": shown under a property grid's or data grid's editor when an async
@@ -1031,7 +1032,8 @@ public static class TbStrings
     /// opens a new tab, and shown with an icon button's name in its tooltip.</summary>
     public const string NewTabHint = "NewTabHint";
 
-    /// <summary>"Has errors": describes a tab or accordion item marked invalid without a message of its own.</summary>
+    /// <summary>"Has errors": describes a tab or accordion item marked invalid without a message of its own, and is
+    /// read out after its name when the mark appears.</summary>
     public const string HasErrors = "HasErrors";
 
     /// <summary>"Decrease": names a number field's step-down button.</summary>
@@ -1214,7 +1216,8 @@ public static class TbStrings
     /// over the pages and in the find bar.</summary>
     public const string PdfViewerLoading = "PdfViewer.Loading";
 
-    /// <summary>"Couldn't open the document": shown in a PDF viewer's toolbar after a document failed to open.</summary>
+    /// <summary>"Couldn't open the document": shown in a PDF viewer's toolbar and over its pages after a document
+    /// failed to open, and announced then.</summary>
     public const string PdfViewerOpenFailed = "PdfViewer.OpenFailed";
 
     /// <summary>"Zoom out": names a PDF viewer's zoom-out button.</summary>

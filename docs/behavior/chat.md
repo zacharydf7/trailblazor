@@ -65,6 +65,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] With `OnStop`, Send and Stop are one button that nothing but `Disabled` turns off, so focus on it stays put as a reply starts and ends. `ChatTests.Stop_ShouldEndTheReplyAndKeepFocusOnTheButton_WhenPressedWhileItStreams`
 - [x] A reply that streams in is read out once it ends, and it and the feed are busy meanwhile. `TbChatTests.Streaming_ShouldReadOutTheReplyOnceAndMarkItBusyMeanwhile_WhenItStopsStreaming`
 - [x] Who is typing shows under the messages. `TbChatTests.Typing_ShouldNameWhoIsTyping_WhenGivenAuthors`
+- [x] Someone who starts typing is read out once, along with anyone else typing then, and not again until a message of theirs arrives. Anyone already typing when the chat first shows, or shows another conversation, isn't read out (WCAG 4.1.3). `TbChatTests.Typing_ShouldBeReadOutOnceUntilTheirMessageArrives_WhenSomeoneStartsTyping`
 - [x] A message's files show as links. `TbChatTests.Attachments_ShouldShowAsLinks_WhenAMessageHasFiles`
 - [x] A message's time shows in the chat's `TimeZone`, else the shared time zone. `TbTimestampTests.Chat_ShouldShowTimesInTheCascadedTimeZone_WhenOneIsCascaded`, `TbChatTests.Time_ShouldShowInTheChatsTimeZone_WhenOneIsGiven`
 - [x] In forced colors, each message keeps its border. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`

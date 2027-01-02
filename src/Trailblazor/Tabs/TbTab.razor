@@ -29,6 +29,7 @@
     private Icon? _icon;
     private RenderFragment? _header;
     private ControlTelemetry? _telemetry;
+    private ErrorNews? _errors;
 
     /// <summary>The tab's label. Give this or <see cref="TextContent"/>.</summary>
     [Parameter]
@@ -70,7 +71,9 @@
 
     /// <summary>A message that something in the tab's panel needs fixing, such as "2 fields need attention". The header
     /// takes the danger tone and a warning mark, and the message describes the tab without changing its name, so
-    /// lookups by its text still find it. Null clears the mark; an empty message still marks the tab.</summary>
+    /// lookups by its text still find it. Null clears the mark; an empty message still marks the tab. A message that
+    /// appears later is read out after <see cref="Text"/>, so set that too in a tab with <see cref="TextContent"/>.
+    /// </summary>
     [Parameter]
     public string? Error { get; set; }
 
@@ -123,6 +126,9 @@
 
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
@@ -237,6 +243,7 @@
         }
 
         _shown |= IsSelected;
+        (_errors ??= new(Announcer)).Follow(Text, HasError ? ErrorText : null);
         if (Text != _text || Disabled != _disabled || DisabledReason != _disabledReason || Key != _key
             || HeaderClass != _headerClass || Icon != _icon || GivenId != _givenId || OnClose.HasDelegate != _closable
             || Error != _error || Invalid != _invalid || !SameAttributes(HeaderAttributes, _headerAttributes))

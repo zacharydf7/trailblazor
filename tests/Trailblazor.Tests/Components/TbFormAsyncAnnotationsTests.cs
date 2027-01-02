@@ -28,7 +28,8 @@ public class TbFormAsyncAnnotationsTests : BunitContext
 
     public TbFormAsyncAnnotationsTests()
     {
-        this.AddTrailblazor();
+        // "Checking…" is read out after this, so a slow run never hears it.
+        this.AddTrailblazor(options => options.Busy.ShowDelay = TimeSpan.FromMinutes(1));
         Services.AddSingleton(_checks);
         // Only SharedHike is marked for it, so Hike is checked as in an app without it.
         Services.AddValidation();

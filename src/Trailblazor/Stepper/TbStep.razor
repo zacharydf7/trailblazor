@@ -45,6 +45,7 @@
     private bool _wasCurrent;
     private bool _shown;
     private bool _rendered;
+    private ErrorNews? _errors;
 
     /// <summary>The step's name, such as "Payment".</summary>
     [Parameter, EditorRequired]
@@ -76,7 +77,7 @@
     public bool Optional { get; set; }
 
     /// <summary>A message that something in the step needs fixing, shown under its title, with a warning in place of
-    /// the step's number or check.</summary>
+    /// the step's number or check. A message that appears later is read out after the step's title.</summary>
     [Parameter]
     public string? Error { get; set; }
 
@@ -196,6 +197,7 @@
 
         _wasCurrent = IsCurrent;
         _shown |= IsCurrent;
+        (_errors ??= new(Announcer)).Follow(Title, Error);
 
         // The stepper draws the buttons and a horizontal panel from its steps before they take new parameters.
         if (ChildContent != _content)

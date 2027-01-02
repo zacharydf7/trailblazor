@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor.Tests.Components;
 
@@ -557,6 +558,17 @@ public class TbStepperTests : BunitContext
         Assert.All(steps.Take(3), step => Assert.Single(step.QuerySelectorAll("[data-part=indicator] svg")));
         // The stylesheet numbers the steps without this class.
         Assert.Equal([true, true, true, false], steps.Select(step => step.ClassList.Contains("tb-stepper__step--icon")));
+    }
+
+    [Fact]
+    public void Error_ShouldBeReadOutWithTheStepsTitle_WhenItAppears()
+    {
+        var cut = Render<TbStepper>(parameters => parameters
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Payment")));
+
+        cut.FindComponent<TbStep>().Render(parameters => parameters.Add(step => step.Error, "Card declined"));
+
+        Assert.Equal(["Payment: Card declined"], Services.GetRequiredService<FakeAnnouncer>().Polite);
     }
 
     [Fact]

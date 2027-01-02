@@ -718,6 +718,21 @@
     }
   }
 
+  /* On a surface of its own, so it can be read on any background an app gives the viewer. */
+  .tb-pdf-open-failed {
+    position: absolute;
+    inset: 0;
+    inline-size: fit-content;
+    block-size: fit-content;
+    max-inline-size: calc(100% - 2rem);
+    margin: auto;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--tb-border-subtle, currentColor);
+    border-radius: var(--tb-radius-md, 6px);
+    background: var(--tb-color-surface, Canvas);
+    color: var(--tb-color-text, CanvasText);
+  }
+
   .tb-pdf-side {
     display: flex;
     flex: 0 0 auto;

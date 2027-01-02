@@ -26,6 +26,9 @@ public partial class TbChat
     private readonly HashSet<string> _retrying = [];
     // Messages whose Retry was pressed; once one leaves Failed its button goes, so focus moves to the message.
     private readonly HashSet<string> _retried = [];
+    // Who was typing at the last render, and whose typing was read out since their last message.
+    private HashSet<string> _typing = [];
+    private readonly HashSet<string> _typingSaid = [];
     private string? _focusMessage;
     // The newest message the chat has seen; only messages after it are news, not history loaded before it.
     private string? _newest;
@@ -63,7 +66,8 @@ public partial class TbChat
     [Parameter]
     public string? CurrentAuthorId { get; set; }
 
-    /// <summary>The people typing now, named under the messages. Leave out the user.</summary>
+    /// <summary>The people typing now, named under the messages. When someone starts, screen readers hear who is
+    /// typing, and not again for them until a message of theirs arrives. Leave out the user.</summary>
     [Parameter]
     public IReadOnlyList<ChatAuthor> TypingAuthors { get; set; } = [];
 
@@ -301,7 +305,13 @@ public partial class TbChat
         // chat had none, only the newest of what arrives can be news, so a history loaded late isn't read out whole, and
         // none of it is while OnLoadOlder runs.
         var newest = _newest is null ? -1 : Messages.Select(message => message.Id).ToList().IndexOf(_newest);
-        var start = !_listened || (_newest is not null && newest < 0) ? Messages.Count
+        var another = Messages.Count > 0 && _newest is not null && newest < 0;
+        if (another)
+        {
+            _typingSaid.Clear();
+        }
+
+        var start = !_listened || another ? Messages.Count
             : _newest is null ? Messages.Count - (_loadingOlder ? 0 : 1) : newest + 1;
         // A failure is news when a message the chat already had turns to it, or a new message arrives with it.
         var failed = false;
@@ -314,6 +324,11 @@ public partial class TbChat
             if (message.Status != ChatMessageStatus.Failed && _retried.Remove(message.Id))
             {
                 _focusMessage = message.Id;
+            }
+
+            if (news)
+            {
+                _typingSaid.Remove(message.Author.Id);
             }
 
             failed |= message.Status == ChatMessageStatus.Failed
@@ -336,9 +351,27 @@ public partial class TbChat
             Announcer.Polite(Text(Labels.SendFailed, TbStrings.ChatSendFailed));
         }
 
+        AnnounceTyping(news: _listened && !another);
         _statuses = statuses;
         _newest = Messages.Count > 0 ? Messages[^1].Id : _newest;
         _listened = true;
+    }
+
+    // Typing stops and starts often, so each person's is read out once, then not again until a message of theirs
+    // arrives. Someone still shown as typing when it arrives hasn't started again.
+    private void AnnounceTyping(bool news)
+    {
+        var started = false;
+        foreach (var author in TypingAuthors)
+        {
+            started |= !_typing.Contains(author.Id) && _typingSaid.Add(author.Id);
+        }
+
+        _typing = [.. TypingAuthors.Select(author => author.Id)];
+        if (started && news)
+        {
+            Announcer.Polite(TypingText!);
+        }
     }
 
     /// <inheritdoc />

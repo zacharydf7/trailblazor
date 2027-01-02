@@ -3418,7 +3418,11 @@ public static class ExampleCatalog
                     + "eight\". The user's own messages aren't, and neither are the ones there when the chat first "
                     + "shows.",
                 "A reply that streams in is read out once, when `IsStreaming` turns false; meanwhile the message and "
-                    + "the feed are `aria-busy`. Who is typing shows but isn't read out.",
+                    + "the feed are `aria-busy`.",
+                "When someone starts typing, everyone typing then is read out, such as \"Robin is typing…\" "
+                    + "(`Labels.Typing`) or \"Alex and Robin are typing…\" (`Labels.TypingMany`). The same person "
+                    + "starting again isn't read out until a message of theirs arrives, and neither is anyone who "
+                    + "is typing when the chat first shows.",
                 "A message with `IsMarkdown` is read out as its words, without its marks.",
                 "A message whose `Status` turns to `Failed`, or a new one that arrives failed, is read out as \"A "
                     + "message wasn't sent.\" (`Labels.SendFailed`). A failed message in history isn't read out, and "
@@ -4279,17 +4283,17 @@ public static class ExampleCatalog
                     + "HTTP.",
                     typeof(PdfViewerSourcesExample)),
                 new("errors", "Loading errors", "`OnError` reports a document that can't open, with a "
-                    + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows no page, its toolbar says "
-                    + "only \"Couldn't open the document\", and nothing is announced, so say what happened, as this "
-                    + "example does for a file that isn't there.",
+                    + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows and reads out only "
+                    + "\"Couldn't open the document\" (`Labels.OpenFailed`), so say why, as this example does for a "
+                    + "file that isn't there.",
                     typeof(PdfViewerErrorExample)),
                 new("password", "Password-protected documents", "A document that needs a password opens a prompt "
                     + "that asks for it. The button opens a copy of the trail guide whose password is \"ridge\".\n\n"
                     + "- The viewer keeps what it has fetched while the prompt waits, so trying another password "
                     + "doesn't download the document again.\n"
                     + "- A wrong password says so, and the prompt asks again.\n"
-                    + "- Cancel, Escape, the close button or a click outside the dialog gives up, and `OnError` "
-                    + "reports `PasswordRequired`.\n"
+                    + "- Cancel, Escape, the close button or a click outside the dialog gives up. The viewer then "
+                    + "says \"Couldn't open the document\", and `OnError` reports `PasswordRequired`.\n"
                     + "- The document is decrypted in the browser, so the password goes there. On Blazor Server it "
                     + "crosses the circuit as the user types it and again on its way to the browser, as typed text "
                     + "does.",
@@ -4500,7 +4504,7 @@ public static class ExampleCatalog
                     + "`Labels.LayersReset` rewords it.",
                 "Nothing is announced while a document opens; the `progressbar` over the pages is named \"Loading…\" "
                     + "(`Labels.Loading`).",
-                "Nothing is announced when a document can't open; the app says so, from `OnError`.",
+                "It announces \"Couldn't open the document\" (`Labels.OpenFailed`) when a document can't open.",
                 "On a note, screen readers read its name, such as \"Note by Trail crew\", then its text.",
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
                     + "read with the focused field. After a wrong password, the field reads as invalid with its "
@@ -4557,8 +4561,8 @@ public static class ExampleCatalog
             [
                 "Name the viewer for its document through `Labels` when a page has more than one, and give regions "
                     + "labels.",
-                "Handle `OnError` and show a message when the document can't open; the viewer announces nothing, and "
-                    + "only its toolbar says that it couldn't open the document.",
+                "Handle `OnError` and say why the document can't open and what to do; the viewer says only that it "
+                    + "couldn't open it.",
                 "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",
@@ -4667,6 +4671,7 @@ public static class ExampleCatalog
                     + "\"Loading…\", \"Couldn't open the document\" or \"No document\"."),
                 new("loading", "The progress indicator over the pages while a document opens. It stays hidden for the "
                     + "first 0.4 seconds."),
+                new("open-failed", "The message over the pages when a document can't open."),
                 new("zoom", "The toolbar's zoom menu."),
                 new("page-view", "The Page view button and its menu, with `ShowSpread`."),
                 new("search", "The find bar, while it's open."),
@@ -4732,6 +4737,9 @@ public static class ExampleCatalog
                 "`FakePdfViewer.HoldChangeReports` holds back the selection and region changes the fake reports, "
                     + "and `ReleaseChangeReportsAsync` sends them, so a test can change `SelectedRegionId` before an "
                     + "earlier report arrives, as it can in a browser.",
+                "`FakePdfViewer.FailDocumentAsync` fails the document. Find the message over the pages by "
+                    + "`[data-part=open-failed]`, not by its words, which the toolbar and the announcement hold "
+                    + "too. In bUnit, the announcement is an `AnnounceAsync` entry in `Commands`.",
                 "`FakePdfViewer.SimulatePasswordRequiredAsync` asks for a password as a protected file does, and "
                     + "`Commands` records the answer, `SubmitPasswordAsync` or `CancelPasswordAsync`.",
                 "`Tb().Dialog(\"Password needed\")` reaches the prompt in both kits. In a browser test, answer it "
@@ -11999,6 +12007,7 @@ public static class ExampleCatalog
                     + "check runs, and `StatusIcons` swaps the icons, here a trail mark once the permit passes; an "
                     + "icon left null keeps the app's. `StatusTemplate` draws the checking and valid status your "
                     + "own way, as the campsite field does, and the input's description includes what it draws. "
+                    + "`CheckingMessage` and `ValidMessage` are what's read out, so give them the template's words. "
                     + "Every field takes them.", typeof(FormStatusTemplateExample)),
                 new("model-and-annotations", "Model and data annotations", "`Model` and `DataAnnotations` check a "
                     + "class's annotations alongside the fields' own checks. Here each field's `Required` covers "
@@ -12084,6 +12093,9 @@ public static class ExampleCatalog
                     + "The user hears the field focus moves to, with its message.",
                 "A message that appears as someone edits a field, or leaves one with `ValidateOn.Blur`, or an `Error` "
                     + "the parent sets, is read out once.",
+                "With `ShowValidationStatus`, \"Checking…\" or the field's `CheckingMessage` is read out once the "
+                    + "check of an edit has run for the app's `Busy.ShowDelay`, and `ValidMessage` once it passes. A "
+                    + "submit says neither for its fields; its button is `aria-busy` meanwhile.",
                 "After `ShowErrorsAsync`, the user hears the field focus moves to, with its message, or just the "
                     + "message when focus is already there. Any message that matches no field is read out.",
                 "A reset reads out nothing.",
@@ -15304,8 +15316,7 @@ public static class ExampleCatalog
                     + "(`Labels.Added`), since the option leaves the list as the value joins the field.",
                 "With `Filterable`, or `NewItem` without `Search`, the number of matches is announced as it changes, "
                     + "such as \"Results: 3\" "
-                    + "(`Labels.Results`), except past 100 `Items`, where only the options in view are in the page, "
-                    + "and `Labels.NoResults` when nothing matches.",
+                    + "(`Labels.Results`), and `Labels.NoResults` when nothing matches.",
                 "A `ReadOnly` select is heard as read only.",
                 "Moving into a group reads its name before the option, and past 100 `Items` the group's name may be "
                     + "read with each option. This is checked in Chromium's accessibility tree; check other browsers "
@@ -18837,8 +18848,9 @@ public static class ExampleCatalog
                 "Each editor is announced as it would be on its own, with its description as its help text.",
                 "The message of a value that fails its check is read out once and linked to its editor, as in any "
                     + "field.",
-                "On .NET 11, \"Checking…\" isn't read out as it appears. The field is `aria-busy` and described by "
-                    + "it until the async annotation answers, and a message is read out if the value is refused.",
+                "On .NET 11, \"Checking…\" is read out once an async annotation has run for the app's "
+                    + "`Busy.ShowDelay`. The field is `aria-busy` and described by that text until the annotation "
+                    + "answers, and a message is read out if the value is refused.",
                 "After a search, the number of matching properties is read out politely, as \"Results: 2\", or "
                     + "\"No matches\" when none match. Clearing the box reads out nothing.",
             ],
@@ -22072,10 +22084,13 @@ public static class ExampleCatalog
                     + "\"Alt+Shift and the arrow keys move this tab.\", which `Labels.MoveHint` rewords. After a move, "
                     + "a message such as \"Falls moved to position 3 of 4.\" is read out politely once the app has "
                     + "made the move, which `Labels.Moved` rewords. A move the app doesn't make says nothing.",
+                "An `Error` or `Invalid` that appears or changes is read out after the tab's `Text`, such as "
+                    + "\"Payment: 2 fields need attention\". Without a `Text` the message is read alone, so give a "
+                    + "tab with `TextContent` both; its header still shows `TextContent`.",
                 "A tab with an `Error` or `Invalid` is described by its message, or \"Has errors\", which "
                     + "`Labels.HasErrors` rewords, before its close and move hints. It isn't part of the tab's name, "
-                    + "and it's heard when the tab gets focus, not when the error appears. The warning mark and its "
-                    + "tooltip are hidden from screen readers, so the message is heard once.",
+                    + "and it's heard when the tab gets focus. The warning mark and its tooltip are hidden from "
+                    + "screen readers, so the message isn't heard twice on focus.",
                 "A disabled tab with a `DisabledReason` is marked `aria-disabled` rather than natively `disabled`, "
                     + "and is described by the reason, after any error.",
             ],
@@ -22104,9 +22119,8 @@ public static class ExampleCatalog
                 "Name any control you put in `Start` or `End` that has no visible text, such as an icon button with "
                     + "its `AriaLabel`.",
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
-                "Word `Error` to say what needs fixing. A failed save can't move focus into a hidden panel and the "
-                    + "mark isn't read out when it appears, so also say which tabs need fixing, such as with a "
-                    + "validation summary.",
+                "Word `Error` to say what needs fixing. A failed save can't move focus into a hidden panel, so "
+                    + "select the first tab that needs fixing, or show a validation summary.",
                 "With `Reorderable`, also offer a way to move a tab without dragging or keys, such as Move left and "
                     + "Move right buttons in the tab's panel, for people who can't drag or use the keys; moving the "
                     + "tab in your list is all it takes.",
@@ -22329,9 +22343,12 @@ public static class ExampleCatalog
                 "Each title is a button with `aria-expanded` inside a heading, level 3 unless `HeadingLevel` says "
                     + "otherwise. Choose the level that fits the page's outline.",
                 "An item with an `Error` or `Invalid` describes its header's button by its message, or \"Has "
-                    + "errors\". It isn't part of the button's name, and it's heard when the button gets focus, not "
-                    + "when the error appears. The warning mark and its tooltip are hidden from screen readers, so the "
-                    + "message is heard once.",
+                    + "errors\". It isn't part of the button's name, and it's heard when the button gets focus. The "
+                    + "warning mark and its tooltip are hidden from screen readers, so the message isn't heard "
+                    + "twice on focus.",
+                "An `Error` or `Invalid` that appears or changes is also read out after the item's `Title`, such as "
+                    + "\"Shipping: 2 fields need attention\". Without a `Title` the message is read alone, so give "
+                    + "an item with `TitleContent` both; its header still shows `TitleContent`.",
             ],
             Accessibility =
             [
@@ -22346,9 +22363,8 @@ public static class ExampleCatalog
             [
                 "Pick a `HeadingLevel` that fits the page's outline, and give each item a `Title` that says what its "
                     + "panel holds.",
-                "Word `Error` to say what needs fixing. A failed save can't move focus into a closed item and the "
-                    + "mark isn't read out when it appears, so also say which items need fixing, such as with a "
-                    + "validation summary.",
+                "Word `Error` to say what needs fixing. A failed save can't move focus into a closed item, so open "
+                    + "the first item that needs fixing, or show a validation summary.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -24315,8 +24331,9 @@ public static class ExampleCatalog
                     + "app turns it down, the reason is read out, such as \"There is already a trail called Pine "
                     + "Hollow.\"",
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
-                "On .NET 11, \"Checking…\" isn't read out as it appears. The field is `aria-busy` and described by "
-                    + "it until the async annotation answers, and a message is read out if the value is refused.",
+                "On .NET 11, \"Checking…\" is read out once an async annotation has run for the app's "
+                    + "`Busy.ShowDelay`. The field is `aria-busy` and described by that text until the annotation "
+                    + "answers, and a message is read out if the value is refused.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
                     + "pasted: Length (km) can't hold that value.\" In a grid that edits a cell at a time, text that "
                     + "holds more than one cell reads \"Nothing was pasted: Paste one cell at a time.\" "
@@ -25626,6 +25643,8 @@ public static class ExampleCatalog
             [
                 "The current step has `aria-current=\"step\"`. When the step changes after the stepper first shows, "
                     + "screen readers hear \"Current step: Payment\", or `Labels.Current` with `{0}` for the title.",
+                "A step's `Error` that appears or changes is read out after its title, such as \"Payment: Card "
+                    + "declined\".",
                 "Next or Finish on a step whose form is invalid moves focus to the first invalid field, so screen "
                     + "readers hear its label and message.",
                 "After Finish, `CompletedContent` takes focus, so screen readers read it.",

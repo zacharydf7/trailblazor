@@ -152,8 +152,9 @@ Assert.Single(page.Instance.Regions);
   that renders again starts from the values set before the first render, or the defaults. With `AddFakePdfViewers()`,
   set them on each fake in `All` once its viewer has rendered.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
-  `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
-  leaves the document open, such as a page that couldn't be painted.
+  `FailDocumentAsync` to test how it handles a document that can't open. The viewer then says so over the pages
+  (`[data-part=open-failed]`) and announces it, which `Commands` shows as an `AnnounceAsync` entry. `ReportErrorAsync`
+  reports an error that leaves the document open, such as a page that couldn't be painted.
 - **The user.** `SimulateDrawAsync`, `SimulateClickAsync`, `SimulateEditAsync` (a move, resize or nudge),
   `SimulateDragRegionByAsync`, `SimulateSelectKeyAsync` and `SimulateDeleteKeyAsync` act as the user does. Each
   completes once your component has handled what it caused, including an `OnRegionDrawn` handler that waits on a dialog.

@@ -57,6 +57,7 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] `Labels` words the Back, Next and Finish buttons. `TbStepperTests.Labels_ShouldWordTheNavigation_WhenGiven`
 - [x] `Labels` replaces the "Optional" note, the "Completed" word and the "Current step" announcement. `TbStepperTests.Labels_ShouldWordTheOptionalCompletedAndCurrentStep_WhenGiven`
 - [x] A step with an error shows its message, and a warning in place of its number or check. `TbStepperTests.Render_ShouldShowTheErrorInPlaceOfTheCheck_WhenAStepHasOne`
+- [x] An `Error` that appears or changes is read out after the step's title (WCAG 4.1.3). `TbStepperTests.Error_ShouldBeReadOutWithTheStepsTitle_WhenItAppears`, `TbTabsTests.Error_ShouldBeReadOutWithTheTabsText_WhenItAppearsOrChanges`
 - [x] In forced-colors mode, the current step's number takes the system's highlight, and the lines between steps stay drawn. `StepperTests.Stepper_ShouldHighlightTheCurrentStepAndKeepTheLines_WhenColorsAreForced`
 
 ## Not applicable

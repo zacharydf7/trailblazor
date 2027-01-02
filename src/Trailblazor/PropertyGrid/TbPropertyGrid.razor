@@ -63,7 +63,7 @@
                 }
                 else if (field.Waits)
                 {
-                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade" Value="IsChecking(field)">
+                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade" Value="CheckOf(field)">
                         @((RenderFragment)(builder => AddEditor(builder, field, nested)))
                     </CascadingValue>
                 }

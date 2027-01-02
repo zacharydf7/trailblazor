@@ -801,7 +801,8 @@
                                   !EditsRows ? LeftHandler(edit) : null))">
             <CascadingValue TValue="EditContext" Value="null">
                 <CascadingValue TValue="TbForm" Value="null">
-                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade" Value="edit.Checking && cell.Column.Waits">
+                    <CascadingValue Name="@PropertyEditor.IsCheckingCascade"
+                                    Value="cell.Column.Waits ? edit.Check : null">
                         @switch (cell.Column.Editor)
                         {
                             case ColumnEditor.Custom when EditMode == GridEditMode.Form:

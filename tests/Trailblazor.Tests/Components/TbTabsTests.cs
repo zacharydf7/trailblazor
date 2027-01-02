@@ -183,6 +183,21 @@ public class TbTabsTests : BunitContext
     }
 
     [Fact]
+    public void Error_ShouldBeReadOutWithTheTabsText_WhenItAppearsOrChanges()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab("1 field is empty")));
+        foreach (var (error, invalid) in new[]
+            { ("1 field is empty", false), ("2 fields are empty", false), (null, false), (null, true) })
+        {
+            cut.Render(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab(error, invalid: invalid)));
+        }
+
+        // What's there from the start isn't read out, nor is a render that changes nothing.
+        Assert.Equal(["Labels: 2 fields are empty", "Labels: Has errors"],
+            Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
     public void Error_ShouldComeBeforeTheCloseHint_WhenAClosableTabHasOne()
     {
         var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>

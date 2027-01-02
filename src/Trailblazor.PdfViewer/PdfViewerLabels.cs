@@ -36,8 +36,8 @@ public sealed record PdfViewerLabels
     /// and in the find bar. Leave it null for the app's text for <see cref="TbStrings.PdfViewerLoading"/>.</summary>
     public string? Loading { get; init; }
 
-    /// <summary>Shown in the toolbar after a document failed to open. Leave it null for the app's text for
-    /// <see cref="TbStrings.PdfViewerOpenFailed"/>.</summary>
+    /// <summary>Shown in the toolbar and over the pages after a document failed to open, and announced then. Leave it
+    /// null for the app's text for <see cref="TbStrings.PdfViewerOpenFailed"/>.</summary>
     public string? OpenFailed { get; init; }
 
     /// <summary>Names the zoom-out button. Leave it null for the app's text for

@@ -10,6 +10,14 @@ using DrawingColor = System.Drawing.Color;
 
 namespace Trailblazor;
 
+// A grid's check of an edit's values. Every editor that waits for it shows so, and the first to ask reads it out.
+internal sealed class EditCheck
+{
+    private bool _taken;
+
+    public bool TakeAnnouncement() => !_taken && (_taken = true);
+}
+
 // One property's editor, as TbPropertyGrid and TbModelFields draw it: a field that suits the property's type, labeled
 // and described, which shows the value from Get and calls Change with the one the user sets.
 internal sealed record PropertyEditor(PropertyGridField Field, string Label, string? Description, bool ReadOnly,

@@ -1,6 +1,7 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 @inject ITbLocalizer Localizer
+@inject IAnnouncer Announcer
 @implements IDisposable
 
 @* data-state shows opening or closing while the panel moves, and accordion.js marks it open or closed once it stops.
@@ -59,6 +60,7 @@
     private bool _expanded;
     private string _state = "closed";
     private bool? _lastExpanded;
+    private ErrorNews? _errors;
 
     /// <summary>The header's text. <see cref="TitleContent"/> replaces it when set.</summary>
     [Parameter]
@@ -80,7 +82,8 @@
     /// <summary>A message that something in the item's panel needs fixing, such as "2 fields need attention", so a
     /// closed item still shows where the errors are. The header takes the danger tone and a warning mark, and the
     /// message describes its button without changing its name, so lookups by its text still find it. Null clears the
-    /// mark; an empty message still marks the item.</summary>
+    /// mark; an empty message still marks the item. A message that appears later is read out after
+    /// <see cref="Title"/>, so set that too in an item with <see cref="TitleContent"/>.</summary>
     [Parameter]
     public string? Error { get; set; }
 
@@ -172,6 +175,7 @@
             ArgumentOutOfRangeException.ThrowIfGreaterThan(level, 6, nameof(HeadingLevel));
         }
 
+        (_errors ??= new(Announcer)).Follow(Title, HasError ? ErrorText : null);
         // Only a new value from the parent opens or closes the item, so re-rendering with the old one keeps a click.
         if (Expanded != _lastExpanded)
         {

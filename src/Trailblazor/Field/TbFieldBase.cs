@@ -6,6 +6,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
@@ -93,6 +94,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // A check that a form's validation starts says nothing aloud, as the rest of that validation doesn't.
     private bool _validationRequested;
     private FieldValidationStatus _reportedStatus;
+    private int _statusChanges;
+    // Whether the user's edit started the checks that run now, rather than a form that validates.
+    private bool _checksEdit;
     private IReadOnlyDictionary<string, object>? _controlAttributes;
 
     /// <summary>The field's value.</summary>
@@ -205,8 +209,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public bool? ShowValidationStatus { get; set; }
 
     /// <summary>The text under the field while its <see cref="ValidationAsync"/> check, or on .NET 11 its property's
-    /// <c>AsyncValidationAttribute</c>, runs, with <see cref="ShowValidationStatus"/>. Defaults to "Checking…".
-    /// </summary>
+    /// <c>AsyncValidationAttribute</c>, runs, with <see cref="ShowValidationStatus"/>. It's read out once the check of
+    /// an edit has run for the app's <see cref="BusySettings.ShowDelay"/>. Defaults to "Checking…".</summary>
     [Parameter]
     public string? CheckingMessage { get; set; }
 
@@ -310,7 +314,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // Whether the grid around the field is waiting for .NET 11's async annotations on the value. The app can't turn on
     // the status of a field the grid draws, so it shows either way.
     [CascadingParameter(Name = PropertyEditor.IsCheckingCascade)]
-    private bool GridIsChecking { get; set; }
+    private EditCheck? GridCheck { get; set; }
+
+    private bool GridIsChecking => GridCheck is not null;
 
     [Inject]
     private protected IAnnouncer Announcer { get; set; } = default!;
@@ -1326,6 +1332,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _checking = new CancellationTokenSource();
         _checkingValue = value;
         _answered = false;
+        _checksEdit = !_validationRequested;
         _check = CheckAsync(value, announce: !_validationRequested, _checking.Token);
     }
 
@@ -1373,6 +1380,21 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         StateHasChanged();
     }
 
+    // A quick check's answer says enough, so "Checking…" is read out only once a check has run for a moment.
+    private async Task AnnounceSlowCheckAsync(int change)
+    {
+        if (ShownStatus is not FieldValidationStatus.Checking)
+        {
+            return;
+        }
+
+        await Task.Delay(Options.Value.Busy.ShowDelay, Services.GetService<TimeProvider>() ?? TimeProvider.System);
+        if (change == _statusChanges && !_disposed && (GridCheck?.TakeAnnouncement() ?? _checksEdit))
+        {
+            Announcer.Polite(StatusText(FieldValidationStatus.Checking)!);
+        }
+    }
+
     // A pass is read out only with a ValidMessage, such as that a name is free; a bare check mark has nothing to say.
     private void AnnouncePass()
     {
@@ -1411,6 +1433,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         _annotating = (Value, before);
+        _checksEdit = before is not null;
         _annotationsDone ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
         _ = InvokeAsync(SettleAnnotationsAsync);
     }
@@ -1691,6 +1714,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (ValidationStatus is var status && status != _reportedStatus)
         {
             _reportedStatus = status;
+            _ = AnnounceSlowCheckAsync(++_statusChanges);
             await ValidationStatusChanged.InvokeAsync(status);
         }
 

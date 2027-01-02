@@ -659,10 +659,14 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         await Expect(trail).ToHaveAttributeAsync("data-ready", "");
 
         await trail.ClickAsync();
+        var results = page.Locator($"#{await trail.GetAttributeAsync("aria-controls")} [data-part=result-count]");
+        await Expect(results).ToBeEmptyAsync();
         await page.Keyboard.TypeAsync("rail 99");
         await Expect(page.GetByRole(AriaRole.Listbox).GetByRole(AriaRole.Option))
             .ToHaveTextAsync(["Trail 99", "Trail 990", "Trail 991", "Trail 992", "Trail 993", "Trail 994", "Trail 995",
                 "Trail 996", "Trail 997", "Trail 998", "Trail 999"]);
+        // Most of a long list's matches aren't in the page, so the server counts them, and the count is read out.
+        await Expect(results).ToHaveTextAsync("Results: 11");
         // End stays with the filter's text, so the arrow reaches the last match.
         for (var step = 0; step < 10; step++)
         {
@@ -670,9 +674,11 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         }
 
         await ExpectActiveAsync(page, trail, "Trail 999");
+        await Expect(results).ToHaveTextAsync("Results: 11");
         await page.Keyboard.PressAsync("Enter");
 
         await Expect(page.GetByTestId("filtered-trail")).ToHaveTextAsync("Trail 999");
+        await Expect(results).ToBeEmptyAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

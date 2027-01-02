@@ -5,7 +5,7 @@ namespace Trailblazor;
 public sealed class BusySettings
 {
     /// <summary>How long something waits before it shows as busy, so quick work doesn't flash a spinner. Defaults to
-    /// 200 milliseconds.</summary>
+    /// 200 milliseconds. A field's "Checking…" shows at once, but is read out only after this.</summary>
     public TimeSpan ShowDelay
     {
         get;

@@ -2,7 +2,8 @@
 
 <TbStepper @bind-ActiveKey="_step" ShowNavigation CanChange="CanMoveAsync" AriaLabel="Book a hut stay">
     <ChildContent>
-        <TbStep Title="Stay" Description="Hut and night" Error="@_refusal">
+        <TbStep Title="Stay" Description="Hut and night"
+                Error="@(_refusal is null ? null : "Choose another hut or night.")">
             <TbForm>
                 <TbSelect Label="Hut" Required RequiredMessage="Choose a hut." Placeholder="Choose a hut"
                           @bind-Value="_hut" @bind-Value:after="() => _refusal = null">
@@ -16,7 +17,8 @@
                               @bind-Value:after="() => _refusal = null" />
             </TbForm>
         </TbStep>
-        <TbStep Title="Group" Description="Who's coming" Error="@_refusal">
+        <TbStep Title="Group" Description="Who's coming"
+                Error="@(_refusal is null ? null : "Book fewer hikers.")">
             <TbForm>
                 <TbNumberField Label="Hikers" Required RequiredMessage="Enter how many are coming." Min="1" Max="8"
                                HelperText="Up to 8 in one booking." @bind-Value="_hikers"

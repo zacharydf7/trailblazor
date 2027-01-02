@@ -17,7 +17,8 @@ public class TbDataGridAsyncAnnotationsTests : BunitContext
 
     public TbDataGridAsyncAnnotationsTests()
     {
-        this.AddTrailblazor();
+        // "Checking…" is read out after this, so a slow run never hears it.
+        this.AddTrailblazor(options => options.Busy.ShowDelay = TimeSpan.FromMinutes(1));
         Services.AddSingleton(_checks);
     }
 

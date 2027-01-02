@@ -182,7 +182,7 @@ public class TbChatTests : BunitContext
         Assert.Equal([("failed", "Not sent"), ("failed", "Not sent")], cut.FindAll("[data-part=status]")
             .Select(status => (status.GetAttribute("data-status"), status.QuerySelector("span")!.TextContent)));
         Assert.Empty(cut.FindAll("[data-part=retry]"));
-        Assert.Equal(["Robin: Sure.", "A message wasn't sent."], Announcer.Polite);
+        Assert.Equal(["Robin: Sure.", "A message wasn't sent.", "Robin is typing…"], Announcer.Polite);
     }
 
     [Fact]
@@ -484,6 +484,40 @@ public class TbChatTests : BunitContext
 
         Assert.Equal(("Robin is typing…", "Robin and Sam are typing…"),
             (one, cut.Find("[data-part=typing]").TextContent));
+    }
+
+    [Fact]
+    public void Typing_ShouldBeReadOutOnceUntilTheirMessageArrives_WhenSomeoneStartsTyping()
+    {
+        var alex = new ChatAuthor("alex", "Alex");
+        List<ChatMessage> messages = [From(Sam, "1", "Who's in?")];
+        var cut = RenderChat([.. messages], parameters => parameters.Add(chat => chat.TypingAuthors, [alex]));
+
+        // Alex was typing before the chat showed. Robin stops and starts again before the message, and after it.
+        Show(alex);
+        Show(alex, Robin);
+        Show();
+        Show(Robin);
+        Assert.Equal(["Alex and Robin are typing…"], Announcer.Polite);
+        // The app can still show Robin as typing when the message comes.
+        messages.Add(From(Robin, "2", "Me"));
+        Show(Robin);
+        Show(Robin);
+        Show();
+        Assert.Equal(["Alex and Robin are typing…", "Robin: Me"], Announcer.Polite);
+        Show(Robin);
+        Assert.Equal("Robin is typing…", Announcer.Polite[^1]);
+
+        // In another conversation, who is typing already isn't news, and who starts is.
+        messages = [From(Sam, "9", "Hi")];
+        Show(alex);
+        Show();
+        Show(Robin);
+        Assert.Equal(["Alex and Robin are typing…", "Robin: Me", "Robin is typing…", "Robin is typing…"],
+            Announcer.Polite);
+
+        void Show(params ChatAuthor[] typing) => cut.Render(parameters => parameters
+            .Add(chat => chat.Messages, [.. messages]).Add(chat => chat.TypingAuthors, typing));
     }
 
     [Fact]

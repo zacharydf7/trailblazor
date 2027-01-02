@@ -122,7 +122,8 @@ public sealed partial class TbPropertyGrid<
         var settings = Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Fields;
         _fields = [.. fields.Select(field => field.Localized(settings))];
         // Stops checking a value whose field is gone or has changed, since the grid may not be showing that field.
-        foreach (var name in _refused.Where(refused => refused.Value.Checking).Select(refused => refused.Key).ToList())
+        foreach (var name in _refused.Where(refused => refused.Value.Check is not null)
+            .Select(refused => refused.Key).ToList())
         {
             if (WithNested(_fields).FirstOrDefault(field => field.Name == name) is { } field)
             {
@@ -172,7 +173,7 @@ public sealed partial class TbPropertyGrid<
         }
 
         var stop = given.Stop = new CancellationTokenSource();
-        (given.Message, given.Checking, given.CheckFailed) = (null, true, false);
+        (given.Message, given.Check, given.CheckFailed) = (null, new EditCheck(), false);
         _refused[field.Name] = given;
         StateHasChanged();
         string? message;
@@ -199,7 +200,7 @@ public sealed partial class TbPropertyGrid<
         }
 
         // Another property's change can have made the value wrong for the other checks.
-        given.Checking = false;
+        given.Check = null;
         given.Message = message ?? ErrorOf(field, given.Label, given.Value);
         if (given.Message is not null)
         {
@@ -228,7 +229,7 @@ public sealed partial class TbPropertyGrid<
         foreach (var field in WithNested(_fields).Where(field => _refused.ContainsKey(field.Name)).ToList())
         {
             // The user has since replaced a value whose editor holds text it couldn't read.
-            if (RefusedFor(field, readOnly: false) is not { Checking: false } refused
+            if (RefusedFor(field, readOnly: false) is not { Check: null } refused
                 || (failedOnly && !refused.CheckFailed)
                 || _editors.GetValueOrDefault(field.Name)?.HasParseError == true)
             {
@@ -279,7 +280,7 @@ public sealed partial class TbPropertyGrid<
 
     private bool IsReadOnly(PropertyGridField field) => ReadOnly || field.Set is null;
 
-    private bool IsChecking(PropertyGridField field) => RefusedFor(field, IsReadOnly(field)) is { Checking: true };
+    private EditCheck? CheckOf(PropertyGridField field) => RefusedFor(field, IsReadOnly(field))?.Check;
 
     /// <inheritdoc />
     public void Dispose()
@@ -307,7 +308,7 @@ public sealed partial class TbPropertyGrid<
 
         public string? Message { get; set; }
 
-        public bool Checking { get; set; }
+        public EditCheck? Check { get; set; }
 
         // Whether an annotation threw, so Message says nothing about the value itself.
         public bool CheckFailed { get; set; }
