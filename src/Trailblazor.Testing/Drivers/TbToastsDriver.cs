@@ -41,7 +41,7 @@ public sealed class TbToastsDriver
     public async Task<Tone> ToneAsync(string text) => Tones.Of(await WaitForAsync(text), "tb-toast");
 
     /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, and closes it with its
-    /// dismiss button.</summary>
+    /// close button.</summary>
     public async Task DismissAsync(string text)
     {
         var toast = await WaitForAsync(text);

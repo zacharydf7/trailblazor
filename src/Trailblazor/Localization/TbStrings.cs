@@ -13,7 +13,7 @@ public static class TbStrings
     /// <summary>"Notice": names a banner with no title for screen readers.</summary>
     public const string BannerLabel = "Banner.Label";
 
-    /// <summary>"Dismiss": names a banner's close button.</summary>
+    /// <summary>"Close": names a banner's close button.</summary>
     public const string BannerClose = "Banner.Close";
 
     /// <summary>"Previous slide": names a carousel's previous button.</summary>
@@ -1193,6 +1193,10 @@ public static class TbStrings
     /// <summary>"Page {0} of {1}": read out when the user goes to another page; {0} is the page and {1} the page
     /// count.</summary>
     public const string PaginationPageOf = "Pagination.PageOf";
+
+    /// <summary>"Changing this opens another page.": describes the page box and the list of page sizes of a pagination
+    /// whose pages are links.</summary>
+    public const string PaginationChangeOpensPage = "Pagination.ChangeOpensPage";
 
     /// <summary>"PDF viewer": names a PDF viewer for screen readers, unless the app names it.</summary>
     public const string PdfViewerLabel = "PdfViewer.Label";
@@ -2745,7 +2749,7 @@ public static class TbStrings
     /// {1} are their texts.</summary>
     public const string ToastActionsAvailable = "Toast.ActionsAvailable";
 
-    /// <summary>"Dismiss": names a toast's close button.</summary>
+    /// <summary>"Close": names a toast's close button.</summary>
     public const string ToastDismiss = "Toast.Dismiss";
 
     /// <summary>"Notifications": names the region the toasts appear in.</summary>
@@ -3447,7 +3451,7 @@ public static class TbStrings
     {
         [AlertClose] = "Close",
         [BannerLabel] = "Notice",
-        [BannerClose] = "Dismiss",
+        [BannerClose] = "Close",
         [CarouselPrevious] = "Previous slide",
         [CarouselNext] = "Next slide",
         [CarouselSlide] = "Slide {0}",
@@ -3796,6 +3800,7 @@ public static class TbStrings
         [PaginationRange] = "{0}–{1} of {2}",
         [PaginationPageSize] = "Items per page",
         [PaginationPageOf] = "Page {0} of {1}",
+        [PaginationChangeOpensPage] = "Changing this opens another page.",
         [PdfViewerLabel] = "PDF viewer",
         [PdfViewerToolbar] = "PDF viewer controls",
         [PdfViewerPreviousPage] = "Previous page",
@@ -4244,7 +4249,7 @@ public static class TbStrings
         [ThemeCompact] = "Compact",
         [ToastActionAvailable] = "{0} available, press F8.",
         [ToastActionsAvailable] = "{0} and {1} available, press F8.",
-        [ToastDismiss] = "Dismiss",
+        [ToastDismiss] = "Close",
         [ToastRegion] = "Notifications",
         [ToolbarMore] = "More",
         [DataGridLoading] = "Loading…",

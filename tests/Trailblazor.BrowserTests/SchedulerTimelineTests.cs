@@ -308,6 +308,26 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EventTooltip_ShouldShowItsNewEnd_WhenTheKeysMoveOnlyItsEnd(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var haul = Row(page, 6).Locator("[data-part=event][data-text='Long haul']");
+        await haul.Locator("> .tb-scheduler__event-text").EvaluateAsync("text => text.style.maxWidth = '2rem'");
+        await haul.FocusAsync();
+        var tooltip = haul.Locator("[data-part=tooltip]:popover-open");
+        var name = await haul.GetAttributeAsync("aria-label") ?? "";
+        await Expect(tooltip).ToHaveTextAsync(name);
+
+        await page.Keyboard.PressAsync(" ");
+        await page.Keyboard.PressAsync("Shift+ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(haul).Not.ToHaveAttributeAsync("aria-label", name);
+        await Expect(haul).ToBeFocusedAsync();
+        await Expect(tooltip).ToHaveTextAsync(await haul.GetAttributeAsync("aria-label") ?? "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PlusNMore_ShouldKeepToOneLineInsideItsSlot_WhenTheSlotIsNarrow(string browser)
     {
         var page = await ReadyAsync(await OpenAsync(browser, Example));

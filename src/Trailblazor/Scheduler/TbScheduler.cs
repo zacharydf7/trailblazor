@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -280,6 +281,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private IDialogService Dialogs { get; set; } = default!;
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    // The delays of the tooltips on titles and times that don't fit their events.
+    private TooltipSettings Tooltips =>
+        Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Tooltips;
 
     private TimeZoneInfo Zone => ShownTime.Zone(TimeZone, CascadedTimeZone, Services);
 

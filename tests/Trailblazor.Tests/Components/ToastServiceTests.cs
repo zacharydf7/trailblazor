@@ -116,7 +116,7 @@ public class ToastServiceTests : BunitContext
         var toast = host.WaitForElement("[data-part=toast]");
         Assert.Equal("Saved", toast.QuerySelector("[data-part=message]")!.TextContent);
         Assert.Contains("tb-toast--success", toast.ClassList);
-        Assert.Equal("Dismiss", toast.QuerySelector("[data-part=close]")!.GetAttribute("aria-label"));
+        Assert.Equal("Close", toast.QuerySelector("[data-part=close]")!.GetAttribute("aria-label"));
         Assert.Equal("Notifications", host.Find("[data-part=toaster]").GetAttribute("aria-label"));
         Assert.Equal("Saved", announcer.Find("[role=status] p").TextContent);
         Assert.Empty(announcer.FindAll("[role=alert] p"));

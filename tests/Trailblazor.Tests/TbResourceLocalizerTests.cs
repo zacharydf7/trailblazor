@@ -53,7 +53,7 @@ public class TbResourceLocalizerTests : BunitContext
     {
         UseCulture("de-DE");
 
-        Assert.Equal(("Zumachen", "Ausblenden"), (Localizer[TbStrings.AlertClose], Localizer[TbStrings.BannerClose]));
+        Assert.Equal(("Zumachen", "Schließen"), (Localizer[TbStrings.AlertClose], Localizer[TbStrings.BannerClose]));
     }
 
     [Fact]

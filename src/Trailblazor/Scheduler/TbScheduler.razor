@@ -11,6 +11,8 @@
    columns in view. The agenda view is a list of days instead. *@
 <div @ref="_root" @attributes="AdditionalAttributes" role="group" aria-label="@AriaLabel" tabindex="-1" style="@Style"
      data-commits="@_handled"
+     data-show-delay="@((int)Tooltips.ShowDelay.TotalMilliseconds)"
+     data-hide-delay="@((int)Tooltips.HideDelay.TotalMilliseconds)"
      data-view="@ViewMark(_view)" data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view),
                              HasResourceColumns ? "tb-scheduler--resource-columns" : null, Class)">

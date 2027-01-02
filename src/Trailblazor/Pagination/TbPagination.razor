@@ -27,7 +27,12 @@
     @if (PageSizes is { Count: > 0 } sizes)
     {
         @SizeList(PageSizeLabel, PageSize, sizes, Size, Disabled,
-            EventCallback.Factory.Create<int>(this, size => CountedAsync(() => ChangePageSizeAsync(size))))
+            EventCallback.Factory.Create<int>(this, size => CountedAsync(() => ChangePageSizeAsync(size))),
+            PageHref is null ? null : OpensPageId)
+    }
+    @if (PageHref is not null)
+    {
+        <span id="@OpensPageId" hidden>@OpensPageLabel</span>
     }
     @* Safari drops the list role from a list without bullets, so it is set again. *@
     <ul @ref="_list" role="list" class="tb-pagination__list">
@@ -201,7 +206,11 @@
 
     private int CurrentPage => Math.Clamp(Page, 1, Count);
 
-    private string CountId => field ??= $"tb-pagination-{ElementIds.For(Services).Next()}-count";
+    private string IdPrefix => field ??= $"tb-pagination-{ElementIds.For(Services).Next()}";
+
+    private string CountId => $"{IdPrefix}-count";
+
+    private string OpensPageId => $"{IdPrefix}-opens-page";
 
     // The page box is as wide as the last page's number, so a compact pager fits a phone's width.
     private string PageBoxStyle => $"--_tb-pagination-digits: {Count.ToString(CultureInfo.InvariantCulture).Length}";
@@ -209,7 +218,7 @@
     private IReadOnlyDictionary<string, object> PageBoxAttributes => new Dictionary<string, object>
     {
         ["aria-label"] = PageBoxLabel,
-        ["aria-describedby"] = CountId,
+        ["aria-describedby"] = PageHref is null ? CountId : $"{CountId} {OpensPageId}",
     };
 
     // The items shown and the list of page sizes, which the data grid's pager draws too.
@@ -220,10 +229,12 @@
     // goes in through @attributes, since Razor compiles a ValueChanged written in markup to a call on this, which a
     // static method doesn't have.
     internal static RenderFragment SizeList(string label, int shown, IReadOnlyList<int> sizes, Size size, bool disabled,
-        EventCallback<int> changed) =>
+        EventCallback<int> changed, string? describedBy = null) =>
         @<CascadingValue TValue="EditContext" Value="null">
             <CascadingValue TValue="TbForm" Value="null">
                 <TbSelect TValue="int" Label="@label" Size="size" Value="shown" Disabled="disabled"
+                          InputAttributes="@(describedBy is null ? null : new Dictionary<string, object>
+                              { ["aria-describedby"] = describedBy })"
                           Class="tb-pagination__page-size"
                           @attributes="@(new Dictionary<string, object>
                               { [nameof(TbSelect<int>.ValueChanged)] = changed })">
@@ -378,6 +389,7 @@
     private string PageSizeLabel => Labels.PageSize ?? Localizer[TbStrings.PaginationPageSize];
     private string PageOfLabel => Labels.PageOf ?? Localizer[TbStrings.PaginationPageOf];
     private string PageBoxLabel => Labels.PageBox ?? Localizer[TbStrings.PaginationPageBox];
+    private string OpensPageLabel => Labels.ChangeOpensPage ?? Localizer[TbStrings.PaginationChangeOpensPage];
     private string OfLabel => Labels.Of ?? Localizer[TbStrings.PaginationOf];
     private string PreviousLabel => Labels.Previous ?? Localizer[TbStrings.PaginationPrevious];
     private string NextLabel => Labels.Next ?? Localizer[TbStrings.PaginationNext];

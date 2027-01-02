@@ -39,7 +39,7 @@ public class TbBannerTests : BunitContext
     }
 
     [Theory]
-    [InlineData(null, "Dismiss")]
+    [InlineData(null, "Close")]
     [InlineData("Hide this notice", "Hide this notice")]
     public async Task Close_ShouldRaiseOnClose_WhenItsButtonIsClicked(string? closeLabel, string name)
     {

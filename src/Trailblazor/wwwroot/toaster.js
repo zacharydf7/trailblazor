@@ -40,7 +40,7 @@ export function attachToaster(toaster, events) {
             }
         }
     };
-    // Only keyboard focus is handed on when its toast closes; a click on Dismiss leaves focus alone.
+    // Only keyboard focus is handed on when its toast closes; a click on the close button leaves focus alone.
     const onFocusIn = event => {
         focused = event.target.matches(':focus-visible') ? event.target : null;
         focusOn = true;
@@ -92,7 +92,7 @@ export function attachToaster(toaster, events) {
     };
 
     // A finger sliding a toast sideways takes it along, and letting go past a third of its width, or with a flick,
-    // presses its Dismiss. A pen doesn't swipe, since its lift would click the button it went down on.
+    // presses its close button. A pen doesn't swipe, since its lift would click the button it went down on.
     const onPointerDown = event => {
         const toast = event.target.closest('[data-part="toast"]');
         if (event.pointerType !== 'touch' || !event.isPrimary || !toast || takesDrags(event.target, toast)) {

@@ -332,7 +332,7 @@ public partial class ExampleCatalogTests
         ["Pagination"] = ["data-grid"],
         ["Popover"] = ["popconfirm"],
         ["Primitives"] = ["tabs", "accordion"],
-        ["Tooltip"] = ["tabs", "accordion", "data-grid"],
+        ["Tooltip"] = ["tabs", "accordion", "data-grid", "scheduler"],
         ["Field"] =
         [
             "text-field", "number-field", "checkbox", "checkbox-group", "switch", "slider", "radio-group", "select",

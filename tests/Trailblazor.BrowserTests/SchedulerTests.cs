@@ -177,6 +177,8 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("ArrowUp");
         await Expect(walk).ToBeFocusedAsync();
 
+        // The first Escape only hides the event's tooltip where its text is cut off; on the slot it does nothing.
+        await page.Keyboard.PressAsync("Escape");
         await page.Keyboard.PressAsync("Escape");
         await Expect(Cell(page, "2026-06-16", 19)).ToBeFocusedAsync();
     }

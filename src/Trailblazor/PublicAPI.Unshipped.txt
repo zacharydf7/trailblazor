@@ -7,6 +7,8 @@ Trailblazor.LightboxLabels.LoadFailed.get -> string?
 Trailblazor.LightboxLabels.LoadFailed.init -> void
 Trailblazor.LightboxLabels.Loading.get -> string?
 Trailblazor.LightboxLabels.Loading.init -> void
+Trailblazor.PaginationLabels.ChangeOpensPage.get -> string?
+Trailblazor.PaginationLabels.ChangeOpensPage.init -> void
 Trailblazor.TbChat.Accept.get -> string?
 Trailblazor.TbChat.Accept.set -> void
 Trailblazor.TbChat.MaxFileSize.get -> long
@@ -23,6 +25,7 @@ Trailblazor.TbToggleItem<TValue>.DisabledReason.get -> string?
 Trailblazor.TbToggleItem<TValue>.DisabledReason.set -> void
 const Trailblazor.TbStrings.LightboxLoadFailed = "Lightbox.LoadFailed" -> string!
 const Trailblazor.TbStrings.LightboxLoading = "Lightbox.Loading" -> string!
+const Trailblazor.TbStrings.PaginationChangeOpensPage = "Pagination.ChangeOpensPage" -> string!
 const Trailblazor.TbStrings.PdfViewerAttachments = "PdfViewer.Attachments" -> string!
 const Trailblazor.TbStrings.PdfViewerDocumentAuthor = "PdfViewer.DocumentAuthor" -> string!
 const Trailblazor.TbStrings.PdfViewerDocumentCreated = "PdfViewer.DocumentCreated" -> string!

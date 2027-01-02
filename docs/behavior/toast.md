@@ -10,13 +10,13 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] F8 moves focus to the newest toast's first button. Each toast carries the order it was shown in, so F8 finds the newest with `NewestFirst` too, and at whichever position it shows. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`, `ToastTests.Toaster_ShouldTakeFocusToTheNewestToastAtAnyPosition_WhenF8IsPressed`, `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`, `toaster.js`
 - [x] Escape sends focus back to where it was and leaves the toast open. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`
 - [x] F8 with no toast open, or with a modifier key, is left to the browser. `toaster.js`
-- [x] Enter on Dismiss closes the toast and gives focus back. `ToastTests.Toaster_ShouldGiveFocusBack_WhenTheFocusedToastIsDismissed`
+- [x] Enter on the close button closes the toast and gives focus back. `ToastTests.Toaster_ShouldGiveFocusBack_WhenTheFocusedToastIsDismissed`
 - [x] In a modal, F8 and Escape stay in the dialog and don't close it. `ToastTests.Toaster_ShouldAnnounceAndGiveFocusBackInsideTheDialog_WhenShownFromAModal`
 - [x] Escape on a toast reached without F8 hands focus to the dialog around it. `ToastTests.Toaster_ShouldHandFocusToTheDialog_WhenEscapeIsPressedOnAToastReachedWithoutF8`
 
 ## Pointer
 
-- [x] Dismiss closes the toast, which fades out of reach. `ToastTests.Toast_ShouldFadeOutOfReachBeforeItGoes_WhenClosed`
+- [x] The close button, named "Close", closes the toast, which fades out of reach. `ToastTests.Toast_ShouldFadeOutOfReachBeforeItGoes_WhenClosed`
 - [x] An action runs and closes the toast. `ToastServiceTests.Action_ShouldRunAndCloseTheToast_WhenClicked`
 - [x] Resting on a toast pauses its timer, and leaving resumes it. `ToastTests.Toast_ShouldStayOpen_WhenThePointerRestsOnIt`
 - [x] Resting on a toast pauses the others too, so a neighbor timing out doesn't move it from under the pointer. `ToastTests.Toasts_ShouldAllStayOpen_WhenThePointerRestsOnOne`, `ToastServiceTests.Toast_ShouldWaitToStartItsTime_WhenShownWhileTheToasterIsPaused`, `ToastServiceTests.Toast_ShouldStayPaused_WhenThePointerCrossesFromOneToastToAnother`
@@ -41,8 +41,8 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 
 ## Touch
 
-- [x] A tap on Dismiss, an action, or a `ClickRunsAction` toast's title or message works as a click. `ToastFrame.cs`
-- [x] A finger sliding a toast sideways, either way, takes it along, and letting go past a third of its width closes it as Dismiss does; it keeps going the same way as it fades out. Nothing goes to .NET while it slides. `ToastSwipeTests.Toast_ShouldFollowTheFingerAndCloseAsWithDismiss_WhenSlidPastAThirdOfItsWidth`, `toaster.js`
+- [x] A tap on the close button, an action, or a `ClickRunsAction` toast's title or message works as a click. `ToastFrame.cs`
+- [x] A finger sliding a toast sideways, either way, takes it along, and letting go past a third of its width closes it as the close button does; it keeps going the same way as it fades out. Nothing goes to .NET while it slides. `ToastSwipeTests.Toast_ShouldFollowTheFingerAndCloseAsWithDismiss_WhenSlidPastAThirdOfItsWidth`, `toaster.js`
 - [x] A flick closes it short of a third of the way, once it has moved at least 48 pixels. `ToastSwipeTests.Toast_ShouldClose_WhenFlickedShortOfAThirdOfItsWidth`
 - [x] Letting go slowly before a third of the way, or after a flick of less than 48 pixels, slides it back, at once under reduced motion, and so does a touch the browser takes over. `ToastSwipeTests.Toast_ShouldSlideBack_WhenLetGoTooSoonOrTheBrowserTakesTheTouchOver`
 - [x] Sliding up or down from a toast scrolls the page, in Chromium. `ToastSwipeTests.Toast_ShouldCloseOrLetThePageScroll_WhenARealFingerSlidesItSidewaysOrUp`

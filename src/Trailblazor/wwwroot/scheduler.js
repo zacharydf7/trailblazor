@@ -360,6 +360,10 @@ export function attachScheduler(grid, events) {
         }
     };
 
+    // While an event's tooltip shows, on whichever event, Escape only hides it, which tooltip.js does.
+    const hidesTooltip = event =>
+        event.key === 'Escape' && grid.querySelector('[data-part="tooltip"]:popover-open') !== null;
+
     const onKeyDown = event => {
         if (event.altKey || event.metaKey) {
             return;
@@ -368,7 +372,7 @@ export function attachScheduler(grid, events) {
         // The agenda's events sit in no cell and keep the browser's own keys.
         const button = buttonOf(event.target);
         if (button && grid.contains(button) && cellOf(button)) {
-            if (!moves.onKey(event, button)) {
+            if (!moves.onKey(event, button) && !hidesTooltip(event)) {
                 onEventKey(event, button);
             }
 
@@ -376,7 +380,7 @@ export function attachScheduler(grid, events) {
         }
 
         const cell = cellOf(event.target);
-        if (cell && cell === event.target) {
+        if (cell && cell === event.target && !hidesTooltip(event)) {
             onCellKey(event, cell);
         }
     };

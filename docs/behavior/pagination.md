@@ -27,6 +27,7 @@ Familiar apps: search results, GitHub's lists, the pager under a data table
 - [x] With a `TotalCount`, the pagination works out how many pages there are and shows which items the page holds, such as "21–40 of 340". `TbPaginationTests.Render_ShouldShowThePagesItemsAndWorkOutTheLastPage_WhenGivenATotalCount`
 - [x] Choosing a page size raises `PageSizeChanged`, then goes to the first page, unless the app has gone there itself. `TbPaginationTests.PageSize_ShouldGoBackToTheFirstPageAndTellTheApp_WhenTheUserPicksAnother`, `TbPaginationTests.PageSize_ShouldRaiseNoPageChangeAndReadOutTheNewCount_WhenTheAppGoesBackToTheFirstPageItself`
 - [x] With `PageHref`, choosing a page size goes to the first page's link. When the user goes on to another page before the app has handled the size or a typed page, they stay there. `TbPaginationTests.PageSize_ShouldNavigateToTheFirstPagesLink_WhenGivenPageHref`, `TbPaginationTests.Navigation_ShouldLeaveTheUserOnTheirLatestPage_WhenTheyMoveOnBeforeTheAppHasAnswered`
+- [x] With `PageHref`, the page box and the list of page sizes say that a change opens another page (WCAG 3.2.2). `TbPaginationTests.Render_ShouldSayThatAChangeOpensAPage_WhenItsPagesAreLinks`
 - [x] `Disabled` turns every control off. `TbPaginationTests.Render_ShouldTurnEveryControlOff_WhenDisabled`, `TbPaginationTests.PageSizes_ShouldTurnOff_WhenThePaginationIsDisabled`
 - [x] In right-to-left text, the step arrows turn around. `PaginationTests.Pagination_ShouldTurnItsArrowsAround_WhenTheTextIsRightToLeft`
 

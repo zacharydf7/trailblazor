@@ -18,6 +18,11 @@ public sealed record PaginationLabels
     /// <see cref="TbStrings.PaginationPageOf"/>.</summary>
     public string? PageOf { get; init; }
 
+    /// <summary>Describes the page box and the list of page sizes to screen readers when the pagination has a
+    /// <c>PageHref</c>, since a change there goes to another address. Leave it null for the app's text for
+    /// <see cref="TbStrings.PaginationChangeOpensPage"/>.</summary>
+    public string? ChangeOpensPage { get; init; }
+
     /// <summary>Names a page button, with <c>{0}</c> for its number. Leave it null for the app's text for <see
     /// cref="TbStrings.PaginationPage"/>.</summary>
     public string? Page { get; init; }

@@ -365,6 +365,21 @@ public class TbPaginationTests : BunitContext
         Assert.EndsWith("photos?page=1", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
+    [Theory]
+    [InlineData(true, "Changing this opens another page.")]
+    [InlineData(false, null)]
+    public void Render_ShouldSayThatAChangeOpensAPage_WhenItsPagesAreLinks(bool links, string? words)
+    {
+        var cut = Render<TbPagination>(parameters => parameters.Add(pagination => pagination.TotalCount, 340)
+            .Add(pagination => pagination.PageSize, 20).Add(pagination => pagination.PageSizes, [20, 50])
+            .Add(pagination => pagination.Compact, true)
+            .Add(pagination => pagination.PageHref, links ? page => $"photos?page={page}" : null));
+
+        Assert.Equal([words, words], new[] { "[data-part=page-box] input", "[role=combobox]" }.Select(control =>
+            (cut.Find(control).GetAttribute("aria-describedby") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(id => cut.Find($"#{id}")).LastOrDefault(part => part.HasAttribute("hidden"))?.TextContent));
+    }
+
     [Fact]
     public void PageSizes_ShouldTurnOff_WhenThePaginationIsDisabled()
     {

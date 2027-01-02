@@ -1067,6 +1067,9 @@
   <data name="Pagination.PageOf" xml:space="preserve">
     <value>第 {0} 页，共 {1} 页</value>
   </data>
+  <data name="Pagination.ChangeOpensPage" xml:space="preserve">
+    <value>更改后会打开另一页。</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF 查看器</value>
   </data>

@@ -265,6 +265,31 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
             """), $"The {popup} popup is missing a border on at least one side.");
     }
 
+    // The muted text of a part drawn in the system's highlight, each the last element of its markup.
+    [Theory]
+    [InlineData("<div class='tb-menu'><button class='tb-menu__item' aria-expanded='true'>"
+        + "<span class='tb-menu__description'></span></button></div>")]
+    [InlineData("<div class='tb-cascader__list'><div class='tb-select__option' data-open>"
+        + "<span class='tb-cascader__more'></span></div></div>")]
+    [InlineData("<div class='tb-listbox'><div class='tb-select__option' aria-selected='true'>"
+        + "<span class='tb-select__reason'></span></div></div>")]
+    public async Task MutedText_ShouldTakeTheHighlightsTextColor_WhenItsPartIsHighlighted(string part)
+    {
+        var page = await OpenAsync("chromium", "/tokens", new() { ForcedColors = ForcedColors.Active });
+        // A component links its own stylesheet as it renders; markup written here needs the whole bundle.
+        await page.AddStyleTagAsync(new() { Url = "/_content/Trailblazor/trailblazor.bundle.css" });
+
+        var color = await page.EvaluateAsync<string>("""
+            html => {
+                const host = document.querySelector('main').appendChild(document.createElement('div'));
+                host.innerHTML = html;
+                return getComputedStyle([...host.querySelectorAll('*')].at(-1)).color;
+            }
+            """, part);
+
+        Assert.Equal(await SystemColorAsync(page, "HighlightText"), color);
+    }
+
     // The ring's gap is what shows it turning, and forced colors would paint a transparent border.
     [Fact]
     public async Task Spinner_ShouldKeepItsGap_WhenColorsAreForced()

@@ -46,7 +46,7 @@ public class BannerTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/banner");
         var banner = page.GetByRole(AriaRole.Region, new() { Name = "Maintenance tonight" });
-        await banner.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).FocusAsync();
+        await banner.GetByRole(AriaRole.Button, new() { Name = "Close" }).FocusAsync();
 
         await page.Keyboard.PressAsync("Enter");
 

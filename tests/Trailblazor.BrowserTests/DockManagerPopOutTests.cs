@@ -1611,7 +1611,7 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
             }
             """);
 
-        await window.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await window.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true }).ClickAsync();
         await page.Tb().Dock("Bench").ReturnAsync("Tools");
 
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Show a toast" })).ToBeVisibleAsync();

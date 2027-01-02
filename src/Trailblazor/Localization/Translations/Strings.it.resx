@@ -21,7 +21,7 @@
     <value>Avviso</value>
   </data>
   <data name="Banner.Close" xml:space="preserve">
-    <value>Ignora</value>
+    <value>Chiudi</value>
   </data>
   <data name="Carousel.Previous" xml:space="preserve">
     <value>Diapositiva precedente</value>
@@ -1147,6 +1147,9 @@
   </data>
   <data name="Pagination.PageOf" xml:space="preserve">
     <value>Pagina {0} di {1}</value>
+  </data>
+  <data name="Pagination.ChangeOpensPage" xml:space="preserve">
+    <value>La modifica apre un'altra pagina.</value>
   </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>Visualizzatore PDF</value>
@@ -2289,7 +2292,7 @@
     <value>{0} e {1} disponibili, premi F8.</value>
   </data>
   <data name="Toast.Dismiss" xml:space="preserve">
-    <value>Ignora</value>
+    <value>Chiudi</value>
   </data>
   <data name="Toast.Region" xml:space="preserve">
     <value>Notifiche</value>

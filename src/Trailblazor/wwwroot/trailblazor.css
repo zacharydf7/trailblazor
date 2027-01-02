@@ -1224,7 +1224,7 @@
        error mark inside its tab or accordion header, so it takes back what its trigger's style hands down, such as
        keeping to one line, and breaks a long ID to fit. */
     .tb-text > .tb-tooltip,
-    .tb-data-grid__text > .tb-tooltip,
+    :is(.tb-data-grid__text, .tb-scheduler__event-text) > .tb-tooltip,
     :is(.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason) > .tb-tooltip,
     .tb-error-mark > .tb-tooltip {
         font-family: var(--tb-font-family);
@@ -6730,6 +6730,10 @@
             color: HighlightText;
         }
 
+        .tb-menu__item[aria-expanded="true"] .tb-menu__description {
+            color: inherit;
+        }
+
         .tb-menu__separator {
             background: CanvasText;
         }
@@ -9441,6 +9445,10 @@
             background: Highlight;
             color: HighlightText;
         }
+
+        .tb-cascader__list > .tb-select__option[data-open] .tb-cascader__more {
+            color: inherit;
+        }
     }
 
     .tb-select__box,
@@ -9575,6 +9583,10 @@
             forced-color-adjust: none;
             background: Highlight;
             color: HighlightText;
+        }
+
+        .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"] .tb-select__reason {
+            color: inherit;
         }
     }
 

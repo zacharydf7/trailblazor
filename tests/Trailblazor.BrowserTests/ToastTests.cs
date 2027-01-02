@@ -92,7 +92,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         var toast = Toast(page, "Report saved");
         await Expect(toast).ToHaveCSSAsync("opacity", "1");
 
-        await toast.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await toast.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
 
         await Expect(toast).ToHaveAttributeAsync("data-leaving", "");
         await Expect(toast).ToHaveAttributeAsync("inert", "");
@@ -107,7 +107,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Save report" }).ClickAsync();
         await Expect(Toast(page, "Report saved")).ToHaveCSSAsync("transition-duration", "0s, 0s");
         await WatchLeavingAsync(page, "getComputedStyle(leaving).display");
-        await Toast(page, "Report saved").GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await Toast(page, "Report saved").GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
 
         Assert.Equal("none", await page.EvaluateAsync<string>("() => window.leaving"));
     }
@@ -186,7 +186,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/toasts");
         await page.GetByRole(AriaRole.Button, new() { Name = "Fail" }).ClickAsync();
-        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Close" });
         await dismiss.FocusAsync();
         await dismiss.ClickAsync();
         await Expect(Toast(page, "Upload failed")).ToHaveCountAsync(0);
@@ -203,7 +203,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/toasts");
         await page.GetByRole(AriaRole.Button, new() { Name = "Quick" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Fail" }).ClickAsync();
-        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Close" });
         var box = (await dismiss.BoundingBoxAsync())!;
 
         await page.Mouse.ClickAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
@@ -285,7 +285,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         var (deleted, uploaded) = ((await Toast(page, "Deleted").BoundingBoxAsync())!,
             (await uploading.BoundingBoxAsync())!);
         await page.Keyboard.PressAsync("F8");
-        await Expect(uploading.GetByRole(AriaRole.Button, new() { Name = "Dismiss" })).ToBeFocusedAsync();
+        await Expect(uploading.GetByRole(AriaRole.Button, new() { Name = "Close" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Escape");
         await Expect(upload).ToBeFocusedAsync();
         await delete.FocusAsync();
@@ -308,7 +308,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         var fail = page.GetByRole(AriaRole.Button, new() { Name = "Fail" });
         await fail.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
-        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Close" });
         await Expect(dismiss).ToBeVisibleAsync();
 
         await page.Keyboard.PressAsync("F8");
@@ -354,7 +354,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
                 return toast.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
             }
             """), "The toast is covered by the dialog or can't be clicked.");
-        await toast.GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await toast.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(toast).ToHaveCountAsync(0);
         await Expect(dialog).ToBeVisibleAsync();
     }
@@ -387,7 +387,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         var save = page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
         await save.FocusAsync();
         await page.Keyboard.PressAsync("F8");
-        var dismiss = Toast(page, "Uploading").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        var dismiss = Toast(page, "Uploading").GetByRole(AriaRole.Button, new() { Name = "Close" });
         await Expect(dismiss).ToBeFocusedAsync();
 
         await page.EvaluateAsync("() => document.exitFullscreen()");
@@ -460,7 +460,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static async Task DismissAsync(IPage page, string toast)
     {
-        await Toast(page, toast).GetByRole(AriaRole.Button, new() { Name = "Dismiss" }).ClickAsync();
+        await Toast(page, toast).GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(Toast(page, toast)).ToHaveCountAsync(0);
     }
 
@@ -492,7 +492,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Toast(page, "Copied")).ToBeVisibleAsync();
 
         await page.Keyboard.PressAsync("F8");
-        await Expect(Toast(page, "Copied").GetByRole(AriaRole.Button, new() { Name = "Dismiss" })).ToBeFocusedAsync();
+        await Expect(Toast(page, "Copied").GetByRole(AriaRole.Button, new() { Name = "Close" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Escape");
 
         await Expect(copy).ToBeFocusedAsync();
@@ -530,7 +530,7 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Dialog" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Toasting" });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Copy" }).ClickAsync();
-        var dismiss = Toast(page, "Copied").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        var dismiss = Toast(page, "Copied").GetByRole(AriaRole.Button, new() { Name = "Close" });
         await dismiss.FocusAsync();
 
         await page.Keyboard.PressAsync("Escape");

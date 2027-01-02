@@ -21,7 +21,7 @@
     <value>Powiadomienie</value>
   </data>
   <data name="Banner.Close" xml:space="preserve">
-    <value>Odrzuć</value>
+    <value>Zamknij</value>
   </data>
   <data name="Carousel.Previous" xml:space="preserve">
     <value>Poprzedni slajd</value>
@@ -1220,6 +1220,9 @@
   <data name="Pagination.PageOf" xml:space="preserve">
     <value>Strona {0} z {1}</value>
   </data>
+  <data name="Pagination.ChangeOpensPage" xml:space="preserve">
+    <value>Zmiana otwiera inną stronę.</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>Przeglądarka PDF</value>
   </data>
@@ -2385,7 +2388,7 @@
     <value>Dostępne akcje: {0} i {1}, naciśnij F8.</value>
   </data>
   <data name="Toast.Dismiss" xml:space="preserve">
-    <value>Odrzuć</value>
+    <value>Zamknij</value>
   </data>
   <data name="Toast.Region" xml:space="preserve">
     <value>Powiadomienia</value>

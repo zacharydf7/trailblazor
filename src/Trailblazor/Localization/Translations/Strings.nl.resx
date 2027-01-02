@@ -1070,6 +1070,9 @@
   <data name="Pagination.PageOf" xml:space="preserve">
     <value>Pagina {0} van {1}</value>
   </data>
+  <data name="Pagination.ChangeOpensPage" xml:space="preserve">
+    <value>Een wijziging opent een andere pagina.</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF-viewer</value>
   </data>

@@ -1067,6 +1067,9 @@
   <data name="Pagination.PageOf" xml:space="preserve">
     <value>全{1}ページ中{0}ページ目</value>
   </data>
+  <data name="Pagination.ChangeOpensPage" xml:space="preserve">
+    <value>変更すると別のページが開きます。</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF ビューアー</value>
   </data>

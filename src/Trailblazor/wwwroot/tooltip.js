@@ -15,11 +15,12 @@ const focusTakers = 'a[href], button, summary, [role=button], [role=link], [role
 const controls = `${focusTakers}, input, select, textarea, label, [contenteditable], [role=option], [role=checkbox], `
     + '[role=radio], [role=switch], :is([role=grid], [role=treegrid], [data-row-clicks]) > tbody > tr[data-part=row] > td';
 const isPlain = trigger => !trigger.matches('[role]') && !trigger.closest(controls);
-// Text a grid's column cuts off, which gets its bubble from addBubble.
-const cellText = '.tb-data-grid__text';
+// Text that a grid's column or a scheduler's event cuts off, which gets its bubble from addBubble.
+const cutText = ':is(.tb-data-grid__text, .tb-scheduler__event-text)';
+const eventTime = '.tb-scheduler__event-time';
 // Controls that are off and hold the reason in a bubble of their own.
 const reasons = '.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason';
-const anchorSelector = `.tb-tooltip-anchor, .tb-text--full-text, ${reasons}, ${cellText}`;
+const anchorSelector = `.tb-tooltip-anchor, .tb-text--full-text, ${reasons}, ${cutText}`;
 const bubbleSelector = `:is(${anchorSelector}) > [data-part="tooltip"]`;
 
 // The trigger each bubble describes, so its description can be taken back when the bubble goes.
@@ -37,10 +38,14 @@ let hidAt = -Infinity;
 const bubbleOf = anchor => anchor?.querySelector(':scope > [data-part="tooltip"]') ?? null;
 // A tooltip the app holds open or shut with Open has "true" or "false" here, and hover and focus leave it alone.
 const heldOf = anchor => bubbleOf(anchor)?.dataset.open;
+// The cut-off text at an element. An event's time stands for its title, whose tooltip shows both.
+const cutTextAt = target =>
+    target?.closest?.(eventTime)?.parentElement.querySelector(cutText) ?? target?.closest?.(cutText);
 const anchorOf = target => {
-    const anchor = target?.closest?.(anchorSelector);
+    const anchor = cutTextAt(target) ?? target?.closest?.(anchorSelector);
     return bubbleOf(anchor) ? anchor : null;
 };
+const isOn = (anchor, target) => anchor.contains(target) || anchorOf(target) === anchor;
 
 // Cut-off text alone inside something that takes focus, such as a link or a grid's cell, is no tab stop of its own;
 // focus on the holder shows its tooltip instead, when it holds exactly one such text. Without one, so does a lone
@@ -53,49 +58,62 @@ const heldTextOf = target => {
             .filter(anchor => bubbleOf(anchor) && anchor.parentElement.closest(textHolders) === target);
         return anchors.length === 1 ? anchors[0] : null;
     };
-    return lone(`.tb-text--full-text, ${cellText}`) ?? lone('[data-holder-focus]');
+    return lone(`.tb-text--full-text, ${cutText}`) ?? lone('[data-holder-focus]');
 };
 
 // The button that opens a tree row takes focus for its cell.
 const holderOf = target => target.matches?.('.tb-data-grid__tree-toggle') ? target.closest('td') : target;
 
-// Blazor writes a cell's new text into the text node it has, and the bubble beside it follows.
-const cellTexts = new MutationObserver(records => {
-    for (const { target } of records) {
-        const bubble = bubbleOf(target.parentElement);
+// A cell's bubble repeats its text, and an event's the event's name, which holds its title and time.
+const wholeTextOf = text => text.closest('[data-part="event"]')?.getAttribute('aria-label')
+    ?? text.firstChild.textContent;
+
+// Blazor writes a cell's or an event's new text into the text node it has, and the bubble beside it follows. An event's
+// new end can change only its name.
+const cutTexts = new MutationObserver(records => {
+    for (const { target, attributeName } of records) {
+        const text = attributeName
+            ? /** @type {Element} */ (target).querySelector(`:scope > ${cutText}`) : cutTextAt(target.parentElement);
+        const bubble = bubbleOf(text);
         if (bubble) {
-            bubble.textContent = target.textContent;
+            bubble.textContent = wholeTextOf(text);
         }
     }
 });
 
-export const isCutOff = text => text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight;
+// An event's title and time keep to one line each. A short event takes the space around their letters first, and cuts
+// into the letters once its lines are shorter than the text's size.
+export const isCutOff = text => text.scrollWidth > text.clientWidth
+    || (text.matches('.tb-data-grid__text') ? text.scrollHeight > text.clientHeight
+        : text.clientHeight < parseFloat(getComputedStyle(text).fontSize));
 
-// A grid may cut off thousands of texts, so one gets a bubble only while the pointer or focus is on it.
+// A grid may cut off thousands of texts, so one gets a bubble only while the pointer or focus is on it. The grid's
+// table or the scheduler around it has the app's delays.
 const addBubble = text => {
     const old = bubbleOf(text);
     if (old) {
         delete old.dataset.leaving;
-    } else if (text && isCutOff(text)) {
+    } else if (text && [text, ...text.parentElement.querySelectorAll(`:scope > ${eventTime}`)].some(isCutOff)) {
         const bubble = text.ownerDocument.createElement('span');
-        const { showDelay, hideDelay } = text.closest('table').dataset;
+        const { showDelay, hideDelay } = text.closest('[data-show-delay]').dataset;
         Object.assign(bubble.dataset,
             { part: 'tooltip', placement: 'Top', align: 'Center', offset: 6, showDelay, hideDelay });
-        // It only repeats the text, which screen readers read in the cell.
+        // It only repeats what screen readers read in the cell or as the event's name.
         for (const [name, value] of [['popover', 'manual'], ['role', 'tooltip'], ['aria-hidden', 'true']]) {
             bubble.setAttribute(name, value);
         }
 
         bubble.className = 'tb-tooltip';
-        bubble.textContent = text.textContent;
-        cellTexts.observe(text, { characterData: true, subtree: true });
+        bubble.textContent = wholeTextOf(text);
+        cutTexts.observe(text.parentElement,
+            { characterData: true, subtree: true, attributeFilter: ['aria-label'] });
         text.append(bubble);
     }
 };
 
 // Takes away a bubble that addBubble made, once it has faded out, unless the pointer or focus is back on its text.
 const removeBubble = async bubble => {
-    if (bubble?.parentElement?.matches(cellText)) {
+    if (bubble?.parentElement?.matches(cutText)) {
         bubble.dataset.leaving = '';
         await Promise.allSettled(bubble.getAnimations().map(animation => animation.finished));
         if ('leaving' in bubble.dataset) {
@@ -194,17 +212,17 @@ document.addEventListener('pointerover', event => {
         return;
     }
 
-    addBubble(/** @type {Element} */ (event.target).closest(cellText));
+    addBubble(cutTextAt(event.target));
     const anchor = anchorOf(event.target);
     if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
-        && !anchor.contains(event.relatedTarget)) {
+        && !isOn(anchor, event.relatedTarget)) {
         showSoon(anchor);
     }
 });
 document.addEventListener('pointerout', event => {
     const anchor = anchorOf(event.target);
     if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
-        && !anchor.contains(event.relatedTarget)) {
+        && !isOn(anchor, event.relatedTarget)) {
         later(anchor, leaving => {
             if (shown?.anchor === leaving && shown.byPointer) {
                 hidAt = performance.now();
@@ -222,7 +240,7 @@ document.addEventListener('focusin', event => {
     const target = /** @type {Element} */ (event.target);
     const isVisible = target.matches(':focus-visible');
     if (isVisible) {
-        addBubble(target.closest(cellText) ?? holderOf(target).querySelector(`:scope > ${cellText}`));
+        addBubble(target.closest(cutText) ?? holderOf(target).querySelector(`:scope > ${cutText}`));
     }
 
     const anchor = anchorOf(target) ?? heldTextOf(holderOf(target));
@@ -253,7 +271,7 @@ const showPressed = () => {
     if (pressing && !pressing.shown) {
         clearTimeout(pressing.timer);
         pressing.shown = true;
-        addBubble(pressing.anchor.closest(cellText));
+        addBubble(pressing.anchor.closest(cutText));
         show(pressing.anchor, true);
     }
 };

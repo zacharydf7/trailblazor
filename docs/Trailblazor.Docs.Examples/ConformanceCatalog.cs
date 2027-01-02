@@ -100,10 +100,10 @@ public static class ConformanceCatalog
                 + "selected, current and open parts reach 3:1 in every built-in palette. So do the grip on a "
                 + "[splitter](components/splitter)'s line and the short bar on a [dock "
                 + "manager](components/dock-manager)'s, though the rest of those lines is fainter."),
-        new("1.4.12", "Text Spacing", "AA", Partially, [Axe, Tests],
-            "With the spacing the criterion asks for, no text in the examples is cut off, except an event's title in "
-                + "a [scheduler](components/scheduler), whose box is sized by the event's times. The agenda view "
-                + "shows whole titles."),
+        new("1.4.12", "Text Spacing", "AA", Supports, [Axe, Tests],
+            "With the spacing the criterion asks for, no text in the examples is cut off, except an event's title "
+                + "and time in a [scheduler](components/scheduler), whose box is sized by the event's times. On "
+                + "hover or keyboard focus, a tooltip shows both whole, and the agenda view always does."),
         new("1.4.13", "Content on Hover or Focus", "AA", Supports, [Tests],
             "A [tooltip](components/tooltip) or a popover that opens on hover stays while the pointer is on it, and "
                 + "Escape closes it. The tooltip of a [chart](components/chart) or a [pie "
@@ -183,14 +183,14 @@ public static class ConformanceCatalog
                 + "passage in another language with `lang`."),
         new("3.2.1", "On Focus", "A", Supports, [Review], "Focus alone never opens a page or submits a form."),
         new("3.2.2", "On Input", "A", Partially, [Tests, Review],
-            "Changing a field never submits a form. In a [pagination](components/pagination) with `PageHref`, "
-                + "though, typing a page's number goes to that page, and choosing a page size goes to the list's "
-                + "first page."),
+            "Changing a field never submits a form. In a [pagination](components/pagination) with `PageHref`, the "
+                + "page box and the list of page sizes go to another page as they change. They say so beforehand "
+                + "only to screen readers, so tell everyone else in text beside them."),
         NotApplicable("3.2.3", "Consistent Navigation", "AA", "Your app places its navigation."),
-        new("3.2.4", "Consistent Identification", "AA", Partially, [Review],
-            "Built-in buttons that do the same thing have the same name and icon in every component, with one "
-                + "exception: the button that closes an [alert](components/alert) is named \"Close\", and a "
-                + "[banner](components/banner)'s and a [toast](components/toast)'s \"Dismiss\"."),
+        new("3.2.4", "Consistent Identification", "AA", Supports, [Review],
+            "Built-in buttons that do the same thing have the same name in every component, and the same icon, "
+                + "except that a [lightbox](components/lightbox) draws the plus and minus of its zoom buttons inside "
+                + "a magnifier."),
         NotApplicable("3.2.6", "Consistent Help", "A", "Your app places its help."),
         new("3.3.1", "Error Identification", "A", Supports, [Tests],
             "A field that fails a check says why in words, tied to the field, and submitting a form moves focus to "

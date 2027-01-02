@@ -9859,7 +9859,7 @@ public static class ExampleCatalog
             [
                 "The banner is a `region` landmark named by its `Title`, or by `AriaLabel`, or \"Notice\" without "
                     + "either, so screen reader users can find it from the page's landmarks.",
-                "The close button is named \"Dismiss\", or by `CloseLabel`.",
+                "The close button is named \"Close\", or by `CloseLabel`.",
             ],
             Accessibility =
             [
@@ -11266,6 +11266,8 @@ public static class ExampleCatalog
                 new(["Escape"], "Cancels, which puts the event back.")
                     { When = "In the dialog that asks which events change" },
                 new(["Escape", "Tab"], "Puts the event back where it was.") { When = "On a picked-up event" },
+                new(["Escape"], "Hides the tooltip of an event whose title or time doesn't fit.")
+                    { When = "While the tooltip shows" },
                 new(["Escape"], "Goes back to the event's slot or day.") { When = "On an event" },
                 new(["Enter", "Space"], "Opens the popover that lists the day's events, and moves focus into it.")
                     { When = "On \"+N more\"" },
@@ -11392,6 +11394,8 @@ public static class ExampleCatalog
                 "An event is a button inside the cell where it starts, so a screen reader hears it with that cell, "
                     + "and its name always holds its times, however short its box. In the month view, an event over "
                     + "several weeks has a button in each week, and a day's \"+N more\" list repeats its events.",
+                "When an event's title or time doesn't fit, as can happen with wider text spacing (WCAG 1.4.12), a "
+                    + "tooltip shows both whole on hover and keyboard focus. Escape hides the tooltip.",
                 "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named.",
                 "In forced colors, events have a border in the system's text color, so a tone or a color of your own "
                     + "doesn't show there. The selection's outline, the line for now and a picked-up event's outline "
@@ -11414,8 +11418,8 @@ public static class ExampleCatalog
                 "Open your own form, such as a [dialog](components/dialog), from `OnSlotSelect` and `OnItemClick`, "
                     + "and keep links, buttons and fields out of `ItemTemplate`, since each event is a button.",
                 "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
-                    + "for the event's box, and wider text spacing makes that more likely. The agenda view shows "
-                    + "whole titles.",
+                    + "for the event's box. A tooltip shows all of it on hover and keyboard focus, but not on a touch "
+                    + "screen or with an `ItemTemplate`. The agenda view shows whole titles.",
                 "Put a `TbRoot` in the layout, which hosts the \"Change time…\" dialog.",
                 "Save each move in `OnMove`, and with `Items` update the list there too, since the scheduler shows "
                     + "what the app's data says.",
@@ -11452,8 +11456,9 @@ public static class ExampleCatalog
                     + "agenda prints its whole list. The timeline doesn't print its whole grid, only what's drawn "
                     + "near the view. To print every event with its whole title, print the agenda."),
                 new("An event shorter than a slot puts its time beside its text, on one line, and text too long for "
-                    + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
-                    + "overlap share the day's width, so many at once get narrow lanes."),
+                    + "its box is cut off with an ellipsis. Hover or keyboard focus then shows all of it in a tooltip, "
+                    + "and the event's name always holds it. Events that overlap share the day's width, so many at "
+                    + "once get narrow lanes."),
                 new("With a `PrerenderKey`, the page carries every public property of each event the provider gave. "
                     + "With WebAssembly or Auto rendering, anyone can read them there, so give the scheduler events "
                     + "of a type made for showing, with nothing a user shouldn't see.") { Pitfall = true },
@@ -11557,6 +11562,8 @@ public static class ExampleCatalog
                     + "it has `data-picked` (picked up from the keyboard), `data-moving`, `data-resizing` while its "
                     + "end is dragged, `data-drop-time` and, on a refused place, `data-drop-refused`. A recurring "
                     + "event has `data-recurring`."),
+                new("tooltip", "The tooltip with an event's whole title and time when either is cut off, added when "
+                    + "the pointer reaches one of them or focus reaches the event, and removed once it hides."),
                 new("repeat", "The repeat mark in a recurring event's corner."),
                 new("scope", "In the dialog that asks which events a move changes, the radio group of choices."),
                 new("scope-confirm", "That dialog's OK button."),
@@ -25821,8 +25828,8 @@ public static class ExampleCatalog
                     typeof(PaginationCompactExample)),
                 new("links", "Links", "With `PageHref`, every page and step button of a pagination is a link, so they "
                     + "work before the page is interactive and can open in a new tab while this one stays on its page. "
-                    + "Choosing a page size goes to the first page's link, so if your app keeps the size in the "
-                    + "address, include it in `PageHref`.",
+                    + "Typing a page in the page box goes to that page's link. Choosing a page size goes to the first "
+                    + "page's, so if your app keeps the size in the address, include it in `PageHref`.",
                     typeof(PaginationLinksExample)),
                 new("disabled", "Disabled", "`Disabled` turns off every control of a pagination, its list of page sizes "
                     + "included.",
@@ -25851,6 +25858,8 @@ public static class ExampleCatalog
                 "Each page is a button named \"Page 3\". The Previous, Next, First and Last buttons are named, and "
                     + "the page box, shown with `Compact` or for lack of room, is named \"Page\". The list of "
                     + "`PageSizes` is labeled \"Items per page\".",
+                "With `PageHref`, a screen reader describes the page box and the list of page sizes with \"Changing "
+                    + "this opens another page.\" (`Labels.ChangeOpensPage`), since neither is a link.",
             ],
             Announcements =
             [
@@ -25871,6 +25880,8 @@ public static class ExampleCatalog
             [
                 "Give the pagination an `AriaLabel` when the page has more than one, such as \"Results pages\", so "
                     + "their landmarks can be told apart.",
+                "With `PageHref`, say in text beside it that changing the page box or the page size opens another "
+                    + "page, since only screen readers hear `Labels.ChangeOpensPage` (WCAG 3.2.2).",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -26663,7 +26674,7 @@ public static class ExampleCatalog
                     + "message. The message is still what screen readers hear. `Closed`, on the toast that `Show` "
                     + "returns, says why it closed, and `DismissAll` closes every toast.\n\n"
                     + "On a touch screen, sliding a toast sideways past a third of its width, or with a flick, "
-                    + "closes it as its Dismiss button does; otherwise it slides back.",
+                    + "closes it as its close button does; otherwise it slides back.",
                     typeof(ToastContentExample)),
                 new("duration", "Duration", "`Duration` sets how long a toast stays, and `StayOpen` keeps it "
                     + "until it's dismissed. Danger toasts and toasts with an action stay until they are dismissed "
@@ -26706,6 +26717,7 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The toasts sit in a region named \"Notifications\".",
+                "Each toast's close button is named \"Close\", or by the app's text for `TbStrings.ToastDismiss`.",
             ],
             Announcements =
             [
@@ -26726,7 +26738,7 @@ public static class ExampleCatalog
                     + "the window.",
                 "Toasts fade in and out; with reduced motion they appear and go at once, and one slid too little to "
                     + "close goes back at once.",
-                "Every toast has its Dismiss button for mouse, keyboard, switch and screen reader users, so nothing "
+                "Every toast has its close button for mouse, keyboard, switch and screen reader users, so nothing "
                     + "depends on finding the swipe.",
                 "With `ClickRunsAction`, a click on the title or message is only a pointer shortcut: it adds no role "
                     + "or tab stop, and the action's button is how keyboards and screen readers reach the action.",
