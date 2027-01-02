@@ -97,7 +97,10 @@ export class PdfViewerElement extends HTMLElement {
   readonly #mounting = new Map<number, { bytes: number; done: Promise<void> }>();
   /** In the single-page layout, the pages before and after those shown, fetched and painted ahead. */
   readonly #ahead = new PagesAhead(() => this.#updateCanvasBytes());
-  /** Pages that failed to load since they came near the view. They're fetched again only once they've left it. */
+  /**
+   * Pages that failed to load since they came near the view. They're fetched again once they've left it, or once the
+   * connection is back.
+   */
   readonly #failedPages = new Set<number>();
   /** Paints one page at a time, nearest the view first. */
   readonly #paints = new RenderQueue<PageView>();
@@ -183,6 +186,7 @@ export class PdfViewerElement extends HTMLElement {
   #searchResult: SearchResult | null = null;
   #searchChanges = 0;
   #moved: (() => void) | undefined;
+  #recovered: (() => void) | undefined;
 
   connectedCallback(): void {
     this.#listenForDeviceScheme();
@@ -425,6 +429,10 @@ export class PdfViewerElement extends HTMLElement {
     const session = this.#session = new DocumentSession(opened);
     // The viewer may have moved to another window while the document opened.
     session.useDocument(this.ownerDocument);
+    session.onRecovered = () => {
+      this.#paintFailedPages();
+      this.#recovered?.();
+    };
     this.dataset.pageCount = String(session.pageCount);
     if (session.readingDirection !== undefined) {
       this.dataset.readingDirection = session.readingDirection;
@@ -462,6 +470,14 @@ export class PdfViewerElement extends HTMLElement {
   /** Sets what to run when the viewer is back in a page after a move, perhaps in another window. */
   setMoveListener(listener: () => void): void {
     this.#moved = listener;
+  }
+
+  /**
+   * Sets what to run each time a part of the document that wouldn't load has loaded after all, so what failed for want
+   * of it can be asked for again. The viewer paints its own failed pages again itself.
+   */
+  setRecoveryListener(listener: () => void): void {
+    this.#recovered = listener;
   }
 
   async close(): Promise<void> {
@@ -1364,6 +1380,21 @@ export class PdfViewerElement extends HTMLElement {
     // Only once the page shows it's rendering, so the viewer never looks idle in between.
     this.#updateBusy();
     await this.#schedulePaint(view);
+  }
+
+  /** Fetches or paints again each page that failed, now that the connection is back. */
+  #paintFailedPages(): void {
+    for (const view of this.#views.values()) {
+      if (view.failed) {
+        view.tryAgain();
+        void this.#schedulePaint(view);
+      }
+    }
+    for (const pageNumber of this.#failedPages) {
+      delete this.#column!.pageElement(pageNumber).dataset.pageState;
+    }
+    this.#failedPages.clear();
+    this.#updateMounts();
   }
 
   /** Lets go of a mounted page, or one being fetched, leaving its element as a placeholder. */

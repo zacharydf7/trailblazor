@@ -23,7 +23,7 @@ internal sealed class PdfViewerThumbnail : ComponentBase
     /// <summary>The rotation set for the page, which the image is drawn at; a new one draws it again.</summary>
     [Parameter] public PageRotation? Rotation { get; set; }
 
-    /// <summary>A number that changes with the pages' colors and layers, which draws the image again.</summary>
+    /// <summary>A number that changes to have the image drawn again, as when the pages' colors change.</summary>
     [Parameter] public int Look { get; set; }
 
     protected override async Task OnParametersSetAsync()

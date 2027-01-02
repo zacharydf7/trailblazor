@@ -263,6 +263,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - When `LoadChildren` gives a row that's already loaded under another open row, the row now leaves that place. A `TbTreeView` used to throw, and a `TbDataGrid` closed both rows and raised `OnLoadFailed`. A `TbTreeView` now treats any other repeated key among loaded children as a failed load, as the grid does.
 - Closing a row of a `TbTreeView` while its children load now stops the load for good. It could start again at once, though the row was closed.
 - The `Value` of a `TbMultiTreeSelect` lists the keys of loaded items in tree order with the rest. They used to come after the items held in memory.
+- `TbPdfViewer` recovers when the connection fails while a document that loads in ranges is open. It tries the missing part again, raises `OnError` if that doesn't help, and paints the pages that failed and fills in the side panel once the connection is back. One failed request used to leave that part of the document blank until the document was opened again, and a search, a download or a print that needed it never ended. Now the search ends with the matches before the first page that won't load, and the download or print fails, each with an `OnError`.
 
 #### 2027-01-04
 

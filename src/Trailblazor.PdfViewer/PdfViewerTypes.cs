@@ -627,12 +627,14 @@ public sealed record PdfSearchOptions
 /// <summary>
 /// Where a search stands. <paramref name="Query"/> is the text searched for, or empty when there's no search.
 /// <paramref name="Index"/> is the current match's position among all of them, counting from 1, or 0 when there's no
-/// match. <paramref name="Total"/> is how many matches the whole document has, and <paramref name="Page"/> is the
-/// current match's page, or null when there's no match.
+/// match. <paramref name="Total"/> is how many matches the whole document has or, when the connection failed during the
+/// search, how many were found before it stopped. <paramref name="Page"/> is the current match's page, or null when
+/// there's no match.
 /// </summary>
 /// <param name="Query">The text searched for, or empty when there's no search.</param>
 /// <param name="Index">The current match's position among all of them, counting from 1, or 0 with no match.</param>
-/// <param name="Total">How many matches the whole document has.</param>
+/// <param name="Total">How many matches the whole document has or, when the connection failed during the search, how many
+/// were found before it stopped.</param>
 /// <param name="Page">The current match's page, or null with no match.</param>
 public sealed record PdfSearchResult(string Query, int Index, int Total, int? Page);
 
@@ -777,8 +779,7 @@ public enum PdfErrorCode
     [JsonStringEnumMemberName("invalid-pdf")] InvalidPdf,
 
     /// <summary>
-    /// The document couldn't be fetched. For a URL source, this also covers any other error from pdf.js, because it
-    /// reports a refused connection as a generic error.
+    /// The document couldn't be fetched. For a URL source, this also covers any error that the other codes don't.
     /// </summary>
     [JsonStringEnumMemberName("network")] Network,
 

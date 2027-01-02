@@ -1,6 +1,6 @@
 /** The only module that talks to pdf.js. It loads the library on demand, and no pdf.js type leaves this file. */
 
-import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import type { PDFDataRangeTransport, PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
 import type { OptionalContentConfig } from "pdfjs-dist/types/src/display/optional_content_config.js";
 import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
@@ -8,6 +8,8 @@ import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import type { PageColors, PageImage } from "./page-colors.js";
 import { recolor } from "./page-colors.js";
+import type { FetchPart } from "./part-loader.js";
+import { PartLoader } from "./part-loader.js";
 import { UseCounter } from "./use-counter.js";
 import { windowOf } from "./windows.js";
 
@@ -26,8 +28,14 @@ interface FilterFactory {
   destroy(): void;
 }
 
+type UrlSource =
+  {
+    kind: "url"; url: string; headers?: Record<string, string> | null; withCredentials?: boolean;
+    fileName?: string | null;
+  };
+
 export type DocumentSource =
-  | { kind: "url"; url: string; headers?: Record<string, string>; withCredentials?: boolean; fileName?: string | null }
+  | UrlSource
   | { kind: "data"; data: Uint8Array }
   | { kind: "file"; file: Blob };
 
@@ -169,6 +177,11 @@ export interface EnginePage {
   layerFilter(changes: LayerChanges | undefined): Promise<(layer: unknown) => boolean>;
   /** The page's part of a tagged document's structure, or null when the document has no tags. */
   structure(): Promise<StructureNode | null>;
+  /**
+   * Passes on the result of reading something of the page, or rejects after a while when a part of the document that
+   * it may be waiting for won't load. The reading itself still ends once that part loads.
+   */
+  loading<T>(work: Promise<T>): Promise<T>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
   release(): void;
 }
@@ -238,15 +251,16 @@ export interface EngineDocument {
    * pdf.js draws some pages with are made there from then on too.
    */
   useDocument(ownerDocument: Document): void;
+  /** Called each time a part of the document that wouldn't load has loaded after all, as once the connection is back. */
+  onRecovered?: () => void;
   destroy(): Promise<void>;
 }
 
 const textCacheSize = 16;
-/**
- * pdf.js fetches a document in 64 KB ranges, and opening one of four ranges or fewer can fetch them all, so only a larger
- * document that loaded whole shows that the server offered no ranges.
- */
-const smallestWholeLoadReported = 4 * 65536;
+/** pdf.js asks for a document in parts of this size, or several next to each other at once. */
+const partSize = 65536;
+/** A document this small loads quickly anyway, so loading it whole doesn't count against its server. */
+const smallestWholeLoadReported = 4 * partSize;
 const assetsUrl = new URL("./pdfjs/", import.meta.url).href;
 let pdfJsPromise: Promise<PdfJs> | undefined;
 
@@ -269,23 +283,46 @@ export type PasswordProvider = (incorrect: boolean) => Promise<string | null>;
  * document's base, as a link's is. One that needs a password asks `askPassword`, or fails with password-required
  * without it.
  */
-export function openDocument(source: DocumentSource, ownerDocument: Document, askPassword?: PasswordProvider)
+export async function openDocument(source: DocumentSource, ownerDocument: Document, askPassword?: PasswordProvider)
   : Promise<EngineDocument> {
-  return openSource(source, ownerDocument, askPassword, true);
-}
-
-async function openSource(source: DocumentSource, ownerDocument: Document, askPassword: PasswordProvider | undefined,
-  skipCache: boolean): Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
   const url = source.kind === "url" ? new URL(source.url, ownerDocument.baseURI) : undefined;
-  const headers = source.kind === "url" ? source.headers : undefined;
-  const cacheSkipped = skipCache && url !== undefined && shouldSkipCache(url, headers);
-  const location = source.kind === "url"
-    ? { url: url!.href, httpHeaders: cacheSkipped ? { ...headers, "Cache-Control": "no-cache" } : headers,
-      withCredentials: source.withCredentials }
-    : { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
+  let location: { url: string } | { data: Uint8Array } | { range: PDFDataRangeTransport };
+  let loadedWholeSize: number | null = null;
+  let parts: PartLoader | undefined;
+  let opened: EngineDocument | undefined;
+  if (source.kind !== "url") {
+    location = { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
+  } else if (!/^https?:$/.test(url!.protocol)) {
+    // A data: or blob: URL always loads whole.
+    location = { url: url!.href };
+  } else {
+    const failed = (error: unknown): never => {
+      throw toDocumentError(pdfJs, error, source);
+    };
+    const fetched = await fetchDocument(url!, source).catch(failed);
+    if ("data" in fetched) {
+      location = { data: fetched.data };
+      loadedWholeSize = fetched.data.length > smallestWholeLoadReported ? fetched.data.length : null;
+    } else {
+      const range = new pdfJs.PDFDataRangeTransport(fetched.length, null);
+      const loader = parts = new PartLoader((begin, end, signal) => fetched.fetchPart(begin, end, signal).catch(failed),
+        (begin, data) => range.onDataRange(begin, data), () => opened?.onRecovered?.());
+      range.requestDataRange = (begin, end) => loader.load(begin, end);
+      const back = () => loader.retryOnline();
+      globalThis.addEventListener("online", back);
+      range.abort = () => {
+        globalThis.removeEventListener("online", back);
+        loader.stop();
+      };
+      location = { range };
+    }
+  }
+  /** Rejects work that may be waiting for a part of the document that won't load. pdf.js alone would wait forever. */
+  const loading = <T>(work: Promise<T>): Promise<T> => parts?.whileLoading(work) ?? work;
   const task = pdfJs.getDocument({
     ...location,
+    rangeChunkSize: partSize,
     // Fetch only what the visible page needs when the server supports range requests.
     disableAutoFetch: true,
     disableStream: true,
@@ -300,11 +337,10 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     standardFontDataUrl: `${assetsUrl}standard_fonts/`,
   });
 
-  // pdf.js reports progress with the document's whole size once it has all of it, which for a URL source loaded in
-  // ranges happens only after every part has been read.
-  let progress = { loaded: 0, total: 0 };
-  task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
-    progress = { loaded, total };
+  // pdf.js reports the document's whole size with each part it gets.
+  let wholeSize = 0;
+  task.onProgress = ({ total }: { total: number }) => {
+    wholeSize = total;
   };
   // pdf.js keeps its loading task while it waits for a password, so a retry doesn't fetch the file again.
   let gaveUp = false;
@@ -327,20 +363,15 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
   let pageLabels: readonly string[] | null;
   let direction: "L2R" | "R2L" | undefined;
   try {
-    document = await task.promise;
+    document = await loading(task.promise);
     // Damaged preferences only lose the document's reading direction, so they don't stop it from opening.
-    const [labels, preferences] = await Promise.all([document.getPageLabels(),
-      document.getViewerPreferences().catch(() => null)]);
+    const [labels, preferences] = await loading(Promise.all([document.getPageLabels(),
+      document.getViewerPreferences().catch(() => null)]));
     // Frozen, because listeners get this same array.
     pageLabels = Object.freeze(labels);
     direction = preferences?.get("Direction");
   } catch (error) {
     await task.destroy();
-    // A redirect to another origin fails when that origin doesn't allow Cache-Control, so try once without it.
-    if (cacheSkipped && !gaveUp && !(error instanceof pdfJs.ResponseException
-      || error instanceof pdfJs.PasswordException || error instanceof pdfJs.InvalidPDFException)) {
-      return openSource(source, ownerDocument, askPassword, false);
-    }
     throw gaveUp ? new DocumentError("password-required", "No password was given for the document.")
       : toDocumentError(pdfJs, error, source);
   }
@@ -348,21 +379,18 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
   const textCache = new Map<number, Promise<TextContent>>();
   // pdf.js gives every caller the same object for a page, so freeing a page's resources has to wait for its last user.
   const pageUsers = new UseCounter<number>();
-  // Only a web server can offer ranges; a data: or blob: URL always loads whole.
-  const loadedWhole = url !== undefined && /^https?:$/.test(url.protocol)
-    && progress.total > smallestWholeLoadReported && progress.loaded >= progress.total;
-  return {
+  return opened = {
     pageCount: document.numPages,
     pageLabels,
     readingDirection: direction && (direction === "R2L" ? "rtl" : "ltr"),
-    loadedWholeSize: loadedWhole ? progress.total : null,
+    loadedWholeSize,
     async getPage(pageNumber) {
-      const page = await document.getPage(pageNumber);
-      return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()),
+      const page = await loading(document.getPage(pageNumber));
+      return wrapPage(pdfJs, page, loading, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()),
         (destination) => pageOf(document, destination), document.numPages,
         (intent, changes) => layerConfig(document, intent, changes));
     },
-    getData: () => document.getData(),
+    getData: () => loading(document.getData()),
     async getOutline() {
       type Entry = { title: string; dest: unknown; items: Entry[] };
       const pageFor = async (destination: unknown) => {
@@ -374,24 +402,23 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
         page: await pageFor(entry.dest),
         items: await read(entry.items),
       })));
-      return read((await document.getOutline() ?? []) as Entry[]);
+      return loading(document.getOutline().then((entries) => read((entries ?? []) as Entry[])));
     },
     async getProperties() {
-      const { info, metadata, contentLength } = await document.getMetadata() as unknown as
+      const { info, metadata, contentLength } = await loading(document.getMetadata()) as unknown as
         { info: DocumentInfo; metadata: XmpMetadata | null; contentLength: number | null };
-      // pdf.js gives a content length of 0 for a response without one. A compressed one's is its size on the way here.
-      return readProperties(info, metadata, progress.total || contentLength || null);
+      return readProperties(info, metadata, wholeSize || contentLength || null);
     },
-    getLayers: async (changes) => readLayers(await layerConfig(document, "display", changes)),
-    getLayerConfig: () => layerConfig(document, "display"),
+    getLayers: async (changes) => readLayers(await loading(layerConfig(document, "display", changes))),
+    getLayerConfig: () => loading(layerConfig(document, "display")),
     async getAttachments() {
-      const attachments = await document.getAttachments() as unknown as
+      const attachments = await loading(document.getAttachments()) as unknown as
         Map<string, { filename: string; description: string }> | null;
       return [...attachments ?? []].map(([id, { filename, description }]) =>
         ({ id, fileName: filename, description: description || null }));
     },
     async getAttachmentData(id) {
-      const data = await document.getAttachmentContent(id) as Uint8Array | null | undefined;
+      const data = await loading(document.getAttachmentContent(id)) as Uint8Array | null | undefined;
       if (data === null || data === undefined) {
         throw new Error(`The document has no attachment "${id}".`);
       }
@@ -420,6 +447,74 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     },
     destroy: () => task.destroy(),
   };
+}
+
+/**
+ * Starts loading a document from a web server. Resolves to the whole of it, or, when it's big and the server offers
+ * ranges, to its length and a way to fetch its parts.
+ */
+export async function fetchDocument(url: URL, source: UrlSource)
+  : Promise<{ data: Uint8Array } | { length: number; fetchPart: FetchPart }> {
+  const headers = new Headers(source.headers ?? {});
+  const cacheSkipped = shouldSkipCache(url, headers);
+  if (cacheSkipped) {
+    headers.set("Cache-Control", "no-cache");
+  }
+  const get = async (signal: AbortSignal, range?: string) => {
+    const sent = new Headers(headers);
+    if (range !== undefined) {
+      sent.set("Range", range);
+    }
+    return fetch(url, { headers: sent, signal, credentials: source.withCredentials ? "include" : "same-origin" });
+  };
+  const rest = new AbortController();
+  let response: Response;
+  try {
+    response = await get(rest.signal);
+  } catch (error) {
+    if (!cacheSkipped) {
+      throw error;
+    }
+    // A redirect to another origin fails when that origin doesn't allow Cache-Control, so try once without it.
+    headers.delete("Cache-Control");
+    response = await get(rest.signal);
+  }
+  const checked = ({ status }: Response) => {
+    if (status !== 200 && status !== 206) {
+      throw new DocumentError("network", `The server answered ${status} for ${url.href}.`);
+    }
+  };
+  checked(response);
+  const length = Number(response.headers.get("Content-Length"));
+  const encoding = response.headers.get("Content-Encoding") ?? "identity";
+  if (!(length > 2 * partSize) || response.headers.get("Accept-Ranges") !== "bytes" || encoding !== "identity") {
+    return { data: new Uint8Array(await response.arrayBuffer()) };
+  }
+  rest.abort();
+  const origin = originOf(response);
+  return {
+    length,
+    async fetchPart(begin, end, signal) {
+      const part = await get(signal, `bytes=${begin}-${end - 1}`);
+      checked(part);
+      // Another server may have a different file, and mixing parts of the two would corrupt the document.
+      if (originOf(part) !== origin) {
+        throw new DocumentError("network", `A part of ${url.href} came from another origin.`);
+      }
+      const bytes = new Uint8Array(await part.arrayBuffer());
+      // A server may send the whole file instead.
+      const data = part.status === 200 ? bytes.slice(begin, end) : bytes;
+      if (data.length !== end - begin) {
+        throw new DocumentError("network", `A part of ${url.href} arrived incomplete.`);
+      }
+      return data;
+    },
+  };
+}
+
+/** The origin a response came from after any redirects, or null for one a service worker made. */
+function originOf({ url }: Response): string | null {
+  return url === "" ? null : new URL(url).origin;
 }
 
 /** Which layers show after the user's changes. A document can have different ones show on screen and in print. */
@@ -546,7 +641,7 @@ function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextCo
   // With the marked content, the text layer wraps each tagged run in an element the structure can point to.
   const content = cache.get(page.pageNumber)
     ?? page.getTextContent({ disableNormalization: true, includeMarkedContent: true });
-  // Forgetting a failure lets a later render try again, since the cause may have been a passing network problem.
+  // Forgetting a failure lets a later render try again.
   content.catch(() => cache.delete(page.pageNumber));
   cache.delete(page.pageNumber);
   cache.set(page.pageNumber, content);
@@ -557,13 +652,11 @@ function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextCo
 }
 
 /** Whether a URL source's requests should skip the cache: on this window's origin, unless the app set Cache-Control. */
-function shouldSkipCache(url: URL, headers: Record<string, string> | undefined): boolean {
+function shouldSkipCache(url: URL, headers: Headers): boolean {
   // Chromium's cache lets one request for a URL through at a time, so pdf.js's ranges would go out in a row.
   // Cross-origin, the header would need the server's CORS approval, so only the app can choose to send it.
-  // pdf.js fetches from this window, which may not be the viewer's own after a pop-out.
-  const sameOrigin = url.origin === globalThis.location.origin;
-  const hasCacheControl = Object.keys(headers ?? {}).some((name) => name.toLowerCase() === "cache-control");
-  return sameOrigin && !hasCacheControl;
+  // The requests come from this window, which may not be the viewer's own after a pop-out.
+  return url.origin === globalThis.location.origin && !headers.has("Cache-Control");
 }
 
 /** The page number a link's destination goes to, or null when it names no page the document has. */
@@ -613,12 +706,15 @@ export async function pageLinks(annotations: LinkAnnotation[], view: [number, nu
   return links.filter((link) => link !== null);
 }
 
-function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
-  release: () => void, resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
+function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, loading: <T>(work: Promise<T>) => Promise<T>,
+  textCache: Map<number, Promise<TextContent>>, release: () => void,
+  resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
   layersFor: (intent: "display" | "print", changes: LayerChanges | undefined) => Promise<OptionalContentConfig>)
   : EnginePage {
   const handle = (task: ReturnType<PDFPageProxy["render"]>, finish?: () => void): RenderHandle => ({
-    done: task.promise.then(finish, (error: unknown) => {
+    done: loading(task.promise).then(finish, (error: unknown) => {
+      // When a part won't load, pdf.js would keep this render waiting for it, so end the render.
+      task.cancel();
       throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
     }),
     cancel: () => task.cancel(),
@@ -721,7 +817,8 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     },
     async textRuns() {
       // Searching a whole document would push the pages on screen out of the cache, so this only reads from it.
-      const content = await (textCache.get(page.pageNumber) ?? page.getTextContent({ disableNormalization: true }));
+      const content = await loading(textCache.get(page.pageNumber)
+        ?? page.getTextContent({ disableNormalization: true }));
       return content.items.flatMap((item) => "str" in item ? [{ text: item.str, endsLine: item.hasEOL }] : []);
     },
     async links() {
@@ -730,6 +827,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
         resolveDestination);
     },
     structure: () => page.getStructTree() as Promise<StructureNode | null>,
+    loading,
     async notes() {
       const [x0, , , y1] = page.view as [number, number, number, number];
       const annotations = await page.getAnnotations({ intent: "display" }) as {
@@ -769,6 +867,9 @@ function firstQuad(points: ArrayLike<number>): [number, number, number, number] 
 }
 
 function toDocumentError(pdfJs: PdfJs, error: unknown, source: DocumentSource): DocumentError {
+  if (error instanceof DocumentError) {
+    return error;
+  }
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof pdfJs.PasswordException) {
     const incorrect = error.code === pdfJs.PasswordResponses.INCORRECT_PASSWORD;
@@ -777,7 +878,7 @@ function toDocumentError(pdfJs: PdfJs, error: unknown, source: DocumentSource): 
   if (error instanceof pdfJs.InvalidPDFException) {
     return new DocumentError("invalid-pdf", message);
   }
-  // pdf.js reports a refused connection with a generic error, unlike an error response from a server.
+  // A refused connection fails with a generic error, so any other error from a URL source counts as a network one.
   if (error instanceof pdfJs.ResponseException || source.kind === "url") {
     return new DocumentError("network", message);
   }

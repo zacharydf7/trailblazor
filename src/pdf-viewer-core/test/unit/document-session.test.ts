@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { DocumentSession } from "../../src/document-session.js";
 import type { EngineDocument, EnginePage } from "../../src/engine.js";
 import type { Rotation } from "../../src/geometry.js";
@@ -12,6 +12,18 @@ function pageRotatedBy(own: Rotation): EnginePage {
 }
 
 const session = () => new DocumentSession({ pageCount: 3, pageLabels: null, loadedWholeSize: null } as EngineDocument);
+
+it("getOutline_ShouldReadItAgain_WhenItFailedBefore", async () => {
+  const getOutline = vi.fn<EngineDocument["getOutline"]>().mockRejectedValueOnce(new Error("The connection is down."))
+    .mockResolvedValue([]);
+  const documentSession = new DocumentSession({ getOutline } as Partial<EngineDocument> as EngineDocument);
+  await expect(documentSession.getOutline()).rejects.toThrow("The connection is down.");
+
+  expect(await documentSession.getOutline()).toEqual([]);
+  await documentSession.getOutline();
+
+  expect(getOutline).toHaveBeenCalledTimes(2);
+});
 
 it("viewRotation_ShouldBeViewingRotation_WhenPageHasNoRotationOfItsOwnSet", () => {
   expect(session().viewRotation(pageRotatedBy(90), 1, 180)).toBe(180);

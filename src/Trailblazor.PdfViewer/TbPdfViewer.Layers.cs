@@ -11,6 +11,7 @@ public partial class TbPdfViewer
     // Goes up each time the layers on hand are out of date. The second is its value when they were last asked for.
     private int _layersVersion = 1;
     private int _layersAskedFor;
+    private bool _layersFailed;
 
     private bool LayersTabShows => ShowLayers && _layers.Count > 0;
 
@@ -25,6 +26,7 @@ public partial class TbPdfViewer
         // Out of date if they changed again or another document opened meanwhile; the render below reads them again.
         if (version == _layersVersion)
         {
+            _layersFailed = layers is null;
             if (layers is not null)
             {
                 _layers = LayerNode.From(layers, "");

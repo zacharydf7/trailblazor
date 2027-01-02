@@ -81,7 +81,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-last-change` | Sequence number of the latest region change |
 | `data-search-state` | `pending` while a search is reading the pages, `ready` once it has counted its matches and shown the current one, and absent while there's no search |
 | `data-search-index` | The current match's position among all of them, counting from 1, or `0` when there are none. Present only while `data-search-state` is `ready` |
-| `data-search-total` | How many matches the whole document has. Present only while `data-search-state` is `ready` |
+| `data-search-total` | How many matches the whole document has or, when the connection failed during the search, how many were found before it stopped. Present only while `data-search-state` is `ready` |
 | `data-search-changes` | How many `tb-pdf-search-change` events the viewer has raised, starting at `0` |
 
 `focus()` on the element moves focus to its scrolling area, `.tb-pdf-viewport`, since the element itself takes no focus.
@@ -93,7 +93,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-page-number` | The page number, starting at 1 |
 | `data-mounted` | `true` while the page's canvas, text and regions are in the DOM, `false` for a placeholder. The single-page layout's page is always mounted |
 | `data-page-state` | `pending` (no size to fit yet, usually because the viewer is hidden), `rendering`, `rendered`, `error`. On a placeholder, only `error`, for a page that couldn't be loaded |
-| `data-text-state` | `pending`, `ready`, `error` |
+| `data-text-state` | `pending`, `ready`, `error`. A page in `error` because part of the document wouldn't load can keep this at `pending`, and with it the viewer's `data-busy`, until that part loads, so wait for `data-page-state` to be `error` instead |
 | `data-render-scale` | The zoom of the last finished render |
 | `data-rotation` | Total clockwise rotation in degrees (`0`, `90`, `180` or `270`): the viewing rotation plus the page's own `/Rotate`, or the rotation `SetPageRotationAsync` gave the page in place of both |
 | `data-page-width`, `data-page-height` | Size in the coordinates regions use: unrotated in `page` coordinates, as displayed in `display` coordinates |
@@ -223,7 +223,8 @@ a search that is still reading the pages. `clearSearch()` ends the search.
   `data-search-changes` counts the `tb-pdf-search-change` events, so a test can wait for the next one.
 - **Text.** A page's text is read only when a search first needs it, and kept until the document closes. A page whose
   text can't be read raises `tb-pdf-error` with code `page` and counts as having no matches; a later search tries it
-  again.
+  again. If it's the connection that fails, the search stops at that page with the matches it has, so the error comes
+  once.
 
 Each match is highlighted on mounted pages by `mark.tb-pdf-match` elements inside the text layer, with
 `data-match-index` set to its position, counting from 1. A match that spans runs of text has one mark per run. The
@@ -328,7 +329,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |
 | `tb-pdf-layers-change` | None, when layers are shown or hidden, or go back to how the document has them. The pages are drawn again after it |
-| `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
+| `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. When a page failed because a part of the document wouldn't load, the viewer fetches or paints it again once that part loads. In the single-page layout, a turn that failed with `page` isn't repeated: the page shown before it stays. A page of a pair that failed stays missing until the next turn to it. For a URL source, `network` also covers any error that the other codes don't |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and
 selection, so it tells which of two events is newer.

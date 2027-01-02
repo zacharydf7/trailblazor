@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TextRun } from "../../src/engine.js";
+import { DocumentError } from "../../src/engine.js";
 import type { SearchableText, SearchMatch, SearchOptions } from "../../src/search.js";
 import {
   createMatcher, describeResult, DocumentSearch, findInPages, findMatches, noSearch, searchableText, textAround,
@@ -260,6 +261,18 @@ describe("findInPages", () => {
       (error) => failures.push(error));
 
     expect(matches!.map(({ page }) => page)).toEqual([3, 3]);
+    expect(failures).toEqual([failure]);
+  });
+
+  it("findInPages_ShouldStopAndKeepTheMatchesSoFar_WhenTheNetworkFails", async () => {
+    const failure = new DocumentError("network", "Failed to fetch");
+    const failures: unknown[] = [];
+    const reading = (page: number) => page === 2 ? Promise.reject(failure) : pageText(page);
+
+    const matches = await findInPages(3, reading, createMatcher("total", {})!, new AbortController().signal,
+      (error) => failures.push(error));
+
+    expect(matches!.map(({ page }) => page)).toEqual([1]);
     expect(failures).toEqual([failure]);
   });
 

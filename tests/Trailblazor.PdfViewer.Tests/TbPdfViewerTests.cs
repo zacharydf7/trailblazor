@@ -778,6 +778,41 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SidePanel_ShouldReadAgainWhatItCouldNot_WhenTheMissingPartsOfTheDocumentLoad()
+    {
+        string[] reads = ["getOutline", "getAttachments", "getLayers"];
+        foreach (var read in reads)
+        {
+            _bridge.Setup<IJSStreamReference>(read).SetException(new JSException("Offline"));
+        }
+        _bridge.Setup<string>("thumbnail", _ => true).SetException(new JSException("Offline"));
+        var viewer = Render<TbPdfViewer>();
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 1)));
+        await viewer.Find("[aria-label='Pages and outline']").ClickAsync(new MouseEventArgs());
+        Assert.Empty(viewer.FindAll(".tb-pdf-thumbnail img"));
+        Assert.Equal(["Pages", "Outline"], viewer.Tb().Tabs("Pages and outline").Tabs);
+
+        _bridge.Setup<IJSStreamReference>("getOutline").SetResult(
+            new JsonStream("""[{"title":"Ridge","page":2,"items":[]}]"""));
+        _bridge.Setup<IJSStreamReference>("getAttachments").SetResult(
+            new JsonStream("""[{"id":"a","fileName":"peaks.csv","description":null}]"""));
+        _bridge.Setup<IJSStreamReference>("getLayers").SetResult(
+            new JsonStream("""[{"id":"7R","name":"Roads","visible":true,"items":[]}]"""));
+        _bridge.Setup<string>("thumbnail", _ => true).SetResult("blob:page");
+        await viewer.InvokeAsync(Notifications.NotifyRecovered);
+        var readsNeeded = Reads();
+        await viewer.InvokeAsync(Notifications.NotifyRecovered);
+
+        Assert.NotEmpty(viewer.FindAll(".tb-pdf-thumbnail img"));
+        Assert.Equal(["Pages", "Outline", "Attachments", "Layers"], viewer.Tb().Tabs("Pages and outline").Tabs);
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Outline");
+        Assert.Contains("Ridge", viewer.Markup);
+        Assert.Equal(readsNeeded, Reads());
+
+        int Reads() => _bridge.Invocations.Count(call => call.Identifier is "thumbnail" || reads.Contains(call.Identifier));
+    }
+
+    [Fact]
     public async Task CopyAttachmentToAsync_ShouldFinishWithoutReading_WhenTheFileIsEmpty()
     {
         _bridge.Setup<IJSStreamReference>("getAttachmentData", "a").SetResult(new EmptyFile());

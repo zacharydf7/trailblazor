@@ -35,6 +35,11 @@ export class DocumentSession {
     return this.#document.readingDirection;
   }
 
+  /** Called each time a part of the document that wouldn't load has loaded after all, as once the connection is back. */
+  set onRecovered(listener: () => void) {
+    this.#document.onRecovered = listener;
+  }
+
   /** The size of a URL source that loaded whole because the server didn't offer range requests, or null. */
   get loadedWholeSize(): number | null {
     return this.#document.loadedWholeSize;
@@ -89,10 +94,12 @@ export class DocumentSession {
     return this.#document.getData();
   }
 
-  /** The document's outline, read once and kept until the document closes. */
+  /** The document's outline, read once and kept until the document closes. Asking again after a failure tries again. */
   getOutline(): Promise<OutlineItem[]> {
-    this.#outline ??= this.#document.getOutline();
-    return this.#outline;
+    return this.#outline ??= this.#document.getOutline().catch((error: unknown) => {
+      this.#outline = undefined;
+      throw error;
+    });
   }
 
   getProperties(): Promise<DocumentProperties> {

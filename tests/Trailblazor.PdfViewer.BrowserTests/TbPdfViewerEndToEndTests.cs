@@ -399,6 +399,32 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanel_ShouldDrawTheThumbnailsThatFailed_WhenTheConnectionIsBack(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/range-large.pdf");
+        await _page.RouteAsync("**/documents/range-large.pdf", route => route.AbortAsync("internetdisconnected"));
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+
+        await _page.Locator(".tb-pdf-side").EvaluateAsync("""
+            panel => {
+                const list = [...panel.querySelectorAll('*')].find(part => part.scrollHeight > part.clientHeight + 1000);
+                list.scrollTop = list.scrollHeight / 2;
+            }
+            """);
+        var twentieth = _page.GetByRole(AriaRole.Button, new() { Name = "Page 20 of 40", Exact = true });
+        await twentieth.ClickAsync();
+        // The page is asked for after the thumbnail, so the thumbnail has failed by the time the page does.
+        await Expect(_page.Locator(".tb-pdf-page[data-page-number='20']"))
+            .ToHaveAttributeAsync("data-page-state", "error", new() { Timeout = 15_000 });
+        await Expect(twentieth.Locator("img")).ToHaveCountAsync(0);
+        await _page.UnrouteAsync("**/documents/range-large.pdf");
+        await _page.EvaluateAsync("() => window.dispatchEvent(new Event('online'))");
+
+        await Expect(twentieth.Locator("img")).ToHaveJSPropertyAsync("complete", true);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SidePanelOutline_ShouldGoToAnEntrysPage_WhenItIsChosen(string browser)
     {
         await StartAsync(browser);

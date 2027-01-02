@@ -11,6 +11,8 @@ public partial class ScriptWindowsTests
     [
         // The viewer's stylesheet goes on the page, and the library copies the page's styles to any other window.
         "viewer-element.ts: document.head.append(link);",
+        // A document's requests come from the page's own window, so that window's event says when to try them again.
+        "engine.ts: globalThis.addEventListener(\"online\", back);",
     ];
 
     [Fact]

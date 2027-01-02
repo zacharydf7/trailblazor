@@ -4296,7 +4296,28 @@ public static class ExampleCatalog
                 new("errors", "Loading errors", "`OnError` reports a document that can't open, with a "
                     + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows and reads out only "
                     + "\"Couldn't open the document\" (`Labels.OpenFailed`), so say why, as this example does for a "
-                    + "file that isn't there.",
+                    + "file that isn't there.\n\n"
+                    + "A large document that loads in ranges keeps loading as the user reads, so a page can fail "
+                    + "when the connection drops. The viewer tries again for a few seconds, then leaves the page "
+                    + "blank and raises `OnError` with `Page` or `Render`. It paints the page once the connection "
+                    + "is back. Meanwhile it shows and announces nothing, so tell the user yourself. "
+                    + "`PdfError.DocumentClosed` is false for these errors.\n\n"
+                    + "- Each page near the view that fails raises `OnError`, so show one message for them all.\n"
+                    + "- With `PdfLayout.SinglePage`, a turn to a page that can't be fetched stays on the page "
+                    + "already shown. Turn to it again once the connection is back. A page of a pair that couldn't "
+                    + "be fetched stays missing until then too.\n"
+                    + "- The side panel reads the thumbnails, outline, attached files and layers it couldn't read "
+                    + "again.\n"
+                    + "- The browser says when its own connection is back, but not when a server is. After a server "
+                    + "outage, the viewer tries again the next time it needs something from the document, such as on "
+                    + "a page turn.\n"
+                    + "- A search stops at the first page that won't load and raises `OnError` with `Page`. The find "
+                    + "bar then counts only the matches before that page, or says \"No matches\". To search every "
+                    + "page, change the text, close and reopen the bar, or call `SearchAsync` again; Enter only goes "
+                    + "to the next match.\n"
+                    + "- A download or a print that needs a part that won't load fails and raises `OnError` with "
+                    + "`Command`, and `CopyDocumentToAsync` throws. The viewer doesn't repeat them, so the user or "
+                    + "your code has to.",
                     typeof(PdfViewerErrorExample)),
                 new("password", "Password-protected documents", "A document that needs a password opens a prompt "
                     + "that asks for it. The button opens a copy of the trail guide whose password is \"ridge\".\n\n"
@@ -4574,7 +4595,8 @@ public static class ExampleCatalog
                 "Name the viewer for its document through `Labels` when a page has more than one, and give regions "
                     + "labels.",
                 "Handle `OnError` and say why the document can't open and what to do; the viewer says only that it "
-                    + "couldn't open it.",
+                    + "couldn't open it. For an error with `DocumentClosed` false, such as a page that couldn't "
+                    + "load, the viewer says nothing at all, so say that too.",
                 "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",

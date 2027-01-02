@@ -108,6 +108,7 @@ export class ViewerBridge {
     }, { signal });
     // An element that leaves its window stops filling the screen without hearing of it.
     host.setMoveListener(() => this.#followFullScreen());
+    host.setRecoveryListener(() => void this.#notify("NotifyRecovered"));
     // Safari on iPhone fills the screen with videos only, and a page can forbid it in its frames.
     if (!host.ownerDocument.fullscreenEnabled) {
       void this.#notify("NotifyFullScreenUnavailable");

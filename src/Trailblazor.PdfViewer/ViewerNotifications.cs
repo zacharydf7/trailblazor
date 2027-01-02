@@ -50,6 +50,14 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Ta
     [JSInvokable]
     public Task NotifyLayersChanged() => Run(() => viewer.HandleLayersChangedAsync());
 
+    /// <summary>A part of the document that wouldn't load has loaded after all.</summary>
+    [JSInvokable]
+    public Task NotifyRecovered() => Run(() =>
+    {
+        viewer.HandleRecovered();
+        return Task.CompletedTask;
+    });
+
     [JSInvokable]
     public Task NotifyFullScreenChanged(FullScreenChangedNotification notification) =>
         Run(() => viewer.HandleFullScreenChangedAsync(notification.On));

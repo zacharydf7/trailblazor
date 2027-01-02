@@ -38,6 +38,7 @@ public partial class TbPdfViewer
     private bool _readingOutline;
     // The open document's attached files, once the side panel has read them.
     private IReadOnlyList<PdfAttachment>? _attachments;
+    private bool _attachmentsFailed;
     private bool _readingAttachments;
     // What the properties dialog shows, or null while it's closed.
     private PdfDocumentProperties? _properties;
@@ -71,9 +72,10 @@ public partial class TbPdfViewer
     /// <summary>Whether the browser shows the pages dark, which with <see cref="PdfPageColors.Theme"/> only it knows.
     /// </summary>
     private bool _pagesDark;
-    /// <summary>How many times the pages' colors or layers have changed, which has the thumbnails drawn again.
-    /// </summary>
+    /// <summary>Goes up to have the thumbnails drawn again: when the pages' colors or layers change, or when one failed
+    /// and a missing part of the document has loaded since.</summary>
     private int _pageLookChanges;
+    private bool _thumbnailFailed;
     private PdfRegionStyle? _sentRegionStyle;
     private bool _sentReadOnly;
     /// <summary>The ID of the keyboard scope element last sent, or null when none was.</summary>
@@ -395,7 +397,10 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public EventCallback<int> OnPageChanged { get; set; }
 
-    /// <summary>Raised when the document can't open, or a page can't load or paint.</summary>
+    /// <summary>
+    /// Raised when the document can't open, a page can't load or paint, or a command such as a download fails. A page
+    /// left blank because the connection failed is painted once the connection is back.
+    /// </summary>
     [Parameter] public EventCallback<PdfError> OnError { get; set; }
 
     /// <summary>
@@ -693,6 +698,7 @@ public partial class TbPdfViewer
             _readingOutline = false;
             _outlineSelection = [];
             _attachments = null;
+            _attachmentsFailed = false;
             _readingAttachments = false;
             _layers = [];
             _layersVersion++;
@@ -1097,7 +1103,8 @@ public partial class TbPdfViewer
 
     private bool AttachmentsTabShows => ShowAttachments && _attachments is { Count: > 0 };
 
-    private bool AttachmentsWanted => SidePanelShows && ShowAttachments && _attachments is null && !_readingAttachments;
+    private bool AttachmentsWanted => SidePanelShows && ShowAttachments && _attachments is null && !_attachmentsFailed
+        && !_readingAttachments;
 
     /// <summary>What a read of the document gives, or null for one that can't be read, as when it closed meanwhile.
     /// </summary>
@@ -1126,7 +1133,8 @@ public partial class TbPdfViewer
         // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
         if (source == _openedSource)
         {
-            _attachments = attachments ?? [];
+            _attachments = attachments;
+            _attachmentsFailed = attachments is null;
             _readingAttachments = false;
             if (attachments is null && ActiveController.IsDocumentOpen)
             {
@@ -1204,8 +1212,27 @@ public partial class TbPdfViewer
         }
         catch (JSException)
         {
+            _thumbnailFailed = true;
             return null;
         }
+    }
+
+    /// <summary>Reads again what the side panel couldn't, now that a missing part of the document has loaded.</summary>
+    internal void HandleRecovered()
+    {
+        _outlineFailed = false;
+        _attachmentsFailed = false;
+        if (_layersFailed)
+        {
+            _layersFailed = false;
+            _layersVersion++;
+        }
+        if (_thumbnailFailed)
+        {
+            _thumbnailFailed = false;
+            _pageLookChanges++;
+        }
+        StateHasChanged();
     }
 
     private string PageName(int page) => string.Format(CultureInfo.CurrentCulture,

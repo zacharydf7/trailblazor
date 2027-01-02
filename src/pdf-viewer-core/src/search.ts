@@ -1,4 +1,5 @@
 import type { TextRun } from "./engine.js";
+import { DocumentError } from "./engine.js";
 import type { ViewerLabels } from "./labels.js";
 import { defaultLabels, formatLabel } from "./labels.js";
 
@@ -242,7 +243,8 @@ function runContaining(runStarts: Int32Array, offset: number): number {
 /**
  * Finds every match in a document, a page at a time in page order. Pages a little ahead are asked for early, so the
  * engine extracts their text while this one is searched. A page whose text can't be read counts as having none, and
- * is reported. Returns undefined once the signal aborts.
+ * is reported. When it's the network that fails, the search ends there, since every later page would fail as slowly.
+ * Returns undefined once the signal aborts.
  */
 export async function findInPages(pageCount: number, pageText: (page: number) => Promise<SearchableText>,
   matcher: RegExp, signal: AbortSignal, onPageFailed: (error: unknown) => void): Promise<SearchMatch[] | undefined> {
@@ -260,6 +262,9 @@ export async function findInPages(pageCount: number, pageText: (page: number) =>
         return undefined;
       }
       onPageFailed(error);
+      if (error instanceof DocumentError && error.code === "network") {
+        break;
+      }
     }
     if (signal.aborted) {
       return undefined;

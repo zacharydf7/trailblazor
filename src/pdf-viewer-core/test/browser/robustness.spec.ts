@@ -1,9 +1,36 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import type { ViewerBridge } from "../../src/blazor-bridge.js";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
-import { fixtureUrl, openViewer, Viewer } from "./support.js";
+import type { ViewerOptions } from "../../src/viewer-options.js";
+import { fixturesDirectory, fixtureUrl, openViewer, Viewer } from "./support.js";
 
 const rect = { x: 100, y: 100, width: 200, height: 100 };
+
+/** A fixture with its structure elements far from everything else in the file, so they load in a part of their own. */
+function withStructureApart(fixture: string): { bytes: Buffer; structureAt: number } {
+  const source = readFileSync(join(fixturesDirectory, `${fixture}.pdf`), "latin1");
+  const objects = [...source.matchAll(/^(\d+) 0 obj\n[^]*?\nendobj\n/gm)];
+  const filler = `%${"x".repeat(200_000)}\n`;
+  const offsets = new Map<number, number>();
+  let output = "%PDF-1.7\n";
+  const append = (structure: boolean) => {
+    for (const [body, id] of objects.filter(([each]) => each.includes("/StructElem") === structure)) {
+      offsets.set(Number(id), output.length);
+      output += body;
+    }
+    output += filler;
+  };
+  append(false);
+  const structureAt = output.length;
+  append(true);
+  const entries = objects.map((_, index) => `${String(offsets.get(index + 1)).padStart(10, "0")} 00000 n \n`).join("");
+  const trailer = /trailer\n.*\n/.exec(source)![0];
+  output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${entries}${trailer}`
+    + `startxref\n${output.length}\n%%EOF\n`;
+  return { bytes: Buffer.from(output, "latin1"), structureAt };
+}
 
 type RecordingWindow = Window & { dotNetCalls: unknown[][]; bridge: ViewerBridge };
 
@@ -282,6 +309,106 @@ test.describe("failures after opening", () => {
 
     await expect(viewer.host).toHaveAttribute("data-document-state", "error");
     await expect(viewer.host).toHaveAttribute("data-error-code", "network");
+  });
+
+  /** Opens a document that loads in parts, and returns ways to cut the connection to its server and mend it. */
+  async function openOverAFailingConnection(page: Page, options: ViewerOptions) {
+    const viewer = await openViewer(page, options, "range-large");
+    await expect(viewer.host).not.toHaveAttribute("data-busy");
+    return {
+      viewer,
+      errors: await viewer.recordEvents("tb-pdf-error"),
+      cut: (times?: number) => page.route("**/range-large.pdf", (route) => route.abort("internetdisconnected"),
+        { times }),
+      mend: async () => {
+        await page.unroute("**/range-large.pdf");
+        await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      },
+    };
+  }
+
+  test("goToPage_ShouldShowThePage_WhenTheConnectionFailsForAMoment", async ({ page }) => {
+    const { viewer, errors, cut } = await openOverAFailingConnection(page, { initialZoom: 1 });
+    await cut(1);
+
+    await viewer.goToPage(20);
+
+    await viewer.waitForPage(20);
+    expect(await errors()).toEqual([]);
+  });
+
+  test("goToPage_ShouldReportThePageAndPaintItLater_WhenTheConnectionIsDownForAWhile", async ({ page }) => {
+    const { viewer, errors, cut, mend } = await openOverAFailingConnection(page,
+      { initialZoom: 1, layout: "continuous" });
+    await cut();
+    void viewer.goToPage(20);
+
+    await expect(viewer.pageElement(20)).toHaveAttribute("data-page-state", "error", { timeout: 15_000 });
+    expect(await errors()).not.toEqual([]);
+    await viewer.goToPage(1);
+    await viewer.waitForPage(1);
+    void viewer.goToPage(20);
+    await expect(viewer.pageElement(20)).toHaveAttribute("data-page-state", "error", { timeout: 15_000 });
+    await mend();
+
+    await viewer.waitForPage(20);
+    await viewer.goToPage(21);
+    await viewer.waitForPage(21);
+  });
+
+  test("search_ShouldReportTheFailureOnceAndFindAllLater_WhenTheConnectionIsDownForAWhile", async ({ page }) => {
+    const { viewer, errors, cut, mend } = await openOverAFailingConnection(page, { initialZoom: 1 });
+    const search = () => viewer.host.evaluate((element: PdfViewerElement) => element.search("sample"));
+    await cut();
+
+    const whileDown = await search();
+    const reported = await errors();
+    const download = viewer.host.evaluate((element: PdfViewerElement) =>
+      element.getDocumentData().then(() => "loaded", (error: Error) => error.message));
+
+    expect(whileDown.total).toBeLessThan(40);
+    expect(reported).toMatchObject([{ code: "page", documentFailed: false }]);
+    expect(await download).not.toBe("loaded");
+    await mend();
+    expect((await search()).total).toBe(40);
+    expect(await viewer.host.evaluate(async (element: PdfViewerElement) =>
+      (await element.getDocumentData()).length)).toBe(statSync(join(fixturesDirectory, "range-large.pdf")).size);
+  });
+
+  test("search_ShouldReportOnceAndThePageGetItsTagsLater_WhenThePagesStructureWillNotLoad", async ({ page }) => {
+    const { bytes, structureAt } = withStructureApart("tagged-pages");
+    let down = true;
+    await page.route("**/structure-apart.pdf", async (route) => {
+      const headers = { "accept-ranges": "bytes", "content-type": "application/pdf" };
+      const range = /^bytes=(\d+)-(\d+)$/.exec(route.request().headers().range ?? "");
+      if (range === null) {
+        await route.fulfill({ body: bytes, headers });
+        return;
+      }
+      const [begin, end] = [Number(range[1]), Number(range[2]) + 1];
+      await (down && begin <= structureAt && structureAt < end ? route.abort("internetdisconnected")
+        : route.fulfill({ status: 206, body: bytes.subarray(begin, end), headers }));
+    });
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    const errors = await viewer.recordEvents("tb-pdf-error");
+    await viewer.host.evaluate(async (element: PdfViewerElement) => {
+      await element.open({ kind: "url", url: "/structure-apart.pdf" });
+      // Each zoom lays the text out again and leaves the wait for its structure behind.
+      await element.setZoom(1.5);
+      await element.setZoom(2);
+    });
+    const heading = page.getByRole("heading", { name: "Section 1", exact: true });
+
+    const result = await viewer.host.evaluate((element: PdfViewerElement) => element.search("guide"));
+
+    expect(result.total).toBe(12);
+    await expect(viewer.pageElement(1)).toHaveAttribute("data-text-state", "ready");
+    await expect(heading).toHaveCount(0);
+    expect(await errors()).toHaveLength(1);
+    down = false;
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(heading).toHaveCount(1);
   });
 
   test("open_ShouldFailDocument_WhenFileCannotBeRead", async ({ page }) => {

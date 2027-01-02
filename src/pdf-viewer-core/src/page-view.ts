@@ -153,7 +153,7 @@ export class PageView {
     return this.#display !== undefined && this.#display === this.#paintedDisplay;
   }
 
-  /** Whether painting the page as it's shown has failed, which holds until it's shown another way. */
+  /** Whether painting the page as it's shown has failed, which holds until it's shown another way or tried again. */
   get failed(): boolean {
     return this.#pageState === "error";
   }
@@ -360,6 +360,11 @@ export class PageView {
     if (this.#textReady) {
       this.#highlight();
     }
+  }
+
+  /** Marks a page that failed to paint as due for painting again. */
+  tryAgain(): void {
+    this.#setPageState("rendering");
   }
 
   /** Marks the page as failed to paint, dropping any canvas being painted, and reports the error. */
@@ -607,7 +612,18 @@ export class PageView {
     container.className = "textLayer";
     const render = this.page.renderText(container, scale, viewRotation);
     this.#textRender = render;
-    this.#textSettled = render.done.then(() => this.#structureOf(container)).then((structure) => {
+    this.#textSettled = render.done.then(async () => {
+      const reading = this.#structureOf(container);
+      let structure: HTMLElement | undefined;
+      try {
+        structure = await this.page.loading(reading);
+      } catch (error) {
+        // The text shows without its tags rather than not at all, and gets them once they load.
+        reading.then((late) => late !== undefined && container.after(late), () => {});
+        if (render === this.#textRender) {
+          this.#listener.onRenderError(error);
+        }
+      }
       if (render === this.#textRender) {
         this.regions.element.before(container);
         if (structure !== undefined) {

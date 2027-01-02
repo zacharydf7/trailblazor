@@ -6,7 +6,7 @@
         <TbAlert Tone="Tone.Danger" Title="The guide didn't open">@Describe(error.Code)</TbAlert>
     }
     <TbPdfViewer Source="ExampleDocuments.MissingGuide" PageColors="PdfPageColors.Theme"
-                 OnError="error => _error = error" style="height: 320px" />
+                 OnError="error => _error = error.DocumentClosed ? error : _error" style="height: 320px" />
 </TbStack>
 
 @code {
