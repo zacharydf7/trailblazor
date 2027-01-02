@@ -379,5 +379,7 @@ public static class TelemetryCatalog
             + "stream can't seek."),
         new(49902, "ScriptNotLoaded", "Warning", "The browser couldn't load the PDF viewer's script, so the viewer "
             + "waits and tries the script again. Logged once for each viewer."),
+        new(49903, "DocumentNotOpened", "Warning", "A PDF viewer couldn't open a document. The message has the error "
+            + "code and the document's URL without its password or query, or what kind of source it was."),
     ];
 }

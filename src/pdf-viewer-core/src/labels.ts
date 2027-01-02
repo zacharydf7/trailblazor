@@ -7,6 +7,10 @@ export interface ViewerLabels {
   viewer: string;
   /** Names a page and announces a change of page: {0} is its number and {1} the number of pages. */
   page: string;
+  /** Shown in place of a page that couldn't be loaded or painted, and announced: {0} is the page's number. */
+  pageFailed: string;
+  /** The button that tries again to show a page that failed. */
+  retry: string;
   /** Names the list of regions on a page: {0} is the page's number. */
   regions: string;
   /** Names a region that has no label of its own: {0} is its number on its page and {1} the page's number. */
@@ -46,6 +50,8 @@ export interface ViewerLabels {
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   viewer: "PDF viewer",
   page: "Page {0} of {1}",
+  pageFailed: "Page {0} couldn't be shown.",
+  retry: "Retry",
   regions: "Regions on page {0}",
   region: "Region {0} on page {1}",
   regionMoved: "{0} moved to {1}, {2}",

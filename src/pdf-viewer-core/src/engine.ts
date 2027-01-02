@@ -253,6 +253,8 @@ export interface EngineDocument {
   useDocument(ownerDocument: Document): void;
   /** Called each time a part of the document that wouldn't load has loaded after all, as once the connection is back. */
   onRecovered?: () => void;
+  /** Tries again to load the parts of the document that wouldn't load. */
+  retryParts(): void;
   destroy(): Promise<void>;
 }
 
@@ -309,7 +311,7 @@ export async function openDocument(source: DocumentSource, ownerDocument: Docume
       const loader = parts = new PartLoader((begin, end, signal) => fetched.fetchPart(begin, end, signal).catch(failed),
         (begin, data) => range.onDataRange(begin, data), () => opened?.onRecovered?.());
       range.requestDataRange = (begin, end) => loader.load(begin, end);
-      const back = () => loader.retryOnline();
+      const back = () => loader.retryFailed();
       globalThis.addEventListener("online", back);
       range.abort = () => {
         globalThis.removeEventListener("online", back);
@@ -390,6 +392,7 @@ export async function openDocument(source: DocumentSource, ownerDocument: Docume
         (destination) => pageOf(document, destination), document.numPages,
         (intent, changes) => layerConfig(document, intent, changes));
     },
+    retryParts: () => parts?.retryFailed(),
     getData: () => loading(document.getData()),
     async getOutline() {
       type Entry = { title: string; dest: unknown; items: Entry[] };

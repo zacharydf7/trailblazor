@@ -61,6 +61,8 @@ const toJsonBytes = (value: unknown): Uint8Array => new TextEncoder().encode(JSO
 /** The .NET side of a viewer. Only state and commands pass through, except when .NET asks for the document's bytes. */
 export class ViewerBridge {
   readonly #host: PdfViewerElement;
+  /** The file each input last gave, for opening its source again once the input is cleared. */
+  readonly #filesRead = new WeakMap<HTMLInputElement, File>();
   /** What fills the screen: the whole component, with its toolbar and side panel. */
   readonly #root: Element;
   /** Answers the password question .NET is showing, once the user does. */
@@ -222,11 +224,12 @@ export class ViewerBridge {
       this.#run(this.#host.open(source, initialPage));
       return;
     }
-    const file = source.input.files?.[0];
+    const file = source.input.files?.[0] ?? this.#filesRead.get(source.input);
     if (file === undefined) {
       this.#run(this.#host.close());
       return;
     }
+    this.#filesRead.set(source.input, file);
     // Clearing the input lets the user pick the same file again and still get a change event.
     source.input.value = "";
     this.#run(this.#host.open({ kind: "file", file }, initialPage));

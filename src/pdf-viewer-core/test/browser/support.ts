@@ -29,6 +29,17 @@ export function fixtureUrl(name: string): string {
   return `/tests/PdfViewerFixtures/${name}.pdf`;
 }
 
+/** Serves the letter fixture with a second page that can't be loaded. pdf.js stops counting there, at two pages. */
+export async function serveDamagedLetter(page: Page): Promise<void> {
+  // The same length, so the document's table of offsets stays right: page 2 is now a page's content, not a page.
+  const letter = readFileSync(join(fixturesDirectory, "letter.pdf"), "latin1");
+  const broken = letter.replace(/(\/Kids \[\d+ 0 R )\d( 0 R)/, `$1${/\/Contents (\d) /.exec(letter)![1]}$2`);
+  expect(broken).toHaveLength(letter.length);
+  expect(broken).not.toBe(letter);
+  await page.route("**/letter.pdf", (route) =>
+    route.fulfill({ body: Buffer.from(broken, "latin1"), contentType: "application/pdf" }));
+}
+
 export type BridgeWindow = Window & { dotNetCalls: unknown[][]; bridge: ViewerBridge };
 
 /** Attaches a bridge that records its calls to .NET, and a button over the page that asks it for full screen. */

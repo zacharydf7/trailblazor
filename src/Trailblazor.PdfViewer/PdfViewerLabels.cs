@@ -28,6 +28,15 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerPageOf"/>.</summary>
     public string? PageOf { get; init; }
 
+    /// <summary>Shown in place of a page that couldn't be loaded or painted, and announced for the current page, such as
+    /// "Page {0} couldn't be shown.": {0} is the page's number. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPageFailed"/>.</summary>
+    public string? PageFailed { get; init; }
+
+    /// <summary>The button that tries a document or page again after it failed. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerRetry"/>.</summary>
+    public string? Retry { get; init; }
+
     /// <summary>Shown in the toolbar while the viewer hasn't been given a document. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerNoDocument"/>.</summary>
     public string? NoDocument { get; init; }
@@ -332,7 +341,7 @@ public sealed record PdfViewerLabels
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
-internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
-    string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink, string Note,
-    string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled, string KeyboardDrawKept,
-    string Placing, string FullScreenOn, string FullScreenOff);
+internal sealed record ViewerLabelTexts(string Viewer, string Page, string PageFailed, string Retry, string Regions,
+    string Region, string RegionMoved, string RegionResized, string SearchResult, string NoMatches, string Link,
+    string PageLink, string Note, string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled,
+    string KeyboardDrawKept, string Placing, string FullScreenOn, string FullScreenOff);

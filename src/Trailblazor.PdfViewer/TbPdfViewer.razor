@@ -340,7 +340,12 @@
         }
         else if (_openFailed)
         {
-            <div class="tb-pdf-open-failed" data-part="open-failed">@OpenFailedText</div>
+            <div class="tb-pdf-open-failed" data-part="open-failed">
+                <span>@OpenFailedText</span>
+                <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry" OnClick="RetryAsync">
+                    @Text(Labels.Retry, TbStrings.PdfViewerRetry)
+                </TbButton>
+            </div>
         }
     </div>
 </div>

@@ -76,6 +76,7 @@ Trailblazor.PdfViewer.PdfViewerController.GoToMatchAsync(int index, System.Threa
 Trailblazor.PdfViewer.PdfViewerController.IsFullScreen.get -> bool
 Trailblazor.PdfViewer.PdfViewerController.NextPageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.PreviousPageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.ReloadAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.ResetLayersAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.SetFullScreenAsync(bool on) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.SetLayersVisibleAsync(System.Collections.Generic.IEnumerable<string!>! ids, bool visible) -> System.Threading.Tasks.Task!
@@ -119,6 +120,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.OnePage.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.OnePage.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.OtherLayers.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PageFailed.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PageFailed.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.PageView.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.PageView.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Properties.get -> string?
@@ -127,6 +130,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.ResetLayers.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Results.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Results.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Retry.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Retry.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPages.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.TwoPagesWithCover.get -> string?

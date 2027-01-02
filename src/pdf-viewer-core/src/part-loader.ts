@@ -40,8 +40,11 @@ export class PartLoader {
     void this.#load(begin, end, retryDelays);
   }
 
-  /** Tries each part given up on again, a few times, since a connection that's back can need a moment to work. */
-  retryOnline(): void {
+  /**
+   * Tries again to load each part given up on, when the user asks or the connection is back. It tries a few times,
+   * since a connection that has only just come back can need a moment to work.
+   */
+  retryFailed(): void {
     this.#retry(retryDelays);
   }
 

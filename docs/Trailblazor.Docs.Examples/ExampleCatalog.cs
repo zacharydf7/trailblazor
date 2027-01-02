@@ -4330,22 +4330,24 @@ public static class ExampleCatalog
                     typeof(PdfViewerSourcesExample)),
                 new("errors", "Loading errors", "`OnError` reports a document that can't open, with a "
                     + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows and reads out only "
-                    + "\"Couldn't open the document\" (`Labels.OpenFailed`), so say why, as this example does for a "
-                    + "file that isn't there.\n\n"
-                    + "A large document that loads in ranges keeps loading as the user reads, so a page can fail "
-                    + "when the connection drops. The viewer tries again for a few seconds, then leaves the page "
-                    + "blank and raises `OnError` with `Page` or `Render`. It paints the page once the connection "
-                    + "is back. Meanwhile it shows and announces nothing, so tell the user yourself. "
-                    + "`PdfError.DocumentClosed` is false for these errors.\n\n"
-                    + "- Each page near the view that fails raises `OnError`, so show one message for them all.\n"
-                    + "- With `PdfLayout.SinglePage`, a turn to a page that can't be fetched stays on the page "
-                    + "already shown. Turn to it again once the connection is back. A page of a pair that couldn't "
-                    + "be fetched stays missing until then too.\n"
+                    + "\"Couldn't open the document\" (`Labels.OpenFailed`), with a Retry button beside it. Say why in "
+                    + "your app, as this example does for a file that isn't there. To try again from your own code, "
+                    + "call `PdfViewerController.ReloadAsync`.\n\n"
+                    + "A page can fail on its own, when it's damaged or when the connection drops while a large "
+                    + "document that loads in ranges is open. \"Page 3 couldn't be shown.\" (`Labels.PageFailed`) and "
+                    + "a Retry button then take its place. The viewer reads the message out for the current page, and "
+                    + "raises `OnError` with `Page` or `Render` and `PdfError.DocumentClosed` false. If the page the "
+                    + "document opens on can't load, the document fails instead.\n\n"
+                    + "After a dropped connection:\n\n"
+                    + "- The viewer tries again for a few seconds before a page fails. Once the connection is back, "
+                    + "it shows the page without waiting for Retry.\n"
+                    + "- Each page near the view that fails raises `OnError`, so if you show a message of your own, "
+                    + "show one for them all.\n"
                     + "- The side panel reads the thumbnails, outline, attached files and layers it couldn't read "
                     + "again.\n"
                     + "- The browser says when its own connection is back, but not when a server is. After a server "
                     + "outage, the viewer tries again the next time it needs something from the document, such as on "
-                    + "a page turn.\n"
+                    + "a page turn, or when the user chooses Retry.\n"
                     + "- A search stops at the first page that won't load and raises `OnError` with `Page`. The find "
                     + "bar then counts only the matches before that page, or says \"No matches\". To search every "
                     + "page, change the text, close and reopen the bar, or call `SearchAsync` again; Enter only goes "
@@ -4360,7 +4362,8 @@ public static class ExampleCatalog
                     + "doesn't download the document again.\n"
                     + "- A wrong password says so, and the prompt asks again.\n"
                     + "- Cancel, Escape, the close button or a click outside the dialog gives up. The viewer then "
-                    + "says \"Couldn't open the document\", and `OnError` reports `PasswordRequired`.\n"
+                    + "says \"Couldn't open the document\", with a Retry button that asks again, and `OnError` "
+                    + "reports `PasswordRequired`.\n"
                     + "- The document is decrypted in the browser, so the password goes there. On Blazor Server it "
                     + "crosses the circuit as the user types it and again on its way to the browser, as typed text "
                     + "does.",
@@ -4407,10 +4410,14 @@ public static class ExampleCatalog
                             Layers, for a document with layers, a Reset button and a tree, data-part="layers";
                             Results, while there's a search, a feed of <button data-part="search-match">
                         <div role="progressbar" data-part="loading">   while a document opens
+                        <div data-part="open-failed">                  when it can't open, with
+                            <button data-part="retry">                 a Retry button
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                                 <div class="tb-pdf-spread">            with a Spread, holds the one or two pages below
                                 <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
+                                    <div data-part="page-failed">      alone, in a page that couldn't be shown, with
+                                        <button data-part="retry">     a Retry button
                                     <canvas>, the text layer
                                     <canvas class="tb-pdf-detail">     the part in view, sharper, at high zoom
                                     <div class="tb-pdf-structure">     a tagged PDF's structure, for screen readers
@@ -4442,6 +4449,8 @@ public static class ExampleCatalog
                 new(["Enter", "Space"], "Keeps the note's text open after focus leaves it, or stops keeping it "
                     + "open.")
                     { When = "On a note in the document" },
+                new(["Enter", "Space"], "Opens the document or loads the page again, and moves focus to the pages.")
+                    { When = "On a Retry button" },
                 new(["Escape"], "Hides the text of the note the pointer or focus is on, pressed open or not, until the "
                     + "note is left.") { When = "While a note's text shows" },
                 new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page, or to the "
@@ -4548,6 +4557,8 @@ public static class ExampleCatalog
                     + "they're pressed. "
                     + "`Labels.Search`, `PreviousMatch`, `NextMatch`, `MatchCase`, `WholeWord`, `Results` and "
                     + "`CloseSearch` rename them.",
+                "A Retry button is named \"Retry\" (`Labels.Retry`). One in place of a page is in that page's group, "
+                    + "such as \"Page 3 of 12\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
                     + "for the `TbStrings.PdfViewer*` keys, which [Trailblazor's translations](guides/localization) cover.",
             ],
@@ -4572,6 +4583,8 @@ public static class ExampleCatalog
                 "Nothing is announced while a document opens; the `progressbar` over the pages is named \"Loading…\" "
                     + "(`Labels.Loading`).",
                 "It announces \"Couldn't open the document\" (`Labels.OpenFailed`) when a document can't open.",
+                "For a current page that can't be loaded or painted, it announces \"Page 3 couldn't be shown.\" "
+                    + "(`Labels.PageFailed`) when the page fails, or when the user comes to it after that.",
                 "On a note, screen readers read its name, such as \"Note by Trail crew\", then its text.",
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
                     + "read with the focused field. After a wrong password, the field reads as invalid with its "
@@ -4630,8 +4643,9 @@ public static class ExampleCatalog
                 "Name the viewer for its document through `Labels` when a page has more than one, and give regions "
                     + "labels.",
                 "Handle `OnError` and say why the document can't open and what to do; the viewer says only that it "
-                    + "couldn't open it. For an error with `DocumentClosed` false, such as a page that couldn't "
-                    + "load, the viewer says nothing at all, so say that too.",
+                    + "couldn't open it, and offers to try again. It also says when a page couldn't be shown. It "
+                    + "says nothing when a command such as a download fails (`Command`) or a search stops early, so "
+                    + "tell the user that yourself.",
                 "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",
@@ -4742,7 +4756,8 @@ public static class ExampleCatalog
                     + "\"Loading…\", \"Couldn't open the document\" or \"No document\"."),
                 new("loading", "The progress indicator over the pages while a document opens. It stays hidden for the "
                     + "first 0.4 seconds."),
-                new("open-failed", "The message over the pages when a document can't open."),
+                new("open-failed", "The message and Retry button shown over the pages when a document can't open."),
+                new("retry", "The Retry button, for a document that couldn't open or a page that couldn't be shown."),
                 new("zoom", "The toolbar's zoom menu."),
                 new("page-view", "The Page view button and its menu, with `ShowSpread`."),
                 new("search", "The find bar, while it's open."),
@@ -4811,6 +4826,9 @@ public static class ExampleCatalog
                 "`FakePdfViewer.FailDocumentAsync` fails the document. Find the message over the pages by "
                     + "`[data-part=open-failed]`, not by its words, which the toolbar and the announcement hold "
                     + "too. In bUnit, the announcement is an `AnnounceAsync` entry in `Commands`.",
+                "In a browser test, `[data-part=page-failed]` finds the message shown in place of a page that "
+                    + "failed. The fake draws no pages, so in bUnit report the error with "
+                    + "`FakePdfViewer.ReportErrorAsync(PdfErrorCode.Page)`.",
                 "`FakePdfViewer.SimulatePasswordRequiredAsync` asks for a password as a protected file does, and "
                     + "`Commands` records the answer, `SubmitPasswordAsync` or `CancelPasswordAsync`.",
                 "`Tb().Dialog(\"Password needed\")` reaches the prompt in both kits. In a browser test, answer it "
@@ -4881,6 +4899,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
                     + "and `trailblazor.control.used` with an action:\n"
                     + "- `open`: each document it opens.\n"
+                    + "- `retry`: each press of the Retry button after a document couldn't open, which then counts "
+                    + "`open` again.\n"
                     + "- `page`: each page change.\n"
                     + "- `zoom`: each zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch. A wheel gesture, "
                     + "trackpad pinches included, counts once it rests, and a touch pinch once one of its fingers "
@@ -4905,6 +4925,9 @@ public static class ExampleCatalog
                     + "The load's time includes any wait for a password, and a password that's given up counts as "
                     + "failed with `password-required`. Nothing in a document, no URL, no password and no searched "
                     + "text is recorded.",
+                "With or without a `TelemetryName`, a document that can't open is also logged as a warning, event "
+                    + "49903, with its error code and its URL, without the parts that can hold a secret: a user name "
+                    + "and password, the query and the fragment.",
             ],
         },
         new("watermark", "Watermark", ExampleCategory.Content,

@@ -1213,6 +1213,13 @@ public static class TbStrings
     /// <summary>"Page {0} of {1}": names a PDF viewer's page, shows the current page in its toolbar and announces a change of page; {0} is the page's number and {1} the number of pages.</summary>
     public const string PdfViewerPageOf = "PdfViewer.PageOf";
 
+    /// <summary>"Page {0} couldn't be shown.": shown in place of a PDF viewer's page that couldn't be loaded or
+    /// painted, and announced for the current page; {0} is the page's number.</summary>
+    public const string PdfViewerPageFailed = "PdfViewer.PageFailed";
+
+    /// <summary>"Retry": the button that tries a PDF viewer's document or page again after it failed.</summary>
+    public const string PdfViewerRetry = "PdfViewer.Retry";
+
     /// <summary>"No document": shown in a PDF viewer's toolbar while it hasn't been given a document.</summary>
     public const string PdfViewerNoDocument = "PdfViewer.NoDocument";
 
@@ -3812,6 +3819,8 @@ public static class TbStrings
         [PdfViewerPreviousPage] = "Previous page",
         [PdfViewerNextPage] = "Next page",
         [PdfViewerPageOf] = "Page {0} of {1}",
+        [PdfViewerPageFailed] = "Page {0} couldn't be shown.",
+        [PdfViewerRetry] = "Retry",
         [PdfViewerNoDocument] = "No document",
         [PdfViewerLoading] = "Loading…",
         [PdfViewerOpenFailed] = "Couldn't open the document",

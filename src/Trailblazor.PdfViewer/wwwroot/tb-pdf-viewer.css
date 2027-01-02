@@ -134,6 +134,43 @@
     flex-direction: row-reverse;
   }
 
+  /* In place of a page that couldn't be shown, above the layer that catches the draw tool's presses. */
+  .tb-pdf-page-failed {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px;
+    padding: 8px;
+    border: 1px solid var(--tb-border-subtle, #8c8c8c);
+    border-radius: 4px;
+    background: var(--tb-color-surface, #fff);
+    color: var(--tb-color-text, #1a1a1a);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .tb-pdf-retry {
+    min-block-size: 24px;
+    padding: 0.25em 0.75em;
+    border: 1px solid currentcolor;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .tb-pdf-retry:hover {
+      background: var(--tb-color-hover, transparent);
+    }
+  }
+
   .tb-pdf-canvas {
     position: absolute;
     inset: 0;
@@ -254,7 +291,8 @@
   }
 
   .tb-pdf-link:focus-visible,
-  .tb-pdf-note:focus-visible {
+  .tb-pdf-note:focus-visible,
+  .tb-pdf-retry:focus-visible {
     outline: var(--tb-focus-ring-width, 2px) solid var(--tb-focus-ring-color, CanvasText);
     outline-offset: 1px;
   }
@@ -723,6 +761,11 @@
   .tb-pdf-open-failed {
     position: absolute;
     inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     inline-size: fit-content;
     block-size: fit-content;
     max-inline-size: calc(100% - 2rem);

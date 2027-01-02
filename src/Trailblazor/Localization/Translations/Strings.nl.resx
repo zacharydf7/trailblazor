@@ -1088,6 +1088,12 @@
   <data name="PdfViewer.PageOf" xml:space="preserve">
     <value>Pagina {0} van {1}</value>
   </data>
+  <data name="PdfViewer.PageFailed" xml:space="preserve">
+    <value>Kan pagina {0} niet weergeven.</value>
+  </data>
+  <data name="PdfViewer.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>Geen document</value>
   </data>

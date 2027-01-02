@@ -1241,6 +1241,12 @@
   <data name="PdfViewer.PageOf" xml:space="preserve">
     <value>Page {0} sur {1}</value>
   </data>
+  <data name="PdfViewer.PageFailed" xml:space="preserve">
+    <value>Impossible d'afficher la page {0}.</value>
+  </data>
+  <data name="PdfViewer.Retry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>Aucun document</value>
   </data>

@@ -114,7 +114,7 @@ it("whileLoading_ShouldKeepWaiting_WhenAPartIsSlowAndAnotherWillNotLoad", async 
   expect(await work).toBe("drawn");
 });
 
-it("retryOnline_ShouldReportEachPartThatLoads_WhenAnotherStillWillNot", async () => {
+it("retryFailed_ShouldReportEachPartThatLoads_WhenAnotherStillWillNot", async () => {
   parts = new PartLoader(async (begin) => {
     if (begin === 20 || !online) {
       throw offline;
@@ -127,19 +127,19 @@ it("retryOnline_ShouldReportEachPartThatLoads_WhenAnotherStillWillNot", async ()
   await vi.advanceTimersByTimeAsync(5000);
   online = true;
 
-  parts.retryOnline();
+  parts.retryFailed();
   await vi.advanceTimersByTimeAsync(100);
 
   expect(loaded).toEqual([0]);
   expect(recoveries).toBe(1);
 });
 
-it("retryOnline_ShouldTryAFewTimes_WhenTheConnectionNeedsAMomentToWork", async () => {
+it("retryFailed_ShouldTryAFewTimes_WhenTheConnectionNeedsAMomentToWork", async () => {
   online = false;
   parts.load(0, 10);
   await vi.advanceTimersByTimeAsync(5000);
 
-  parts.retryOnline();
+  parts.retryFailed();
   await vi.advanceTimersByTimeAsync(1000);
   online = true;
   await vi.advanceTimersByTimeAsync(1500);

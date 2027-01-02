@@ -16,6 +16,7 @@ import { checkAppDataKeys, RegionStore } from "./region-store.js";
 import type { ViewerLabels } from "./labels.js";
 import { defaultLabels, formatLabel } from "./labels.js";
 import { createPageElement, namePage, PageColumn } from "./page-column.js";
+import { hidePageFailure, labelPageFailure, showPageFailure, showsPageFailure } from "./page-failure.js";
 import type { PageColors } from "./page-colors.js";
 import { isPaperDark, samePageColors } from "./page-colors.js";
 import { printPages } from "./print.js";
@@ -98,13 +99,13 @@ export class PdfViewerElement extends HTMLElement {
   /** In the single-page layout, the pages before and after those shown, fetched and painted ahead. */
   readonly #ahead = new PagesAhead(() => this.#updateCanvasBytes());
   /**
-   * Pages that failed to load since they came near the view. They're fetched again once they've left it, or once the
-   * connection is back.
+   * The elements of the pages that failed to load since they came near the view, or since the single-page layout turned
+   * to them. They're fetched again once they've left the view, once the connection is back, or when the user asks.
    */
-  readonly #failedPages = new Set<number>();
+  readonly #failedPages = new Map<number, HTMLElement>();
   /** Paints one page at a time, nearest the view first. */
   readonly #paints = new RenderQueue<PageView>();
-  /** The page whose size the continuous layout's pages take until their own is known. */
+  /** The page whose size other pages take until their own is known. */
   #fallbackPage = 1;
   /** The frame that will catch up with scrolling. */
   #scrollFrame: number | undefined;
@@ -544,7 +545,7 @@ export class PdfViewerElement extends HTMLElement {
     if (this.#column !== undefined && clampPage(next, session.pageCount) === this.#pageNumber) {
       return;
     }
-    const beside = this.#spreadWith(next).includes(this.#pageNumber) ? this.#views.get(next)?.element : undefined;
+    const beside = this.#spreadWith(next).includes(this.#pageNumber) ? this.#elementOf(next) : undefined;
     const passes = beside !== undefined && shareAcross(this.#viewport!, beside) === 1
       && clampPage(next + step, session.pageCount) === next + step;
     await this.goToPage(passes ? next + step : next);
@@ -598,6 +599,10 @@ export class PdfViewerElement extends HTMLElement {
         namePage(view.element, view.pageNumber, pageCount, this.#labels.page);
       }
       view.labels = this.#labels;
+    }
+    for (const [pageNumber, element] of this.#failedPages) {
+      namePage(element, pageNumber, pageCount, this.#labels.page);
+      labelPageFailure(element, this.#labels);
     }
   }
 
@@ -1145,6 +1150,16 @@ export class PdfViewerElement extends HTMLElement {
     return spreadOf(pageNumber, this.#session!.pageCount, this.#options.spread);
   }
 
+  /** The element of a page that's mounted or failed to load. */
+  #elementOf(pageNumber: number): HTMLElement | undefined {
+    return this.#views.get(pageNumber)?.element ?? this.#failedPages.get(pageNumber);
+  }
+
+  /** A page's size at zoom 1 or, until that's known, another page's. Undefined while no page has loaded. */
+  #sizeOf(session: DocumentSession, pageNumber: number): Size | undefined {
+    return session.displaySize(pageNumber, this.#rotation) ?? session.displaySize(this.#fallbackPage, this.#rotation);
+  }
+
   async #turnTo(session: DocumentSession, pageNumber: number, previousPage: number): Promise<void> {
     const navigation = this.#navigation = {};
     if (!Number.isInteger(pageNumber)) {
@@ -1162,7 +1177,12 @@ export class PdfViewerElement extends HTMLElement {
       await this.#ahead.take(each) ?? { page: await session.getPage(each), painted: undefined }));
     const replaced = navigation !== this.#navigation || session !== this.#session;
     const asked = fetched[shown.indexOf(pageNumber)]!;
-    if (replaced || asked.status === "rejected") {
+    const loaded = shown.filter((_, index) => fetched[index]!.status === "fulfilled");
+    if (!replaced && loaded.length > 0) {
+      this.#fallbackPage = loaded.includes(pageNumber) ? pageNumber : loaded[0]!;
+    }
+    // A page that failed says so in its place, unless no page has loaded to take a size from.
+    if (replaced || (asked.status === "rejected" && this.#sizeOf(session, pageNumber) === undefined)) {
       for (const each of fetched) {
         if (each.status === "fulfilled") {
           each.value.page.release();
@@ -1177,8 +1197,6 @@ export class PdfViewerElement extends HTMLElement {
     this.#clearPages();
     this.#setCurrentPage(pageNumber);
     if (continuous) {
-      // Pages whose size isn't known yet take the size of this one.
-      this.#fallbackPage = pageNumber;
       const column = this.#column = new PageColumn(this.#viewport!, session.pageCount, this.#labels.page,
         this.#options.spread);
       this.#viewport!.replaceChildren(column.element);
@@ -1194,12 +1212,15 @@ export class PdfViewerElement extends HTMLElement {
       await this.#arriveAt(pageNumber, previousPage);
       return;
     }
-    const pages = fetched.flatMap((each, index) => each.status === "rejected" ? [] : [{ ...each.value,
-      element: createPageElement(shown[index]!, session.pageCount, this.#labels.page) }]);
-    const elements = pages.map(({ element }) => element);
+    const elements = shown.map((each) => createPageElement(each, session.pageCount, this.#labels.page));
     this.#viewport!.replaceChildren(...this.#paired(session) ? [createSpread(elements)] : elements);
-    for (const { element, page, painted } of pages) {
-      const view = this.#mountView(element, page);
+    for (const [index, each] of fetched.entries()) {
+      if (each.status === "rejected") {
+        this.#markFailed(elements[index]!);
+        continue;
+      }
+      const { page, painted } = each.value;
+      const view = this.#mountView(elements[index]!, page);
       if (painted !== undefined) {
         view.offer(painted.canvas, painted.display);
       }
@@ -1215,9 +1236,9 @@ export class PdfViewerElement extends HTMLElement {
     if (previousPage !== pageNumber) {
       this.#pageChanged(pageNumber);
     }
-    for (const each of fetched) {
-      // Only the page beside can have failed here, and the one asked for then shows alone.
+    for (const [index, each] of fetched.entries()) {
       if (each.status === "rejected") {
+        this.#announceFailed(shown[index]!);
         this.#emitError("page", each.reason);
       }
     }
@@ -1279,8 +1300,14 @@ export class PdfViewerElement extends HTMLElement {
   #pageChanged(pageNumber: number, scrolled = false): void {
     this.#emit("tb-pdf-page-change", { page: pageNumber });
     clearTimeout(this.#pageAnnouncement);
-    const announcePage = () => this.announce(formatLabel(this.#labels.page, this.#pageNumber,
-      this.#session!.pageCount));
+    const announcePage = () => {
+      const element = this.#elementOf(this.#pageNumber);
+      if (element !== undefined && showsPageFailure(element)) {
+        this.#announceFailed(this.#pageNumber);
+      } else {
+        this.announce(formatLabel(this.#labels.page, this.#pageNumber, this.#session!.pageCount));
+      }
+    };
     if (scrolled) {
       this.#pageAnnouncement = setTimeout(announcePage, pageAnnouncementDelay);
     } else {
@@ -1288,9 +1315,14 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
+  /** Whether any page is showing, even if only to say that it couldn't be loaded. */
+  get #showsPages(): boolean {
+    return this.#views.size > 0 || this.#failedPages.size > 0 || this.#column !== undefined;
+  }
+
   /** A document that can't show its first page has failed and closes. Otherwise the pages already on screen stay. */
   async #onPageFailed(error: unknown): Promise<void> {
-    if (this.#views.size > 0 || this.#column !== undefined) {
+    if (this.#showsPages) {
       this.#emitError("page", error);
       return;
     }
@@ -1364,6 +1396,11 @@ export class PdfViewerElement extends HTMLElement {
           this.#showDetails();
         },
         onRenderError: (error) => this.#emitError("render", error),
+        onBlank: () => this.#announceFailed(pageNumber),
+        onRetry: () => {
+          session.retryParts();
+          this.#paintAgain(view);
+        },
         onBusyChanged: () => this.#updateBusy(),
         onCanvasesChanged: () => this.#updateCanvasBytes(),
         onLinkToPage: (target) => void this.#followLink(target),
@@ -1376,25 +1413,26 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Fetches a page of the continuous layout and mounts it, then shows and paints it. A page that has left the view by
-   * the time it's fetched isn't mounted.
+   * Fetches a page and mounts it in its element, then shows and paints it. A page that has left the view by the time
+   * it's fetched isn't mounted.
    */
-  #mount(session: DocumentSession, pageNumber: number, bytes: number): void {
+  #mount(session: DocumentSession, pageNumber: number, element: HTMLElement, bytes = 0): void {
     const entry = { bytes, done: Promise.resolve() };
     this.#mounting.set(pageNumber, entry);
-    entry.done = this.#fetchAndMount(session, pageNumber, entry);
+    entry.done = this.#fetchAndMount(session, pageNumber, element, entry);
   }
 
-  async #fetchAndMount(session: DocumentSession, pageNumber: number, entry: object): Promise<void> {
+  async #fetchAndMount(session: DocumentSession, pageNumber: number, element: HTMLElement, entry: object):
+    Promise<void> {
     let page: EnginePage;
     try {
       page = await session.getPage(pageNumber);
     } catch (error) {
       if (this.#mounting.get(pageNumber) === entry) {
         this.#mounting.delete(pageNumber);
-        this.#failedPages.add(pageNumber);
-        this.#column!.pageElement(pageNumber).dataset.pageState = "error";
+        this.#markFailed(element);
         this.#updateBusy();
+        this.#announceFailed(pageNumber);
         this.#emitError("page", error);
       }
       return;
@@ -1404,9 +1442,14 @@ export class PdfViewerElement extends HTMLElement {
       return;
     }
     this.#mounting.delete(pageNumber);
-    const column = this.#column!;
-    column.setSize(pageNumber, session.displaySize(pageNumber, this.#rotation)!);
-    const view = this.#mountView(column.pageElement(pageNumber), page);
+    this.#failedPages.delete(pageNumber);
+    this.#column?.setSize(pageNumber, session.displaySize(pageNumber, this.#rotation)!);
+    const view = this.#mountView(element, page);
+    if (this.#column === undefined) {
+      // A fit zoom fits the page's own size, now that it's known.
+      await this.#relayout();
+      return;
+    }
     if (this.#scale !== undefined) {
       view.show(this.#display(view, this.#scale));
     }
@@ -1415,19 +1458,47 @@ export class PdfViewerElement extends HTMLElement {
     await this.#schedulePaint(view);
   }
 
+  /** Says in its element that a page couldn't be loaded. */
+  #markFailed(element: HTMLElement): void {
+    const pageNumber = Number(element.dataset.pageNumber);
+    this.#failedPages.set(pageNumber, element);
+    element.dataset.pageState = "error";
+    showPageFailure(element, this.#labels, () => {
+      this.#session!.retryParts();
+      this.#loadAgain([pageNumber]);
+    });
+  }
+
   /** Fetches or paints again each page that failed, now that the connection is back. */
   #paintFailedPages(): void {
     for (const view of this.#views.values()) {
       if (view.failed) {
-        view.tryAgain();
-        void this.#schedulePaint(view);
+        this.#paintAgain(view);
       }
     }
-    for (const pageNumber of this.#failedPages) {
-      delete this.#column!.pageElement(pageNumber).dataset.pageState;
+    this.#loadAgain([...this.#failedPages.keys()]);
+  }
+
+  #paintAgain(view: PageView): void {
+    view.tryAgain();
+    void this.#schedulePaint(view);
+  }
+
+  /** Fetches again the pages that failed to load. */
+  #loadAgain(pageNumbers: readonly number[]): void {
+    for (const pageNumber of pageNumbers) {
+      const element = this.#failedPages.get(pageNumber)!;
+      hidePageFailure(element);
+      delete element.dataset.pageState;
+      if (this.#column !== undefined) {
+        this.#failedPages.delete(pageNumber);
+      } else if (!this.#mounting.has(pageNumber)) {
+        // The element stays among the failed ones until the page has loaded, so a zoom meanwhile still sizes it.
+        this.#mount(this.#session!, pageNumber, element);
+      }
     }
-    this.#failedPages.clear();
     this.#updateMounts();
+    this.#updateBusy();
   }
 
   /** Lets go of a mounted page, or one being fetched, leaving its element as a placeholder. */
@@ -1442,8 +1513,12 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
-  /** Unmounts every page and empties the viewport, ending any gesture. */
+  /** Unmounts every page and empties the viewport, ending any gesture. Focus in a page moves to the viewport. */
   #clearPages(): void {
+    const focused = this.ownerDocument.activeElement;
+    if (focused !== this.#viewport && this.#viewport?.contains(focused)) {
+      this.#viewport.focus({ preventScroll: true });
+    }
     for (const pageNumber of [...this.#views.keys(), ...this.#mounting.keys()]) {
       this.#unmount(pageNumber);
     }
@@ -1457,7 +1532,7 @@ export class PdfViewerElement extends HTMLElement {
   /** Rebuilds the pages in the layout now chosen, keeping the current page. */
   async #changeLayout(): Promise<void> {
     const session = this.#session;
-    if (session !== undefined && (this.#views.size > 0 || this.#column !== undefined)) {
+    if (session !== undefined && this.#showsPages) {
       this.#clearPages();
       this.#ahead.keepOnly([]);
       await this.#showPage(session, this.#pageNumber);
@@ -1481,10 +1556,11 @@ export class PdfViewerElement extends HTMLElement {
         this.#unmount(pageNumber);
       }
     }
-    for (const pageNumber of this.#failedPages) {
-      if (!near.has(pageNumber)) {
+    for (const [pageNumber, element] of this.#failedPages) {
+      if (!near.has(pageNumber) && !this.#holdsFocus(pageNumber)) {
         this.#failedPages.delete(pageNumber);
-        delete column.pageElement(pageNumber).dataset.pageState;
+        hidePageFailure(element);
+        delete element.dataset.pageState;
       }
     }
     // A zoom or a smaller budget can leave the pages out of view taking more than it allows.
@@ -1496,11 +1572,10 @@ export class PdfViewerElement extends HTMLElement {
       if (view !== undefined) {
         this.#paints.reprioritize(view, distance);
       } else if (!this.#mounting.has(pageNumber) && !this.#failedPages.has(pageNumber)) {
-        const size = session.displaySize(pageNumber, this.#rotation)
-          ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
+        const size = this.#sizeOf(session, pageNumber)!;
         const bytes = canvasBytesAt({ width: size.width * this.#scale, height: size.height * this.#scale }, this);
         if (this.#makeRoom(pageNumber, distance, bytes)) {
-          this.#mount(session, pageNumber, bytes);
+          this.#mount(session, pageNumber, column.pageElement(pageNumber), bytes);
         }
       }
     }
@@ -1544,8 +1619,7 @@ export class PdfViewerElement extends HTMLElement {
 
   /** Whether focus is on a page, or in it, which keeps the page mounted so keyboard users don't lose their place. */
   #holdsFocus(pageNumber: number): boolean {
-    const element = this.#views.get(pageNumber)?.element;
-    return element !== undefined && element.contains(this.ownerDocument.activeElement);
+    return this.#elementOf(pageNumber)?.contains(this.ownerDocument.activeElement) ?? false;
   }
 
   /**
@@ -1741,7 +1815,7 @@ export class PdfViewerElement extends HTMLElement {
    */
   #applyLayout(): boolean {
     const session = this.#session;
-    if (session === undefined || (this.#views.size === 0 && this.#column === undefined)) {
+    if (session === undefined || !this.#showsPages) {
       return false;
     }
     const scale = this.#resolveScale(this.#sizeToFit(session, this.#pageNumber));
@@ -1771,12 +1845,17 @@ export class PdfViewerElement extends HTMLElement {
         const sizes = Array.from({ length: session.pageCount },
           (_, index) => session.displaySize(index + 1, this.#rotation));
         this.#column.layout(scale, sizes, session.displaySize(this.#fallbackPage, this.#rotation)!);
+      } else {
+        for (const [pageNumber, element] of this.#failedPages) {
+          const { width, height } = this.#sizeOf(session, pageNumber)!;
+          Object.assign(element.style, { width: `${width * scale}px`, height: `${height * scale}px` });
+        }
       }
       for (const view of this.#views.values()) {
         view.show(this.#display(view, scale));
       }
     };
-    const current = this.#column?.pageElement(this.#pageNumber) ?? this.#views.get(this.#pageNumber)?.element;
+    const current = this.#column?.pageElement(this.#pageNumber) ?? this.#elementOf(this.#pageNumber);
     if (current !== undefined && this.#paired(session)) {
       keepAcross(this.#viewport!, current, resize);
     } else {
@@ -1795,8 +1874,7 @@ export class PdfViewerElement extends HTMLElement {
    * half a spread, so a cover is as big as the pages after it.
    */
   #sizeToFit(session: DocumentSession, pageNumber: number): Size {
-    const own = session.displaySize(pageNumber, this.#rotation)
-      ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
+    const own = this.#sizeOf(session, pageNumber)!;
     if (!this.#paired(session)) {
       return own;
     }
@@ -1829,7 +1907,7 @@ export class PdfViewerElement extends HTMLElement {
     // single-page layout only goes back to the current page of the pair.
     this.#column?.place();
     const hidden = this.#viewport!.clientWidth === 0;
-    const current = this.#views.get(this.#pageNumber)?.element;
+    const current = this.#elementOf(this.#pageNumber);
     if (this.#hidden && !hidden && this.#column === undefined && current !== undefined) {
       scrollAcrossTo(this.#viewport!, current);
     }
@@ -1901,7 +1979,7 @@ export class PdfViewerElement extends HTMLElement {
 
   /** Zooms around the pointer, so whatever is under it stays there. */
   #onWheel(event: WheelEvent): void {
-    const element = this.#pageAt(event.target) ?? this.#views.get(this.#pageNumber)?.element;
+    const element = this.#pageAt(event.target) ?? this.#elementOf(this.#pageNumber);
     if (!event.ctrlKey || !this.#options.wheelZoom || element === undefined) {
       return;
     }
@@ -1937,7 +2015,7 @@ export class PdfViewerElement extends HTMLElement {
     const y = (first!.clientY + second!.clientY) / 2;
     const distance = Math.hypot(first!.clientX - second!.clientX, first!.clientY - second!.clientY);
     if (this.#pinch === undefined || event.type === "touchstart") {
-      const element = this.#pageAt(first!.target) ?? this.#views.get(this.#pageNumber)?.element;
+      const element = this.#pageAt(first!.target) ?? this.#elementOf(this.#pageNumber);
       if (element !== undefined && distance > 0) {
         // A press the first finger started gives way to the pinch.
         this.#controller?.cancelPress();
@@ -2225,6 +2303,13 @@ export class PdfViewerElement extends HTMLElement {
     this.#setDocumentState("error");
     this.dataset.errorCode = code;
     this.#emit("tb-pdf-error", { code, message: errorMessage(error), documentFailed: true });
+  }
+
+  /** Tells screen reader users that a page couldn't be shown, if it's the current one. */
+  #announceFailed(pageNumber: number): void {
+    if (pageNumber === this.#pageNumber) {
+      this.announce(formatLabel(this.#labels.pageFailed, pageNumber));
+    }
   }
 
   #emitError(code: "render" | "page", error: unknown): void {

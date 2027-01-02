@@ -776,6 +776,29 @@ test.describe("Blazor bridge", () => {
     await expect(viewer.host).toHaveAttribute("data-document-state", "idle");
   });
 
+  test("open_ShouldOpenTheSameFileAgain_WhenTheInputWasClearedAfterItsFirstOpen", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    const loads = await viewer.recordEvents("tb-pdf-document-loaded");
+
+    await viewer.host.evaluate(async (element: PdfViewerElement) => {
+      const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
+      const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false, password: false });
+      const input = Object.assign(document.createElement("input"), { type: "file" });
+      const chosen = new DataTransfer();
+      chosen.items.add(new File([await (await fetch("/tests/PdfViewerFixtures/letter.pdf")).arrayBuffer()],
+        "trail.pdf"));
+      input.files = chosen.files;
+      bridge.open({ kind: "file-input", input }, 1);
+      await new Promise((loaded) => element.addEventListener("tb-pdf-document-loaded", loaded, { once: true }));
+      bridge.open({ kind: "file-input", input }, 1);
+    });
+
+    await expect.poll(async () => (await loads()).length).toBe(2);
+    await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+  });
+
   // Blazor's InputFile keeps each chosen file on its input, under the name, size and file it reports to .NET.
   async function openBrowserFile(viewer: Viewer, lastModified: number): Promise<void> {
     await viewer.host.evaluate(async (element: PdfViewerElement, wanted: number) => {

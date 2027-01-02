@@ -1085,6 +1085,12 @@
   <data name="PdfViewer.PageOf" xml:space="preserve">
     <value>第 {0} 页，共 {1} 页</value>
   </data>
+  <data name="PdfViewer.PageFailed" xml:space="preserve">
+    <value>无法显示第 {0} 页。</value>
+  </data>
+  <data name="PdfViewer.Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>没有文档</value>
   </data>

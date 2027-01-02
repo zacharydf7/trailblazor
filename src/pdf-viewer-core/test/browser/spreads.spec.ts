@@ -324,23 +324,3 @@ test("open_ShouldStillShowTheDocument_WhenItsViewerPreferencesAreDamaged", async
   await viewer.waitForPage(1);
   await expect(viewer.host).not.toHaveAttribute("data-reading-direction");
 });
-
-test("goToPage_ShouldShowThePageAlone_WhenTheOneBesideItCannotLoad", async ({ page }) => {
-  // The same length, so the document's table of offsets stays right: page 2 is now a page's content, not a page.
-  const letter = readFileSync(join(fixturesDirectory, "letter.pdf"), "latin1");
-  const broken = letter.replace(/(\/Kids \[\d+ 0 R )\d( 0 R)/, `$1${/\/Contents (\d) /.exec(letter)![1]}$2`);
-  expect(broken).toHaveLength(letter.length);
-  expect(broken).not.toBe(letter);
-  const viewer = new Viewer(page);
-  await page.route("**/letter.pdf", (route) =>
-    route.fulfill({ body: Buffer.from(broken, "latin1"), contentType: "application/pdf" }));
-  await viewer.goto();
-  await viewer.host.evaluate((element: PdfViewerElement) =>
-    element.configure({ layout: "single-page", spread: "pairs", initialZoom: 0.5 }));
-  const errors = await viewer.recordEvents("tb-pdf-error");
-
-  await viewer.open("letter");
-
-  await expectAlone(viewer, 1);
-  await expect.poll(errors).toMatchObject([{ code: "page", documentFailed: false }]);
-});

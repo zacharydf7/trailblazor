@@ -1238,6 +1238,12 @@
   <data name="PdfViewer.PageOf" xml:space="preserve">
     <value>Strona {0} z {1}</value>
   </data>
+  <data name="PdfViewer.PageFailed" xml:space="preserve">
+    <value>Nie udało się wyświetlić strony {0}.</value>
+  </data>
+  <data name="PdfViewer.Retry" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>Brak dokumentu</value>
   </data>

@@ -6,7 +6,8 @@
         <TbAlert Tone="Tone.Danger" Title="The guide didn't open">@Describe(error.Code)</TbAlert>
     }
     <TbPdfViewer Source="ExampleDocuments.MissingGuide" PageColors="PdfPageColors.Theme"
-                 OnError="error => _error = error.DocumentClosed ? error : _error" style="height: 320px" />
+                 OnError="error => _error = error.DocumentClosed ? error : _error"
+                 OnDocumentLoaded="_ => _error = null" style="height: 320px" />
 </TbStack>
 
 @code {
@@ -15,7 +16,7 @@
     // The viewer says only that it couldn't open the document, so the app says why.
     private static string Describe(PdfErrorCode code) => code switch
     {
-        PdfErrorCode.Network => "It couldn't be fetched. Check the connection and try again.",
+        PdfErrorCode.Network => "It couldn't be fetched. Check the connection, then choose Retry.",
         PdfErrorCode.InvalidPdf => "The file isn't a PDF, or it's damaged.",
         PdfErrorCode.PasswordRequired => "It needs a password, and none was given.",
         _ => "Something went wrong while opening it.",

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 
@@ -109,9 +110,11 @@ public sealed class PdfSource : IEquatable<PdfSource>
     internal string? LinkUrl => _url is not null && _openStream is null && IsWebUrl(_url) ? _url : null;
 
     /// <summary>
-    /// A web URL source as a log may name it: without its query and fragment, which can hold a token.
+    /// The source as a log may name it: a web URL without the parts that can hold a secret, which are its user name and
+    /// password, query and fragment, and otherwise only what kind of source it is.
     /// </summary>
-    internal string LogName => _url!.Split('?', '#')[0];
+    internal string LogName => _openStream is not null ? "a stream source" : _url is null ? "a chosen file"
+        : IsWebUrl(_url) ? Regex.Replace(_url.Split('?', '#')[0], "^([^/]*//)[^/]*@", "$1") : $"a {_url[..(_url.IndexOf(':') + 1)]} URL";
 
     private static bool IsWebUrl(string url)
     {
@@ -126,7 +129,8 @@ public sealed class PdfSource : IEquatable<PdfSource>
 
     /// <summary>
     /// Whether two sources are the same document: the same URL with the same options, or the same file input or
-    /// stream source. The viewer opens a document again only when its source isn't equal to the last one.
+    /// stream source. The viewer opens a document again only when its source isn't equal to the last one, or when asked
+    /// to by <see cref="PdfViewerController.ReloadAsync"/> or its Retry button.
     /// </summary>
     public bool Equals(PdfSource? other)
     {

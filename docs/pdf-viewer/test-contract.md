@@ -24,10 +24,10 @@ The viewer lays pages out in one of two ways, which the `layout` option sets and
   current page follows the scrolling: it stays current while all of it is in view, and otherwise the page that takes
   up most of the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the
   document, and a page turned to meanwhile is just below the viewer's top padding once it's shown again.
-- **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
-  to, with `goToPage` or `turnPage`. Once the current page has painted, the pages before and after it are fetched and
-  painted off screen, as far as the canvas budget allows, so a turn to either shows at once. `data-pages-ahead` lists
-  them.
+- **Single page**. Only the current page has an element, and it's mounted unless it couldn't be loaded. The viewer
+  turns pages only when asked to, with `goToPage` or `turnPage`. Once the current page has painted, the pages before and
+  after it are fetched and painted off screen, as far as the canvas budget allows, so a turn to either shows at once.
+  `data-pages-ahead` lists them.
 
 In either layout, the `spread` option shows pages side by side, which `data-spread` reports: `pairs` puts pages 1 and 2
 together, then 3 and 4, and `pairs-with-cover` shows page 1 alone, then 2 and 3. A `.tb-pdf-spread` element then holds
@@ -91,7 +91,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | Attribute | Values |
 |---|---|
 | `data-page-number` | The page number, starting at 1 |
-| `data-mounted` | `true` while the page's canvas, text and regions are in the DOM, `false` for a placeholder. The single-page layout's page is always mounted |
+| `data-mounted` | `true` while the page's canvas, text and regions are in the DOM, `false` for a placeholder. The single-page layout's page is mounted unless it couldn't be loaded |
 | `data-page-state` | `pending` (no size to fit yet, usually because the viewer is hidden), `rendering`, `rendered`, `error`. On a placeholder, only `error`, for a page that couldn't be loaded |
 | `data-text-state` | `pending`, `ready`, `error`. A page in `error` because part of the document wouldn't load can keep this at `pending`, and with it the viewer's `data-busy`, until that part loads, so wait for `data-page-state` to be `error` instead |
 | `data-render-scale` | The zoom of the last finished render |
@@ -100,6 +100,12 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-region-count` | Number of regions on this page, leaving out decorative ones |
 
 Apart from `data-page-number`, `data-mounted` and an `error` page state, these appear only while the page is mounted.
+
+A page that couldn't be loaded, or painted for the first time, holds a `[data-part="page-failed"]` message in place of
+its content, such as "Page 3 couldn't be shown.", with a `[data-part="retry"]` button that tries it again and moves focus
+to the scrolling area. The message is announced when the current page fails, or when the user comes to a page that has
+failed. If the page the document opens on can't load, the document fails instead. A page whose canvas can't be painted
+again, such as after a zoom, keeps the old one and shows no message.
 
 Text can take seconds to extract on some documents and doesn't hold up painting, so `data-page-state` can be `rendered`
 while `data-text-state` is still `pending`. Zooming or rotating a finished page leaves `data-text-state` at `ready`.
@@ -330,7 +336,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |
 | `tb-pdf-pixel-ratio-change` | None, when the window's pixel ratio changes, as when the browser zooms or the window moves to a sharper monitor. The pages are drawn again after it. Call `thumbnail` again for an image at the new ratio |
 | `tb-pdf-layers-change` | None, when layers are shown or hidden, or go back to how the document has them. The pages are drawn again after it |
-| `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. When a page failed because a part of the document wouldn't load, the viewer fetches or paints it again once that part loads. In the single-page layout, a turn that failed with `page` isn't repeated: the page shown before it stays. A page of a pair that failed stays missing until the next turn to it. For a URL source, `network` also covers any error that the other codes don't |
+| `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. When a page failed because a part of the document wouldn't load, the viewer fetches or paints it again once that part loads, or when the user presses its Retry button. For a URL source, `network` also covers any error that the other codes don't |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and
 selection, so it tells which of two events is newer.

@@ -813,6 +813,28 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SidePanel_ShouldShowTheNewOutline_WhenTheLastOneArrivesAfterAReload()
+    {
+        static JsonStream Outline(string title) => new($$"""[{"title":"{{title}}","page":1,"items":[]}]""");
+        _bridge.Setup<string>("thumbnail", _ => true).SetResult("blob:page");
+        var late = _bridge.Setup<IJSStreamReference>("getOutline");
+        var controller = new PdfViewerController();
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller)
+            .Add(component => component.Source, "/guide.pdf"));
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 1)));
+        await viewer.Find("[aria-label='Pages and outline']").ClickAsync(new MouseEventArgs());
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Outline");
+
+        await controller.ReloadAsync();
+        _bridge.Setup<IJSStreamReference>("getOutline").SetResult(Outline("New"));
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 1)));
+        late.SetResult(Outline("Old"));
+        await viewer.InvokeAsync(() => { });
+
+        Assert.Equal(["New"], viewer.FindAll("[role=treeitem]").Select(entry => entry.TextContent.Trim()));
+    }
+
+    [Fact]
     public async Task CopyAttachmentToAsync_ShouldFinishWithoutReading_WhenTheFileIsEmpty()
     {
         _bridge.Setup<IJSStreamReference>("getAttachmentData", "a").SetResult(new EmptyFile());
@@ -1173,8 +1195,8 @@ public class TbPdfViewerTests : BunitContext
 
         var sent = Assert.IsType<ViewerLabelTexts>(
             Assert.Single(_bridge.Invocations, call => call.Identifier == "setLabels").Arguments[0]);
-        Assert.Equal(new ViewerLabelTexts("PDF viewer", "Seite {0} von {1}", "Regions on page {0}",
-            "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches",
+        Assert.Equal(new ViewerLabelTexts("PDF viewer", "Seite {0} von {1}", "Page {0} couldn't be shown.",
+            "Retry", "Regions on page {0}", "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches",
             "Link to {0}", "Go to page {0}", "Note", "Note by {0}",
             "Drawing a region on page {0}. Arrow keys move it, Shift with arrow keys resizes it, Enter keeps it and "
                 + "Escape cancels.", "New region", "Drawing canceled", "Region drawn",
@@ -1234,7 +1256,7 @@ public class TbPdfViewerTests : BunitContext
         {
             Assert.Equal(status, viewer.Find(".tb-pdf-page-status").TextContent);
             Assert.Equal(failed ? [status] : [],
-                viewer.FindAll(".tb-pdf-body > [data-part=open-failed]").Select(message => message.TextContent));
+                viewer.FindAll(".tb-pdf-body [data-part=open-failed] > span").Select(message => message.TextContent));
             Assert.Equal(loading ? ["Loading…"] : [],
                 viewer.FindAll("[data-part=loading]").Select(progress => progress.GetAttribute("aria-label")));
         }

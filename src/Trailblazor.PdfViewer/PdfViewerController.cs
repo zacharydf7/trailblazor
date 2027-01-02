@@ -14,6 +14,7 @@ public sealed class PdfViewerController
     private object? _viewer;
     private Action? _pageRotationsChanged;
     private Action<double?, PdfZoomMode?>? _zoomSet;
+    private Func<Task>? _reload;
 
     /// <summary>Whether a document has opened and not closed since.</summary>
     public bool IsDocumentOpen => PageCount > 0;
@@ -62,6 +63,16 @@ public sealed class PdfViewerController
 
     // Kept so the side panel can draw a page's thumbnail again at the rotation set for it.
     private readonly Dictionary<int, PageRotation> _pageRotations = [];
+
+    /// <summary>
+    /// Opens the document again from its <see cref="TbPdfViewer.Source"/>, or the file the user chose with the Open
+    /// button, such as once the connection is back or the file has changed, and completes once the viewer has started
+    /// opening it. Without this, a viewer opens a document again only when its source changes. It opens on
+    /// <see cref="TbPdfViewer.InitialPage"/>; to keep the reader's page, read <see cref="CurrentPage"/> before this
+    /// call, which resets it, and pass it to <see cref="GoToPageAsync"/> right after. The viewer's Retry button, shown
+    /// after a document failed to open, does the same. Does nothing without a source.
+    /// </summary>
+    public Task ReloadAsync() => SendAsync(_ => _reload!());
 
     /// <summary>
     /// Completes once the page is shown, or once the turn has failed or another has replaced it. In the continuous
@@ -432,10 +443,10 @@ public sealed class PdfViewerController
 
     /// <summary>
     /// Starts sending commands to a viewer, beginning with those that have been waiting, and tells it each time a page's
-    /// rotation or the zoom is set.
+    /// rotation or the zoom is set, or the document is to open again.
     /// </summary>
     internal void Attach(object viewer, IViewerBackend backend, Action pageRotationsChanged,
-        Action<double?, PdfZoomMode?> zoomSet)
+        Action<double?, PdfZoomMode?> zoomSet, Func<Task> reload)
     {
         if (_viewer is not null && _viewer != viewer)
         {
@@ -445,6 +456,7 @@ public sealed class PdfViewerController
         _backend = backend;
         _pageRotationsChanged = pageRotationsChanged;
         _zoomSet = zoomSet;
+        _reload = reload;
         // Each call reaches the browser before the next starts, because sending happens before a command first waits.
         var waiting = _waiting.ToArray();
         _waiting.Clear();
@@ -465,6 +477,7 @@ public sealed class PdfViewerController
             _backend = null;
             _pageRotationsChanged = null;
             _zoomSet = null;
+            _reload = null;
             SetState(0, 0);
             SetSearchResult(null);
             SetPagesAreDark(false);

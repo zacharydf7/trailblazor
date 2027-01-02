@@ -27,6 +27,8 @@ public partial class TbPdfViewer
     private IViewerBackend? _backend;
     private PdfViewerController? _attachedController;
     private PdfSource? _openedSource;
+    // Counts the documents asked for, so a read for an earlier one is told apart even when both have the same source.
+    private int _openings;
     // A file the user opened from the toolbar, shown instead of Source until Source changes.
     private PdfSource? _chosenSource;
     private PdfSource? _lastSource;
@@ -399,7 +401,7 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// Raised when the document can't open, a page can't load or paint, or a command such as a download fails. A page
-    /// left blank because the connection failed is painted once the connection is back.
+    /// that failed because the connection dropped is shown once the connection is back, or when the user chooses Retry.
     /// </summary>
     [Parameter] public EventCallback<PdfError> OnError { get; set; }
 
@@ -464,7 +466,10 @@ public partial class TbPdfViewer
     /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar, with Ctrl and the
     /// wheel or by a pinch (<c>zoom</c>), each quarter turn from its toolbar or a shortcut (<c>rotate</c>), each
     /// search from its find bar (<c>search</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>),
-    /// resizes (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in
+    /// resizes (<c>resize</c>) or deletes (<c>delete</c>). Its other buttons, menus and tabs count <c>retry</c>,
+    /// <c>download</c>, <c>print</c>, <c>side_panel</c>, <c>search_results</c>, <c>page_spread</c>, <c>dark_pages</c>,
+    /// <c>enter_full_screen</c>, <c>properties</c>, <c>download_attachment</c>, <c>toggle_layer</c> and
+    /// <c>reset_layers</c>. Each document's load is timed in
     /// <c>trailblazor.load.duration</c> and runs in a <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source,
     /// and a document that can't open is counted in <c>trailblazor.control.failed</c>, with its
     /// <see cref="PdfErrorCode"/> as <c>error.type</c>, such as <c>network</c>. Nothing in a document, no
@@ -481,7 +486,8 @@ public partial class TbPdfViewer
     private ITbLocalizer? Localizer => field ??= Services.GetService<ITbLocalizer>();
 
     private ViewerLabelTexts ScriptLabels => new(Text(Labels.Viewer, TbStrings.PdfViewerLabel),
-        Text(Labels.PageOf, TbStrings.PdfViewerPageOf), Text(Labels.Regions, TbStrings.PdfViewerRegions),
+        Text(Labels.PageOf, TbStrings.PdfViewerPageOf), Text(Labels.PageFailed, TbStrings.PdfViewerPageFailed),
+        Text(Labels.Retry, TbStrings.PdfViewerRetry), Text(Labels.Regions, TbStrings.PdfViewerRegions),
         Text(Labels.Region, TbStrings.PdfViewerRegion), Text(Labels.RegionMoved, TbStrings.PdfViewerRegionMoved),
         Text(Labels.RegionResized, TbStrings.PdfViewerRegionResized),
         Text(Labels.SearchResult, TbStrings.PdfViewerSearchResult), Text(Labels.NoMatches, TbStrings.PdfViewerNoMatches),
@@ -573,7 +579,7 @@ public partial class TbPdfViewer
             next.SetIsFullScreen(false);
             return;
         }
-        next.Attach(this, _backend, PageRotationsChanged, ZoomSet);
+        next.Attach(this, _backend, PageRotationsChanged, ZoomSet, ReloadAsync);
     }
 
     /// <inheritdoc />
@@ -618,7 +624,7 @@ public partial class TbPdfViewer
             // The browser reports the colors only as they change, and may have done so before this controller had the
             // viewer.
             _attachedController.SetPagesAreDark(_pagesDark);
-            _attachedController.Attach(this, backend, PageRotationsChanged, ZoomSet);
+            _attachedController.Attach(this, backend, PageRotationsChanged, ZoomSet, ReloadAsync);
         }
     }
 
@@ -691,6 +697,7 @@ public partial class TbPdfViewer
         if (!_disposed && (shown is null ? _openedSource is not null : !shown.Equals(_openedSource)))
         {
             _openedSource = shown;
+            _openings++;
             _passwordPrompt = null;
             _outline = null;
             _outlineFailed = false;
@@ -991,10 +998,10 @@ public partial class TbPdfViewer
     private async Task ShowPropertiesAsync(MouseEventArgs click)
     {
         Telemetry.Clicked(TelemetryName, click, "properties");
-        var source = _openedSource;
+        var opening = _openings;
         var properties = await ReadOrNullAsync(ActiveController.GetPropertiesAsync());
         // The document may have closed meanwhile.
-        if (source == _openedSource && ActiveController.IsDocumentOpen)
+        if (opening == _openings && ActiveController.IsDocumentOpen)
         {
             _properties = properties;
             if (properties is null)
@@ -1104,6 +1111,25 @@ public partial class TbPdfViewer
 
     private string OpenFailedText => Text(Labels.OpenFailed, TbStrings.PdfViewerOpenFailed);
 
+    // Focus moves to the pages before the button that holds it goes away, so it isn't lost.
+    private async Task RetryAsync(MouseEventArgs click)
+    {
+        Telemetry.Clicked(TelemetryName, click, "retry");
+        await _host.FocusAsync(preventScroll: true);
+        await ReloadAsync();
+    }
+
+    /// <summary>Opens the source again, as if it had just been set.</summary>
+    private Task ReloadAsync() => InvokeAsync(async () =>
+    {
+        if ((_chosenSource ?? Source) is not null)
+        {
+            _openedSource = null;
+            await SendChangesAsync(_backend!);
+            StateHasChanged();
+        }
+    });
+
     private bool SidePanelShows => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen;
 
     // Whether the side panel shows and its outline has yet to be read, however the panel came to show.
@@ -1136,10 +1162,10 @@ public partial class TbPdfViewer
     private async Task ReadAttachmentsAsync()
     {
         _readingAttachments = true;
-        var source = _openedSource;
+        var opening = _openings;
         var attachments = await ReadOrNullAsync(ActiveController.GetAttachmentsAsync());
         // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
-        if (source == _openedSource)
+        if (opening == _openings)
         {
             _attachments = attachments;
             _attachmentsFailed = attachments is null;
@@ -1168,10 +1194,10 @@ public partial class TbPdfViewer
     private async Task ReadOutlineAsync()
     {
         _readingOutline = true;
-        var source = _openedSource;
+        var opening = _openings;
         var items = await ReadOrNullAsync(ActiveController.GetOutlineAsync());
         // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
-        if (source == _openedSource)
+        if (opening == _openings)
         {
             _readingOutline = false;
             _outline = items is null ? null : OutlineNode.From(items, "");
@@ -1566,6 +1592,10 @@ public partial class TbPdfViewer
             _load?.FailedWithCode(code);
             _load = null;
             Telemetry.FailedWithCode(TelemetryName, "load", code);
+            if (_openedSource is not null)
+            {
+                Services.GetService<ILogger<TbPdfViewer>>()?.DocumentNotOpened(_openedSource.LogName, code);
+            }
             await ActiveController.AnnounceAsync(OpenFailedText);
         }
         await OnError.InvokeAsync(error);

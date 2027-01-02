@@ -1,6 +1,7 @@
 import { canvasBytes, canvasSize, fitsOneCanvas, maximumCanvasPixels } from "./canvas-budget.js";
 import type { ViewerLabels } from "./labels.js";
 import { formatLabel } from "./labels.js";
+import { hidePageFailure, labelPageFailure, showPageFailure } from "./page-failure.js";
 import type { EnginePage, LayerChanges, PageLink, PageNote, RenderHandle, StructureNode, TextRender }
   from "./engine.js";
 import { RenderCanceled } from "./engine.js";
@@ -61,6 +62,10 @@ export interface PageDisplay {
 export interface PageViewListener {
   onRendered(scale: number): void;
   onRenderError(error: unknown): void;
+  /** The page couldn't be painted, and says so because it has nothing else to show. */
+  onBlank(): void;
+  /** The user asked for the page to be painted again after that. */
+  onRetry(): void;
   /** The page started or stopped rendering or extracting its text. */
   onBusyChanged(): void;
   /** The user followed a link to another page of the document. */
@@ -136,6 +141,7 @@ export class PageView {
   /** Names the page's regions, links and notes again, with new wording. */
   set labels(labels: ViewerLabels) {
     this.#labels = labels;
+    labelPageFailure(this.element, labels);
     this.regions.labels = labels;
     for (const { element, link } of this.#links) {
       this.#nameLink(element, link);
@@ -369,10 +375,17 @@ export class PageView {
     this.#setPageState("rendering");
   }
 
-  /** Marks the page as failed to paint, dropping any canvas being painted, and reports the error. */
+  /**
+   * Marks the page as failed to paint, dropping any canvas being painted, and reports the error. A page with nothing
+   * painted yet says so, as it would otherwise look like a blank one.
+   */
   failPaint(error: unknown): void {
     this.#cancelCanvasRender();
     this.#setPageState("error");
+    if (this.#canvas === undefined) {
+      showPageFailure(this.element, this.#labels, () => this.#listener.onRetry());
+      this.#listener.onBlank();
+    }
     this.#listener.onRenderError(error);
   }
 
@@ -734,6 +747,7 @@ export class PageView {
   }
 
   #setPageState(state: PageState): void {
+    hidePageFailure(this.element);
     this.#pageState = state;
     this.element.dataset.pageState = state;
     this.#listener.onBusyChanged();

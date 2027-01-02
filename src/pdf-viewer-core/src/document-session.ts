@@ -40,6 +40,11 @@ export class DocumentSession {
     this.#document.onRecovered = listener;
   }
 
+  /** Tries again to load the parts of the document that wouldn't load. */
+  retryParts(): void {
+    this.#document.retryParts();
+  }
+
   /** The size of a URL source that loaded whole because the server didn't offer range requests, or null. */
   get loadedWholeSize(): number | null {
     return this.#document.loadedWholeSize;

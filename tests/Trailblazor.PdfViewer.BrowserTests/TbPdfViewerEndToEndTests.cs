@@ -689,6 +689,23 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Retry_ShouldOpenTheDocument_WhenTheServerAnswersAgain(string browser)
+    {
+        await StartAsync(browser);
+        await _page.RouteAsync("**/documents/letter.pdf", route => route.FulfillAsync(new() { Status = 503 }));
+        await _page.GotoAsync("/?doc=documents/letter.pdf");
+        var retry = _page.GetByRole(AriaRole.Button, new() { Name = "Retry" });
+        await Expect(retry).ToBeVisibleAsync();
+        await _page.UnrouteAsync("**/documents/letter.pdf");
+
+        await retry.PressAsync("Enter");
+
+        await _viewer.WaitForReadyAsync();
+        await Expect(retry).ToHaveCountAsync(0);
+        await Expect(_page.Locator(".tb-pdf-viewport")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Viewer_ShouldShowProgressOverThePages_WhenADocumentIsSlowToOpen(string browser)
     {
         await StartAsync(browser);
