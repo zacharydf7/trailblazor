@@ -117,7 +117,7 @@
         builder.AddAttribute(4, "data-tb-autofocus", start ? AutoFocusMark : null);
         builder.AddAttribute(5, "name", NameOf(start ? "Start" : "End"));
         builder.AddAttribute(6, "type", "text");
-        builder.AddAttribute(7, "autocomplete", "off");
+        builder.AddAttribute(7, "autocomplete", AutocompleteOr("off"));
         builder.AddAttribute(8, "value", start ? StartText : EndText);
         builder.AddAttribute(9, "onchange", start
             ? EventCallback.Factory.Create<ChangeEventArgs>(this, OnStartChangedAsync)

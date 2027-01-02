@@ -146,7 +146,7 @@
         if (Formatted)
         {
             builder.AddAttribute(16, "inputmode", "decimal");
-            builder.AddAttribute(17, "autocomplete", "off");
+            builder.AddAttribute(17, "autocomplete", AutocompleteOr("off"));
             builder.AddAttribute(18, "role", "spinbutton");
             // Text it can't read holds no number, so the last one isn't given beside it.
             builder.AddAttribute(19, "aria-valuenow",

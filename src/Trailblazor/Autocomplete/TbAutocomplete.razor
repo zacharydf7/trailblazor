@@ -123,7 +123,7 @@
         builder.AddAttribute(3, "id", InputId);
         builder.AddAttribute(4, "name", InputNameAttribute);
         builder.AddAttribute(5, "type", "text");
-        builder.AddAttribute(6, "autocomplete", "off");
+        builder.AddAttribute(6, "autocomplete", AutocompleteOr("off"));
         builder.AddAttribute(7, "value", _text);
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTypedInputAsync));
         builder.SetUpdatesAttributeName("value");

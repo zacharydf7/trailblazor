@@ -112,8 +112,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     public DayOfWeek? FirstDayOfWeek { get; set; }
 
     /// <summary>Text shown in the date box while it's empty. It is not a label. Leave it null to show the format, such
-    /// as MM/DD/YYYY. If you set it, give the format in the field's helper text, since the box only reads dates typed
-    /// in that format.</summary>
+    /// as MM/DD/YYYY. If you set it, give the format in the field's helper text, since the box reads dates typed in
+    /// that format.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
 

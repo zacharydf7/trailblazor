@@ -315,6 +315,14 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         return page;
     }
 
+    protected static Task FillInAsTheBrowserDoesAsync(ILocator input, string text) => input.EvaluateAsync("""
+        (input, text) => {
+            input.value = text;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        """, text);
+
     // The browser fires a popover's toggle event a task after it closes. Holding that event back stands in for a slow
     // machine, where a test or the app focuses something else before the component hears the close. This also adds a
     // button named Elsewhere for the test to focus.

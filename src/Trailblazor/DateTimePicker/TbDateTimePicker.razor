@@ -115,7 +115,7 @@
         builder.AddAttribute(3, "id", DateId);
         builder.AddAttribute(4, "name", NameOf("Date"));
         builder.AddAttribute(5, "type", "text");
-        builder.AddAttribute(6, "autocomplete", "off");
+        builder.AddAttribute(6, "autocomplete", AutocompleteOr("off"));
         builder.AddAttribute(7, "value", DateText);
         builder.AddAttribute(8, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnDateChangedAsync));
         builder.SetUpdatesAttributeName("value");

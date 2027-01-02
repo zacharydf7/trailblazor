@@ -593,6 +593,21 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldTakeTheTextAndKeepItsListClosed_WhenTheBrowserFillsItInWithoutFocus(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/autocomplete/items");
+        var region = page.GetByRole(AriaRole.Combobox, new() { Name = "Region" });
+        await Expect(region).ToHaveAttributeAsync("data-ready", "");
+
+        await FillInAsTheBrowserDoesAsync(region, "river valley");
+
+        await Expect(page.GetByText("Region value:")).ToHaveTextAsync("Region value: River valley");
+        await Expect(region).ToHaveValueAsync("River valley");
+        await Expect(region).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Autocomplete_ShouldSkipADisabledSuggestion_WhenTheArrowKeysMove(string browser)
     {
         var page = await OpenAsync(browser, "/examples/autocomplete");

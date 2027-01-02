@@ -72,10 +72,10 @@ public static class ConformanceCatalog
             "No built-in text points to something only by its shape, color or size."),
         new("1.3.4", "Orientation", "AA", Supports, [Review], "No component needs the screen turned one way."),
         new("1.3.5", "Identify Input Purpose", "AA", Partially, [Axe, Tests],
-            "A [text field](components/text-field) passes `autocomplete` on to its input. A [date "
-                + "picker](components/date-picker) and an [autocomplete](components/autocomplete) turn it off, and a "
-                + "[select](components/select) has no input to take it, so use a text field for a birthday, a "
-                + "country or anything else a browser can fill in."),
+            "Your app says what a field is for with `autocomplete`, and every field for a single value passes it on "
+                + "to its text box. One with two boxes, such as a [date-time picker](components/date-time-picker), "
+                + "takes it in `InputAttributes`. A [select](components/select) has no text box, so use an "
+                + "[autocomplete](components/autocomplete) for a country or anything else a browser can fill in."),
         new("1.4.1", "Use of Color", "A", Partially, [Axe, Tests],
             "Only a light tint marks the selected row of a [tree view](components/tree-view), the open option of a "
                 + "[cascader](components/cascader), the current page's number in a "

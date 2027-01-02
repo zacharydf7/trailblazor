@@ -192,7 +192,10 @@ export function createCascader(input, popup, events) {
     };
     const onInput = () => {
         setActive(null);
-        open();
+        // A browser that fills in a whole form sends input to fields without focus, whose lists stay closed.
+        if (input.ownerDocument.activeElement === input) {
+            open();
+        }
     };
     // A click anywhere in the field opens the lists, through its chevron too; the clear button and the lists handle
     // their own clicks.

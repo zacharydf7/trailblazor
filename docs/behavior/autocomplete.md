@@ -23,6 +23,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] Escape closes an open list and keeps the text. `AutocompleteTests.Autocomplete_ShouldCloseAndPutBackTheChosenText_WhenEscapeIsPressedAndTheFieldIsLeft`
 - [x] Escape on a closed list is left for what surrounds it, such as a dialog. `autocomplete.js`
 - [x] Arrows pass over the status message. `AutocompleteTests.Listbox_ShouldStayOpenWithNothingActive_WhenItsMessageIsClickedOrArrowedTo`
+- [x] Text a browser fills in while focus is elsewhere, as with `autocomplete="country-name"`, takes the suggestion it names, and the list stays closed. `AutocompleteTests.Autocomplete_ShouldTakeTheTextAndKeepItsListClosed_WhenTheBrowserFillsItInWithoutFocus`, `AutofillTests.Field_ShouldGiveItsInputTheAppsAutocomplete_WhenTheAppSetsOne`
 - [x] Tab closes the list and settles the typed text the same way. `AutocompleteTests.Autocomplete_ShouldTakeTypedTextAsTheValue_WhenFreeTextIsEnteredOrLeft`
 - [x] With a control in `Header` or `Footer`, Tab from the input moves to it and leaves the list open, and the typed text stays as it is until focus leaves the field, which then settles it as Tab does. Shift+Tab goes back to the input. `ListExtrasTests.Autocomplete_ShouldKeepTheTypedTextUntilFocusLeaves_WhenTabMovesToItsFooter`
 - [x] Enter and Escape go to an input method while it composes text, not to the list. `AutocompleteTests.Autocomplete_ShouldLeaveTheKeyToTheIme_WhenItIsComposing`

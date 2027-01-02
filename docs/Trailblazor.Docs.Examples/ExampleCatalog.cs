@@ -15370,6 +15370,10 @@ public static class ExampleCatalog
                 StringValueNote("An option", "select"),
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
+                new("Once the page is interactive, a browser can't fill in a select, since it's then neither a text "
+                    + "box nor the browser's own `<select>`. For something a browser knows about the user, such as "
+                    + "their country, use an [autocomplete](components/autocomplete) with "
+                    + "`autocomplete=\"country-name\"`, so people don't have to enter it again (WCAG 1.3.5)."),
                 new("A select bound to a value type, such as `Guid`, clears to its default, which shows the option "
                     + "with that value or else the placeholder, and `Required` never fires on it. Bind the nullable "
                     + "form, such as `Guid?`.") { Pitfall = true },
@@ -15978,6 +15982,10 @@ public static class ExampleCatalog
                     + "loaded again still marks its suggestion."),
                 new("A press anywhere in the box outside its controls, such as its padding, focuses the "
                     + "input."),
+                new("For text a browser knows, such as the user's country, set `autocomplete`, as in "
+                    + "`autocomplete=\"country-name\"`. The text it fills in has to match a suggestion, as typed text "
+                    + "does, so use `Items`: with `Search`, there are no suggestions to match yet, and the text is "
+                    + "kept only with `FreeText`. The browser's own list can show over the suggestions."),
                 new("With `FreeText`, typed text becomes the value when the user presses Enter, leaves the field or "
                     + "chooses its \"Use\" option, or as they type with `UpdateOnInput`. To act on the text as it's "
                     + "typed, such as filtering a list, handle `OnTextChanged`."),
@@ -17076,7 +17084,9 @@ public static class ExampleCatalog
                 new("value", "Value", "`@bind-Value` holds the date. It can be typed in the box or picked in the "
                     + "calendar, which opens on the chosen date. A typed date follows the field's format but may leave "
                     + "out leading zeros, give the year in two digits, or be in [any script's "
-                    + "digits](guides/right-to-left#numbers-and-dates).\n\n"
+                    + "digits](guides/right-to-left#numbers-and-dates). It can also be written year first, as in "
+                    + "1990-05-04.\n\n"
+                    + "- For the user's own birthday, set `autocomplete=\"bday\"`, so the browser can fill it in.\n"
                     + "- `TDate` can be `DateOnly` or `DateTime`. Time zones are never converted, a date left alone "
                     + "keeps its time, and a newly typed or picked date is midnight.\n"
                     + "- `ShowWeekNumbers` numbers the calendar's weeks, as on the "

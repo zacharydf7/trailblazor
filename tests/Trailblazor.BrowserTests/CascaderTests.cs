@@ -18,6 +18,17 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
         return page;
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cascader_ShouldTakeThePathAndKeepItsListsClosed_WhenTheBrowserFillsItInWithoutFocus(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await FillInAsTheBrowserDoesAsync(Field(page), "North ridge / Pine Hollow / Lower lot");
+
+        await Expect(page.GetByText("Trailhead value:")).ToHaveTextAsync("Trailhead value: pine-lower");
+        await Expect(Field(page)).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
     // Focus stays in the field, so the outline is all that shows which option Enter would choose.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ActiveOption_ShouldBeOutlined_WhenTheKeysMoveToIt(string browser)

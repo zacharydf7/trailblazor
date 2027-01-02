@@ -51,7 +51,7 @@
         builder.AddAttribute(11, "placeholder", Placeholder);
         builder.AddAttribute(12, "disabled", Disabled);
         builder.AddAttribute(13, "readonly", ReadOnly);
-        builder.AddAttribute(14, "autocomplete", "off");
+        builder.AddAttribute(14, "autocomplete", AutocompleteOr("off"));
         builder.AddAttribute(15, "aria-autocomplete", interactive ? "list" : null);
         // An input can be a combobox, with an expanded state; a text area stays a text box.
         builder.AddAttribute(16, "role", interactive && Lines <= 1 ? "combobox" : null);

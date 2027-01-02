@@ -192,12 +192,19 @@ internal static partial class CalendarDates
         }], match.Value[0] == 'y' ? match.Length : 2)));
 
     // Typed text may leave out a day's or month's leading zero, give the year in two digits, or use another script's
-    // digits.
+    // digits. It may also be year first, such as 1990-05-04, as a browser fills in a birthday, unless the culture has
+    // another calendar, where that year would be taken for one of its own.
     public static bool TryReadDate(string text, string format, CultureInfo culture, out DateOnly date)
     {
         var loose = PaddedMonth().Replace(PaddedDay().Replace(TypedText.Plain(format), "d"), "M");
-        return DateOnly.TryParseExact(TypedText.Plain(text).Trim(), [loose, FullYear().Replace(loose, "yy")],
-            TypedText.Plain(culture), DateTimeStyles.None, out date);
+        string[] formats = [loose, FullYear().Replace(loose, "yy")];
+        if (culture.DateTimeFormat.Calendar is GregorianCalendar)
+        {
+            formats = [.. formats, "yyyy-M-d"];
+        }
+
+        return DateOnly.TryParseExact(TypedText.Plain(text).Trim(), formats, TypedText.Plain(culture),
+            DateTimeStyles.None, out date);
     }
 
     public static bool TryReadMoment(string text, string? format, CultureInfo culture, out DateTime moment) =>

@@ -109,7 +109,10 @@ export function createAutocomplete(input, listbox, events) {
 
     const onInput = () => {
         setActive(null);
-        open(false);
+        // A browser that fills in a whole form sends input to fields without focus, whose lists stay closed.
+        if (input.ownerDocument.activeElement === input) {
+            open(false);
+        }
     };
     const onKeyDown = event => {
         // The list can still hold results from before the field turned read-only, and the keys must not reach them.

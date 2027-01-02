@@ -90,8 +90,8 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     public DayOfWeek? FirstDayOfWeek { get; set; }
 
     /// <summary>Text shown in the box while it's empty. It is not a label. Leave it null to show the format, such as
-    /// MM/DD/YYYY. If you set it, give the format in the field's helper text, since the box only reads dates typed in
-    /// that format.</summary>
+    /// MM/DD/YYYY. If you set it, give the format in the field's helper text, since the box reads dates typed in that
+    /// format.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
 
@@ -147,7 +147,8 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private protected override string? FormatValue(TDate? value) =>
         value is { } date ? ToDate(date).ToString(DateFormat, DateCulture) : null;
 
-    // Only text in the field's format is read, and a date that can't be chosen is refused like one that can't be read.
+    // Only text in the field's format, or year first, is read, and a date that can't be chosen is refused like one that
+    // can't be read.
     private protected override bool TryParse(string? text, out TDate? value, out string? error)
     {
         value = null;

@@ -118,6 +118,7 @@ public sealed class TbDataGridPasteReadTests : BunitContext
     [InlineData("Open", "false", null)]
     [InlineData("Level", "Very hard", "VeryHard")]
     [InlineData("Day", "05/12/2026", "12/05/2026")]
+    [InlineData("Day", "2026-12-05", "12/05/2026")]
     [InlineData("Starts", "14:30", "14:30")]
     [InlineData("Starts", "2:30 PM", "14:30")]
     [InlineData("Booked", "2026-03-04 09:00", "03/04/2026 09:00:00 -07:00")]
@@ -140,10 +141,20 @@ public sealed class TbDataGridPasteReadTests : BunitContext
     [InlineData("Groups", "\n")]
     [InlineData("Groups", "6")]
     [InlineData("Guests", "40")]
-    [InlineData("Day", "2026-12-05")]
+    [InlineData("Day", "5 December 2026")]
     public async Task PasteAsync_ShouldKeepNothing_WhenTheCellFailsItsColumnsChecks(string column, string text)
     {
         Assert.Null(await PastedAsync(column, text));
+    }
+
+    [Theory]
+    [InlineData("th-TH")]
+    [InlineData("fa-IR")]
+    public async Task PasteAsync_ShouldKeepNothing_WhenTheDateIsYearFirstAndTheCultureHasAnotherCalendar(string culture)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+        Assert.Null(await PastedAsync("Day", "2026-12-05"));
     }
 
     [Fact]

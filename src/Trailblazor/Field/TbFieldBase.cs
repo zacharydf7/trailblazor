@@ -512,6 +512,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // A name the consumer gives wins, as on Blazor's own inputs.
     private protected object? InputNameAttribute => InputAttributes?.GetValueOrDefault("name") ?? _inputName;
 
+    // The app's own autocomplete value, such as "bday", or else the field's default.
+    private protected object AutocompleteOr(string token) =>
+        _controlAttributes?.GetValueOrDefault("autocomplete") ?? token;
+
     /// <summary>The <c>name</c> for the field's input, so a static form posts its value: the <c>name</c> in
     /// <see cref="InputAttributes"/>, or else the path of the property bound with <c>@bind-Value</c>, such as
     /// <c>Model.Name</c> or <c>Model.Stops[0].Name</c>.</summary>

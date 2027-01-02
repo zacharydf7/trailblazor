@@ -28,7 +28,7 @@
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTypedAsync));
         builder.SetUpdatesAttributeName("value");
         builder.AddAttribute(9, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnCommitAsync));
-        builder.AddAttribute(10, "autocomplete", "one-time-code");
+        builder.AddAttribute(10, "autocomplete", AutocompleteOr("one-time-code"));
         builder.AddAttribute(11, "inputmode", digits ? "numeric" : "text");
         builder.AddAttribute(12, "autocapitalize", digits ? null : "characters");
         builder.AddAttribute(13, "spellcheck", "false");

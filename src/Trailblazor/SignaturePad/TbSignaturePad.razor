@@ -81,7 +81,7 @@
         builder.SetUpdatesAttributeName("value");
         builder.AddAttribute(5, "disabled", Disabled);
         builder.AddAttribute(6, "readonly", ReadOnly);
-        builder.AddAttribute(7, "autocomplete", "name");
+        builder.AddAttribute(7, "autocomplete", AutocompleteOr("name"));
         builder.AddAttribute(8, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddElementReferenceCapture(9, input => _typedInput = input);
         builder.CloseElement();

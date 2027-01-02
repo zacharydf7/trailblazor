@@ -119,7 +119,7 @@ else
         builder.AddAttribute(3, "id", InputId);
         builder.AddAttribute(4, "name", InputNameAttribute);
         builder.AddAttribute(5, "type", "text");
-        builder.AddAttribute(6, "autocomplete", "off");
+        builder.AddAttribute(6, "autocomplete", AutocompleteOr("off"));
         builder.AddAttribute(7, "spellcheck", "false");
         // Tests wait for data-value to show the color they typed has been taken.
         builder.AddAttribute(8, "data-value", Value);
