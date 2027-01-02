@@ -42,6 +42,32 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldKeepTheFocusedSlotClearOfTheDaysAndTimes_WhenTheyGoBackThroughAScrolledWeek(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.SetViewportSizeAsync(500, 800);
+        // The script measures the headings a frame after it starts.
+        await Expect(page.Locator("[data-part=scroll]")).Not.ToHaveCSSAsync("scroll-padding-top", "auto");
+        await Cell(page, "2026-06-20", 40).FocusAsync();
+
+        foreach (var key in Enumerable.Repeat("ArrowUp", 20).Concat(Enumerable.Repeat("ArrowLeft", 5)))
+        {
+            await page.Keyboard.PressAsync(key);
+            var covered = await page.EvaluateAsync<double>("""
+                () => {
+                    const slot = document.activeElement.getBoundingClientRect();
+                    const corner = document.querySelector('[data-part=zone]').getBoundingClientRect();
+                    return Math.max(corner.bottom - slot.top, corner.right - slot.left);
+                }
+                """);
+            // Browsers scroll by whole pixels, so a slot can start a pixel or two under the edge.
+            Assert.InRange(covered, double.NegativeInfinity, 3);
+        }
+
+        await Expect(Cell(page, "2026-06-15", 20)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown(string browser)
     {
         var page = await OpenReadyAsync(browser);

@@ -226,6 +226,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - When a `TbDataGrid` edit or a `TbInPlaceEditor` takes a while to save and the user moves focus elsewhere meanwhile, focus stays there. The end of the save used to pull it back.
 - When the user cancels a `TbDataGrid` edit during a slow save and starts another, the other edit stays open once the save ends. It used to close, losing what was typed.
 - In Safari, a `TbDataGrid` field that takes focus from the keyboard scrolls fully into view. Safari itself scrolls only to the text cursor, which left most of an empty field past the grid's edge.
+- In a `TbScheduler`, a slot that the keys reach now scrolls clear of the day headings and the times, which could cover it before. The element with `data-part="scroll"` now has scroll padding to match their size.
 
 #### 2027-01-04
 

@@ -3,6 +3,7 @@ import { dayTarget } from './date-grid.js';
 import { attachMoves, shownSlots } from './scheduler-move.js';
 import { timelineOf, watchTimeline } from './scheduler-timeline.js';
 import { keepHandle } from './handles.js';
+import { watchSizes } from './pages.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
 const toDate = iso => new Date(`${iso}T00:00:00Z`);
@@ -85,6 +86,8 @@ export function attachScheduler(grid, events) {
         current = cell;
         setStop(cell);
         cell.focus();
+        // The browser's own scroll on focus can leave the slot under the headings.
+        cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
 
     // The selection's first and last slot, whichever end it started from.
@@ -529,16 +532,26 @@ export function attachScheduler(grid, events) {
     // first line shown in full.
     const start = /** @type {HTMLElement | null} */ (grid.querySelector(`[data-slot="${grid.dataset.workFirst}"]`));
     const head = /** @type {HTMLElement | null} */ (grid.querySelector('[role="columnheader"]'));
-    const scroller = grid.parentElement;
-    if (start && head && scroller && !timeline.isOn()) {
+    const scroller = /** @type {HTMLElement} */ (grid.parentElement);
+    if (start && head && !timeline.isOn()) {
         const label = start.closest('[role="row"]')?.querySelector('[role="rowheader"]');
         const above = label ? Math.max(0, start.getBoundingClientRect().top - label.getBoundingClientRect().top) : 0;
         scroller.scrollTop = start.getBoundingClientRect().top - grid.getBoundingClientRect().top - head.offsetHeight
             - above;
     }
 
+    // Scroll padding keeps what scrolls into view clear of the headings and times that stay over the grid's edges.
+    // Watching the grid is enough, since its size changes with theirs and with the view.
+    const edges = watchSizes(() => {
+        const corners = /** @type {HTMLElement[]} */ ([...grid.querySelectorAll('.tb-scheduler__corner')]);
+        scroller.style.scrollPaddingBlockStart = `${corners.reduce((sum, corner) => sum + corner.offsetHeight, 0)}px`;
+        scroller.style.scrollPaddingInlineStart = `${corners[0]?.offsetWidth ?? 0}px`;
+    });
+    edges.observe(grid);
+
     return keepHandle(grid, {
         dispose() {
+            edges.disconnect();
             moves.dispose();
             windows.dispose();
             renders.disconnect();
