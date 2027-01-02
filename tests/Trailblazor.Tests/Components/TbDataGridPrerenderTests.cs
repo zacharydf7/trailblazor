@@ -102,6 +102,41 @@ public class TbDataGridPrerenderTests : BunitContext
     }
 
     [Fact]
+    public void PrerenderKey_ShouldKeepNothing_WhenTheProviderGroupsTheRows()
+    {
+        Task<GridResult<Hike>> GroupAsync(GridRequest request)
+        {
+            _requests.Add(request);
+            return Task.FromResult(request.Groups.Count == 0 ? Page(request)
+                : new GridResult<Hike>([], null) { Groups = [new("Pine Hollow", 1), new("Eagle Ridge", 1)] });
+        }
+
+        // A second pass while prerendering knows the columns, so it asks for the groups.
+        Prerender(GroupAsync, passes: 2, groups: ["Name"]);
+        Assert.Equal(["Name"], _requests[^1].Groups);
+
+        var cut = RenderGrid(GroupAsync, groups: ["Name"]);
+
+        Assert.Equal(3, _requests.Count);
+        Assert.Equal(2, cut.FindAll("[data-part=group-toggle]").Count);
+    }
+
+    [Fact]
+    public void PrerenderKey_ShouldShowTheKeptRows_WhenTheGroupsHaveNotLoadedYet()
+    {
+        Prerender(groups: ["Name"]);
+
+        var cut = RenderGrid(request =>
+        {
+            _requests.Add(request);
+            return new TaskCompletionSource<GridResult<Hike>>().Task;
+        }, groups: ["Name"]);
+
+        Assert.Equal(["Name"], _requests[^1].Groups);
+        Assert.Equal(["Pine Hollow", "Eagle Ridge"], Names(cut));
+    }
+
+    [Fact]
     public void PrerenderKey_ShouldKeepNothing_WhenTheGridIsInteractiveAlready()
     {
         _ = State;
@@ -217,11 +252,12 @@ public class TbDataGridPrerenderTests : BunitContext
 
     // Renders the grid as a static pass, keeps what it persists, and leaves the renderer interactive for the next grid.
     private IRenderedComponent<TbDataGrid<Hike>> Prerender(Func<GridRequest, Task<GridResult<Hike>>>? load = null,
-        bool total = false, int passes = 1, int page = 1, JsonTypeInfo<Hike>? json = null)
+        bool total = false, int passes = 1, int page = 1, JsonTypeInfo<Hike>? json = null,
+        IReadOnlyList<string>? groups = null)
     {
         _ = State;
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
-        var cut = RenderGrid(load ?? LoadAsync, total, page, json);
+        var cut = RenderGrid(load ?? LoadAsync, total, page, json, groups);
         for (var pass = 1; pass < passes; pass++)
         {
             cut.Render();
@@ -251,11 +287,11 @@ public class TbDataGridPrerenderTests : BunitContext
         [.. cut.FindAll("[data-part=row]").Select(row => row.Children[0].TextContent.Trim())];
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Func<GridRequest, Task<GridResult<Hike>>> load,
-        bool total = false, int page = 1, JsonTypeInfo<Hike>? json = null) =>
+        bool total = false, int page = 1, JsonTypeInfo<Hike>? json = null, IReadOnlyList<string>? groups = null) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.DataProvider, (request, _) => load(request))
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.PageSize, 2).Add(grid => grid.PrerenderKey, "hikes")
             .Add(grid => grid.PrerenderJson, json).Add(grid => grid.KeySelector, hike => hike.Id)
-            .Add(grid => grid.Page, page)
+            .Add(grid => grid.Page, page).Add(grid => grid.Groups, groups)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder => Columns(builder, total))));
 
     private static void Columns(RenderTreeBuilder builder, bool total)
@@ -264,6 +300,7 @@ public class TbDataGridPrerenderTests : BunitContext
         builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
             (Expression<Func<Hike, object?>>)(hike => hike.Name));
         builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Sortable), true);
+        builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
         builder.OpenComponent<TbColumn<Hike, object?>>(3);
         builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field),

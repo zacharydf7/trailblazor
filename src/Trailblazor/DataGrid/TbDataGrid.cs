@@ -3160,7 +3160,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
         else if (open)
         {
-            _openGroups.UnionWith(_groupContents.Keys);
+            _openGroups.UnionWith(_groupContents.Where(group => !group.Value.Old).Select(group => group.Key));
         }
         else
         {
@@ -4086,7 +4086,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // The rows the page shows, as the pager's summary words them.
     private string PageRangeText(int size)
     {
-        var (first, last) = TbPagination.ItemsOn(_page, size, _total);
+        var (first, last) = TbPagination.ItemsOn(Math.Min(_page, PageCount), size, _total);
         return RangeText(first, last);
     }
 

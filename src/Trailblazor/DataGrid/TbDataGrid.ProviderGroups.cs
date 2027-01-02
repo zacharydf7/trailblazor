@@ -7,12 +7,19 @@ namespace Trailblazor;
 // open.
 public partial class TbDataGrid<TItem>
 {
+    // Starts what is loaded when a provider's groups are.
+    private const string GroupsLoad = "groups|";
+
     private List<GridGroup> _topGroups = [];
     private readonly Dictionary<GroupKey, GroupContents> _groupContents = [];
     private readonly HashSet<GroupKey> _openGroups = [];
     private readonly Dictionary<GroupKey, CancellationTokenSource> _groupLoads = [];
 
-    private sealed record GroupContents(List<GridGroup> Groups, List<TItem> Rows);
+    // True while the open groups load again, when the lines don't yet tell how many pages there are.
+    private bool _reloadsGroups;
+
+    // Old contents stay in view until the group has loaded again.
+    private sealed record GroupContents(List<GridGroup> Groups, List<TItem> Rows, bool Old = false);
 
     private bool ProvidesGroups => DataProvider is not null && AppliedGroups.Any();
 
@@ -97,8 +104,13 @@ public partial class TbDataGrid<TItem>
 
         _matched = _topGroups.Sum(group => group.Count);
         _total = lines.Count;
-        _page = Math.Min(_page, PageCount);
-        ShowLines(_pageSize is { } size ? [.. lines.Skip((_page - 1) * size).Take(size)] : lines);
+        var page = Math.Min(_page, PageCount);
+        if (!_reloadsGroups)
+        {
+            _page = page;
+        }
+
+        ShowLines(_pageSize is { } size ? [.. lines.Skip((page - 1) * size).Take(size)] : lines);
     }
 
     // The top-level groups load again as the sorts, filters or groups change, and the groups that were open load again
@@ -107,7 +119,7 @@ public partial class TbDataGrid<TItem>
     {
         var request = GroupRequest(null);
         _aggregatesAsked = AggregatesKey;
-        var asked = $"groups|{string.Join(",", request.Groups)}|{string.Join(",", _sorts)}|{FiltersKey}|"
+        var asked = $"{GroupsLoad}{string.Join(",", request.Groups)}|{string.Join(",", _sorts)}|{FiltersKey}|"
             + AggregatesKey;
         if (!force && asked == _loaded)
         {
@@ -157,20 +169,26 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        ForgetGroupContents();
+        KeepShownContents();
         _topGroups = [.. result.Groups];
         _totals = new(result.Totals);
         // The groups are counted as they show, not by a provider's count of rows.
         _uncounted = false;
+        _reloadsGroups = true;
+        foreach (var key in _openGroups.OrderBy(DepthOf).ToList())
+        {
+            await LoadGroupAsync(key);
+            if (load.IsCancellationRequested)
+            {
+                return;
+            }
+        }
+
+        _reloadsGroups = false;
         await ShowGroupsAsync();
         if (_total == 0)
         {
             Announcer.Polite(EmptyLabel);
-        }
-
-        foreach (var key in _openGroups.OrderBy(DepthOf).ToList())
-        {
-            await LoadGroupAsync(key);
         }
     }
 
@@ -180,7 +198,7 @@ public partial class TbDataGrid<TItem>
     // tries again. A group the rows no longer hold, as after a filter, closes.
     private async Task LoadGroupAsync(GroupKey key)
     {
-        if (_disposed || _groupContents.ContainsKey(key) || _groupLoads.ContainsKey(key)
+        if (_disposed || _groupContents.TryGetValue(key, out var shown) && !shown.Old || _groupLoads.ContainsKey(key)
             || !_openGroups.Contains(key))
         {
             return;
@@ -191,6 +209,7 @@ public partial class TbDataGrid<TItem>
         if (listed?.Exists(group => Equals(group.Value, key.Value)) != true)
         {
             _openGroups.Remove(key);
+            _groupContents.Remove(key);
             return;
         }
 
@@ -204,7 +223,14 @@ public partial class TbDataGrid<TItem>
             var result = await DataProvider!(GroupRequest(key), cancel.Token);
             if (!cancel.IsCancellationRequested)
             {
-                CloseGroupsWith([.. result.Items.Select(KeyOf)], onlyHidden: true);
+                HashSet<object> rowKeys = [.. result.Items.Select(KeyOf)];
+                // A row that moved here leaves the group it was in, if that one is yet to load again.
+                foreach (var old in _groupContents.Values.Where(contents => contents.Old))
+                {
+                    old.Rows.RemoveAll(row => rowKeys.Contains(KeyOf(row)));
+                }
+
+                CloseGroupsWith(rowKeys, onlyHidden: true);
                 _groupContents[key] = new([.. result.Groups], [.. result.Items]);
                 ThrowIfGroupsShareARow();
             }
@@ -225,6 +251,7 @@ public partial class TbDataGrid<TItem>
             }
 
             _openGroups.Remove(key);
+            _groupContents.Remove(key);
             Announcer.Polite(LoadFailedLabel);
             Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
             await OnLoadFailed.InvokeAsync(exception);
@@ -241,7 +268,7 @@ public partial class TbDataGrid<TItem>
         // Whatever canceled the load has drawn the groups since.
         if (!_disposed && !cancel.IsCancellationRequested)
         {
-            ShowProviderGroups();
+            await ShowGroupsAsync();
             StateHasChanged();
         }
     }
@@ -297,6 +324,23 @@ public partial class TbDataGrid<TItem>
         if (open)
         {
             await LoadGroupAsync(key);
+        }
+    }
+
+    // Open groups keep their old contents while they load again, so the page and the scroll stay where they are.
+    private void KeepShownContents()
+    {
+        CancelGroupLoads();
+        foreach (var (key, contents) in _groupContents.ToList())
+        {
+            if (IsShown(key))
+            {
+                _groupContents[key] = contents with { Old = true };
+            }
+            else
+            {
+                _groupContents.Remove(key);
+            }
         }
     }
 

@@ -23,7 +23,10 @@ public class TbDataGridProviderGroupTests : BunitContext
         Hard,
     }
 
-    public sealed record Hike(int Id, string Name, Difficulty Difficulty, bool Loop, int LengthKm);
+    public sealed record Hike(int Id, string Name, Difficulty Difficulty, bool Loop, int LengthKm)
+    {
+        public string Name { get; set; } = Name;
+    }
 
     private readonly List<Hike> _hikes =
     [
@@ -37,6 +40,9 @@ public class TbDataGridProviderGroupTests : BunitContext
 
     // When set, the provider fails a request for a group's contents.
     private bool _failGroups;
+
+    // When set, the provider fails a request for the top-level groups.
+    private bool _failTopGroups;
 
     // When set, each request for a group's contents waits for its own gate, ignoring cancellation as a slow call
     // that wasn't given the token would.
@@ -59,7 +65,7 @@ public class TbDataGridProviderGroupTests : BunitContext
             await gate.Task;
         }
 
-        if (_failGroups && request.Group.Count > 0)
+        if (request.Group.Count > 0 ? _failGroups : _failTopGroups)
         {
             throw new InvalidOperationException("The server is down.");
         }
@@ -439,6 +445,168 @@ public class TbDataGridProviderGroupTests : BunitContext
         Assert.Equal(["Difficulty: Easy Rows: 1", "Pine Hollow"], Lines(cut));
     }
 
+    [Theory]
+    [InlineData("refresh")]
+    [InlineData("edit")]
+    [InlineData("delete")]
+    public async Task Page_ShouldStay_WhenTheOpenGroupsLoadAgain(string after)
+    {
+        _hikes.Add(new(5, "Aspen Draw", Difficulty.Hard, true, 11));
+        List<int> pages = [];
+        List<GridState> states = [];
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page))
+            .Add(grid => grid.StateChanged, (GridState state) => states.Add(state))
+            .Add(grid => grid.OnRowDelete, (GridRowDelete<Hike> row) => _hikes.Remove(row.Item)));
+        var grid = cut.Tb().Grid("Hikes");
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await grid.GoToPageAsync(3);
+        await ToggleAsync(cut, "Difficulty: Hard");
+        await grid.GoToPageAsync(4);
+        Assert.Equal(["Eagle Ridge"], Lines(cut));
+        (pages, states) = ([], []);
+
+        await (after switch
+        {
+            "edit" => grid.EditCellAsync("Eagle Ridge", "Name",
+                cell => cell.TextField("Name").EnterAsync("Eagle Loop")),
+            "delete" => grid.DeleteRowAsync("Eagle Ridge"),
+            _ => cut.InvokeAsync(() => cut.Instance.RefreshAsync()),
+        });
+
+        Assert.Equal(after switch
+        {
+            "edit" => ["Eagle Loop"],
+            "delete" => ["Difficulty: Hard Rows: 1", "Aspen Draw"],
+            _ => ["Eagle Ridge"],
+        }, Lines(cut));
+        // Only the delete takes the last page away.
+        Assert.Equal(after == "delete" ? [3] : [], pages);
+        Assert.Equal(after == "delete" ? [3] : [], states.Select(state => state.Page));
+    }
+
+    [Fact]
+    public async Task Refresh_ShouldKeepTheOpenGroupsRowsInView_WhenTheyHaveNotLoadedAgainYet()
+    {
+        var cut = RenderHikes(["Difficulty"]);
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Hard");
+        _holdGroups = true;
+        _hikes.Add(new(5, "Aspen Draw", Difficulty.Easy, true, 11));
+        _hikes.Add(new(6, "Birch Hill", Difficulty.Hard, true, 8));
+
+        var refreshing = cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Easy Rows: 3", "Cedar Flats", "Pine Hollow",
+            "Difficulty: Moderate Rows: 1", "Difficulty: Hard Rows: 2", "Eagle Ridge"], Lines(cut)));
+        _gates[0].SetResult();
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Easy Rows: 3", "Aspen Draw", "Cedar Flats",
+            "Pine Hollow", "Difficulty: Moderate Rows: 1", "Difficulty: Hard Rows: 2", "Eagle Ridge"], Lines(cut)));
+        cut.WaitForAssertion(() => Assert.Equal(2, _gates.Count));
+        _gates[1].SetResult();
+        await refreshing;
+        Assert.Equal(["Birch Hill", "Eagle Ridge"], Lines(cut)[^2..]);
+    }
+
+    [Fact]
+    public async Task Refresh_ShouldShowEachRowOnce_WhenRowsMovedToAGroupThatLoadsBeforeTheirOldOne()
+    {
+        Exception? failed = null;
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.OnLoadFailed,
+            (Exception exception) => failed = exception));
+        await ToggleAsync(cut, "Difficulty: Moderate");
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Hard");
+        // One leaves a group that stays, and the other takes its group with it.
+        _hikes[1] = _hikes[1] with { Difficulty = Difficulty.Easy };
+        _hikes[3] = _hikes[3] with { Difficulty = Difficulty.Easy };
+        _hikes.Add(new(5, "Aspen Draw", Difficulty.Hard, true, 11));
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+
+        Assert.Null(failed);
+        Assert.Equal(["Difficulty: Easy Rows: 4", "Cedar Flats", "Eagle Ridge", "Pine Hollow", "Ridge Loop",
+            "Difficulty: Hard Rows: 1", "Aspen Draw"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task PageChanged_ShouldBeRaised_WhenOpeningAGroupClosesAnotherAndThePageGoes()
+    {
+        List<int> pages = [];
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await cut.Tb().Grid("Hikes").GoToPageAsync(3);
+        var moved = _hikes.FindIndex(hike => hike.Name == "Pine Hollow");
+        _hikes[moved] = _hikes[moved] with { Difficulty = Difficulty.Hard };
+
+        await ToggleAsync(cut, "Difficulty: Hard");
+
+        Assert.Equal([3, 2], pages);
+        Assert.Equal(["Difficulty: Hard Rows: 1"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task Refresh_ShouldComeBackToThePage_WhenTheLoadBeforeItFailed()
+    {
+        List<int> pages = [];
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await cut.Tb().Grid("Hikes").GoToPageAsync(3);
+        _failTopGroups = true;
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+        Assert.Empty(Lines(cut));
+        _failTopGroups = false;
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+
+        Assert.Equal(["Difficulty: Hard Rows: 1"], Lines(cut));
+        Assert.Equal([3], pages);
+    }
+
+    [Fact]
+    public async Task Refresh_ShouldStopLoadingTheGroups_WhenANewerRefreshStarts()
+    {
+        var cut = RenderHikes(["Difficulty"]);
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Hard");
+        _requests.Clear();
+        _holdGroups = true;
+        var older = cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+        cut.WaitForAssertion(() => Assert.Single(_gates));
+
+        var newer = cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+        cut.WaitForAssertion(() => Assert.Equal(2, _gates.Count));
+        _gates[0].SetResult();
+        await older;
+        _holdGroups = false;
+        _gates[1].SetResult();
+        await newer;
+
+        Assert.Equal([Difficulty.Easy, Difficulty.Easy, Difficulty.Hard],
+            _requests.Where(request => request.Group.Count > 0).Select(request => request.Group[0]));
+        Assert.Equal(6, Lines(cut).Count);
+    }
+
+    [Fact]
+    public async Task ExpandAllGroupsAsync_ShouldLeaveAGroupClosed_WhenItClosedBeforeItLoadedAgain()
+    {
+        var cut = RenderHikes(["Difficulty"]);
+        await ToggleAsync(cut, "Difficulty: Easy");
+        _holdGroups = true;
+        var refreshing = cut.InvokeAsync(() => cut.Instance.RefreshAsync());
+        cut.WaitForAssertion(() => Assert.Single(_gates));
+        await cut.InvokeAsync(() => cut.Instance.CollapseAllGroupsAsync());
+
+        await cut.InvokeAsync(() => cut.Instance.ExpandAllGroupsAsync());
+
+        _gates[0].SetResult();
+        await refreshing;
+        Assert.Equal("false", Toggle(cut, "Difficulty: Easy").GetAttribute("aria-expanded"));
+        Assert.Equal(3, Lines(cut).Count);
+    }
+
     [Fact]
     public async Task ExportCsvAsync_ShouldWriteTheRowsGrouped_WhenTheProviderGroupsThem()
     {
@@ -693,6 +861,7 @@ public class TbDataGridProviderGroupTests : BunitContext
         builder.OpenComponent<TbColumn<Hike, object?>>(0);
         builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
         builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Sortable), true);
+        builder.AddAttribute(12, nameof(TbColumn<Hike, object?>.Editable), true);
         builder.CloseComponent();
         builder.OpenComponent<TbColumn<Hike, object?>>(3);
         builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));

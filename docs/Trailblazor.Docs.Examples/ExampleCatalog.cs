@@ -24072,7 +24072,8 @@ public static class ExampleCatalog
                     + "- A group whose rows fail to load closes again and raises `OnLoadFailed`, and opening it tries "
                     + "again. When a row that loads already shows in another group, as after it moved, that's a failed "
                     + "load, and that group closes too.\n"
-                    + "- A new sort or filter loads the groups again, and the open ones with them.\n"
+                    + "- A new sort, a new filter or a refresh loads the groups again, and the open ones with them. "
+                    + "Until an open group has loaded, its old rows stay in view.\n"
                     + "- `ExpandAllGroupsAsync` opens only the groups already loaded, so one closed before the last "
                     + "sort or filter stays closed. `CollapseAllGroupsAsync` closes every group.\n"
                     + "- With `GroupTotals`, each group's totals row shows its `GridGroup.Totals`, worked out for the "
@@ -24115,7 +24116,9 @@ public static class ExampleCatalog
                     + "metadata your `JsonSerializerContext` generates for the row type, so they go to JSON without "
                     + "reflection.\n"
                     + "- Totals aren't kept, so a grid with an `Aggregate` column asks once more for them, with the "
-                    + "rows in view.",
+                    + "rows in view.\n"
+                    + "- [Groups from a server](components/data-grid#server-groups) aren't kept, so the grid asks "
+                    + "for them as it turns interactive.",
                     typeof(DataGridPrerenderedExample)),
                 new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order. Each row "
                     + "gets a handle in an \"Order\" column: drag it, press the arrow keys on it, or choose from its "

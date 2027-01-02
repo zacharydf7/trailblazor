@@ -75,4 +75,40 @@ public class GridProviderGroupTests(BrowserFixture fixture) : BrowserTest(fixtur
         await page.Keyboard.PressAsync("ArrowUp");
         await Expect(toggle).ToBeFocusedAsync();
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Refresh_ShouldKeepTheScrollAndTheRows_WhenAVirtualizedGridsGroupsAreOpen(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-virtual-groups");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Camp log" });
+        var box = page.Locator("[data-part=scroll]").Filter(new() { Has = grid });
+        // The last day: its rows make the grid longer than its headings, so losing them would move the scroll.
+        await Expect(grid.GetByRole(AriaRole.Button, new() { Name = "Day: 1 Rows: 50" })).ToBeVisibleAsync();
+        await box.EvaluateAsync("box => box.scrollTop = box.scrollHeight");
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Day: 200 Rows: 50" }).ClickAsync();
+        await Expect(grid.Locator("tr[data-key='9951']")).ToBeVisibleAsync();
+        await box.EvaluateAsync("box => box.scrollTop = box.scrollHeight");
+        var last = grid.Locator("tr[data-key='10000']");
+        await Expect(last).ToBeVisibleAsync();
+        var scrollTop = await box.EvaluateAsync<double>("box => box.scrollTop");
+        // Every frame until both loads, 300 ms each, have answered.
+        await page.EvaluateAsync("""
+            () => {
+                const row = document.querySelector("tr[data-key='10000']");
+                window.gone = 0;
+                const look = () => {
+                    window.gone += row.isConnected ? 0 : 1;
+                    requestAnimationFrame(look);
+                };
+                requestAnimationFrame(look);
+            }
+            """);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Refresh" }).ClickAsync();
+        await Expect(page.Locator("#refreshes")).ToHaveTextAsync("1");
+
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.gone"));
+        Assert.Equal(scrollTop, await box.EvaluateAsync<double>("box => box.scrollTop"), 1.0);
+        await Expect(last).ToBeVisibleAsync();
+    }
 }

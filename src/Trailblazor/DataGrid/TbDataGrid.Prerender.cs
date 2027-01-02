@@ -18,8 +18,9 @@ public partial class TbDataGrid<TItem>
     /// public property of each row the grid shows, and with WebAssembly or Auto rendering it is readable in the
     /// page. The provider is still asked when the interactive grid's first request differs from the prerendered
     /// one, as it does when a column has an <see cref="TbColumnBase{TItem}.Aggregate"/>, whose totals aren't kept; the
-    /// kept rows stay in view meanwhile. It does nothing for <see cref="Items"/> or with <see cref="Virtualize"/>.
-    /// The rows go to JSON by reflection unless <see cref="PrerenderJson"/> is set.</summary>
+    /// kept rows stay in view meanwhile. It does nothing for <see cref="Items"/> or with <see cref="Virtualize"/>, and
+    /// the groups a provider makes aren't kept. The rows go to JSON by reflection unless <see cref="PrerenderJson"/> is
+    /// set.</summary>
     [Parameter]
     public string? PrerenderKey { get; set; }
 
@@ -44,7 +45,9 @@ public partial class TbDataGrid<TItem>
 
     private Task PersistRowsAsync()
     {
-        if (PrerenderKey is null || _loaded is null || _loading || _failed || Persisted is not { } persisted)
+        // A provider's groups have values of any type, which wouldn't come back from JSON as they were.
+        if (PrerenderKey is null || _loaded is null || _loaded.StartsWith(GroupsLoad, StringComparison.Ordinal)
+            || _loading || _failed || Persisted is not { } persisted)
         {
             return Task.CompletedTask;
         }

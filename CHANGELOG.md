@@ -254,6 +254,8 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - `TbRichTextEditor` works in a published WebAssembly app. Publishing trims the app by default, which used to keep the editor's options from reaching its script, so nobody could type in the editor, though it worked in development.
 - In a published WebAssembly app, a `TbPopover` with an `Anchor` or `AnchorPoint` opens there, and `IBrowserService.SaveAsync` takes `Types`. Both used to throw.
 - In a published WebAssembly app with `TimeInteractions` on, a click on a control with a `TelemetryName` is now timed. It used to show an error soon after instead.
+- A `TbDataGrid` whose `DataProvider` groups the rows stays on its page, or at its scroll position with `Virtualize`, when it loads again after a refresh, a saved edit or a delete. Each open group's rows stay in view until they have loaded again, and `PageChanged` and `StateChanged` are raised only if the page is gone by then. The grid used to drop the open groups' rows first, so it went back to an earlier page.
+- A `TbDataGrid` with a `PrerenderKey` no longer opens empty when its `DataProvider` groups the rows and the page rendered more than once while prerendering. The grid doesn't keep those groups, and asks for them once the page is interactive.
 
 #### 2027-01-04
 
