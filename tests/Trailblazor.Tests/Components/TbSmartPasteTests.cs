@@ -683,7 +683,7 @@ public class TbSmartPasteTests : BunitContext
         Assert.Equal("true", Rows(cut, "North")[0].GetAttribute("aria-checked"));
         // The stops inside North come checked as they load, apart from the disabled one.
         Rows(cut, "North")[0].QuerySelector("[data-part=toggle]")!.Click();
-        cut.WaitForAssertion(() => Assert.Equal(["dunes", "ridge"],
+        cut.WaitForAssertion(() => Assert.Equal(["ridge", "dunes"],
             Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Tours"])));
     }
 

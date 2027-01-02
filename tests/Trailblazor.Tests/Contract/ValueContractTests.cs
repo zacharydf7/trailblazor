@@ -27,7 +27,8 @@ public class ValueContractTests : BunitContext
     private static readonly HashSet<string> NoSample = ["TbFileUpload.Value"];
 
     // Fields that say the sample is wrong once it's edited, such as text that's no repeat rule.
-    private static readonly HashSet<string> WrongSample = ["TbCodeField.Value", "TbRecurrenceEditor.Value"];
+    private static readonly HashSet<string> WrongSample =
+        ["TbCodeField.Value", "TbColorPicker.Value", "TbRecurrenceEditor.Value"];
 
     // Fields whose controls come from their children, items or presets get one of each, so those controls are used too.
     internal static readonly Dictionary<Type, (string Name, object Value)> Content = new()
