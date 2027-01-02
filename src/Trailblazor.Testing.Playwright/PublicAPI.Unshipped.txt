@@ -3,6 +3,10 @@ Trailblazor.Testing.Playwright.TbChatLocator.AttachmentsAsync() -> System.Thread
 Trailblazor.Testing.Playwright.TbChatLocator.RejectedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbCheckboxGroupLocator.DisabledReasonAsync(string! option) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbFileUploadLocator.RejectedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbGridLocator.CollapseDetailsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.DetailsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
+Trailblazor.Testing.Playwright.TbGridLocator.ExpandDetailsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.IsShowingDetailsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbLightboxLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbRadioGroupLocator.DisabledReasonAsync(string! option) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTabsLocator.ChooseFromTabMenuAsync(string! tab, string! item) -> System.Threading.Tasks.Task!

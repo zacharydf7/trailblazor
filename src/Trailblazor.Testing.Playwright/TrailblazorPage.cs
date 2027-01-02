@@ -2608,8 +2608,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>The grid, around its toolbar, table and pager.</summary>
     public ILocator Element => Root;
 
-    // A grid nested in a detail row has rows of its own, which aren't this grid's, and the row being added isn't one
-    // of its items yet.
+    // A grid nested in a detail row has its own rows, headers, totals and pager, so selectors reach this grid's parts
+    // with :scope > from its own table or root. A row being added is left out, since it isn't an item yet.
     private const string OwnRows = ":scope > tbody > tr[data-part=row]:not([data-new])";
 
     // Cut-off text holds a tooltip that repeats it while the pointer or focus is on it.
@@ -2682,7 +2682,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public Task WaitForRowsAsync() => Assertions.Expect(Table).Not.ToHaveAttributeAsync("aria-busy", "true");
 
     /// <summary>The row with a cell whose text is exactly this.</summary>
-    public ILocator Row(string cell) => Table.Locator("tbody tr[data-part=row] > td")
+    public ILocator Row(string cell) => Table.Locator(":scope > tbody > tr[data-part=row] > td")
         .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(cell)}$") })
         .Or(Table.Locator($"xpath=./tbody/tr[@data-part='row']/td[{CutText(cell)}]")).Locator("xpath=parent::tr");
 
@@ -3223,7 +3223,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var rowKey = (await cell.Locator("xpath=parent::tr").GetAttributeAsync("data-key"))!;
         var id = (await cell.GetAttributeAsync("data-column"))!;
         var editor = RowByKey(rowKey).Locator($":scope > td[data-column=\"{id}\"] > [data-part=editor]")
-            .Or(Root.Locator($"[data-part=form] > [data-column=\"{id}\"] > [data-part=editor]"));
+            .Or(InForm($"[data-part=form] > [data-column=\"{id}\"] > [data-part=editor]"));
         if (await editor.CountAsync() == 0)
         {
             await cell.DblClickAsync();
@@ -3249,7 +3249,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                     && line.dataset.key === rowKey);
                 const place = `[data-column="${CSS.escape(column)}"] > [data-part=editor]`;
                 const editor = row?.querySelector(`:scope > td${place}`)
-                    ?? table.closest('[data-part=grid]').querySelector(`[data-part=form] > ${place}`);
+                    ?? table.closest('[data-part=grid]')
+                        .querySelector(`:scope > dialog [data-part=form] > ${place}`);
                 if (!editor) {
                     return 'closed';
                 }
@@ -3299,7 +3300,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
 
         var rowSave = keyed.Locator(":scope > td > [data-part=row-actions] > [data-part=row-save]");
-        var form = Root.Locator("[data-part=form]");
+        var form = InForm("[data-part=form]");
         if (await rowSave.Or(form).CountAsync() == 0)
         {
             await cell.DblClickAsync();
@@ -3315,7 +3316,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
         if (await form.CountAsync() > 0)
         {
-            return new(form, Root.Locator("[data-part=form-save]"), Root.Locator("[data-part=form-cancel]"), Root);
+            return new(form, InForm("[data-part=form-save]"), InForm("[data-part=form-cancel]"), Root);
         }
 
         await Commit.CountedAsync(Root, "data-edits", async () =>
@@ -3350,12 +3351,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(discard).ToHaveAttributeAsync("aria-disabled", "true");
     }
 
+    private ILocator InForm(string selector) => Root.Locator($":scope > dialog {selector}");
+
     // A change that just landed enables the button only after the app re-renders, so wait briefly for that, then throw
     // if it's still disabled, since clicking a disabled button would wait forever.
     private async Task<ILocator> BatchButtonAsync(string part)
     {
         await Ready.MarkedAsync(Root);
-        var button = Root.Locator($"[data-part=batch-bar] [data-part={part}]");
+        var button = Root.Locator($":scope > [data-part=batch-bar] [data-part={part}]");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The grid has no batch bar; set its EditMode to Batch.");
@@ -3420,6 +3423,11 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var toggle = found.Length == 1 ? rows.Nth(found[0]).Locator("[data-part=group-toggle]")
             : throw new InvalidOperationException(found.Length == 0 ? $"No group is headed \"{named}\"."
                 : $"{found.Length} groups are headed \"{named}\"; name the groups it sits in first.");
+        await SetToggleAsync(toggle, open);
+    }
+
+    private async Task SetToggleAsync(ILocator toggle, bool open)
+    {
         var wanted = open ? "true" : "false";
         if (await toggle.GetAttributeAsync("aria-expanded") != wanted)
         {
@@ -3435,7 +3443,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var wanted = expanded ? "true" : "false";
         if (await found.GetAttributeAsync("aria-expanded") != wanted)
         {
-            await AnsweredAsync(() => found.Locator("[data-part=tree-toggle]").ClickAsync());
+            var toggle = found.Locator("[data-part=tree-toggle]");
+            if (await toggle.CountAsync() == 0 && await found.Locator(DetailToggle).CountAsync() > 0)
+            {
+                throw new InvalidOperationException($"The row with {row} has details rather than child rows; use "
+                    + "ExpandDetailsAsync and CollapseDetailsAsync.");
+            }
+
+            await AnsweredAsync(() => toggle.ClickAsync());
         }
 
         if (!expanded)
@@ -3449,6 +3464,42 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(found).Not.ToHaveAttributeAsync("aria-expanded", "false");
         await Assertions.Expect(found).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
+
+    private const string DetailToggle = ":scope > td > [data-part=detail-toggle]";
+
+    /// <summary>Opens the details of the row this matches, with the row's button, as a user does, and waits until the
+    /// app's <c>ExpandedItemsChanged</c> has run. Details already open stay open. Throws for a grid without a
+    /// <c>DetailTemplate</c>.</summary>
+    public Task ExpandDetailsAsync(GridRowMatch row) => SetDetailsExpandedAsync(row, true);
+
+    /// <summary>Closes the details of the row this matches, with the row's button, and waits until the app's
+    /// <c>ExpandedItemsChanged</c> has run. Details already closed stay closed. Throws for a grid without a
+    /// <c>DetailTemplate</c>.</summary>
+    public Task CollapseDetailsAsync(GridRowMatch row) => SetDetailsExpandedAsync(row, false);
+
+    /// <summary>Whether the details of the row this matches are open. Throws for a grid without a <c>DetailTemplate</c>.
+    /// </summary>
+    public async Task<bool> IsShowingDetailsAsync(GridRowMatch row) =>
+        await (await DetailToggleAsync(row)).GetAttributeAsync("aria-expanded") == "true";
+
+    /// <summary>The open details of the row this matches. Call <c>Tb()</c> on them to find components inside. Throws
+    /// while they're closed; open them with <see cref="ExpandDetailsAsync"/>.</summary>
+    public async Task<ILocator> DetailsAsync(GridRowMatch row) =>
+        await (await DetailToggleAsync(row)).GetAttributeAsync("aria-controls") is { } id
+            ? Table.Locator($":scope > tbody > tr[id='{id}'] > td")
+            : throw new InvalidOperationException($"The details of the row with {row} are closed; open them with "
+                + "ExpandDetailsAsync.");
+
+    private async Task<ILocator> DetailToggleAsync(GridRowMatch row)
+    {
+        await Ready.MarkedAsync(Root);
+        var toggle = (await FindRowAsync(row)).Locator(DetailToggle);
+        return await toggle.CountAsync() > 0 ? toggle
+            : throw new InvalidOperationException("The grid's rows have no details; give it a DetailTemplate.");
+    }
+
+    private async Task SetDetailsExpandedAsync(GridRowMatch row, bool expanded) =>
+        await SetToggleAsync(await DetailToggleAsync(row), expanded);
 
     /// <summary>Moves the row <paramref name="row"/> matches to <paramref name="index"/>
     /// among all the rows, on every page, through its handle's menu as a user would: Move to start or Move to end for
@@ -3622,7 +3673,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var header = Header(column);
         var wanted = descending ? "descending" : "ascending";
         // A plain click sorts by the column alone; after that it reverses the order, then stops sorting by the column.
-        const string state = "header => `${header.getAttribute('aria-sort')}|${header.closest('table')"
+        const string state = "header => `${header.getAttribute('aria-sort')}|${header.closest('thead')"
             + ".querySelectorAll('[data-part=sort-order]').length}`";
         for (var clicks = 0; clicks < 4; clicks++)
         {
@@ -3734,7 +3785,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
 
         var id = await Header(column).GetAttributeAsync("data-column");
-        var cell = Table.Locator($"[data-part=filter][data-column=\"{id}\"]");
+        var cell = FilterCell(id);
         var input = cell.Locator("input");
         // The cell shows the filter the grid applied, as invariant text, in the render that starts loading its rows. A
         // number box holds invariant text too, but rewrites what was typed, such as .5 as 0.5.
@@ -3841,7 +3892,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         if (await menu.CountAsync() == 0)
         {
             var id = await Header(column).GetAttributeAsync("data-column");
-            var cell = Table.Locator($"[data-part=filter][data-column=\"{id}\"]");
+            var cell = FilterCell(id);
             // Clearing first leaves only the choices asked for; the filter's value goes in the same render.
             if (await cell.GetAttributeAsync("data-value") is not null)
             {
@@ -3897,7 +3948,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var menu = Menu(column);
         var inMenu = await menu.CountAsync() > 0;
         var id = await Header(column).GetAttributeAsync("data-column");
-        var filter = inMenu ? menu : Table.Locator($"[data-part=filter][data-column=\"{id}\"]");
+        var filter = inMenu ? menu : FilterCell(id);
         var range = filter.Locator(".tb-date-range__boxes");
         // Looked for before the menu opens, so a column of another kind throws at once.
         if (await range.CountAsync() == 0)
@@ -3923,6 +3974,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         "[data-part=input]:not([role=combobox]):not([type=checkbox]):not([type=radio])";
 
     private ILocator Menu(string column) => Header(column).Locator("[data-part=filter-menu]");
+
+    private ILocator FilterCell(string? column) =>
+        Table.Locator($":scope > thead [data-part=filter][data-column=\"{column}\"]");
 
     private static async Task<ILocator> OpenAsync(ILocator menu)
     {
@@ -3969,22 +4023,22 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// loaded.</summary>
     public async Task GoToPageAsync(int number)
     {
-        var pages = Root.Locator("[data-part=pager] nav");
-        await Assertions.Expect(pages).ToHaveAttributeAsync("aria-label", new Regex("."));
-        await new TbPaginationLocator(scope, (await pages.GetAttributeAsync("aria-label"))!).GoToPageAsync(number);
+        await new TbPaginationLocator(Root.Locator(":scope > [data-part=pager]"), null).GoToPageAsync(number);
         await WaitForRowsAsync();
     }
 
     /// <summary>The columns' titles, in the order they show.</summary>
-    public async Task<IReadOnlyList<string>> ColumnsAsync() => await Table.Locator("thead th[data-title]")
-        .EvaluateAllAsync<string[]>("headers => headers.map(header => header.dataset.title)");
+    public async Task<IReadOnlyList<string>> ColumnsAsync() =>
+        await Table.Locator(":scope > thead > tr > th[data-title]")
+            .EvaluateAllAsync<string[]>("headers => headers.map(header => header.dataset.title)");
 
     /// <summary>The text of the totals row's cell under the column with this title, such as <c>"Sum 42.1"</c>, or
     /// null when the column shows no total.</summary>
     public async Task<string?> TotalAsync(string column)
     {
         var key = await Header(column).GetAttributeAsync("data-column");
-        var texts = await TotalTextsAsync(Table.Locator($"tfoot [data-part=totals] td[data-column=\"{key}\"]"));
+        var texts = await TotalTextsAsync(Table.Locator(
+            $":scope > tfoot > [data-part=totals] > td[data-column=\"{key}\"]"));
         return TotalText(string.Join(' ', texts));
     }
 
@@ -3994,7 +4048,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public async Task<IReadOnlyList<string?>> GroupTotalsAsync(string column)
     {
         var key = await Header(column).GetAttributeAsync("data-column");
-        var texts = await TotalTextsAsync(Table.Locator($"tbody [data-part=group-totals] td[data-column=\"{key}\"]"));
+        var texts = await TotalTextsAsync(Table.Locator(
+            $":scope > tbody > [data-part=group-totals] > td[data-column=\"{key}\"]"));
         return [.. texts.Select(TotalText)];
     }
 
@@ -4083,7 +4138,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     private static Task<bool> RightToLeftAsync(ILocator header) =>
         header.EvaluateAsync<bool>("header => getComputedStyle(header).direction === 'rtl'");
 
-    private ILocator Header(string column) => Table.Locator($"thead th[data-title=\"{column}\"]");
+    private ILocator Header(string column) =>
+        Table.Locator($":scope > thead > tr > th[data-title=\"{column}\"]");
 }
 
 /// <summary>A <c>TbPagination</c>, found by its accessible name.</summary>

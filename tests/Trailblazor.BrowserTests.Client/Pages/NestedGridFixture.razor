@@ -1,0 +1,54 @@
+@page "/nested-grid"
+
+@* A grid whose rows' details hold a grid like it: the same column titles and keys, groups, totals, filters, a pager and
+   a form to edit in. A page has a group's heading, two rows and the group's totals. *@
+@Grid("Trails", _trails, trail => Grid($"Stages of {trail.Name}", trail.Stages))
+
+@* The same two grids without names. *@
+<div data-testid="unnamed">@Grid(null, _trails, trail => Grid(null, trail.Stages))</div>
+
+@* A tree grid whose rows have details too. *@
+<TbDataGrid TItem="Hike" Items="_trails" AriaLabel="Trail tree" KeySelector="@(hike => $"{hike.Name}, {hike.Km}")"
+            ChildrenSelector="hike => hike.Stages">
+    <ChildContent>
+        <TbColumn Field="hike => hike.Name" />
+    </ChildContent>
+    <DetailTemplate>@context.Km km</DetailTemplate>
+</TbDataGrid>
+
+@code {
+    private readonly List<Hike> _trails =
+    [
+        new("Cedar Flats", "North", 30)
+        {
+            Stages =
+            [
+                new("Cedar Flats", "North", 1), new("River path", "North", 2), new("Alder gate", "South", 3),
+            ],
+        },
+        new("Pine Hollow", "North", 20),
+        new("Eagle Ridge", "South", 10),
+    ];
+
+    private RenderFragment Grid(string? name, IReadOnlyList<Hike> items, RenderFragment<Hike>? details = null) =>
+        @<TbDataGrid TItem="Hike" Items="items" AriaLabel="@name" KeySelector="hike => hike.Name" PageSize="4"
+                     DetailTemplate="details" Groups="@(["Region"])" GroupTotals EditMode="GridEditMode.Form"
+                     OnRowEdit="edit => edit.Item.Km = (int)edit.Values[nameof(Hike.Km)]!">
+            <ChildContent>
+                <TbColumn Field="hike => hike.Name" Sortable Filterable />
+                <TbColumn Field="hike => hike.Region" Groupable />
+                <TbColumn Field="hike => hike.Km" Sortable Editable Aggregate="ColumnAggregate.Sum" />
+            </ChildContent>
+        </TbDataGrid>;
+
+    private sealed class Hike(string name, string region, int km)
+    {
+        public string Name { get; } = name;
+
+        public string Region { get; } = region;
+
+        public int Km { get; set; } = km;
+
+        public IReadOnlyList<Hike> Stages { get; init; } = [];
+    }
+}

@@ -25045,6 +25045,9 @@ public static class ExampleCatalog
                     + "`[data-part=group]` row whose `[data-part=group-toggle]` button opens or closes it.",
                 "A row's details button is named for the row: `GetByRole(AriaRole.Button, new() { Name = \"Details "
                     + "for Cedar Flats\" })`. Its `aria-controls` names the `[data-part=detail]` row it opens.",
+                "`ExpandDetailsAsync(\"Cedar Flats\")` opens a row's details, in bUnit and in Playwright. To find the "
+                    + "grid inside, use `cut.Tb().Within(() => grid.Details(\"Cedar Flats\"))` in bUnit, or "
+                    + "`(await grid.DetailsAsync(\"Cedar Flats\")).Tb()` in Playwright.",
                 "With details in a drawer, find the row's button and then the drawer by name: "
                     + "`GetByRole(AriaRole.Button, new() { Name = \"Details for hike 5000\" })`, then "
                     + "`GetByRole(AriaRole.Dialog, new() { Name = \"Hike 5000\" })`.",

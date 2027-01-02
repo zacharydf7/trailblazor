@@ -2046,6 +2046,18 @@
                         <td></td>
                     </tr>
                     <tr>
+                        <th scope="row">Open, close or look into a row's details</th>
+                        <td>
+                            <code>ExpandDetailsAsync(row)</code>, <code>CollapseDetailsAsync(row)</code>,
+                            <code>Details(row)</code>
+                        </td>
+                        <td>
+                            <code>IsShowingDetails(row)</code> reads whether they're open. To find components in them,
+                            pass them to <code>Within</code>, as in
+                            <code>cut.Tb().Within(() =&gt; grid.Details("Cedar Flats")).Grid("Stages")</code>
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row">Open or close a group</th>
                         <td><code>ExpandGroupAsync(group)</code>, <code>CollapseGroupAsync(group)</code></td>
                         <td>Finds the group by its heading, and waits for a <code>DataProvider</code>'s rows</td>
@@ -3466,6 +3478,18 @@
                         <th scope="row">Open or close a tree grid's row</th>
                         <td><code>ExpandAsync(row)</code>, <code>CollapseAsync(row)</code></td>
                         <td></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Open, close or look into a row's details</th>
+                        <td>
+                            <code>ExpandDetailsAsync(row)</code>, <code>CollapseDetailsAsync(row)</code>,
+                            <code>DetailsAsync(row)</code>
+                        </td>
+                        <td>
+                            <code>IsShowingDetailsAsync(row)</code> reads whether they're open. To find components in
+                            them, call <code>Tb()</code> on them, as in
+                            <code>(await grid.DetailsAsync("Cedar Flats")).Tb().Grid("Stages")</code>
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row">Move a row to a place</th>

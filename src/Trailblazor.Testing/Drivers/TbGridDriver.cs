@@ -67,8 +67,8 @@ public sealed class TbGridDriver
         }
     }
 
-    // A grid nested in a detail row has rows of its own, which aren't this grid's, and the row being added isn't one
-    // of its items yet.
+    // A grid nested in a detail row has its own rows, headers, totals and pager, so selectors reach this grid's parts
+    // with :scope > from its own table or root. A row being added is left out, since it isn't an item yet.
     private const string OwnRows = ":scope > tbody > tr[data-part=row]:not([data-new])";
 
     // A merged cell reads in each row it spans, so the rows read as they would unmerged.
@@ -459,7 +459,8 @@ public sealed class TbGridDriver
         for (var clicks = 0; clicks < 4; clicks++)
         {
             var header = Header(column);
-            if (header.GetAttribute("aria-sort") == wanted && _find().QuerySelector("[data-part=sort-order]") is null)
+            if (header.GetAttribute("aria-sort") == wanted
+                && _find().QuerySelector(":scope > thead [data-part=sort-order]") is null)
             {
                 return;
             }
@@ -568,8 +569,7 @@ public sealed class TbGridDriver
     // A cell's field is in its cell, or in a grid that edits in a form, in the form.
     private IElement? Editor(string rowKey, string column) =>
         KeyedRow(rowKey)?.QuerySelector($":scope > td[data-column=\"{column}\"] > [data-part=editor]")
-        ?? _find().Closest("[data-part=grid]")?.QuerySelector(
-            $"[data-part=form] > [data-column=\"{column}\"] > [data-part=editor]");
+        ?? InForm($"[data-part=form] > [data-column=\"{column}\"] > [data-part=editor]");
 
     private IElement? KeyedRow(string key) => _find().QuerySelectorAll(":scope > tbody > tr[data-part=row]")
         .FirstOrDefault(row => row.GetAttribute("data-key") == key);
@@ -599,8 +599,7 @@ public sealed class TbGridDriver
 
         if (Form() is not null)
         {
-            return new(Form, () => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form-save]"),
-                () => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form-cancel]"), _scripts);
+            return new(Form, () => InForm("[data-part=form-save]"), () => InForm("[data-part=form-cancel]"), _scripts);
         }
 
         var id = cell.GetAttribute("data-column")!;
@@ -613,7 +612,10 @@ public sealed class TbGridDriver
     private IElement? RowEdit(string rowKey) =>
         KeyedRow(rowKey)?.QuerySelector(":scope > td > [data-part=row-actions]");
 
-    private IElement? Form() => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form]");
+    private IElement? Form() => InForm("[data-part=form]");
+
+    private IElement? InForm(string selector) =>
+        _find().Closest("[data-part=grid]")?.QuerySelector($":scope > dialog {selector}");
 
     /// <summary>Opens the tree grid row this matches, with its button, so its child rows
     /// show. A row already open stays open.</summary>
@@ -664,11 +666,51 @@ public sealed class TbGridDriver
         await ShowRowAsync(row);
         var found = RowOf(row);
         var toggle = found.QuerySelector("[data-part=tree-toggle]") ?? throw new InvalidOperationException(
-            $"The row with {row} has no child rows to show; a tree grid's row needs children from its "
-            + "ChildrenSelector or LoadChildren.");
+            found.QuerySelector(DetailToggle) is null
+                ? $"The row with {row} has no child rows to show; a tree grid's row needs children from its "
+                    + "ChildrenSelector or LoadChildren."
+                : $"The row with {row} has details rather than child rows; use ExpandDetailsAsync and "
+                    + "CollapseDetailsAsync.");
         if (found.GetAttribute("aria-expanded") != (expanded ? "true" : "false"))
         {
             await toggle.ClickAsync(new MouseEventArgs { Detail = 1 });
+        }
+    }
+
+    private const string DetailToggle = ":scope > td > [data-part=detail-toggle]";
+
+    /// <summary>Opens the details of the row this matches, with the row's button, as a user does. Details already open
+    /// stay open. Throws for a grid without a <c>DetailTemplate</c>.</summary>
+    public Task ExpandDetailsAsync(GridRowMatch row) => SetDetailsExpandedAsync(row, true);
+
+    /// <summary>Closes the details of the row this matches, with the row's button. Details already closed stay closed.
+    /// Throws for a grid without a <c>DetailTemplate</c>.</summary>
+    public Task CollapseDetailsAsync(GridRowMatch row) => SetDetailsExpandedAsync(row, false);
+
+    /// <summary>Whether the details of the row this matches are open. Throws for a grid without a <c>DetailTemplate</c>.
+    /// </summary>
+    public bool IsShowingDetails(GridRowMatch row) =>
+        DetailToggleOf(row).GetAttribute("aria-expanded") == "true";
+
+    /// <summary>The open details of the row this matches. To find components inside, pass them to
+    /// <see cref="TrailblazorMarkup.Within"/>:
+    /// <c>cut.Tb().Within(() =&gt; cut.Tb().Grid("Trails").Details("Cedar Flats")).Grid("Stages")</c>. Throws while
+    /// they're closed; open them with <see cref="ExpandDetailsAsync"/>.</summary>
+    public IElement Details(GridRowMatch row) =>
+        DetailToggleOf(row).GetAttribute("aria-controls") is { } id
+            ? _find().QuerySelector($":scope > tbody > tr[id='{id}'] > td")!
+            : throw new InvalidOperationException($"The details of the row with {row} are closed; open them with "
+                + "ExpandDetailsAsync.");
+
+    private IElement DetailToggleOf(GridRowMatch row) => RowOf(row).QuerySelector(DetailToggle)
+        ?? throw new InvalidOperationException("The grid's rows have no details; give it a DetailTemplate.");
+
+    private async Task SetDetailsExpandedAsync(GridRowMatch row, bool expanded)
+    {
+        await ShowRowAsync(row);
+        if (IsShowingDetails(row) != expanded)
+        {
+            await DetailToggleOf(row).ClickAsync(new MouseEventArgs { Detail = 1 });
         }
     }
 
@@ -1073,7 +1115,7 @@ public sealed class TbGridDriver
         "[data-part=input]:not([role=combobox]):not([type=checkbox]):not([type=radio])";
 
     /// <summary>The columns' titles, in the order they show.</summary>
-    public IReadOnlyList<string> Columns => _find().QuerySelectorAll("thead th[data-title]")
+    public IReadOnlyList<string> Columns => _find().QuerySelectorAll(":scope > thead > tr > th[data-title]")
         .Select(header => header.GetAttribute("data-title")!).ToList();
 
     /// <summary>The text of the totals row's cell under the column with this title, such as <c>"Sum 42.1"</c>, or
@@ -1081,7 +1123,7 @@ public sealed class TbGridDriver
     public string? Total(string column)
     {
         var key = Header(column).GetAttribute("data-column");
-        return TotalText(_find().QuerySelector($"tfoot [data-part=totals] td[data-column=\"{key}\"]"));
+        return TotalText(_find().QuerySelector($":scope > tfoot > [data-part=totals] > td[data-column=\"{key}\"]"));
     }
 
     /// <summary>The text of each open group's totals cell under the column with this title, in the order the groups
@@ -1090,8 +1132,8 @@ public sealed class TbGridDriver
     public IReadOnlyList<string?> GroupTotals(string column)
     {
         var key = Header(column).GetAttribute("data-column");
-        return [.. _find().QuerySelectorAll($"tbody [data-part=group-totals] td[data-column=\"{key}\"]")
-            .Select(TotalText)];
+        return [.. _find().QuerySelectorAll(
+            $":scope > tbody > [data-part=group-totals] > td[data-column=\"{key}\"]").Select(TotalText)];
     }
 
     // The row's name for screen readers isn't part of the total.
@@ -1144,18 +1186,20 @@ public sealed class TbGridDriver
                 + "ResizableColumns and leave the column's Resizable on.");
     }
 
-    private Dictionary<string, double> KeptWidths() => _find().QuerySelectorAll("thead th[data-width]").ToDictionary(
-        other => other.GetAttribute("data-column")!,
-        other => double.Parse(other.GetAttribute("data-width")!, CultureInfo.InvariantCulture));
+    private Dictionary<string, double> KeptWidths() => _find()
+        .QuerySelectorAll(":scope > thead > tr > th[data-width]")
+        .ToDictionary(other => other.GetAttribute("data-column")!,
+            other => double.Parse(other.GetAttribute("data-width")!, CultureInfo.InvariantCulture));
 
-    private IElement Header(string column) => _find().QuerySelectorAll("thead th")
+    private IElement Header(string column) => _find().QuerySelectorAll(":scope > thead > tr > th")
         .FirstOrDefault(header => header.GetAttribute("data-title") == column)
         ?? throw new InvalidOperationException($"No column is titled \"{column}\".");
 
     private IElement? Menu(string column) => Header(column).QuerySelector("[data-part=filter-menu]");
 
     private IElement FilterCell(string column) =>
-        _find().QuerySelector($"[data-part=filter][data-column=\"{Header(column).GetAttribute("data-column")}\"]")
+        _find().QuerySelector(
+            $":scope > thead [data-part=filter][data-column=\"{Header(column).GetAttribute("data-column")}\"]")
         ?? throw new InvalidOperationException($"The \"{column}\" column has no filter; make it Filterable.");
 
     // The first condition's value, or the only value a menu without conditions has.

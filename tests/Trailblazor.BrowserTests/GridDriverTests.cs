@@ -130,4 +130,89 @@ public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(cell).ToHaveAttributeAsync("data-changed", "");
         await Expect(batch.NewRow).ToHaveCountAsync(1);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandDetailsAsync_ShouldOpenTheRowsDetails_WhenTheRowsHaveThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/nested-grid");
+        var trails = page.Tb().Grid("Trails");
+        Assert.False(await trails.IsShowingDetailsAsync("Cedar Flats"));
+
+        await trails.ExpandDetailsAsync("Cedar Flats");
+        await trails.ExpandDetailsAsync("Cedar Flats");
+
+        Assert.True(await trails.IsShowingDetailsAsync("Cedar Flats"));
+        Assert.False(await trails.IsShowingDetailsAsync("Pine Hollow"));
+        var details = await trails.DetailsAsync("Cedar Flats");
+        Assert.Equal([["Cedar Flats", "North", "1"], ["River path", "North", "2"]],
+            await details.Tb().Grid("Stages of Cedar Flats").RowsAsync());
+
+        await trails.CollapseDetailsAsync("Cedar Flats");
+
+        var closed = await Assert.ThrowsAsync<InvalidOperationException>(() => trails.DetailsAsync("Cedar Flats"));
+        Assert.Contains("are closed; open them with ExpandDetailsAsync.", closed.Message);
+        var child = await Assert.ThrowsAsync<InvalidOperationException>(() => trails.ExpandAsync("Cedar Flats"));
+        Assert.Contains("has details rather than child rows; use ExpandDetailsAsync", child.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldReadAndDriveOnlyItself_WhenARowsDetailsHoldAGridLikeIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/nested-grid");
+        var trails = page.Tb().Grid("Trails");
+        await trails.ExpandDetailsAsync("Cedar Flats");
+        var stages = page.Tb().Grid("Stages of Cedar Flats");
+        await stages.SortAsync("Name", descending: true);
+        await stages.Element.Locator("th[data-title=Km] [data-part=sort]").ClickAsync(new()
+        {
+            Modifiers = [KeyboardModifier.Shift],
+        });
+        await Expect(stages.Element.Locator("[data-part=sort-order]")).ToHaveCountAsync(2);
+
+        Assert.Equal(["Name", "Region", "Km"], await trails.ColumnsAsync());
+        Assert.Equal("Sum 60", await trails.TotalAsync("Km"));
+        Assert.Equal("Sum 6", await stages.TotalAsync("Km"));
+        Assert.Equal(["Sum 50"], await trails.GroupTotalsAsync("Km"));
+        Assert.Equal(["Sum 3"], await stages.GroupTotalsAsync("Km"));
+        await Expect(trails.Row("Cedar Flats")).ToHaveCountAsync(1);
+
+        await trails.SortAsync("Km", descending: true);
+        Assert.Equal([["Cedar Flats", "North", "30"], ["Pine Hollow", "North", "20"]], await trails.RowsAsync());
+
+        await (await stages.EditRowAsync("River path")).CancelAsync();
+        await trails.EditCellAsync("Cedar Flats", "Km", cell => cell.NumberField("Km").EnterAsync("31"));
+        await Expect(await trails.CellAsync("Cedar Flats", "Km")).ToHaveTextAsync("31");
+        await Expect(await stages.CellAsync("Cedar Flats", "Km")).ToHaveTextAsync("1");
+
+        await trails.GoToPageAsync(2);
+        Assert.Equal([["Eagle Ridge", "South", "10"]], await trails.RowsAsync());
+        await trails.FilterAsync("Name", "Pine");
+        Assert.Equal([["Pine Hollow", "North", "20"]], await trails.RowsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task GoToPageAsync_ShouldTurnItsOwnPage_WhenANestedGridHasNoNameEither(string browser)
+    {
+        var page = await OpenAsync(browser, "/nested-grid");
+        var trails = page.Tb().Grid(page.GetByTestId("unnamed").GetByRole(AriaRole.Grid).First);
+        await trails.ExpandDetailsAsync("Cedar Flats");
+
+        await trails.GoToPageAsync(2);
+
+        Assert.Equal([["Eagle Ridge", "South", "10"]], await trails.RowsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAsync_ShouldOpenATreeGridsRow_WhenTheRowHasDetailsToo(string browser)
+    {
+        var page = await OpenAsync(browser, "/nested-grid");
+        var tree = page.Tb().Grid("Trail tree");
+
+        await tree.ExpandAsync("Cedar Flats");
+        await tree.ExpandDetailsAsync("River path");
+
+        await Expect(await tree.DetailsAsync("River path")).ToHaveTextAsync("2 km");
+        await tree.CollapseAsync(GridRowMatch.Key("Cedar Flats, 30"));
+        Assert.Equal(3, await tree.RowCountAsync());
+    }
 }

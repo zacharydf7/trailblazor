@@ -3,6 +3,10 @@ Trailblazor.Testing.TbChatDriver.Attachments.get -> System.Collections.Generic.I
 Trailblazor.Testing.TbChatDriver.Rejected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbCheckboxGroupDriver.DisabledReason(string! option) -> string?
 Trailblazor.Testing.TbFileUploadDriver.Rejected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbGridDriver.CollapseDetailsAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.Details(Trailblazor.Testing.GridRowMatch! row) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbGridDriver.ExpandDetailsAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.IsShowingDetails(Trailblazor.Testing.GridRowMatch! row) -> bool
 Trailblazor.Testing.TbLightboxDriver.Error.get -> string?
 Trailblazor.Testing.TbRadioGroupDriver.DisabledReason(string! option) -> string?
 Trailblazor.Testing.TbTabsDriver.ChooseFromTabMenuAsync(string! tab, string! item) -> System.Threading.Tasks.Task!
