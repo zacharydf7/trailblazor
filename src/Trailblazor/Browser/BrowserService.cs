@@ -5,16 +5,24 @@ using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
-internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserService>? logger = null)
-    : IBrowserService
+internal sealed class BrowserService(JsModuleLoader modules, TimeProvider time, ILogger<BrowserService>? logger = null)
+    : IBrowserService, IDisposable
 {
+    // How long a file may go without the browser reading more of it.
+    private static readonly TimeSpan StallLimit = TimeSpan.FromMinutes(1);
+
+    // Ends calls that wait for the user once the circuit is gone. Blazor Server would otherwise cancel them after a
+    // minute, however long the user takes.
+    private readonly CancellationTokenSource _gone = new();
+
     public async Task<bool> CopyTextAsync(string text) =>
         await (await ImportAsync()).InvokeAsync<bool>("copyText", text);
 
     public async Task DownloadAsync(Stream content, string fileName, string? contentType = null)
     {
         using var stream = new DotNetStreamReference(content, leaveOpen: true);
-        await (await ImportAsync()).InvokeVoidAsync("download", stream, fileName, contentType);
+        var module = await ImportAsync();
+        await SendAsync(content, cancel => module.InvokeVoidAsync("download", cancel, stream, fileName, contentType));
     }
 
     public Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null) =>
@@ -23,21 +31,22 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     public async Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options)
     {
         using var stream = new DotNetStreamReference(content, leaveOpen: true);
-        return await (await ImportAsync()).InvokeAsync<bool>("save", stream, fileName, options.ContentType,
-            options.Types, options.ExcludeAcceptAll);
+        return await (await ImportAsync()).InvokeAsync<bool>("save", _gone.Token, stream, fileName,
+            options.ContentType, options.Types, options.ExcludeAcceptAll);
     }
 
     public async Task<bool> CanPickFolderAsync() => await (await ImportAsync()).InvokeAsync<bool>("canPickFolder");
 
     public async Task<IBrowserFolder?> PickFolderAsync()
     {
-        var handle = await (await ImportAsync()).InvokeAsync<IJSObjectReference?>("pickFolder");
-        return handle is null ? null : new BrowserFolder(handle, await handle.InvokeAsync<string>("getName"));
+        var handle = await (await ImportAsync()).InvokeAsync<IJSObjectReference?>("pickFolder", _gone.Token);
+        return handle is null ? null : new BrowserFolder(this, handle, await handle.InvokeAsync<string>("getName"));
     }
 
     public async Task<bool> CanPickColorAsync() => await (await ImportAsync()).InvokeAsync<bool>("canPickColor");
 
-    public async Task<string?> PickColorAsync() => await (await ImportAsync()).InvokeAsync<string?>("pickColor");
+    public async Task<string?> PickColorAsync() =>
+        await (await ImportAsync()).InvokeAsync<string?>("pickColor", _gone.Token);
 
     public async Task ScrollIntoViewAsync(ElementReference element, ScrollAlignment alignment = ScrollAlignment.Nearest,
         bool smooth = false) =>
@@ -70,6 +79,12 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     public Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange) =>
         ObserveAsync("observeMediaQuery", onChange, query);
 
+    public void Dispose()
+    {
+        _gone.Cancel();
+        _gone.Dispose();
+    }
+
     // Once a server circuit is gone, the script stops what that circuit asked for.
     private static bool OnServer => !OperatingSystem.IsBrowser();
 
@@ -89,6 +104,34 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         }
     }
 
+    // Waits for a call that sends a file while the browser goes on reading it. A connection lost on the way takes the
+    // browser's answer with it, even if the circuit comes back. A stream that can't tell how far it's read is waited
+    // for until the circuit is gone.
+    private async Task SendAsync(Stream content, Func<CancellationToken, ValueTask> call)
+    {
+        using var ended = CancellationTokenSource.CreateLinkedTokenSource(_gone.Token);
+        var sending = call(ended.Token).AsTask();
+        var read = -1L;
+        while (true)
+        {
+            try
+            {
+                await sending.WaitAsync(StallLimit, time);
+                return;
+            }
+            catch (TimeoutException) when (!sending.IsCompleted)
+            {
+                if (content.CanSeek && content.Position == read)
+                {
+                    await ended.CancelAsync();
+                    throw;
+                }
+
+                read = content.CanSeek ? content.Position : read;
+            }
+        }
+    }
+
     // The app's callback belongs to no component, so its failure has no renderer to go to and is logged instead.
     private Task LogFailure(Exception exception)
     {
@@ -98,7 +141,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
 
     private Task<IJSObjectReference> ImportAsync() => modules.ImportOnceAsync("./_content/Trailblazor/browser.js");
 
-    private sealed class BrowserFolder(IJSObjectReference handle, string name) : IBrowserFolder
+    private sealed class BrowserFolder(BrowserService service, IJSObjectReference handle, string name) : IBrowserFolder
     {
         public string Name => name;
 
@@ -106,7 +149,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         {
             FolderFileName.Check(fileName);
             using var stream = new DotNetStreamReference(content, leaveOpen: true);
-            await handle.InvokeVoidAsync("save", stream, fileName);
+            await service.SendAsync(content, cancel => handle.InvokeVoidAsync("save", cancel, stream, fileName));
         }
 
         public ValueTask DisposeAsync() => handle.DisposeHandleAsync();

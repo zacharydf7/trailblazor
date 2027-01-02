@@ -22,6 +22,8 @@ public class LoadFailureTests : BunitContext
         Services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Debug)
             .AddProvider(new FakeLoggerProvider(_logs)));
         this.AddTrailblazor();
+        // The real one, whose script a test can have fail.
+        Services.AddScoped<IBrowserService, BrowserService>();
         JSInterop.SetupModule("./_content/Trailblazor/mention-input.js")
             .SetupModule("createMentionInput", _ => true).SetupVoid("dispose", _ => true).SetVoidResult();
         _failed = new(Services.GetRequiredService<IMeterFactory>(), "Trailblazor", "trailblazor.control.failed");
@@ -78,6 +80,50 @@ public class LoadFailureTests : BunitContext
         Assert.Empty(failed);
         host.WaitForAssertion(() => Assert.Contains("The trips didn't export.", Spoken(host)));
         Assert.DoesNotContain("Couldn't load the rows.", Spoken(host));
+    }
+
+    [Fact]
+    public async Task Grid_ShouldCountAFailedExport_WhenTheFileDoesNotDownload()
+    {
+        var host = Render<AnnouncerHost>();
+
+        var (download, choosing) = ExportTrails();
+        download.SetException(new JSException("Down"));
+        await choosing;
+
+        AssertFailed("Trailblazor.TbDataGrid", "TbDataGrid trail-grid failed to export.", "trail-grid", "export");
+        host.WaitForAssertion(() => Assert.Contains("Couldn't export the rows.", Spoken(host)));
+    }
+
+    [Fact]
+    public async Task Grid_ShouldStillCountAFailedExport_WhenTheUserLeavesThePageDuringTheDownload()
+    {
+        var (download, choosing) = ExportTrails();
+        await DisposeComponentsAsync();
+        download.SetException(new JSException("Down"));
+        await choosing;
+
+        AssertFailed("Trailblazor.TbDataGrid", "TbDataGrid trail-grid failed to export.", "trail-grid", "export");
+    }
+
+    [Fact]
+    public async Task Grid_ShouldCountNoFailedExport_WhenTheCircuitGoesAwayDuringTheDownload()
+    {
+        var (download, choosing) = ExportTrails();
+        download.SetException(new JSDisconnectedException("Gone"));
+        await choosing;
+
+        Assert.Empty(_failed.GetMeasurementSnapshot());
+    }
+
+    // Exports a grid from its menu, and returns its download, still under way, and the click.
+    private (JSRuntimeInvocationHandler Download, Task Choosing) ExportTrails()
+    {
+        var download = JSInterop.SetupModule("./_content/Trailblazor/browser.js").SetupVoid("download", _ => true);
+        var cut = Render<TbDataGrid<string>>(parameters => parameters.Add(grid => grid.AriaLabel, "Trails")
+            .Add(grid => grid.TelemetryName, "trail-grid").Add(grid => grid.ChildContent, NameColumn())
+            .Add(grid => grid.Exportable, true).Add(grid => grid.Items, ["Pine Hollow"]));
+        return (download, cut.Tb().Menu("Export").ChooseAsync("CSV"));
     }
 
     [Fact]

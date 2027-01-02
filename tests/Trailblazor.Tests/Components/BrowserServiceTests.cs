@@ -2,7 +2,10 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
+using Trailblazor.Primitives;
 
 namespace Trailblazor.Tests.Components;
 
@@ -34,6 +37,98 @@ public class BrowserServiceTests : BunitContext
 
         Assert.Equal([640, 768, 1024, 1280], (int[])arguments[1]!);
         Assert.Equal([Breakpoint.Md], reported);
+    }
+
+    [Fact]
+    public async Task Dialogs_ShouldGiveTheAppWhatTheUserChose_WhenTheUserTakesLongerThanBlazorServersLimit()
+    {
+        using var service = ServiceOver(new ServerRuntime());
+        IBrowserService browser = service;
+        using var file = new MemoryStream([1]);
+
+        await using var folder = await browser.PickFolderAsync();
+        await folder!.SaveAsync(file, "pine-hollow.gpx");
+        var saved = await browser.SaveAsync(file, "pine-hollow.gpx");
+        var color = await browser.PickColorAsync();
+        await browser.DownloadAsync(file, "pine-hollow.gpx");
+
+        Assert.Equal(("Trails", true, "#336699"), (folder.Name, saved, color));
+    }
+
+    [Fact]
+    public async Task PickColorAsync_ShouldEnd_WhenTheCircuitGoesAwayWhileTheUserPicks()
+    {
+        var service = ServiceOver(new ServerRuntime { Answers = false });
+
+        var picking = service.PickColorAsync();
+        service.Dispose();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => picking);
+    }
+
+    [Fact]
+    public async Task DownloadAsync_ShouldFail_WhenTheBrowserStopsReadingTheFile()
+    {
+        var time = new FakeTimeProvider();
+        using var service = ServiceOver(new ServerRuntime { Answers = false }, time);
+        using var file = new MemoryStream(new byte[10]);
+
+        var download = service.DownloadAsync(file, "pine-hollow.gpx");
+        while (file.ReadByte() >= 0)
+        {
+            await PassAMinuteAsync();
+            Assert.False(download.IsCompleted);
+        }
+
+        await PassAMinuteAsync();
+        await PassAMinuteAsync();
+        await Assert.ThrowsAsync<TimeoutException>(() => download);
+
+        async Task PassAMinuteAsync()
+        {
+            time.Advance(TimeSpan.FromMinutes(1));
+            await Task.Delay(20, Xunit.TestContext.Current.CancellationToken);
+        }
+    }
+
+    private static BrowserService ServiceOver(JSRuntime runtime, TimeProvider? time = null) =>
+        new(new JsModuleLoader(runtime), time ?? TimeProvider.System);
+
+    // Cancels calls as Blazor Server does, after a far shorter time, and answers what waits for a user later than that,
+    // or never.
+    private sealed class ServerRuntime : JSRuntime
+    {
+        public bool Answers { get; init; } = true;
+
+        protected override async void BeginInvokeJS(long taskId, string identifier, string? argsJson,
+            JSCallResultType resultType, long targetInstanceId)
+        {
+            var (answer, waits) = identifier switch
+            {
+                "import" => ("""{"__jsObjectId":1}""", false),
+                "pickFolder" => ("""{"__jsObjectId":2}""", true),
+                "getName" => ("\"Trails\"", false),
+                "save" => (targetInstanceId == 1 ? "true" : "null", true),
+                "pickColor" => ("\"#336699\"", true),
+                _ => ("null", identifier == "download"),
+            };
+            // Only now, so the first call may take its time.
+            DefaultAsyncTimeout = TimeSpan.FromMilliseconds(50);
+            if (waits)
+            {
+                await Task.Delay(Answers ? 250 : Timeout.Infinite);
+            }
+
+            DotNetDispatcher.EndInvokeJS(this, $"[{taskId},true,{answer}]");
+        }
+
+        protected override void EndInvokeDotNet(DotNetInvocationInfo invocationInfo,
+            in DotNetInvocationResult invocationResult)
+        {
+        }
+
+        protected override Task TransmitStreamAsync(long streamId, DotNetStreamReference dotNetStreamReference) =>
+            Task.CompletedTask;
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace Trailblazor;
 
@@ -264,30 +265,27 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        byte[] content;
         try
         {
-            content = format switch
+            var (content, extension, type) = format switch
             {
-                ExportFormat.Excel => ExcelOf(columns, items, rows),
-                ExportFormat.Pdf => PdfOf(columns, items, rows),
-                _ => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvOf(columns, items, rows))],
+                ExportFormat.Excel => (ExcelOf(columns, items, rows), "xlsx", ExcelType),
+                ExportFormat.Pdf => (PdfOf(columns, items, rows), "pdf", PdfType),
+                _ => ([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvOf(columns, items, rows))],
+                    "csv", CsvType),
             };
+            using var stream = new MemoryStream(content);
+            await Browser.DownloadAsync(stream, $"{ExportName}.{extension}", type);
+        }
+        catch (Exception exception) when (exception is JSDisconnectedException
+            || exception is OperationCanceledException && _exporting.IsCancellationRequested)
+        {
+            // The circuit is gone, so nobody is left to tell.
         }
         catch (Exception exception)
         {
             ReportExportFailure(exception);
-            return;
         }
-
-        using var stream = new MemoryStream(content);
-        var (extension, type) = format switch
-        {
-            ExportFormat.Excel => ("xlsx", ExcelType),
-            ExportFormat.Pdf => ("pdf", PdfType),
-            _ => ("csv", CsvType),
-        };
-        await Browser.DownloadAsync(stream, $"{ExportName}.{extension}", type);
     }
 
     private void ReportExportFailure(Exception exception)

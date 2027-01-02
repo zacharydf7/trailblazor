@@ -256,6 +256,7 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - In a published WebAssembly app with `TimeInteractions` on, a click on a control with a `TelemetryName` is now timed. It used to show an error soon after instead.
 - A `TbDataGrid` whose `DataProvider` groups the rows stays on its page, or at its scroll position with `Virtualize`, when it loads again after a refresh, a saved edit or a delete. Each open group's rows stay in view until they have loaded again, and `PageChanged` and `StateChanged` are raised only if the page is gone by then. The grid used to drop the open groups' rows first, so it went back to an earlier page.
 - A `TbDataGrid` with a `PrerenderKey` no longer opens empty when its `DataProvider` groups the rows and the page rendered more than once while prerendering. The grid doesn't keep those groups, and asks for them once the page is interactive.
+- On Blazor Server, `IBrowserService`'s `SaveAsync`, `PickFolderAsync` and `PickColorAsync` wait as long as the user does, and `DownloadAsync` and a folder's `SaveAsync` as long as the browser goes on reading the file. Blazor Server used to cancel them after a minute, so the app never got the folder or color the user chose. They end once the user's circuit is gone. When the file of an export from a `TbDataGrid`'s menu doesn't download, the grid now announces that the export failed and counts it in telemetry.
 
 #### 2027-01-04
 
