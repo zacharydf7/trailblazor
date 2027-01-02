@@ -58,6 +58,26 @@ public class TreeRenameTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldKeepTheBoxOpen_WhenTheUserOnlySwitchesWindows(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+        var lake = await FilesReadyAsync(page, "Lake map");
+        var box = lake.Locator("[data-part=rename]");
+        await lake.FocusAsync();
+        await page.Keyboard.PressAsync("F2");
+        await Expect(box).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Lake");
+
+        await SwitchWindowsAsync(box);
+        await page.Keyboard.TypeAsync(" chart");
+        await Expect(box).ToHaveValueAsync("Lake chart");
+        await Row(page, "Maps").ClickAsync();
+
+        await Expect(Row(page, "Lake chart")).ToBeVisibleAsync();
+        await Expect(box).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldKeepTheBoxOpenWithItsReason_WhenTheAppRefusesTheName(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");

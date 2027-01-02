@@ -1,5 +1,4 @@
 @namespace Trailblazor
-@using Microsoft.JSInterop
 @using Trailblazor.Primitives
 @inherits TbComponentBase
 @inject ITbLocalizer Localizer
@@ -43,6 +42,7 @@ else if (!Vertical && ShowsNavigation)
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
     private readonly List<TbStep> _steps = [];
+    private readonly MarkupOrder<TbStep> _order = new(step => step.Item);
     // The steps people left with Next or Finish, which count as completed.
     private readonly HashSet<string> _passed = [];
     private ElementReference _completed;
@@ -56,10 +56,6 @@ else if (!Vertical && ShowsNavigation)
     private bool _finished;
     private bool _focusCurrent;
     private bool _focusCompleted;
-    // A step the app adds after the first render registers last, so the page is asked where it sits.
-    private bool _rendered;
-    private bool _reorder;
-    private bool _ordering;
     // Where the current step sat when the stepper last rendered, among all its steps.
     private int _place;
 
@@ -194,6 +190,7 @@ else if (!Vertical && ShowsNavigation)
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _order.NoteRender(_steps);
         if (ActiveKey != _lastActive)
         {
             _lastActive = ActiveKey;
@@ -218,21 +215,20 @@ else if (!Vertical && ShowsNavigation)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
-        _rendered = true;
         if (_focusCompleted && ShowsCompleted)
         {
             _focusCompleted = false;
             await _completed.FocusAsync();
         }
 
-        if (_reorder && RendererInfo.IsInteractive)
+        if (_order.Unknown && RendererInfo.IsInteractive && await _order.AskAsync(Modules, _steps) is { } ordered)
         {
-            (_reorder, _ordering) = (false, true);
-            await OrderStepsAsync();
-            _ordering = false;
+            _steps.Clear();
+            _steps.AddRange(ordered);
+            StateHasChanged();
         }
 
-        if (!_givenKey && !ReadOnly && !_reorder && !_ordering)
+        if (!_givenKey && !ReadOnly && !_order.Unknown)
         {
             KeepAStepCurrent();
         }
@@ -256,9 +252,8 @@ else if (!Vertical && ShowsNavigation)
 
     internal void Add(TbStep step)
     {
-        _steps.Add(step);
+        _order.Add(_steps, step);
         ChooseStart();
-        _reorder |= _rendered;
         StateHasChanged();
     }
 
@@ -388,41 +383,6 @@ else if (!Vertical && ShowsNavigation)
         Telemetry.Used(TelemetryName, action, _movedBy);
         StateHasChanged();
         await ActiveKeyChanged.InvokeAsync(step.StepKey);
-    }
-
-    private async Task OrderStepsAsync()
-    {
-        var steps = _steps.ToList();
-        try
-        {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/stepper.js");
-            var order = await module.InvokeAsync<int[]?>("orderOf", steps.Select(step => step.Item).ToArray());
-            // A test's loose JS runtime answers null, which leaves the order as it is.
-            if (order is null)
-            {
-                return;
-            }
-
-            // If a step came or went while the page answered, ask again.
-            if (!steps.SequenceEqual(_steps))
-            {
-                _reorder = true;
-                StateHasChanged();
-                return;
-            }
-
-            var ordered = order.Select(index => steps[index]).ToList();
-            if (!ordered.SequenceEqual(_steps))
-            {
-                _steps.Clear();
-                _steps.AddRange(ordered);
-                StateHasChanged();
-            }
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the stepper went with it.
-        }
     }
 
     private TbStep? StepBefore(TbStep step) =>

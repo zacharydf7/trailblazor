@@ -79,9 +79,11 @@ public partial class TbVirtualList<TItem>
     [Parameter]
     public Func<TItem, string>? ItemLabel { get; set; }
 
-    /// <summary>What tells the items apart, such as an id, for a <see cref="TbContextMenu"/> around the list: each item
-    /// carries it as <c>data-context-key</c>, and <see cref="TryGetItem"/> finds the item by it. Give each item a
-    /// different one. Without it, the items carry no key.</summary>
+    /// <summary>What tells the items apart, such as an id; give each item a different one. Set it when items hold
+    /// something of their own, such as a reply box, and can change places or have others added or removed above them.
+    /// What the user typed, and focus, then stay with their item while it's drawn. Without it, both stay at the same
+    /// place in the list, which then holds another item. A <see cref="TbContextMenu"/> around the list needs it too:
+    /// each item carries it as <c>data-context-key</c>, and <see cref="TryGetItem"/> finds the item by it.</summary>
     [Parameter]
     public Func<TItem, object>? KeySelector { get; set; }
 
@@ -224,6 +226,18 @@ public partial class TbVirtualList<TItem>
 
     private string IdOf(TItem item) => _ids.IdOf(KeySelector!(item));
 
+    // Two elements with one key would throw, so an item whose key is taken goes by its place too.
+    private List<VirtualItem<TItem>> Place(IEnumerable<TItem> items, int start)
+    {
+        var taken = new HashSet<object>();
+        return [.. items.Select((item, at) =>
+        {
+            var index = start + at;
+            var key = KeySelector?.Invoke(item) ?? index;
+            return new VirtualItem<TItem>(index, item, taken.Add(key) ? key : (key, index));
+        })];
+    }
+
     // Forgets the keys of the items given before, so a long list doesn't hold every key it has shown.
     private void Give(IReadOnlyList<VirtualItem<TItem>> items)
     {
@@ -343,8 +357,7 @@ public partial class TbVirtualList<TItem>
         {
             SetTotal(items.Count);
             var shown = Math.Max(0, Math.Min(request.Count, items.Count - request.StartIndex));
-            Give([.. Enumerable.Range(request.StartIndex, shown).Select(index => new VirtualItem<TItem>(index,
-                items[index]))]);
+            Give(Place(Enumerable.Range(request.StartIndex, shown).Select(index => items[index]), request.StartIndex));
             return new(_given, items.Count);
         }
 
@@ -373,7 +386,7 @@ public partial class TbVirtualList<TItem>
                 (found, total) = (result.Items, result.TotalItemCount);
             }
 
-            var loaded = found.Select((item, at) => new VirtualItem<TItem>(request.StartIndex + at, item)).ToList();
+            var loaded = Place(found, request.StartIndex);
             drawsNothing = loaded.Count == 0;
             if (!request.CancellationToken.IsCancellationRequested)
             {
@@ -461,5 +474,5 @@ public partial class TbVirtualList<TItem>
     }
 }
 
-// An item with its place in the list.
-internal readonly record struct VirtualItem<TItem>(int Index, TItem Item);
+// An item with its place in the list, and what its element is keyed by.
+internal readonly record struct VirtualItem<TItem>(int Index, TItem Item, object Key);

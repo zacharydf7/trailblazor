@@ -1,0 +1,13 @@
+@page "/virtual-list-changes"
+
+@* Posts that come and go, each with a reply box that keeps its own text. *@
+<button type="button" @onclick="() => _posts = [_posts.Max() + 1, .. _posts]">Add a post</button>
+<TbVirtualList TItem="int" AriaLabel="Live posts" Items="_posts" ItemLabel="@(id => $"Post {id}")"
+               KeySelector="id => id">
+    <label>Reply to post @context <input /></label>
+    <button type="button" @onclick="() => _posts = [.. _posts.Where(id => id != context)]">Remove</button>
+</TbVirtualList>
+
+@code {
+    private int[] _posts = [1, 2, 3, 4, 5];
+}

@@ -66,6 +66,44 @@ public class TbVirtualListTests : BunitContext
     }
 
     [Fact]
+    public void Items_ShouldKeepWhatTheyHold_WhenAnotherIsAddedAboveThem()
+    {
+        var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails)
+            .Add(list => list.KeySelector, trail => trail)
+            .Add(list => list.ChildContent, trail => builder =>
+            {
+                builder.OpenComponent<ReplyBox>(0);
+                builder.AddAttribute(1, nameof(ReplyBox.Trail), trail);
+                builder.CloseComponent();
+            }));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindComponents<ReplyBox>().Count));
+        cut.FindComponents<ReplyBox>()[1].Instance.Draft = "Is the gate open?";
+
+        cut.Render(parameters => parameters.Add(list => list.Items, ["Oak", .. Trails]));
+
+        cut.WaitForAssertion(() => Assert.Equal(
+            [("Oak", ""), ("Pine", ""), ("Cedar", "Is the gate open?"), ("Eagle", "")],
+            cut.FindComponents<ReplyBox>().Select(box => (box.Instance.Trail, box.Instance.Draft))));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldShowEveryItem_WhenTwoHaveTheSameKey(bool interactive)
+    {
+        if (!interactive)
+        {
+            SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        }
+
+        var cut = RenderList(parameters => parameters.Add(list => list.Items, ["Pine", "Cedar", "Pine", "Pine"])
+            .Add(list => list.KeySelector, trail => trail));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Pine", "Cedar", "Pine", "Pine"],
+            cut.FindAll("[data-part=item]").Select(item => item.TextContent.Trim())));
+    }
+
+    [Fact]
     public void TryGetItem_ShouldAskForAKeySelector_WhenTheListHasNone()
     {
         var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails));
@@ -378,5 +416,14 @@ public class TbVirtualListTests : BunitContext
         Assert.Throws<InvalidOperationException>(() => RenderList(_ => { }));
         Assert.Throws<InvalidOperationException>(() => RenderList(parameters => parameters.Add(list => list.Items, Trails)
             .Add(list => list.ItemsProvider, (ItemsProviderDelegate<string>)(_ => default))));
+    }
+
+    // A part of an item with text of its own, which the app doesn't know about.
+    private sealed class ReplyBox : ComponentBase
+    {
+        [Parameter]
+        public string Trail { get; set; } = "";
+
+        public string Draft { get; set; } = "";
     }
 }

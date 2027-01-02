@@ -36,9 +36,9 @@
     else if (Items is { Count: > 0 } items)
     {
         @* Virtualize draws nothing until the browser reports the view, so a static page shows every item. *@
-        @for (var index = 0; index < items.Count; index++)
+        @foreach (var placed in Place(items, 0))
         {
-            @Item(new VirtualItem<TItem>(index, items[index]))
+            @Item(placed)
         }
     }
     else if (Items is not null)
@@ -52,7 +52,7 @@
     private RenderFragment<VirtualItem<TItem>> Item => entry =>
     {
         MarkDrawn();
-        return @<article @key="entry.Index" data-part="item" data-index="@entry.Index"
+        return @<article @key="entry.Key" data-part="item" data-index="@entry.Index"
                          data-context-key="@(KeySelector is null ? null : IdOf(entry.Item))" tabindex="-1"
                          aria-posinset="@(entry.Index + 1)" aria-setsize="@SetSize"
                          aria-label="@ItemLabel?.Invoke(entry.Item)" class="tb-virtual-list__item">

@@ -24,6 +24,21 @@ public class CarouselTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Carousel_ShouldPutASlideInItsPlace_WhenItComesLaterThanTheOnesAfterIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/carousel-late-slide");
+        var carousel = page.GetByRole(AriaRole.Region, new() { Name = "Trail photos" });
+        await Expect(carousel).ToHaveAttributeAsync("data-ready", "");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Promote a trail" }).ClickAsync();
+
+        await Expect(carousel.GetByRole(AriaRole.Group, new() { Name = "2 of 4" })).ToHaveTextAsync("Pine");
+        await Expect(page.GetByTestId("shown")).ToHaveTextAsync("1");
+        await carousel.GetByRole(AriaRole.Button, new() { Name = "Previous slide" }).ClickAsync();
+        await Expect(carousel.GetByRole(AriaRole.Group, new() { Name = "1 of 4" })).ToHaveTextAsync("Aspen");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldStepAndJumpBetweenSlides_WhenThePageIsInteractive(string browser)
     {
         var page = await OpenAsync(browser, "/examples/carousel");

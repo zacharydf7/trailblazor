@@ -1,0 +1,20 @@
+@page "/carousel-late-slide"
+
+@* A slide written first that comes only once the button is pressed. *@
+<button type="button" @onclick="() => _promoted = true">Promote a trail</button>
+<TbCarousel AriaLabel="Trail photos" Transition="CarouselTransition.None" @bind-ActiveIndex="_shown">
+    @if (_promoted)
+    {
+        <TbCarouselSlide>Aspen</TbCarouselSlide>
+    }
+    @foreach (var trail in new[] { "Pine", "Cedar", "Eagle" })
+    {
+        <TbCarouselSlide>@trail</TbCarouselSlide>
+    }
+</TbCarousel>
+<output data-testid="shown">@_shown</output>
+
+@code {
+    private bool _promoted;
+    private int _shown;
+}

@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using Trailblazor.Internal.Events;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -113,10 +114,27 @@ public class TreeRenameTests : BunitContext
         await cut.InvokeAsync(() => Events().OnKey("4", "F2", false, false));
 
         await Box(cut, "4").TriggerEventAsync("oninput", new ChangeEventArgs { Value = "Southlands" });
-        await Box(cut, "4").TriggerEventAsync("onblur", new FocusEventArgs());
+        await LeaveAsync(cut, crossesEdit: true);
 
         Assert.Equal("Southlands", Assert.Single(_renames).Text);
     }
+
+    [Fact]
+    public async Task RenameBox_ShouldStayOpen_WhenOnlyItsWindowLosesFocus()
+    {
+        var cut = RenderPlaces();
+        await cut.InvokeAsync(() => Events().OnKey("4", "F2", false, false));
+        await Box(cut, "4").TriggerEventAsync("oninput", new ChangeEventArgs { Value = "South" });
+
+        await LeaveAsync(cut, crossesEdit: false);
+
+        Assert.Empty(_renames);
+        Assert.NotNull(Box(cut, "4"));
+    }
+
+    private static Task LeaveAsync(IRenderedComponent<TbTreeView<Place, int>> cut, bool crossesEdit) =>
+        Box(cut, "4").Closest("[data-tb-focus-root=edit]")!
+            .TriggerEventAsync("ontbfocusleave", new FieldFocusEventArgs { CrossesEdit = crossesEdit });
 
     [Fact]
     public async Task Keys_ShouldActivateTheRow_WhenEnterIsPressedAfterTheBoxCloses()

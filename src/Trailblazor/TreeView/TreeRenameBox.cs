@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Trailblazor.Internal.Events;
 
 namespace Trailblazor;
 
@@ -52,29 +53,31 @@ internal sealed class TreeRenameBox : ComponentBase
         builder.AddAttribute(1, "class", "tb-tree__rename");
         builder.AddEventStopPropagationAttribute(2, "onclick", true);
         builder.AddEventStopPropagationAttribute(3, "ondblclick", true);
-        builder.OpenElement(4, "input");
-        builder.AddAttribute(5, "type", "text");
-        builder.AddAttribute(6, "data-part", "rename");
-        builder.AddAttribute(7, "class", "tb-tree__rename-input tb-free-text");
-        builder.AddAttribute(8, "aria-label", Label);
-        builder.AddAttribute(9, "autocomplete", "off");
-        builder.AddAttribute(10, "aria-invalid", Error is null ? null : "true");
-        builder.AddAttribute(11, "aria-describedby", Error is null ? null : ErrorId);
+        // Unlike a blur, this event says whether the user left the box or only its window lost focus.
+        builder.AddAttribute(4, "data-tb-focus-root", "edit");
+        builder.AddAttribute(5, "ontbfocusleave", EventCallback.Factory.Create<FieldFocusEventArgs>(this,
+            leave => leave.CrossesEdit ? OnSave(_text, false) : Task.CompletedTask));
+        builder.OpenElement(6, "input");
+        builder.AddAttribute(7, "type", "text");
+        builder.AddAttribute(8, "data-part", "rename");
+        builder.AddAttribute(9, "class", "tb-tree__rename-input tb-free-text");
+        builder.AddAttribute(10, "aria-label", Label);
+        builder.AddAttribute(11, "autocomplete", "off");
+        builder.AddAttribute(12, "aria-invalid", Error is null ? null : "true");
+        builder.AddAttribute(13, "aria-describedby", Error is null ? null : ErrorId);
         // The box starts with the row's text and is never written again, so a render can't undo what is being typed.
-        builder.AddAttribute(12, "value", Text);
-        builder.AddAttribute(13, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this,
+        builder.AddAttribute(14, "value", Text);
+        builder.AddAttribute(15, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this,
             args => _text = args.Value as string ?? ""));
-        builder.AddAttribute(14, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDownAsync));
-        builder.AddAttribute(15, "onblur", EventCallback.Factory.Create<FocusEventArgs>(this,
-            () => OnSave(_text, false)));
+        builder.AddAttribute(16, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDownAsync));
         builder.CloseElement();
         if (Error is not null)
         {
-            builder.OpenElement(16, "span");
-            builder.AddAttribute(17, "id", ErrorId);
-            builder.AddAttribute(18, "data-part", "rename-error");
-            builder.AddAttribute(19, "class", "tb-tree__rename-error");
-            builder.AddContent(20, Error);
+            builder.OpenElement(17, "span");
+            builder.AddAttribute(18, "id", ErrorId);
+            builder.AddAttribute(19, "data-part", "rename-error");
+            builder.AddAttribute(20, "class", "tb-tree__rename-error");
+            builder.AddContent(21, Error);
             builder.CloseElement();
         }
 

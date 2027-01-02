@@ -39,7 +39,8 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 - [x] With no items, the empty content shows, in a group named like the list, since a feed holds only articles. `TbVirtualListTests.Render_ShouldShowTheEmptyContent_WhenThereAreNoItems`
 - [x] Before the page is interactive, every item in `Items` shows. `VirtualListTests.VirtualList_ShouldShowEveryItem_WhenThePageIsStatic`
 - [x] `ScrollToAsync` refuses a place past the last item, or with a `PageProvider` whose end isn't known, past a page beyond the items loaded. `TbVirtualListTests.ScrollToAsync_ShouldThrow_WhenThePlaceIsPastTheLastItem`, `TbVirtualListTests.ScrollToAsync_ShouldReachAPagePastTheItemsLoaded_WhenThePageProviderHasntSaidWhereTheyEnd`
-- [x] When a choice in the context menu removes the focused item, focus goes to the item that takes its place. `ListContextMenuTests.Menu_ShouldActOnTheDrawnItem_WhenAVirtualListHasScrolled`
+- [x] When the focused item is removed, by a button in it or a choice in the context menu, focus goes to the item that takes its place, or to the new last one. `VirtualListTests.VirtualList_ShouldFocusTheNextPostOrTheNewLastOne_WhenTheFocusedOneIsRemoved`, `ListContextMenuTests.Menu_ShouldActOnTheDrawnItem_WhenAVirtualListHasScrolled`
+- [x] With a `KeySelector`, an item keeps what it holds, such as text typed in a reply box, and focus when another arrives above it, for as long as it is drawn, and Page Down goes on from that item. Items with the same key all show. `VirtualListTests.VirtualList_ShouldKeepTheReplyAndFocusInTheirPost_WhenAnotherArrivesAbove`, `TbVirtualListTests.Items_ShouldKeepWhatTheyHold_WhenAnotherIsAddedAboveThem`, `TbVirtualListTests.Render_ShouldShowEveryItem_WhenTwoHaveTheSameKey`
 
 ## Telemetry
 

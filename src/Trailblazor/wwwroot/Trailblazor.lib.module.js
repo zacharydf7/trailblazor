@@ -188,8 +188,8 @@ function registerEvents(blazor) {
         { browserEventName: 'tb-number-step', createEventArgs: event => event.detail });
 
     // A field's OnFocus and OnBlur count only focus that crosses its root, not moves between its own parts. The edit
-    // around such a field, a data grid's cell or row edit or an in-place editor that saves on blur, has a root of its
-    // own, and Blazor hands every handler the same arguments, so each root gets its own answer.
+    // around such a field, a data grid's cell or row edit, a tree row's rename or an in-place editor that saves on blur,
+    // has a root of its own, and Blazor hands every handler the same arguments, so each root gets its own answer.
     const fieldFocusEventArgs = event => {
         const crosses = root => !root || !root.contains(event.relatedTarget);
         return {

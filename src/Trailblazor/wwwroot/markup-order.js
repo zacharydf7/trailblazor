@@ -1,4 +1,4 @@
-// The steps' positions in the page, as indexes into `items`, for a stepper that only knows the order they registered in.
+// The items' order in the page, as indexes into `items`, for a component that only knows the order they registered in.
 // Blazor passes null for an element that was removed before this call arrived, and those go last.
 export function orderOf(items) {
     return items.map((_, index) => index).sort((a, b) => {

@@ -469,7 +469,7 @@ public class TbStepperTests : BunitContext
     public async Task Step_ShouldBeCurrent_WhenItComesInTheCurrentOnesPlace()
     {
         string[] all = ["Cart", "Delivery", "Pickup", "Pay"];
-        var order = JSInterop.SetupModule("./_content/Trailblazor/stepper.js");
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js");
         order.Setup<int[]>("orderOf", _ => true).SetResult([0, 2, 1]);
         var cut = await RenderOrderAsync(all, "Delivery", loop: false, without: "Pickup");
 
@@ -690,7 +690,7 @@ public class TbStepperTests : BunitContext
     [Fact]
     public async Task Next_ShouldGoToAStepInsertedLater_WhenThePageSaysWhereItSits()
     {
-        var order = JSInterop.SetupModule("./_content/Trailblazor/stepper.js");
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js");
         order.Setup<int[]>("orderOf", _ => true).SetResult([0, 1, 3, 2]);
         var cut = RenderSteps("Profile");
 

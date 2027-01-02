@@ -2,6 +2,7 @@ using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
@@ -22,7 +23,7 @@ public class TbCarouselTests : BunitContext
         this.AddTrailblazor();
         _module = JSInterop.SetupModule("./_content/Trailblazor/carousel.js");
         _handle = _module.SetupModule("createCarousel", _ => true);
-        _handle.SetupVoid("dispose");
+        _handle.SetupVoid("dispose").SetVoidResult();
         _reducedMotion = _handle.Setup<bool>("prefersReducedMotion");
     }
 
@@ -380,24 +381,194 @@ public class TbCarouselTests : BunitContext
         Assert.Equal("Turned", exception.Message);
     }
 
+    // Draws whatever trails the list holds at each render, keyed so a slide stays with its trail.
+    private IRenderedComponent<TbCarousel> RenderTrails(List<string> trails, int index = 1) =>
+        Render<TbCarousel>(parameters => parameters.Add(carousel => carousel.AriaLabel, "Featured trails")
+            .Add(carousel => carousel.ActiveIndex, index)
+            .Add(carousel => carousel.ActiveIndexChanged, (int moved) => Indexes.Add(moved))
+            .Add(carousel => carousel.ChildContent, Slides(trails)));
+
+    private static RenderFragment Slides(IEnumerable<string> trails) => builder =>
+    {
+        foreach (var trail in trails)
+        {
+            builder.OpenComponent<TbCarouselSlide>(0);
+            builder.SetKey(trail);
+            builder.AddAttribute(1, nameof(TbCarouselSlide.ChildContent),
+                (RenderFragment)(content => content.AddContent(0, trail)));
+            builder.CloseComponent();
+        }
+    };
+
+    // Its trails are ready before the renderer gets to the work its first render queued.
+    private sealed class QuickTrails : ComponentBase
+    {
+        private string[] _trails = [];
+
+        protected override async Task OnInitializedAsync()
+        {
+            await Task.Yield();
+            _trails = ["Pine", "Cedar"];
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbCarousel>(0);
+            builder.AddAttribute(1, nameof(TbCarousel.AriaLabel), "Featured trails");
+            builder.AddAttribute(2, nameof(TbCarousel.ChildContent), Slides([.. _trails, "See all"]));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public void Slide_ShouldTakeItsPlaceInThePage_WhenItsDataIsReadyDuringTheFirstRender()
+    {
+        JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true)
+            .SetResult([1, 2, 0]);
+
+        var cut = Render<QuickTrails>();
+
+        cut.WaitForAssertion(() => Assert.Equal(["1 of 3", "2 of 3", "3 of 3"],
+            cut.FindAll("[data-part=slide]").Select(slide => slide.GetAttribute("aria-label"))));
+    }
+
+    [Fact]
+    public async Task Carousel_ShouldNotTurn_WhenItIsDisposedWhileThePageSaysWhereALateSlideSits()
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true);
+        _reducedMotion.SetResult(false);
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
+        cut.Render(parameters => parameters.Add(carousel => carousel.AutoPlayInterval, FiveSeconds)
+            .Add(carousel => carousel.Transition, CarouselTransition.None));
+        cut.WaitForAssertion(() => Assert.Equal("off", cut.Find("[data-part=slides]").GetAttribute("aria-live")));
+        trails.Insert(0, "Oak");
+        cut.Render();
+
+        await cut.InvokeAsync(async () => await cut.Instance.DisposeAsync());
+        await cut.InvokeAsync(() => order.SetResult([3, 0, 1, 2]));
+        cut.WaitForAssertion(() => Assert.Equal("1 of 4", cut.Find("[data-part=slide]").GetAttribute("aria-label")));
+        // Work queued on the renderer runs in order, so what follows the answer, and then the tick's turn, have run.
+        await cut.InvokeAsync(() => { });
+        _time.Advance(FiveSeconds);
+        await cut.InvokeAsync(() => { });
+
+        Assert.Empty(Indexes);
+    }
+
+    [Fact]
+    public void ActiveIndex_ShouldBeTheLastOneGiven_WhenItChangesBeforeTheSlidesCome()
+    {
+        List<string> trails = [];
+        var cut = RenderTrails(trails, index: 2);
+
+        trails.AddRange("Pine", "Cedar", "Eagle");
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 0));
+
+        cut.WaitForAssertion(() => Assert.Equal("Pine", Shown(cut)));
+        Assert.Empty(Indexes);
+    }
+
+    // A slide added later registers last, so the page says where it sits.
+    [Theory]
+    [InlineData(1, "Cedar", new[] { 2 })]
+    [InlineData(2, "Cedar", new int[0])]
+    [InlineData(0, "Oak", new int[0])]
+    public void Slide_ShouldTakeItsPlaceInThePage_WhenItIsAddedBeforeTheOthers(int index, string shown, int[] reported)
+    {
+        JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true)
+            .SetResult([3, 0, 1, 2]);
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
+
+        trails.Insert(0, "Oak");
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, index));
+
+        cut.WaitForAssertion(() => Assert.Equal(["1 of 4", "2 of 4", "3 of 4", "4 of 4"],
+            cut.FindAll("[data-part=slide]").Select(slide => slide.GetAttribute("aria-label"))));
+        Assert.Equal(shown, Shown(cut));
+        Assert.Equal(reported, Indexes);
+    }
+
+    [Fact]
+    public async Task ActiveIndex_ShouldWaitForTheOrderWhileTheShownSlideStays_WhenItIsSetWhileThePageIsAsked()
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true);
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
+        trails.Insert(0, "Oak");
+        cut.Render();
+
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 0));
+        Assert.Equal("Cedar", Shown(cut));
+        await cut.InvokeAsync(() => order.SetResult([3, 0, 1, 2]));
+
+        cut.WaitForAssertion(() => Assert.Equal("Oak", Shown(cut)));
+        Assert.Empty(Indexes);
+    }
+
+    [Fact]
+    public async Task Slide_ShouldReportNothing_WhenItReplacesAnEarlierOne()
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/markup-order.js").Setup<int[]>("orderOf", _ => true);
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
+
+        trails[0] = "Oak";
+        cut.Render();
+        await cut.InvokeAsync(() => order.SetResult([2, 0, 1]));
+
+        cut.WaitForAssertion(() => Assert.Equal("2 of 3",
+            cut.Find("[data-part=slide]:not([hidden])").GetAttribute("aria-label")));
+        Assert.Equal("Cedar", Shown(cut));
+        Assert.Empty(Indexes);
+    }
+
+    [Fact]
+    public async Task Remove_ShouldKeepTheSlideTheUserTurnedTo_WhenTheAppDropsAnEarlierOneAsItHearsOfTheTurn()
+    {
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails, index: 0);
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+        trails.Remove("Pine");
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 1));
+
+        cut.WaitForAssertion(() => Assert.Equal("Cedar", Shown(cut)));
+        Assert.Equal([1, 0], Indexes);
+    }
+
+    [Fact]
+    public void ActiveIndex_ShouldShowANewSlide_WhenItIsAddedInTheSameRender()
+    {
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
+
+        trails.Add("Oak");
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 3));
+
+        cut.WaitForAssertion(() => Assert.Equal("Oak", Shown(cut)));
+        Assert.Empty(Indexes);
+    }
+
+    [Fact]
+    public void ActiveIndex_ShouldBeThePlaceAmongTheSlidesLeft_WhenAnEarlierOneIsRemovedInTheSameRender()
+    {
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails, index: 2);
+
+        trails.Remove("Pine");
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 1));
+
+        cut.WaitForAssertion(() => Assert.Equal("Eagle", Shown(cut)));
+        Assert.Empty(Indexes);
+    }
+
     [Fact]
     public async Task Remove_ShouldKeepTheShownSlideAndReportItsNewIndex_WhenAnEarlierSlideGoes()
     {
-        var trails = new List<string> { "Pine", "Cedar", "Eagle" };
-        var cut = Render<TbCarousel>(parameters => parameters.Add(carousel => carousel.AriaLabel, "Featured trails")
-            .Add(carousel => carousel.ActiveIndex, 1)
-            .Add(carousel => carousel.ActiveIndexChanged, (int index) => Indexes.Add(index))
-            .Add(carousel => carousel.ChildContent, (RenderFragment)(builder =>
-            {
-                foreach (var trail in trails)
-                {
-                    builder.OpenComponent<TbCarouselSlide>(0);
-                    builder.SetKey(trail);
-                    builder.AddAttribute(1, nameof(TbCarouselSlide.ChildContent),
-                        (RenderFragment)(content => content.AddContent(0, trail)));
-                    builder.CloseComponent();
-                }
-            })));
+        List<string> trails = ["Pine", "Cedar", "Eagle"];
+        var cut = RenderTrails(trails);
 
         trails.Remove("Pine");
         await cut.InvokeAsync(() => cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 1)));

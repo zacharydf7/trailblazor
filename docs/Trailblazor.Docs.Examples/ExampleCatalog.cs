@@ -3045,10 +3045,13 @@ public static class ExampleCatalog
             ],
             Notes =
             [
-                new("A slide added after the first render goes after the others, whatever its place in the markup. When "
-                    + "another slide is removed, the shown one stays shown and `@bind-ActiveIndex` gets its new "
-                    + "position; when the shown slide itself is removed, the one after it shows, or the last one if "
-                    + "there's none after it."),
+                new("A slide added later takes its place in the markup. When a slide before the shown one is added "
+                    + "or removed, the shown one stays shown and `@bind-ActiveIndex` gets its new position. When the "
+                    + "shown slide itself is removed, the one after it shows, or the last one if there's none after "
+                    + "it."),
+                new("To show another slide when you add or remove some, set `ActiveIndex` in the same render, "
+                    + "counting the slides as they are after the change. If it already has that value, set it once "
+                    + "`ActiveIndexChanged` has reported the shown slide's new place."),
                 new("Only a finger or pen swipes: a mouse drag on the slides selects text or drags an image, as on "
                     + "any page. A swipe starting on a control in a slide still turns the slides, so set "
                     + "`Swipeable=\"false\"` when slides hold sideways gestures of their own, such as sliders or "
@@ -3199,6 +3202,8 @@ public static class ExampleCatalog
             [
                 "When the focused item scrolls out and is no longer drawn, focus moves to the list, and Page Down and "
                     + "Page Up go on from that item.",
+                "When the focused item is removed, focus moves to the one that takes its place, or to the new last "
+                    + "one.",
                 "Retry keeps focus while the items load again, and once they do, focus moves to the list, since the "
                     + "button is gone.",
             ],
@@ -3221,6 +3226,13 @@ public static class ExampleCatalog
                 new("The list doesn't know when something its `ItemsProvider` or `PageProvider` reads changes, such as "
                     + "a filter or the data itself. Call `RefreshDataAsync` then; without it, the items already loaded "
                     + "stay, and only scrolling loads new ones.") { Pitfall = true },
+                new("Set `KeySelector` when items hold something of their own, such as a reply box, and can change "
+                    + "places or have others added or removed above them. What the user typed, and focus, then stay "
+                    + "with their item. Without it, both stay at the same place in the list, which then holds "
+                    + "another item.") { Pitfall = true },
+                new("An item that is no longer drawn, such as one scrolled far out of view or pushed there by many "
+                    + "new ones, loses what it holds. Keep text that matters, such as a draft reply, in your app.")
+                    { Pitfall = true },
             ],
             Ready = new("[data-part=feed]", "the feed"),
             Target = new("feed", "Trail reports"),
@@ -22866,6 +22878,7 @@ public static class ExampleCatalog
                     + "name does here.\n\n"
                     + "- While the box is open, its keys are its own, so typing doesn't find rows and Enter doesn't "
                     + "activate the row.\n"
+                    + "- Switching to another browser tab or app keeps it open, so people can go and copy a name.\n"
                     + "- `StartRenameAsync(key)` opens the box from code, as each row's Rename button does.\n"
                     + "- `ItemRenamable` decides which rows can be renamed, here all but the park's rules.",
                     typeof(TreeViewRenameExample)),

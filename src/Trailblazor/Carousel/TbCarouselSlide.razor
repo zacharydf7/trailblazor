@@ -3,7 +3,7 @@
 @implements IDisposable
 
 @* A slide moving out stays drawn until the move ends, but only the arriving one is there for assistive technology. *@
-<div @attributes="AdditionalAttributes" role="group" aria-roledescription="slide" aria-label="@Name"
+<div @ref="Element" @attributes="AdditionalAttributes" role="group" aria-roledescription="slide" aria-label="@Name"
      hidden="@(!Shown && !Leaving)" aria-hidden="@(Leaving ? "true" : null)" inert="@Leaving"
      data-leaving="@(Leaving ? "" : null)" data-part="slide" class="@ClassNames.Join("tb-carousel__slide", Class)"
      style="@Style">
@@ -21,6 +21,8 @@
 
     [CascadingParameter]
     private TbCarousel? Carousel { get; set; }
+
+    internal ElementReference Element { get; private set; }
 
     private TbCarousel Owner => Carousel
         ?? throw new InvalidOperationException($"{nameof(TbCarouselSlide)} must be inside a {nameof(TbCarousel)}.");

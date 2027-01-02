@@ -27,12 +27,16 @@ public partial class TbCarousel
     private static readonly Icon NextIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
     private string SlidesId => field ??= $"tb-carousel-{ElementIds.For(Services).Next()}-slides";
     private readonly List<TbCarouselSlide> _slides = [];
+    private readonly MarkupOrder<TbCarouselSlide> _order = new(slide => slide.Element);
     private ElementReference _section;
     private int _current;
     private int _lastIndex;
+    // A new ActiveIndex, until the render it came in is done and its slides are in the page's order. It already allows
+    // for the slides that come and go in that render, so they don't move it.
+    private int? _givenIndex;
+    // The place the app last gave or was told. When slides that came or went leave the shown one elsewhere, it's told.
+    private int _knownIndex;
     private int _commits;
-    // Set when a removed slide moved the shown one, which is reported once the render is done.
-    private bool _indexMoved;
     private bool _stopped;
     private bool _hovered;
     private bool _focused;
@@ -142,13 +146,18 @@ public partial class TbCarousel
     // The places the first shown slide can take.
     private int Positions => Math.Max(_slides.Count - SlidesPerView + 1, 1);
 
-    private int Current => Math.Clamp(_current, 0, Positions - 1);
+    private int Current => InRange(Ordering ? _current : _givenIndex ?? _current);
+
+    private int InRange(int index) => Math.Clamp(index, 0, Positions - 1);
+
+    // While the page is asked where a late slide sits, the slide that was showing stays.
+    private bool Ordering => _order.Unknown && RendererInfo.IsInteractive;
 
     [Inject]
     private IOptions<TrailblazorOptions> Options { get; set; } = default!;
 
-    private bool AutoPlaying => AutoPlayInterval is not null && _handle is not null && !_stopped && !_hovered
-        && !_focused && Positions > 1;
+    private bool AutoPlaying => AutoPlayInterval is not null && _handle is not null && !_disposed && !_stopped
+        && !_hovered && !_focused && Positions > 1;
 
     // Auto-play waits out a move, so each interval starts once the slide has arrived.
     private bool Rotating => AutoPlaying && _leaving is null;
@@ -181,8 +190,38 @@ public partial class TbCarousel
 
     internal void Add(TbCarouselSlide slide)
     {
-        _slides.Add(slide);
+        _order.Add(_slides, slide);
         StateHasChanged();
+    }
+
+    // The shown slide stays shown, in its new place, unless the app gave the place to show.
+    private async Task OrderSlidesAsync()
+    {
+        var ordered = await _order.AskAsync(Modules, _slides);
+        if (ordered is not null)
+        {
+            var shown = _slides[InRange(_current)];
+            _slides.Clear();
+            _slides.AddRange(ordered);
+            _leaving = null;
+            _current = InRange(_slides.IndexOf(shown));
+            StateHasChanged();
+        }
+
+        if (_givenIndex is not null && !Ordering)
+        {
+            TakeGivenIndex();
+            StateHasChanged();
+        }
+    }
+
+    private void TakeGivenIndex()
+    {
+        if (_givenIndex is not null && _slides.Count > 0 && !Ordering)
+        {
+            _current = _knownIndex = Current;
+            _givenIndex = null;
+        }
     }
 
     // The shown slide stays shown when another goes; when it goes itself, the one after it, or else the last, shows.
@@ -194,11 +233,10 @@ public partial class TbCarousel
             return;
         }
 
-        var shown = Current;
+        var shown = InRange(_current);
         _slides.RemoveAt(at);
         _leaving = null;
-        _current = at < shown ? shown - 1 : Current;
-        _indexMoved = _current != shown;
+        _current = InRange(at < shown ? shown - 1 : shown);
         StateHasChanged();
     }
 
@@ -230,23 +268,23 @@ public partial class TbCarousel
 
         // A new ActiveIndex from the parent shows that slide at once and ends any move. An index the carousel
         // reported itself, which a bound parent passes back, changes nothing.
+        TakeGivenIndex();
+        _order.NoteRender(_slides);
         if (ActiveIndex != _lastIndex)
         {
-            if (ActiveIndex != Current)
+            _lastIndex = ActiveIndex;
+            if (ActiveIndex != (_givenIndex ?? _current))
             {
                 _leaving = null;
+                _givenIndex = ActiveIndex;
             }
-
-            _lastIndex = ActiveIndex;
-            _current = _slides.Count > 0 ? Math.Clamp(ActiveIndex, 0, Positions - 1) : ActiveIndex;
         }
-        else if (_slides.Count > 0 && _current != Current)
+        else if (_slides.Count > 0 && _current != InRange(_current))
         {
             // A place the carousel had that's now past the last one, such as after SlidesPerView grows, becomes the
             // last place, and the parent hears of it.
             _leaving = null;
-            _current = Current;
-            _indexMoved = true;
+            _current = InRange(_current);
         }
     }
 
@@ -254,9 +292,15 @@ public partial class TbCarousel
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
-        if (_indexMoved)
+        TakeGivenIndex();
+        if (Ordering)
         {
-            _indexMoved = false;
+            await OrderSlidesAsync();
+        }
+
+        if (_current != _knownIndex && _slides.Count > 0 && !Ordering && !_disposed)
+        {
+            _knownIndex = _current;
             await ActiveIndexChanged.InvokeAsync(_current);
         }
 
@@ -342,7 +386,8 @@ public partial class TbCarousel
             _move++;
         }
 
-        _current = next;
+        _current = _knownIndex = next;
+        _givenIndex = null;
         await ActiveIndexChanged.InvokeAsync(next);
         StateHasChanged();
     }

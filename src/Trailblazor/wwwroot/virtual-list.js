@@ -15,6 +15,10 @@ export function createVirtualList(feed) {
 
     // The item focus last rested on, or is heading to; it holds the tab stop, and Page Down and Page Up move from it.
     let current = 0;
+    // The drawn item focus last rested on, and its index when last checked, which goes out of date as items are added or
+    // removed above it.
+    let rested = null;
+    let restedAt = 0;
     // Whether focus is in the feed, or was until a render removed the item holding it.
     let inside = feed.contains(feed.ownerDocument.activeElement);
     // Only the feed's own children count, so parts of components inside an item, such as a toggle group's items,
@@ -147,17 +151,29 @@ export function createVirtualList(feed) {
     const leave = forward => focusBeyond(feed, forward);
     const onFocusIn = event => {
         inside = true;
-        const focused = itemOf(event.target);
-        if (focused) {
-            current = Number(focused.dataset.index);
+        rested = itemOf(event.target);
+        if (rested) {
+            current = restedAt = Number(rested.dataset.index);
             holdTabStop();
         }
     };
-    // An item scrolled out of view leaves the page, so focus on it moves to the feed, where the keys keep working.
+    // When the focused item is removed, focus moves to the one that takes its place, or to the new last one. When it only
+    // scrolled out of view, nothing drawn has its place, so focus moves to the feed, where the keys keep working.
     const renders = new MutationObserver(() => {
         const page = feed.ownerDocument;
+        if (feed.contains(rested)) {
+            const index = Number(rested.dataset.index);
+            // A move to another item that isn't drawn yet keeps heading there.
+            if (current === restedAt) {
+                current = index;
+            }
+
+            restedAt = index;
+        }
+
         if (inside && page.activeElement === page.body) {
-            feed.focus({ preventScroll: true });
+            const next = rested && item(Math.min(current, Number(feed.dataset.count) - 1));
+            (next ?? feed).focus({ preventScroll: true });
         }
 
         holdTabStop();

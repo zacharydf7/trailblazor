@@ -192,6 +192,41 @@ public class VirtualListTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Report(page, 3)).ToBeFocusedAsync();
     }
 
+    // A post that arrives by itself doesn't take focus, so the button is pressed from the script.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task VirtualList_ShouldKeepTheReplyAndFocusInTheirPost_WhenAnotherArrivesAbove(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list-changes");
+        await Expect(page.GetByRole(AriaRole.Feed)).ToHaveAttributeAsync("data-ready", "");
+        ILocator Post(int id) => page.GetByRole(AriaRole.Article, new() { Name = $"Post {id}", Exact = true });
+        var reply = Post(2).GetByRole(AriaRole.Textbox);
+
+        await reply.FillAsync("Thanks");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add a post" }).DispatchEventAsync("click");
+
+        await Expect(Post(6)).ToHaveAttributeAsync("data-index", "0");
+        await Expect(reply).ToHaveValueAsync("Thanks");
+        await Expect(reply).ToBeFocusedAsync();
+        await Post(2).FocusAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add a post" }).DispatchEventAsync("click");
+        await Expect(Post(7)).ToHaveAttributeAsync("data-index", "0");
+        await page.Keyboard.PressAsync("PageDown");
+        await Expect(Post(3)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task VirtualList_ShouldFocusTheNextPostOrTheNewLastOne_WhenTheFocusedOneIsRemoved(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list-changes");
+        await Expect(page.GetByRole(AriaRole.Feed)).ToHaveAttributeAsync("data-ready", "");
+        ILocator Post(int id) => page.GetByRole(AriaRole.Article, new() { Name = $"Post {id}", Exact = true });
+
+        await Post(3).GetByRole(AriaRole.Button, new() { Name = "Remove" }).PressAsync("Enter");
+        await Expect(Post(4)).ToBeFocusedAsync();
+        await Post(5).GetByRole(AriaRole.Button, new() { Name = "Remove" }).PressAsync("Enter");
+        await Expect(Post(4)).ToBeFocusedAsync();
+    }
+
     // Each scroll to the end brings a page more, until a page says no more follow and the entries are counted.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageProvider_ShouldLoadMoreItemsAsTheyScrollIntoView_WhenItDoesntCountThem(string browser)

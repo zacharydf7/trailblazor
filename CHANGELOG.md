@@ -270,6 +270,11 @@ scripts can depend on. From 1.0.0 they run by version. The docs site's Upgrading
 - A form no longer submits a `TbRecurrenceEditor` rule that ends before `StartDate`, such as after the event moved. The editor shows "The end date must be … or later.", which `Labels.UntilAtLeast` or `TbStrings.RecurrenceEditorUntilAtLeast` rewords.
 - An edit in a `TbDataGrid` that changed nothing just closes, such as when Tab goes across a row's cells. It used to raise `OnCellEdit` or `OnRowEdit` with the values the item already had, count `edit` with a `TelemetryName`, and load the rows again, and a stored value that failed its check kept the edit open. A new row is still saved. A test that saves an edit without changing anything needs to change a value first.
 - When a column of a `TbDataGrid` is hidden or shown during a search, the grid now searches again. A row whose only match was in the hidden column used to stay, and a `DataProvider` could be asked for its next page with different `SearchColumns` than for the page before.
+- When items are added or removed in a `TbVirtualList` with a `KeySelector`, the drawn items below them keep what they hold, such as text typed in a reply box, and focus stays with its item. Both used to stay at the same place in the list, which then held another item.
+- When the last item of a `TbVirtualList` is removed while it has focus, focus moves to the new last item. It used to move to the list.
+- A `TbCarouselSlide` added after the first render takes its place in the markup, and the slide that is showing stays. A late slide used to come last. An `ActiveIndex` set in the same render that adds or removes slides now shows the slide at that place; it could show the one beside it.
+- On Blazor Server, a `TbStep` added right after the first render, such as from data that loads fast, takes its place in the markup. It used to come last.
+- Switching to another browser tab or app no longer ends the rename of a `TbTreeView` row. It still does while a `TbDockManager` panel has a browser window of its own.
 
 #### 2027-01-04
 
