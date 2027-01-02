@@ -77,12 +77,8 @@ public static class ConformanceCatalog
                 + "takes it in `InputAttributes`. A [select](components/select) has no text box, so use an "
                 + "[autocomplete](components/autocomplete) for a country or anything else a browser can fill in."),
         new("1.4.1", "Use of Color", "A", Partially, [Axe, Tests],
-            "Only a light tint marks the selected row of a [tree view](components/tree-view), the open option of a "
-                + "[cascader](components/cascader), the current page's number in a "
-                + "[pagination](components/pagination), the selected tab of soft [tabs](components/tabs), the "
-                + "selected slots of a [scheduler](components/scheduler), an open panel's button in a [dock "
-                + "manager](components/dock-manager)'s strip, and matches in a [highlight](components/highlight) and "
-                + "the PDF viewer. Only a color marks a scheduler's today. Lines or bars in a "
+            "As well as any tint, a selected, current or open part has a bar, an edge, a check mark or heavier text, "
+                + "and a search match has a line under it or an outline around it. Lines or bars in a "
                 + "[chart](components/chart) differ by color; its data table tells them apart."),
         NotApplicable("1.4.2", "Audio Control", "A", NoMedia),
         new("1.4.3", "Contrast (Minimum)", "AA", Supports, [Axe, Tests],
@@ -99,11 +95,11 @@ public static class ConformanceCatalog
             "Every example fits a window 320 pixels wide without the page scrolling sideways. Data grids, "
                 + "schedulers, charts and PDF pages can scroll sideways in a box of their own, which the criterion "
                 + "allows."),
-        new("1.4.11", "Non-text Contrast", "AA", Partially, [Tests],
-            "Field borders, focus rings, checkboxes, sliders, progress bars, gauges and chart colors reach 3:1 in "
-                + "every built-in palette. So do the grip on a [splitter](components/splitter)'s line and the short "
-                + "bar on a [dock manager](components/dock-manager)'s, though the rest of those lines is fainter. "
-                + "The tints listed under 1.4.1 don't reach it."),
+        new("1.4.11", "Non-text Contrast", "AA", Supports, [Tests],
+            "Field borders, focus rings, checkboxes, sliders, progress bars, gauges, chart colors and the marks on "
+                + "selected, current and open parts reach 3:1 in every built-in palette. So do the grip on a "
+                + "[splitter](components/splitter)'s line and the short bar on a [dock "
+                + "manager](components/dock-manager)'s, though the rest of those lines is fainter."),
         new("1.4.12", "Text Spacing", "AA", Partially, [Axe, Tests],
             "With the spacing the criterion asks for, no text in the examples is cut off, except an event's title in "
                 + "a [scheduler](components/scheduler), whose box is sized by the event's times. The agenda view "

@@ -100,11 +100,13 @@
     ::highlight(tb-find) {
         background-color: var(--tb-color-warning-subtle);
         color: var(--tb-color-text);
+        text-decoration: underline 2px var(--_tb-color-warning-mark);
     }
 
     ::highlight(tb-find-current) {
         background-color: var(--tb-color-warning-hover);
         color: var(--tb-color-on-warning);
+        text-decoration: underline 4px;
     }
 
     @media (forced-colors: active) {

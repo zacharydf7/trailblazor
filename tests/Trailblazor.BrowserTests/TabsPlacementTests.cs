@@ -113,7 +113,8 @@ public class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
                     checked++;
                     const name = list.getAttribute('aria-label');
                     const ownLine = getComputedStyle(tab).boxShadow;
-                    if (!/^(none|rgba\(0, 0, 0, 0\))/.test(ownLine)) {
+                    // A soft tab has an edge all around, which isn't a line.
+                    if (!/^(none|rgba\(0, 0, 0, 0\))|0px 0px 0px 1px inset$/.test(ownLine)) {
                         misplaced.push(`${name}: the tab draws a line of its own, ${ownLine}`);
                     }
 

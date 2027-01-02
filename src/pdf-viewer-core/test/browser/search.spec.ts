@@ -119,6 +119,9 @@ test.describe("search", () => {
     await expect(second).toHaveText("Gamma");
     await expect(second).not.toHaveAttribute("data-current");
     expectOnCharacters(await matchRect(viewer, 2), secondLine, 0, 5);
+    await expect(first).toHaveCSS("outline-width", "2px");
+    await expect(second).toHaveCSS("outline-width", "1px");
+    await expect(second).toHaveCSS("outline-color", "rgb(138, 101, 0)");
   });
 
   test("nextMatch_ShouldScrollToMatchAndHighlightIt_WhenMatchIsOnPageNotMounted", async ({ page }) => {

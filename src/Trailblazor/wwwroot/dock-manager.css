@@ -90,8 +90,21 @@
     }
 
     .tb-dock__strip-button[aria-expanded="true"] {
+        position: relative;
         background: var(--tb-color-surface);
         color: var(--tb-color-text);
+    }
+
+    /* The line a showing tab has, which turns with the title. Forced colors mark the button themselves. */
+    @media (forced-colors: none) {
+        .tb-dock__strip-button[aria-expanded="true"]::before {
+            content: "";
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline: 0;
+            block-size: 2px;
+            background: var(--tb-color-primary);
+        }
     }
 
     @media (hover: hover) {

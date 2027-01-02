@@ -27,4 +27,5 @@ Nothing of its own: it is text.
 ## Focus
 
 - [x] The marks don't split the text, so it is found by its whole text. `TbHighlightTests.Render_ShouldMarkEachWordWhereverItAppears_WhenSearched`
+- [x] As well as its tint, a match has a line under it with 3:1 contrast in every palette and theme (WCAG 1.4.1 and 1.4.11). `MoreContrastTests.ChosenPart_ShouldHaveAMarkBesideItsTint_WhenNoContrastPreferenceIsSet`, `TokensTests.NonTextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
 - [x] In forced colors, a match takes the system's highlight colors. `HighlightTests.Highlight_ShouldUseTheSystemHighlight_WhenColorsAreForced`

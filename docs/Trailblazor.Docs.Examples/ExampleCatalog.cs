@@ -806,7 +806,8 @@ public static class ExampleCatalog
             [
                 "The marks don't split the text, so a result is found by its whole text; some screen readers say "
                     + "\"highlighted\" around a match.",
-                "A match keeps the text's color on a tint, and takes the system's highlight colors in forced colors.",
+                "A match keeps the text's color, on a tint with a line under it that has 3:1 contrast. In forced "
+                    + "colors it takes the system's highlight colors.",
             ],
             AppDuties =
             [
@@ -4553,6 +4554,7 @@ public static class ExampleCatalog
                     + "outline, and the current match a bar beside it.",
                 "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
                     + "fits a thumbnail and a few words of a match's text on a line.",
+                "Every match of a search has an outline, thicker on the current one, so none relies on color alone.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
                     + "and links and notes keep their focus rings. A region's guides keep their line style, so dashed "
                     + "and dotted ones stay apart.",
@@ -4655,8 +4657,10 @@ public static class ExampleCatalog
                     + "and the outline of the selected one |\n| `--tb-pdf-handle-color`, `--tb-pdf-handle-fill` | The "
                     + "selected region's "
                     + "handles |\n| `--tb-pdf-note-color`, `--tb-pdf-note-border` | A note's icon |\n| "
-                    + "`--tb-pdf-match-color`, `--tb-pdf-current-match-*` | The highlights of what the find bar "
-                    + "finds; `--tb-pdf-match-color` also highlights the match in each row of the Results tab |\n\n"
+                    + "`--tb-pdf-match-color`, `--tb-pdf-match-outline` | The fill and outline of what the find bar "
+                    + "finds, and the fill and underline of the match in each row of the Results tab |\n| "
+                    + "`--tb-pdf-current-match-color`, `--tb-pdf-current-match-outline` | The fill and outline of "
+                    + "the current match |\n\n"
                     + "`RegionStyle` styles every region, a region takes `CssClass` and `Style` of its own, and drawn "
                     + "regions take `PdfDrawDefaults.Style`."),
             ],
@@ -8342,6 +8346,8 @@ public static class ExampleCatalog
                 "In forced colors, the showing tab's line, a focused separator, the mark for a dragged tab, the "
                     + "outline of a strip that a drop would go to and the strip button of the panel that is slid out "
                     + "use the system's highlight color.",
+                "The strip button of the panel that is slid out has a line over its title with 3:1 contrast, as a "
+                    + "showing tab has.",
             ],
             AppDuties =
             [
@@ -10090,6 +10096,7 @@ public static class ExampleCatalog
                     + "reached right after their item.",
                 "`Selected` sets `aria-current`: `page` on a link and `true` on a button or plain item.",
                 "An action's hover and press fills fade in briefly; with reduced motion they change at once.",
+                "As well as its tint, a selected item has heavier text and a bar at its start with 3:1 contrast.",
             ],
             AppDuties =
             [
@@ -11380,6 +11387,7 @@ public static class ExampleCatalog
                     + "doesn't show there. The selection's outline, the line for now and a picked-up event's outline "
                     + "use the highlight color, the dates of the month view's shaded days use the gray text color, and "
                     + "the time beside a moving event has a border in the text color.",
+                "As well as their tint, selected slots have an edge with 3:1 contrast, and today's date has a box.",
             ],
             AppDuties =
             [
@@ -13011,7 +13019,7 @@ public static class ExampleCatalog
                     + "- A mention's text isn't searched, since a mention is one unit.\n"
                     + "- A read-only editor finds and doesn't replace.\n"
                     + "- A browser without the CSS Custom Highlight API marks nothing, and still counts, steps and "
-                    + "replaces.",
+                    + "replaces. Firefox before 146 draws the matches' fills without the lines under them.",
                     typeof(RichTextEditorFindExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the text focusable, "
                     + "selectable and copyable. `Disabled` takes it out of the tab order. Both disable the "
@@ -13300,7 +13308,8 @@ public static class ExampleCatalog
                     + "step. Alt+F10 reaches them, every format they apply also has its keyboard shortcut, and "
                     + "each format's button says whether the format is on, as the main toolbar's do.",
                 "The matches the find bar marks are painted as highlights, not elements, so the value and screen "
-                    + "readers never get them; the count says what a sighted user sees. In forced colors they "
+                    + "readers never get them; the count says what a sighted user sees. Each has a line under "
+                    + "it, thicker for the current one, so they don't rely on color alone. In forced colors they "
                     + "take the system's mark and highlight colors.",
                 "With `MentionTriggers`, a mention in the value is one unit: the caret steps over it, and Backspace "
                     + "or Delete next to it removes it whole. While suggestions or slash commands show, focus stays "
@@ -16180,6 +16189,7 @@ public static class ExampleCatalog
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "In a right-to-left page, Left opens the next list and Right goes back, following the layout.",
                 "The popup fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
+                "As well as its tint, the option whose list is open has a bar at its start with 3:1 contrast.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -16993,6 +17003,8 @@ public static class ExampleCatalog
                 "A range or multiple calendar's grid is `aria-multiselectable`, and each chosen day is "
                     + "`aria-selected`.",
                 "A day's hover and selection fills fade in briefly; with reduced motion they change at once.",
+                "As well as their tint, the days between a range's ends have a line along both sides with 3:1 "
+                    + "contrast. Today has a border, and is underlined on a chosen or previewed day.",
             ],
             AppDuties =
             [
@@ -18115,6 +18127,8 @@ public static class ExampleCatalog
                     + "its first and last days add an outline, and the range previewed up to the pointer or focus has "
                     + "only a dashed outline, so it can't be taken for a chosen range. Today is underlined.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
+                "As well as their tint, the days between a range's ends have a line along both sides with 3:1 "
+                    + "contrast. Today has a border, and is underlined on a chosen or previewed day.",
             ],
             AppDuties =
             [
@@ -18365,6 +18379,8 @@ public static class ExampleCatalog
                     + "`aria-setsize`, so screen readers count them all, not only those drawn. A group's heading can "
                     + "scroll out of the page, so each option sits in a `group` named by its group's name, and the "
                     + "headings are hidden from screen readers.",
+                "As well as its tint, the selected option of a `TbListBox` has a bar at its start with 3:1 "
+                    + "contrast.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -19745,6 +19761,7 @@ public static class ExampleCatalog
                     + "place, such as the next row, instead of falling to the page.",
                 "The menu fades in, and in Chrome and Edge fades out too. Its items' fills fade as they are pointed "
                     + "at, and reduced motion makes all of it immediate.",
+                "As well as its tint, an item whose submenu is open has a bar at its start with 3:1 contrast.",
             ],
             AppDuties =
             [
@@ -22112,6 +22129,7 @@ public static class ExampleCatalog
                     + "again.",
                 "A tab moved with its keys keeps focus in its new place, and is scrolled into view.",
                 "With reduced motion, the selected tab's line or pill moves at once instead of sliding.",
+                "With `Soft`, the selected tab has an edge with 3:1 contrast as well as its tint.",
             ],
             AppDuties =
             [
@@ -22951,6 +22969,7 @@ public static class ExampleCatalog
                 "A row's hover, press and selection fills fade in briefly; with reduced motion they change at once.",
                 "While `ExpandAllAsync()` opens rows that a `TbTreeItem` renders once open, the tree stays `aria-busy` "
                     + "until the last of them has rendered, so a screen reader doesn't read a half-open tree.",
+                "As well as its tint, the selected row has a bar at its start with 3:1 contrast.",
             ],
             AppDuties =
             [
@@ -25834,6 +25853,7 @@ public static class ExampleCatalog
                     + "on Next after it reaches the last page. Focus stays on a chosen page as the pages around it "
                     + "shift. When a focused page goes for lack of room, as it can when the page is zoomed, focus "
                     + "moves to the current page or to the page box.",
+                "As well as its tint, the current page's number has an edge with 3:1 contrast.",
             ],
             AppDuties =
             [

@@ -46,6 +46,7 @@ Familiar apps: search results, GitHub's lists, the pager under a data table
 - [x] A step button that reaches the end keeps focus, turned off. `PaginationTests.Pagination_ShouldStepStopAndKeepFocusAtTheEnds_WhenFirstPreviousNextAndLastAreUsed`
 - [x] Focus stays on the control used, so once the app has handled a move, the pagination reads out where the user is: the items the page holds, or "Page 4 of 20" without a `TotalCount`. When a second move overtakes the first, only the second is read out. `TbPaginationTests.Click_ShouldReadOutWhereTheUserIs_WhenThePageChanges`, `TbPaginationTests.Click_ShouldReadOutOnlyTheLatestPage_WhenTheUserMovesOnBeforeTheAppHasAnswered`
 - [x] A focused control shows a focus ring. `trailblazor.css`
+- [x] The current page's number has an edge around its tint, with 3:1 contrast in every palette and theme (WCAG 1.4.1 and 1.4.11). `MoreContrastTests.ChosenPart_ShouldHaveAMarkBesideItsTint_WhenNoContrastPreferenceIsSet`, `TokensTests.TextTokens_ShouldMeetContrastMinimum_WhenAPaletteAndThemeAreApplied`
 - [x] The navigation is named "Pagination", or by `AriaLabel`. `TbPaginationTests.Render_ShouldNameTheNavigationByAriaLabel_WhenGivenOne`
 
 ## Mistakes

@@ -2318,11 +2318,11 @@
         }
     }
 
-    /* A match keeps the text's own color on the theme's warning tint, and the system's highlight in forced colors. */
+    /* A match keeps the text's color on the warning tint, over a line for contrast. Forced colors use the system's. */
     .tb-highlight__match {
         background: var(--tb-color-warning-subtle);
         color: inherit;
-        border-radius: var(--tb-radius-sm);
+        box-shadow: inset 0 -2px 0 var(--_tb-color-warning-mark);
     }
 
     @media (forced-colors: active) {
@@ -9698,6 +9698,10 @@
         font-variant-numeric: tabular-nums;
     }
 
+    .tb-pagination__page[aria-current="page"] {
+        border-color: currentColor;
+    }
+
     @media (forced-colors: active) {
         .tb-pagination__page[aria-current="page"] {
             forced-color-adjust: none;
@@ -11307,6 +11311,29 @@
         color: var(--tb-color-primary-text);
     }
 
+    /* On its own, the tint of a chosen row, or of one whose submenu or list is open, is too faint, so a bar marks the
+       row's start. Forced colors mark these rows themselves. */
+    @media (forced-colors: none) {
+        :where(.tb-list__item--selected, .tb-cascader__list > [data-open], .tb-menu__item[aria-expanded="true"],
+            .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"]) {
+            position: relative;
+        }
+
+        .tb-tree__item--selected::before,
+        .tb-list__item--selected::before,
+        .tb-cascader__list > [data-open]::before,
+        .tb-menu__item[aria-expanded="true"]::before,
+        .tb-listbox:not([aria-multiselectable="true"]) .tb-select__option[aria-selected="true"]::before {
+            content: "";
+            position: absolute;
+            inset-block: 0.25rem;
+            inset-inline-start: 0;
+            inline-size: 3px;
+            border-radius: var(--tb-radius-full);
+            background: currentColor;
+        }
+    }
+
     .tb-tree__item[aria-disabled="true"]:not(.tb-tree__item--status),
     .tb-tree--disabled > .tb-tree__item {
         color: var(--tb-color-text-disabled);
@@ -12125,6 +12152,20 @@
         color: var(--tb-color-primary-text);
     }
 
+    /* A range's tint is faint, so a line runs along both sides of its days, dashed while a picked start previews them.
+       Forced colors mark the days themselves. */
+    @media (forced-colors: none) {
+        .tb-calendar__cell:is(.tb-calendar__cell--in-range, [data-preview]):not(.tb-calendar__cell--selected),
+        .tb-date-range__day:is(.tb-date-range__day--selected, [data-preview]):not(.tb-date-range__day--start,
+            .tb-date-range__day--end) {
+            border-block-color: var(--tb-color-primary-text);
+        }
+
+        :is(.tb-calendar__cell, .tb-date-range__day)[data-preview] {
+            border-block-style: dashed;
+        }
+    }
+
     .tb-calendar__cell[aria-disabled="true"],
     .tb-calendar__cell:disabled {
         color: var(--tb-color-text-disabled);
@@ -12431,6 +12472,17 @@
         .tb-date-range__day--today[aria-disabled="true"] {
             text-decoration-line: underline line-through;
         }
+    }
+
+    /* Today's border is hard to see on a chosen or previewed day's fill, so today is underlined there too. */
+    .tb-calendar__cell--today:is(.tb-calendar__cell--selected, .tb-calendar__cell--in-range, [data-preview]),
+    .tb-date-range__day--today:is(.tb-date-range__day--selected, [data-preview]) {
+        text-decoration: underline 2px;
+        text-underline-offset: 3px;
+    }
+
+    .tb-date-range__day--today[aria-disabled="true"]:is(.tb-date-range__day--selected, [data-preview]) {
+        text-decoration-line: underline line-through;
     }
 
     .tb-virtual-list {
@@ -13782,7 +13834,7 @@
         }
     }
 
-    /* When more contrast is asked for, parts marked only by a tint get an outline in their text's color. :where() gives
+    /* When more contrast is asked for, parts filled with a tint get an outline in their text's color. :where() gives
        it no specificity, so a focus ring or a drop mark replaces it; a tree's row needs the specificity, since it turns
        its own outline off. Forced colors mark these themselves. */
     @media (prefers-contrast: more) and (forced-colors: none) {

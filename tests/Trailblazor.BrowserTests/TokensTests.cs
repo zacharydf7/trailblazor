@@ -787,7 +787,8 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         await SetThemeAsync(page, theme);
 
         var failures = new List<string>();
-        foreach (var foreground in new[] { "--tb-focus-ring-color", "--tb-border-strong" })
+        foreach (var foreground in new[] { "--tb-focus-ring-color", "--tb-border-strong", "--tb-color-primary",
+            "--_tb-color-warning-mark" })
         {
             foreach (var background in new[] { "background", "surface", "surface-raised", "surface-sunken" })
             {

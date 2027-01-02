@@ -353,17 +353,20 @@
         }
     }
 
-    /* The selected pill's fill, which the copy that slides to it takes too. */
+    /* The selected pill's fill and edge, which the copy that slides to it takes too. A soft fill alone is too faint. */
     .tb-tabs--soft > .tb-tabs__list {
         --_tb-tabs-pill-fill: var(--tb-color-primary-subtle);
+        --_tb-tabs-pill-edge: inset 0 0 0 1px var(--tb-color-primary-text);
     }
 
     .tb-tabs--filled > .tb-tabs__list {
         --_tb-tabs-pill-fill: var(--tb-color-primary);
+        --_tb-tabs-pill-edge: inset 0 0 0 0 transparent;
     }
 
     .tb-tabs--soft > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
         background: var(--_tb-tabs-pill-fill);
+        box-shadow: var(--_tb-tabs-pill-edge);
         color: var(--tb-color-primary-text);
     }
 
@@ -521,6 +524,7 @@
             :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
                 anchor-name: --_tb-tabs-selected;
                 transition: background-color 0s var(--tb-motion-duration-normal),
+                    box-shadow 0s var(--tb-motion-duration-normal),
                     color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
             }
 
@@ -533,7 +537,7 @@
                 inset: calc(anchor(inside) + 1px);
                 border-radius: var(--tb-radius-full);
                 /* A shadow, not a background, so axe looks past the copy to the tab's own fill. */
-                box-shadow: inset 0 0 0 100vmax var(--_tb-tabs-pill-fill);
+                box-shadow: var(--_tb-tabs-pill-edge), inset 0 0 0 100vmax var(--_tb-tabs-pill-fill);
                 transition: inset var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
             }
         }

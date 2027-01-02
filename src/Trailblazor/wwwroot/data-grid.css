@@ -580,7 +580,7 @@
     /* A changed cell shows a bar at its start as well as a tint, so the mark doesn't rest on color alone. */
     .tb-data-grid__cell--changed {
         background: var(--tb-color-warning-subtle);
-        box-shadow: inset 3px 0 0 var(--tb-color-warning);
+        box-shadow: inset 3px 0 0 var(--_tb-color-warning-mark);
     }
 
     /* Hover hint for a cell that can start an edit; touch screens have no hover, so they show none. */

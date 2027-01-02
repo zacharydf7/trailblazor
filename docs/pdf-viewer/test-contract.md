@@ -228,9 +228,10 @@ a search that is still reading the pages. `clearSearch()` ends the search.
 Each match is highlighted on mounted pages by `mark.tb-pdf-match` elements inside the text layer, with
 `data-match-index` set to its position, counting from 1. A match that spans runs of text has one mark per run. The
 current match's marks also have `data-current="true"`. Marks move with the text at any zoom or rotation, and a page
-mounted later gets its marks once its text is ready. `--tb-pdf-match-color`, `--tb-pdf-current-match-color` and
-`--tb-pdf-current-match-outline` restyle them. The current match also has an outline, so it doesn't rely on color
-alone. In forced colors every match is outlined, and the current one in `Highlight`.
+mounted later gets its marks once its text is ready. `--tb-pdf-match-color` and `--tb-pdf-match-outline` restyle them,
+and `--tb-pdf-current-match-color` and `--tb-pdf-current-match-outline` restyle the current match's. Every match has an
+outline, thicker on the current one, so none relies on color alone. In forced colors the outlines are `CanvasText`, and
+`Highlight` on the current match.
 
 ## Link: `.tb-pdf-link`
 
